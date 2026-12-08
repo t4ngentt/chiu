@@ -18,6 +18,7 @@ data class SavedTransaction(
   val merchant: String? = null,
   val note: String? = null,
   val sortOrder: Int = 0,
+  val tags: List<String> = emptyList(),
 ) {
   init {
     require(id.isNotBlank()) { "Saved transaction id must not be blank" }
@@ -40,5 +41,6 @@ data class SavedTransaction(
       date = date,
       merchant = merchant,
       note = note,
+      tags = tags,
     )
 }

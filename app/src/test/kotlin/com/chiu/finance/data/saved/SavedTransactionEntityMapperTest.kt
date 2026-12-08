@@ -20,6 +20,7 @@ class SavedTransactionEntityMapperTest {
         merchant = "Cafe",
         note = "Regular",
         sortOrder = 2,
+        tags = listOf("work"),
       )
 
     assertEquals(saved, saved.toEntity().toDomain())

@@ -149,12 +149,14 @@ class AddTransactionViewModelTest {
     viewModel.onMerchantChange("Cafe")
     viewModel.onSaveAsFavouriteChange(true)
     viewModel.onFavouriteLabelChange("Morning coffee")
+    viewModel.onTagsChange("work")
 
     viewModel.save()
     advanceUntilIdle()
 
     val template = saved.written.single()
     assertEquals("Morning coffee", template.label)
+    assertEquals(listOf("work"), template.tags)
     assertEquals(25_000L, template.amountMinorUnits)
     assertEquals("bank-1", template.accountId)
     assertEquals(Categories.Food.id, template.categoryId)

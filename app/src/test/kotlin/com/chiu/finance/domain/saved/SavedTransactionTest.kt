@@ -21,7 +21,7 @@ class SavedTransactionTest {
     assertEquals(saved.type, transaction.type)
     assertEquals(saved.merchant, transaction.merchant)
     assertEquals(LocalDate.of(2026, 12, 9), transaction.date)
-    assertEquals(emptyList<String>(), transaction.tags)
+    assertEquals(listOf("work"), transaction.tags)
   }
 
   @Test
@@ -41,5 +41,6 @@ class SavedTransactionTest {
       type = TransactionType.EXPENSE,
       merchant = "Cafe",
       note = "Regular",
+      tags = listOf("work"),
     )
 }

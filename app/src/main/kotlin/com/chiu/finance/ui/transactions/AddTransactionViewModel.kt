@@ -256,6 +256,7 @@ constructor(
               merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
               note = form.note.trim().takeIf { it.isNotEmpty() },
               sortOrder = savedTransactions.value.size,
+              tags = parseTags(form.tagsInput),
             )
           )
         }

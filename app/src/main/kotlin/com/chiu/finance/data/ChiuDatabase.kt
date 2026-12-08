@@ -22,7 +22,7 @@ import com.chiu.finance.domain.category.Categories
     CategoryEntity::class,
     SavedTransactionEntity::class,
   ],
-  version = 7,
+  version = 8,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -143,6 +143,16 @@ abstract class ChiuDatabase : RoomDatabase() {
             )
             """
               .trimIndent()
+          )
+        }
+      }
+
+    /** v7 → v8: saved templates keep the tags a repeat should carry forward. */
+    val MIGRATION_7_8 =
+      object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            "ALTER TABLE saved_transactions ADD COLUMN tagsCsv TEXT NOT NULL DEFAULT ''"
           )
         }
       }

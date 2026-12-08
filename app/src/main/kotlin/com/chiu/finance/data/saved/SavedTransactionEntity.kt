@@ -14,4 +14,5 @@ data class SavedTransactionEntity(
   val merchant: String?,
   val note: String?,
   val sortOrder: Int,
+  val tagsCsv: String = "",
 )
