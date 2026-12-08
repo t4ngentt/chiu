@@ -26,6 +26,7 @@ object DatabaseModule {
         ChiuDatabase.MIGRATION_2_3,
         ChiuDatabase.MIGRATION_3_4,
         ChiuDatabase.MIGRATION_4_5,
+        ChiuDatabase.MIGRATION_5_6,
       )
       .addCallback(ChiuDatabase.SEED_CALLBACK)
       .build()

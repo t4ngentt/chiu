@@ -18,4 +18,5 @@ data class TransactionEntity(
   val note: String?,
   val merchant: String?,
   val transferGroupId: String? = null,
+  val tagsCsv: String = "",
 )

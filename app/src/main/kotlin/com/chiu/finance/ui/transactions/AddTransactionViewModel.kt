@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,6 +54,12 @@ constructor(
   val recentMerchants: StateFlow<List<String>> =
     transactionRepository
       .observeRecentMerchants()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val recentTags: StateFlow<List<String>> =
+    transactionRepository
+      .observeAll()
+      .map { all -> all.flatMap { it.tags }.distinct().sorted() }
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   private val _formState = MutableStateFlow<AddTransactionForm?>(null)
@@ -88,6 +95,7 @@ constructor(
         date = transaction.date,
         merchant = transaction.merchant.orEmpty(),
         note = transaction.note.orEmpty(),
+        tagsInput = transaction.tags.joinToString(", "),
       )
   }
 
@@ -140,6 +148,8 @@ constructor(
   fun onMerchantChange(value: String) = update { it.copy(merchant = value, error = null) }
 
   fun onNoteChange(value: String) = update { it.copy(note = value, error = null) }
+
+  fun onTagsChange(value: String) = update { it.copy(tagsInput = value, error = null) }
 
   fun delete() {
     val form = _formState.value ?: return
@@ -202,6 +212,7 @@ constructor(
             date = form.date,
             merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
             note = form.note.trim().takeIf { it.isNotEmpty() },
+            tags = parseTags(form.tagsInput),
           )
         )
         _formState.value = null
@@ -252,6 +263,9 @@ constructor(
       TransferError.InvalidAmount -> AddTransactionError.InvalidAmount
       TransferError.SaveFailed -> AddTransactionError.SaveFailed
     }
+
+  private fun parseTags(input: String): List<String> =
+    input.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(10)
 
   private fun firstCategory(kind: CategoryKind): String? =
     categories.value.firstOrNull { it.kind == kind && !it.archived }?.id

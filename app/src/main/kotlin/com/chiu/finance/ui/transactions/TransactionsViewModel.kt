@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,19 +34,36 @@ constructor(
   private val _filter = MutableStateFlow(TransactionFilter.ALL)
   val filter: StateFlow<TransactionFilter> = _filter.asStateFlow()
 
+  private val _tagFilter = MutableStateFlow<String?>(null)
+  val tagFilter: StateFlow<String?> = _tagFilter.asStateFlow()
+
+  val availableTags: StateFlow<List<String>> =
+    transactionRepository
+      .observeAll()
+      .map { all -> all.flatMap { it.tags }.distinct().sorted() }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
   private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
   val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
 
   private val repository = transactionRepository
+
+  private data class Criteria(
+    val query: String,
+    val filter: TransactionFilter,
+    val tag: String?,
+  )
+
+  private val criteria =
+    combine(_query, _filter, _tagFilter) { query, filter, tag -> Criteria(query, filter, tag) }
 
   val uiState: StateFlow<TransactionsUiState> =
     combine(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
         categoryRepository.observeAll(),
-        _query,
-        _filter,
-      ) { accounts, transactions, categories, query, filter ->
+        criteria,
+      ) { accounts, transactions, categories, criteria ->
         val accountsById = accounts.associateBy { it.id }
         val categoriesById = categories.associateBy { it.id }
         val rows =
@@ -54,7 +72,7 @@ constructor(
               val account = accountsById[transaction.accountId] ?: return@mapNotNull null
               TransactionRowUi(transaction, account, categoriesById[transaction.categoryId])
             }
-            .filter { it.matches(query, filter) }
+            .filter { it.matches(criteria) }
 
         if (rows.isEmpty()) {
           TransactionsUiState.Empty
@@ -83,6 +101,11 @@ constructor(
 
   fun onFilterChange(value: TransactionFilter) {
     _filter.value = value
+    _selectedIds.value = emptySet()
+  }
+
+  fun onTagFilterChange(tag: String?) {
+    _tagFilter.value = tag
     _selectedIds.value = emptySet()
   }
 
@@ -116,16 +139,17 @@ constructor(
       TransactionType.TRANSFER -> 0
     }
 
-  private fun TransactionRowUi.matches(query: String, filter: TransactionFilter): Boolean {
+  private fun TransactionRowUi.matches(criteria: Criteria): Boolean {
     val typeMatches =
-      when (filter) {
+      when (criteria.filter) {
         TransactionFilter.ALL -> true
         TransactionFilter.EXPENSE -> transaction.type == TransactionType.EXPENSE
         TransactionFilter.INCOME -> transaction.type == TransactionType.INCOME
       }
     if (!typeMatches) return false
+    if (criteria.tag != null && criteria.tag !in transaction.tags) return false
 
-    val term = query.trim()
+    val term = criteria.query.trim()
     if (term.isEmpty()) return true
 
     val haystack =

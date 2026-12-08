@@ -52,6 +52,32 @@ class TransactionTest {
   }
 
   @Test
+  fun rejects_blank_or_duplicate_tags() {
+    assertThrows(IllegalArgumentException::class.java) {
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = "other",
+        amountMinorUnits = 1,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 8),
+        tags = listOf(" "),
+      )
+    }
+    assertThrows(IllegalArgumentException::class.java) {
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = "other",
+        amountMinorUnits = 1,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 8),
+        tags = listOf("work", "work"),
+      )
+    }
+  }
+
+  @Test
   fun rejects_a_negative_amount() {
     assertThrows(IllegalArgumentException::class.java) {
       Transaction(

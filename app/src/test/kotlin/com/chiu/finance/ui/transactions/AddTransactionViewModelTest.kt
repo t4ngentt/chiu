@@ -137,6 +137,19 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun tags_are_split_trimmed_and_deduplicated() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onTagsChange(" work, , Work, reimbursable ")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(listOf("work", "Work", "reimbursable"), transactions.saved.single().tags)
+  }
+
+  @Test
   fun merchant_and_note_are_trimmed_and_blank_becomes_null() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.open()

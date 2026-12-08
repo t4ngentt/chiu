@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -82,11 +83,14 @@ fun TransactionsScreen(
   val query by viewModel.query.collectAsStateWithLifecycle()
   val filter by viewModel.filter.collectAsStateWithLifecycle()
   val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
+  val availableTags by viewModel.availableTags.collectAsStateWithLifecycle()
+  val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
   var showCategorizeDialog by remember { mutableStateOf(false) }
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
   val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
+  val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
   val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val deletedMessage = stringResource(R.string.transaction_deleted)
@@ -156,6 +160,30 @@ fun TransactionsScreen(
             onClick = { viewModel.onFilterChange(option) },
             label = { Text(filterLabel(option)) },
           )
+        }
+      }
+
+      if (availableTags.isNotEmpty()) {
+        LazyRow(
+          contentPadding = PaddingValues(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          item(key = "all-tags") {
+            FilterChip(
+              selected = tagFilter == null,
+              onClick = { viewModel.onTagFilterChange(null) },
+              label = { Text(stringResource(R.string.all_tags)) },
+            )
+          }
+          items(availableTags, key = { it }) { tag ->
+            FilterChip(
+              selected = tagFilter == tag,
+              onClick = {
+                viewModel.onTagFilterChange(if (tagFilter == tag) null else tag)
+              },
+              label = { Text("#$tag") },
+            )
+          }
         }
       }
 
@@ -244,6 +272,7 @@ fun TransactionsScreen(
       accounts = addAccounts,
       categories = addCategories,
       merchantSuggestions = addMerchants,
+      tagSuggestions = addTags,
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
@@ -254,6 +283,7 @@ fun TransactionsScreen(
       onDateChange = addTransactionViewModel::onDateChange,
       onMerchantChange = addTransactionViewModel::onMerchantChange,
       onNoteChange = addTransactionViewModel::onNoteChange,
+      onTagsChange = addTransactionViewModel::onTagsChange,
       onSave = addTransactionViewModel::save,
       onDelete = addTransactionViewModel::delete,
     )
@@ -406,7 +436,15 @@ private fun TransactionRow(
                 else R.string.transfer_in
               )
           } else {
-            "${row.account.name} · $categoryName"
+            buildString {
+              append(row.account.name)
+              append(" · ")
+              append(categoryName)
+              if (row.transaction.tags.isNotEmpty()) {
+                append(" · ")
+                append(row.transaction.tags.joinToString(" ") { "#$it" })
+              }
+            }
           },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

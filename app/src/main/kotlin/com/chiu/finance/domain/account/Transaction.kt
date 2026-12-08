@@ -29,6 +29,7 @@ data class Transaction(
   val note: String? = null,
   val merchant: String? = null,
   val transferGroupId: String? = null,
+  val tags: List<String> = emptyList(),
 ) {
   init {
     require(id.isNotBlank()) { "Transaction id must not be blank" }
@@ -40,6 +41,8 @@ data class Transaction(
     } else {
       require(transferGroupId == null) { "Only transfer legs may carry a transferGroupId" }
     }
+    require(tags.none { it.isBlank() }) { "Tags must not be blank" }
+    require(tags.distinct().size == tags.size) { "Tags must not repeat" }
   }
 
   val isTransferLeg: Boolean

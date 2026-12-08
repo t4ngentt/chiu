@@ -15,7 +15,7 @@ import com.chiu.finance.domain.category.Categories
 
 @Database(
   entities = [AccountEntity::class, TransactionEntity::class, CategoryEntity::class],
-  version = 5,
+  version = 6,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -103,6 +103,14 @@ abstract class ChiuDatabase : RoomDatabase() {
             "CREATE INDEX IF NOT EXISTS `index_categories_archived` ON `categories` (`archived`)"
           )
           seedCategories(db)
+        }
+      }
+
+    /** v5 → v6: tags are a pipe-delimited list on the transaction row. */
+    val MIGRATION_5_6 =
+      object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL("ALTER TABLE transactions ADD COLUMN tagsCsv TEXT NOT NULL DEFAULT ''")
         }
       }
 

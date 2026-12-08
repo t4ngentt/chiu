@@ -27,6 +27,14 @@ class TransactionEntityMapperTest {
   }
 
   @Test
+  fun tags_round_trip_as_a_single_column() {
+    val tagged = transaction().copy(tags = listOf("work", "reimbursable"))
+
+    assertEquals(tagged, tagged.toEntity().toDomain())
+    assertEquals("work|reimbursable", tagged.toEntity().tagsCsv)
+  }
+
+  @Test
   fun date_round_trips_as_an_epoch_day() {
     val entity = transaction(date = LocalDate.of(2026, 1, 31)).toEntity()
 

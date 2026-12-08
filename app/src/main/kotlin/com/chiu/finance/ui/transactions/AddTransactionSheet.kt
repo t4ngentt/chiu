@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import java.time.Instant
@@ -50,6 +51,7 @@ fun AddTransactionSheet(
   accounts: List<Account>,
   categories: List<Category>,
   merchantSuggestions: List<String>,
+  tagSuggestions: List<String>,
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
@@ -60,6 +62,7 @@ fun AddTransactionSheet(
   onDateChange: (LocalDate) -> Unit,
   onMerchantChange: (String) -> Unit,
   onNoteChange: (String) -> Unit,
+  onTagsChange: (String) -> Unit,
   onSave: () -> Unit,
   onDelete: () -> Unit,
 ) {
@@ -196,6 +199,37 @@ fun AddTransactionSheet(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )
+
+      OutlinedTextField(
+        value = form.tagsInput,
+        onValueChange = onTagsChange,
+        label = { Text(stringResource(R.string.tags_optional)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      val lastTag = form.tagsInput.substringAfterLast(',').trim()
+      val tagSuggestionsVisible =
+        tagSuggestions
+          .filter {
+            lastTag.isNotBlank() &&
+              it.contains(lastTag, ignoreCase = true) &&
+              !it.equals(lastTag, ignoreCase = true)
+          }
+          .take(6)
+      if (tagSuggestionsVisible.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          tagSuggestionsVisible.forEach { suggestion ->
+            SuggestionChip(
+              onClick = {
+                val prefix =
+                  form.tagsInput.substringBeforeLast(',', missingDelimiterValue = "").trim()
+                onTagsChange(if (prefix.isEmpty()) suggestion else "$prefix, $suggestion")
+              },
+              label = { Text(suggestion) },
+            )
+          }
+        }
+      }
 
       form.error?.let { error ->
         Text(

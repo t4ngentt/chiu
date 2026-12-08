@@ -109,6 +109,34 @@ class TransactionsViewModelTest {
   }
 
   @Test
+  fun tag_filter_combines_with_the_type_filter() = runTest(dispatcher) {
+    transactions.transactions.value =
+      listOf(
+        expense().copy(tags = listOf("work")),
+        expense().copy(id = "other", tags = listOf("personal")),
+      )
+    advanceUntilIdle()
+
+    viewModel.onTagFilterChange("work")
+    advanceUntilIdle()
+
+    val rows = content().days.flatMap { it.rows }
+    assertEquals(listOf("expense"), rows.map { it.transaction.id })
+  }
+
+  @Test
+  fun available_tags_are_distinct_across_the_ledger() = runTest(dispatcher) {
+    transactions.transactions.value =
+      listOf(
+        expense().copy(tags = listOf("work", "reimbursable")),
+        expense().copy(id = "other", tags = listOf("work")),
+      )
+    advanceUntilIdle()
+
+    assertEquals(listOf("reimbursable", "work"), viewModel.availableTags.value)
+  }
+
+  @Test
   fun selection_toggles_and_clears() = runTest(dispatcher) {
     viewModel.toggleSelection("expense")
     viewModel.toggleSelection("income")

@@ -11,6 +11,7 @@ data class AddTransactionForm(
   val date: java.time.LocalDate,
   val merchant: String = "",
   val note: String = "",
+  val tagsInput: String = "",
   val isTransfer: Boolean = false,
   val destinationAccountId: String? = null,
   val isSaving: Boolean = false,

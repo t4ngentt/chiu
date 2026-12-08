@@ -4,6 +4,8 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import java.time.LocalDate
 
+private const val TAG_SEPARATOR = "|"
+
 fun TransactionEntity.toDomain(): Transaction =
   Transaction(
     id = id,
@@ -15,6 +17,7 @@ fun TransactionEntity.toDomain(): Transaction =
     note = note,
     merchant = merchant,
     transferGroupId = transferGroupId,
+    tags = tagsCsv.split(TAG_SEPARATOR).filter { it.isNotBlank() },
   )
 
 fun Transaction.toEntity(): TransactionEntity =
@@ -28,4 +31,5 @@ fun Transaction.toEntity(): TransactionEntity =
     note = note,
     merchant = merchant,
     transferGroupId = transferGroupId,
+    tagsCsv = tags.joinToString(TAG_SEPARATOR),
   )

@@ -88,6 +88,7 @@ fun AccountsScreen(
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
   val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
+  val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
   var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
@@ -181,6 +182,7 @@ fun AccountsScreen(
       accounts = addAccounts,
       categories = addCategories,
       merchantSuggestions = addMerchants,
+      tagSuggestions = addTags,
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
@@ -191,6 +193,7 @@ fun AccountsScreen(
       onDateChange = addTransactionViewModel::onDateChange,
       onMerchantChange = addTransactionViewModel::onMerchantChange,
       onNoteChange = addTransactionViewModel::onNoteChange,
+      onTagsChange = addTransactionViewModel::onTagsChange,
       onSave = addTransactionViewModel::save,
       onDelete = addTransactionViewModel::delete,
     )
