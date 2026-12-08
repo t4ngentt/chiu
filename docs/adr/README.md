@@ -8,6 +8,8 @@ Append-only. Supersede an old record; never rewrite one.
 | [0002](0002-multi-currency.md) | INR + USD, selectable grouping, no FX conversion in v1 |
 | [0003](0003-extensible-currencies.md) | Currencies are a data-driven registry, not an enum; pure-Kotlin money core |
 | [0004](0004-visualization-first.md) | Visualization-first, premium UI governed by `docs/DESIGN.md` |
+| [0005](0005-transfers.md) | Transfers are two linked legs with a shared group id, written atomically |
+| [0006](0006-organizing-model.md) | Editable categories, a denormalized tag column, and saved templates |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

@@ -243,7 +243,8 @@ Exit criteria
 **Goal:** daily logging is fast enough that the user actually does it.
 
 Deliverables
-- `Transaction` with: amount, date, account, category, type, note, tags, merchant. **One category per transaction** (per decision on #8).
+- `Transaction` with: amount, date, account, category, type, note, merchant. Tags arrive
+  with Phase 3. **One category per transaction** (per decision on #8).
 - **Global quick-add (#2):** the floating **+** in the dock opens an amount-first keypad → category chips → save from anywhere. Target: under ~5 seconds for a routine expense.
 - Edit and delete (#3); undo on delete.
 - Account ledger (#3): chronological list with running balance.

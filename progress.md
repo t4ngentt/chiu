@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-09
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -38,10 +38,10 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 
 | Phase | Name | Status | Notes |
 |---|---|---|---|
-| 0 | Foundations & tooling | **Blocked** | Core done; CI needs `workflow` scope; ktlint/detekt deferred to Phase 10 |
+| 0 | Foundations & tooling | **Blocked** | Core done; CI workflow still not activated; ktlint/detekt deferred to Phase 10 |
 | 1 | Data core & accounts | **Done (code)** | Money, domain, Room/Hilt, account UI, reconcile, settings, integration test |
-| 2 | Manual entry engine | **In progress** | Transaction ledger + categories done; quick-add UI next |
-| 3 | Organizing | Not started | |
+| 2 | Manual entry engine | **Done (code)** | Ledger, quick-add, list/filter, edit/delete/undo, transfers, running balance |
+| 3 | Organizing | **Done (code)** | Categories/subcategories, tags, merchant autocomplete, saved entries, bulk categorize |
 | 4 | Indian semantics | Not started | |
 | 5 | Dashboard & reports | Not started | |
 | 6 | Budgets & goals | Not started | |
@@ -172,14 +172,14 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Next actions (Phase 0 close-out, in order)
+## Next actions (in order)
 
-1. Grant the `workflow` scope, copy `docs/ci/android.yml` into `.github/workflows/`, push.
-2. ktlint + detekt are deferred to Phase 10 hardening (Gradle 9 support).
-3. Wire Hilt (KSP), Room, DataStore, Vico at first use (these begin Phase 1).
-4. Phase 1 in progress: currency-aware formatter and `AmountText` are done; next is the
-   account domain model and balance semantics, test-first.
-5. Sideload `app-debug.apk` on the GPU machine once and confirm it launches.
+1. Activate CI: the token now has the `workflow` scope, so copy `docs/ci/android.yml` to
+   `.github/workflows/android.yml` and push (`docs/ci/README.md`).
+2. Run the physical-device smoke checklist for Phases 1–3 on the GPU machine.
+3. Start Phase 4 (Indian semantics): UPI spend / P2P / self-transfer classification, then
+   spending subtotals that exclude non-spend subtypes everywhere.
+4. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---
 
@@ -251,7 +251,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Phase 2 — Manual entry engine
 
-**Status: In progress.**
+**Status: Done (code).** Physical-device smoke run pending.
 
 ### Done
 
@@ -274,10 +274,17 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] `MoneyFormatter.forInput` is shared by account and transaction edit forms.
 - [x] 5 new tests; **111 total**, lint/APK green.
 
+- [x] Account ledger: per-account history, day groups, running balance, archived read-only,
+      add-from-ledger. `LedgerCalculator` + `LedgerViewModel` + `LedgerScreen`.
+- [x] Basic transfer: `TRANSFER_OUT` / `TRANSFER_IN` legs sharing a `transferGroupId`,
+      atomic Room write, same-currency guard, Transfer mode in quick-add.
+- [x] Reconcile now reads the balance from the ledger and editing preserves the adjustment.
+- [x] 141 tests at the Phase 2 checkpoint; lint and debug APK green.
+
 ### Pending
 
-- [ ] Basic transfer (two linked legs).
-- [ ] Account ledger with running balance.
+- [ ] Physical-device smoke run on the GPU machine (same checklist as Phase 1).
+- [ ] Edit an existing transfer as a group (currently delete + recreate).
 
 ### Commits
 
@@ -285,12 +292,51 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `215d2e0` — feat(transactions): add quick-add sheet and live balances
 - `9e8be96` — feat(transactions): add searchable grouped transaction list
 - `e7562fc` — feat(transactions): edit, delete, and undo
+- `0b39b46` — feat: add account ledger, transfers, and reconcile fixes
 
 ---
 
-## Phases 3–11 — Not started
+## Phase 3 — Organizing
 
-Phase 2 is the only feature work in progress. Phases 3+ have no code yet.
+**Status: Done (code).** Physical-device smoke run pending.
+
+### Done
+
+- [x] Editable category table seeded from the static catalog with **stable ids**, so the
+      transaction ledger needed no data migration.
+- [x] Subcategories via `parentId`, Material icon keys, colour, `sortOrder`, and safe
+      archiving; Categories screen under Settings with add/edit/archive/reorder.
+- [x] Quick-add reads active categories from the repository; transaction rows resolve
+      custom categories by id.
+- [x] Tags stored on the transaction, entered as suggestions, shown on rows, and filterable
+      in the list.
+- [x] Merchant autocomplete from distinct past merchants, newest first.
+- [x] Saved/favourite templates: save from quick-add, one tap to prefill, only expenses and
+      income.
+- [x] Bulk select + categorize from the transaction list (transfers excluded).
+- [x] Room v5–v8 with migrations and exported schemas 5–8; ADR-0006.
+- [x] 175 tests; lint and debug APK green.
+
+### Pending
+
+- [ ] Physical-device smoke run (categories, tags, saved entry, bulk categorize).
+- [ ] Tag management (rename/delete) and global tag entities — deliberately deferred; see
+      ADR-0006 for the trade-off.
+
+### Commits
+
+- `d41e600` — feat: add editable categories with subcategories
+- `0f94637` — feat: autocomplete merchants from transaction history
+- `0f00beb` — feat: bulk categorize selected transactions
+- `31e2f40` — feat: add transaction tags and tag filtering
+- `eacf44c` — feat: add saved transactions for quick repeat entry
+
+---
+
+## Phases 4–11 — Not started
+
+Phases 2 and 3 are code-complete. Phase 4 (Indian semantics) is next: UPI classification,
+formalising transfers in reports, and spending subtotals that exclude P2P/self-transfers.
 
 Design direction for Phases 5 and 9 is recorded in `docs/DESIGN.md` and
 `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
@@ -299,6 +345,31 @@ text equivalents for every chart.
 ---
 
 ## Session log
+
+### 2026-12-09 — Phase 2 close-out (local PC)
+
+- Added `LedgerCalculator`, `LedgerViewModel`, `LedgerScreen`, and `observeForAccount`:
+  day-grouped history with a running balance, archived read-only, add-from-ledger.
+- Added transfers: `TRANSFER_OUT`/`TRANSFER_IN`, shared `transferGroupId`, atomic Room
+  write, same-currency validation, and a Transfer mode in quick-add.
+- Fixed two money-path bugs: reconcile ignored transactions, and saving an edit reset the
+  reconciliation adjustment. Regression tests cover both.
+- Room v4 + schema; `RecordTransfer` is the first multi-step use case.
+- Verified with 141 tests, `assembleDebug`, and `lint` (all green) at `0b39b46`.
+
+### 2026-12-09 — Phase 3 organizing (local PC)
+
+- Added editable categories with subcategories, Material icon keys, colour, ordering,
+  archiving, and a Categories screen. Seeded with the existing stable ids.
+- Added tags on transactions (suggestion chips + list filter), merchant autocomplete from
+  history, saved/favourite templates, and bulk categorize from the transaction list.
+- Room v5–v8 with migrations and exported schemas 5–8; ADR-0006 records the model and the
+  denormalized-tag trade-off.
+- Verified with **175 tests**, `assembleDebug`, and `lint` (all green) at `eacf44c`.
+- **Verification caveat:** this local PC has the pinned AGP/Kotlin/SDK versions but the
+  wrapper's Gradle 9.1.0 download stalled. Builds used the cached Gradle 9.6.1 with a
+  JDK 17 toolchain. The project pins are unchanged; re-run the wrapper once on a machine
+  with the 9.1.0 distribution before release.
 
 ### 2026-12-08
 

@@ -42,6 +42,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 
+- Account ledger: per-account history with a running balance, archived-account read-only
+  mode, and add-from-ledger.
+- Transfers: `TRANSFER_OUT` / `TRANSFER_IN` legs sharing a `transferGroupId`, written
+  atomically; a Transfer mode in quick-add with a destination account. Transfers are
+  excluded from spending.
+- Reconcile now starts from the ledger balance (including transactions) and editing an
+  account preserves its reconciliation adjustment.
+- Editable categories with subcategories, Material icons, colour, ordering, safe archiving,
+  and a Categories screen under Settings.
+- Transaction tags with entry suggestions and a tag filter in the transaction list.
+- Merchant autocomplete from transaction history.
+- Saved/favourite transaction templates for quick repeat entry.
+- Bulk selection and categorize in the transaction list.
+- Room schema v4–v8: transfer group ids, categories, tag columns, saved templates, and
+  template tags, each with a migration and exported schema.
+- ADR-0005 (transfers) and ADR-0006 (Phase 3 organizing model).
+
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,
   typography and chart rules, and accessible text equivalents for charts (Phases 5 and 9).

@@ -1,7 +1,7 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-08**. Branch `main`, commit `3e3bef0`. Working tree clean; local
-and `origin/main` matched at the time of writing.
+Snapshot taken **2026-12-09**. Branch `main`, HEAD `eacf44c` plus the documentation commit.
+Working tree clean; nothing has been pushed (the user asked for local-only commits).
 
 Read in this order:
 
@@ -17,20 +17,28 @@ Read in this order:
 
 | Phase | Status |
 |---|---|
-| 0 — Foundations | **Blocked** on GitHub `workflow` scope. Core done; ktlint/detekt deferred to Phase 10. |
-| 1 — Data core & accounts | **Done (code)**. Physical-device smoke run pending. |
-| 2 — Manual entry engine | **In progress**. Ledger, quick-add, list/search/filter, edit/delete/undo done. Remaining: **account ledger + basic transfer**. |
-| 3–11 | Not started. |
+| 0 — Foundations | **Blocked** on CI activation. Core done; ktlint/detekt deferred to Phase 10. |
+| 1 — Data core & accounts | **Done (code)**. Device smoke pending. |
+| 2 — Manual entry engine | **Done (code)**. Ledger, transfers, edit/delete/undo, filters. |
+| 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
+| 4 — Indian semantics | **Next.** |
+| 5–11 | Not started. |
 
-**Tests:** 111 JVM tests. **Build:** debug APK (~14 MB), lint green.
+**Tests:** 175 JVM tests. **Build:** debug APK + lint green. Room schemas 1–8 committed.
+
+**Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
+wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
+with a **JDK 17 toolchain**; `gradle/wrapper/gradle-wrapper.properties` still pins 9.1.0.
+Re-run `./gradlew` on a machine with the 9.1.0 distribution before a release.
 
 ---
 
 ## Set up on the local PC
 
 1. `git clone https://github.com/t4ngentt/chiu.git` and open the folder in Android Studio.
-2. **Gradle JDK: 21** (full JDK). Android Studio's bundled JBR is usually 21; if not,
-   install a JDK 21 and point *Settings → Build Tools → Gradle → Gradle JDK* at it.
+2. **Gradle JDK: 21** (full JDK). This project also declares `jvmToolchain(17)`, so a JDK 17
+   must be visible to Gradle (Android Studio's JBR 17/21 usually covers this). If Gradle
+   cannot find it, install JDK 17 and set `org.gradle.java.installations.paths`.
 3. SDK: **platform 36** + **build-tools 36.0.0**. Android Studio will offer to install them.
 4. Let Android Studio create `local.properties`; it is gitignored and must not be committed.
 5. Verify:
@@ -41,68 +49,51 @@ Read in this order:
    ./gradlew assembleDebug
    ```
 
-**Do not source `scripts/dev-env.sh` on the local PC.** It exists for the Codespace and
+**Do not source `scripts/dev-env.sh` on the local PC.** It exists for the old Codespace and
 points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/gradle`.
 
 ### Version guardrails
 
-- AGP **9.0.1**, Gradle **9.1.0**, Kotlin **2.3.20**, JDK **21**.
-- `compileSdk`/`targetSdk` **36**. AGP 9.0.1 does not support 37; do not bump until a stable
-  AGP supports it (see `docs/adr/0001-stack.md`).
-- Robolectric tests are pinned to **SDK 35**; 4.18.1 does not support 36.
-- `gradle.properties` is tuned for an 8 GB/no-swap machine: 2 GB heap, one worker, Kotlin
+- AGP **9.0.1**, Gradle wrapper **9.1.0**, Kotlin **2.3.20**, JDK **21** to run Gradle.
+- `compileSdk`/`targetSdk` **36**. AGP 9.0.1 does not support 37.
+- Robolectric tests are pinned to **SDK 35**.
+- `gradle.properties` is tuned for an 8 GB machine: 2 GB heap, one worker, Kotlin
   in-process, configuration cache off. On a stronger PC you may raise the heap, but change
   it deliberately and commit the change.
 
 ---
 
-## What to do next (Phase 2 close-out)
+## What to do next (Phase 4 — Indian semantics)
 
-### 1. Account ledger (recommended first)
+1. Extend `TransactionType` or add a transaction **subtype** for UPI `spend / p2p /
+   self-transfer / income`. Keep the account on every transaction.
+2. Update every spending total (list day nets, future dashboard, budgets) to exclude P2P
+   and self-transfers. Add a regression test per total.
+3. Add classification to quick-add with sensible defaults.
+4. Build on the transfer legs from Phase 2 — do not represent transfers as unrelated rows.
+5. Then Phase 5: chart component system before reports (see `docs/DESIGN.md`).
 
-A per-account screen showing that account's transactions and a **running balance**.
+### Known gaps / deliberate deferrals
 
-- Entry: tap an account card (currently opens edit; add a "View ledger" action, or open the
-  ledger on card tap and move edit/archive elsewhere).
-- Content: account header (name, type, currency, current balance), then day-grouped
-  transactions with a running balance after each row.
-- Empty state: "No transactions in this account" + Add transaction (prefilled with the
-  account).
-- Archived accounts: read-only history, no add.
-- Tests first: running balance order (oldest → newest), opening + transactions, empty ledger,
-  archived account read-only, single-currency only.
-
-### 2. Basic transfer
-
-Two linked legs, source → destination, atomic.
-
-- `TransactionType.TRANSFER` is currently **ignored** by `BalanceCalculator`; do not reuse it
-  for both legs.
-- Add `TRANSFER_OUT` and `TRANSFER_IN` (or a `transferGroupId` with direction), and make the
-  calculator apply `-amount` / `+amount` respectively.
-- Repository needs an atomic `saveTransfer(source, destination)` using Room `@Transaction`.
-- UI: a Transfer mode in the quick-add sheet with a destination account; exclude transfers
-  from spending totals.
-- Tests first: source decreases, destination increases, spending totals exclude both legs,
-  both legs share a group id, failure writes neither leg.
-
-### 3. Then
-
-- Mark Phase 2 done in `progress.md` with evidence.
-- Run the physical-device smoke checklist on this PC.
-- Start Phase 3 (organizing: custom categories, tags, merchants, saved entries, bulk edit).
+- Transfers cannot be edited as a group yet; delete and recreate.
+- Tags are a pipe-delimited column, not entities. Rename/delete/global tag UI is deferred;
+  see ADR-0006 for when to promote them to tables.
+- Saved entries prefill the sheet (two taps), not an immediate one-tap post. This avoids
+  accidental duplicate entries.
+- No physical-device run yet; no Compose UI/screenshot tests yet.
+- Privacy mode/biometrics/FLAG_SECURE remain Phase 9.
 
 ---
 
 ## Open blockers / deferred
 
-- **CI workflow not active.** Token lacks `workflow` scope. To enable, run
-  `env -u GITHUB_TOKEN gh auth refresh -h github.com -s workflow` then follow
-  `docs/ci/README.md`. The workflow is tracked at `docs/ci/android.yml`.
-- **ktlint + detekt** deferred to Phase 10 (Gradle 9/AGP 9 support lags).
-- **Physical-device smoke run** still pending. Checklist: create bank/card/loan, add expense,
-  edit it, delete + undo, reconcile, toggle grouping, open Settings.
-- **Phase 0** stays blocked until CI is activated.
+- **CI workflow not active.** The `gh` token now has the `workflow` scope; copy
+  `docs/ci/android.yml` to `.github/workflows/android.yml` and push.
+- **ktlint + detekt** deferred to Phase 10.
+- **Physical-device smoke run** still pending. Checklist: create bank/card/loan, add/edit/
+  delete/undo a transaction, open the ledger, make a transfer, reconcile, create a category,
+  add tags, repeat a saved entry, bulk categorize, toggle grouping.
+- **Gradle wrapper 9.1.0** distribution was not available on the verification box.
 
 ---
 
@@ -112,7 +103,7 @@ Two linked legs, source → destination, atomic.
    before touching anything.
 2. Read `progress.md`; a phase is `Done` only with evidence.
 3. TDD: failing test → RED verified → minimum code → GREEN → full suite → commit.
-4. Conventional Commits, one logical change per commit. Push each slice.
+4. Conventional Commits, one logical change per commit. Push each slice when the user asks.
 5. Update `progress.md` at every phase/milestone change. Never mark a phase done in
    `docs/Chiu.md`; status lives in `progress.md`.
 6. Money only through `AmountText`; every user-facing string in `strings.xml`; no secrets,
@@ -127,14 +118,16 @@ Two linked legs, source → destination, atomic.
 ```
 app/src/main/kotlin/com/chiu/finance/
   core/        money formatter/parser, AmountText, UUID v7
-  domain/      accounts, transactions, categories, preferences (pure Kotlin)
+  domain/      accounts, transactions, ledger, transfers, categories, saved, preferences
   data/        Room entities/DAOs/mappers/repositories, DataStore
   di/          Hilt modules
-  ui/          accounts, transactions, settings, theme
+  ui/          accounts, ledger, transactions, categories, settings, theme
 app/src/test/  mirrors the packages + integration/
-docs/          plan, design, ADRs, CI template
+docs/          plan, design, ADRs (0001–0006), CI template
 progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `e7562fc` (edit/delete/undo), `3e3bef0` (docs).
+Latest commits: `eacf44c` (saved transactions), `31e2f40` (tags), `0f00beb` (bulk
+categorize), `0f94637` (merchant autocomplete), `d41e600` (categories), `0b39b46`
+(ledger + transfers + reconcile fixes).
