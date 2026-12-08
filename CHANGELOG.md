@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   typography and chart rules, and accessible text equivalents for charts (Phases 5 and 9).
 - `docs/DESIGN_RESEARCH.md`: cited psychology and data-viz research, the Quiet Ledger
   language, contrast-measured palettes, and screen blueprints.
+- `HANDOFF.md`: local setup, version guardrails, remaining Phase 2 work, and resume rules.
 
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.

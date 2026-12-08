@@ -5,6 +5,8 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 
 **Last updated:** 2026-12-08
 
+**Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
+
 **Status legend:** `Done` · `In progress` · `Blocked` · `Not started`
 
 > Rule: a phase is `Done` only when every item in its Definition of Done passes.
@@ -460,6 +462,12 @@ text equivalents for every chart.
 - Delete removes the row and shows an Undo snackbar; undo restores it.
 - Added `MoneyFormatter.forInput` and reused it for account and transaction prefill.
 - 5 new tests; **111 total**, lint and APK green.
+
+### 2026-12-08 — Handoff to local PC
+
+- Confirmed local `main` matches `origin/main` at `3e3bef0`; working tree clean.
+- Added `HANDOFF.md`: local setup, version guardrails, Phase 2 close-out tasks with
+  acceptance criteria, blockers, resume rules, and a code map. Linked from README/progress.
 
 ### 2026-12-08 — Design direction
 
