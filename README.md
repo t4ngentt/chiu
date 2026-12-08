@@ -35,4 +35,4 @@ real amounts, keystores, or `local.properties`. See `.gitignore`.
 
 ## License
 
-No license has been chosen yet. Without one, all rights are reserved.
+[MIT](LICENSE) © 2026 t4ngentt.
