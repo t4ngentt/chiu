@@ -3,8 +3,8 @@
 A personal finance tracker for Indian finances — accounts, credit cards, loans, UPI-aware
 transactions, budgets, a finance calendar, and local-only privacy.
 
-**Status:** pre-development. The design and phased implementation plan live in
-[`docs/Chiu.md`](docs/Chiu.md). No application code exists yet.
+**Status:** Phase 0 — Android project scaffold in place. The design and phased
+implementation plan live in [`docs/Chiu.md`](docs/Chiu.md).
 
 ## What it will be
 
@@ -23,10 +23,30 @@ transactions, budgets, a finance calendar, and local-only privacy.
 ## Repository layout
 
 ```
-docs/Chiu.md    # the plan: features, phases, rules, TDD strategy
+app/                    # Android application module
+gradle/                 # wrapper + version catalog (libs.versions.toml)
+docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
+.github/workflows/      # CI: build, unit tests, lint, APK artifact
 ```
 
-The Android project (`app/`, `gradle/`, etc.) is added in Phase 0.
+## Building
+
+Requirements: **JDK 21**, Android SDK with **platform 36** and **build-tools 36.0.0**.
+
+```bash
+# Point at your SDK (never committed)
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+./gradlew assembleDebug          # debug APK
+./gradlew testDebugUnitTest      # JVM unit tests
+./gradlew lint                   # Android lint
+```
+
+The debug APK lands in `app/build/outputs/apk/debug/`.
+
+Versions are pinned in `gradle/libs.versions.toml` and the Gradle wrapper. AGP is on
+9.x; `compileSdk`/`targetSdk` are 36 until AGP supports 37. Do not edit `local.properties`
+into git — it is ignored and machine-specific.
 
 ## Privacy
 
