@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   activation instructions in `docs/ci/README.md`, pending GitHub `workflow` token scope.
 - `scripts/dev-env.sh` for reproducible toolchain setup.
 - Stack ADR, README build instructions, CHANGELOG, and `progress.md` status log.
+- `MoneyFormatter` for Indian lakh/crore grouping with half-up paise rounding (Phase 1).
 
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.

@@ -35,7 +35,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | Phase | Name | Status | Notes |
 |---|---|---|---|
 | 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
-| 1 | Data core & accounts | Not started | Needs Room, `AmountText`, money formatter, account CRUD |
+| 1 | Data core & accounts | **In progress** | Indian money formatter done (8 tests); Room, accounts, `AmountText` next |
 | 2 | Manual entry engine | Not started | |
 | 3 | Organizing | Not started | |
 | 4 | Indian semantics | Not started | |
@@ -175,10 +175,35 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 1–11 — Not started
+## Phase 1 — Data core & accounts
 
-No application features exist yet. The next feature work is Phase 1 (data core + accounts):
-Room schema, `Long` paise money model, Indian formatter, `AmountText`, account CRUD.
+**Status: In progress.**
+
+### Done
+
+- [x] `MoneyFormatter` in `core/money`: Indian lakh/crore grouping, half-up paise
+      rounding, negative amounts, optional paise display.
+- [x] 8 formatter tests, written first. RED observed (`Unresolved reference 'MoneyFormatter'`),
+      then GREEN; full suite 12/12.
+
+### Pending
+
+- [ ] `AmountText` composable that renders through `MoneyFormatter` and honours privacy state.
+- [ ] Room entities, DAOs, repositories for accounts.
+- [ ] Account types and balance semantics: bank, cash, wallet, credit card, loan.
+- [ ] Opening balance and reconcile.
+- [ ] Account CRUD UI.
+- [ ] Room schema v1 export.
+
+### Commits
+
+- `282701e` — feat(money): add Indian money formatter
+
+---
+
+## Phases 2–11 — Not started
+
+Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 
 ---
 
@@ -203,6 +228,13 @@ Room schema, `Long` paise money model, Indian formatter, `AmountText`, account C
 - Added this progress log and a "how this log is maintained" rule.
 - Documented tracking assets and the difference between the plan (`docs/Chiu.md`) and
   status (`progress.md`).
+
+### 2026-12-08 — Phase 1 started
+
+- Wrote failing `MoneyFormatterTest` (8 cases) and confirmed RED.
+- Implemented `MoneyFormatter`: Indian grouping, half-up rounding, negatives, optional paise.
+- Full unit suite green: 12/12. Committed `282701e`.
+- Next: `AmountText` (test-first), then Room/account model.
 
 ---
 
