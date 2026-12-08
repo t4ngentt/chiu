@@ -141,9 +141,11 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
   fun archive() {
     val form = _formState.value ?: return
     val id = form.categoryId ?: return
+    val children = active.filter { it.parentId == id }
     viewModelScope.launch {
       try {
         repository.archive(id)
+        children.forEach { repository.archive(it.id) }
         _formState.value = null
       } catch (_: Exception) {
         _formState.update { it?.copy(error = CategoryFormError.ArchiveFailed) }

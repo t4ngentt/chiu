@@ -413,6 +413,7 @@ internal fun AccountFormSheet(
           FilterChip(
             selected = state.currency == currency,
             onClick = { onCurrencyChange(currency) },
+            enabled = !state.isEditing,
             label = { Text("${currency.code} ${currency.symbol}") },
           )
         }

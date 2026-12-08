@@ -111,6 +111,19 @@ class CategoryViewModelTest {
   }
 
   @Test
+  fun archiving_a_parent_also_archives_its_children() = runTest(dispatcher) {
+    val child = Category("dining", "Dining out", CategoryKind.EXPENSE, parentId = Categories.Food.id)
+    repository.categories.value = listOf(Categories.Food, child)
+    advanceUntilIdle()
+    viewModel.startEdit(Categories.Food)
+
+    viewModel.archive()
+    advanceUntilIdle()
+
+    assertEquals(setOf(Categories.Food.id, child.id), repository.archived.toSet())
+  }
+
+  @Test
   fun moving_a_category_swaps_its_order_with_the_neighbour() = runTest(dispatcher) {
     repository.categories.value =
       listOf(Categories.Food.copy(sortOrder = 0), Categories.Rent.copy(sortOrder = 1))
