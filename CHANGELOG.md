@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `BalanceCalculator` with asset/liability semantics and per-account currency (Phase 1).
 - Room persistence for accounts with Hilt injection and exported schema v1; archiving is a
   flag, never a delete (Phase 1).
+- Accounts UI: list with computed balances, add/edit sheet, type and currency selection,
+  opening balance, credit limit, archive, and empty/error states (Phase 1).
+- `MoneyParser` for user-entered amounts and `UuidV7` for time-ordered IDs (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

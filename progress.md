@@ -37,7 +37,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | Phase | Name | Status | Notes |
 |---|---|---|---|
 | 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
-| 1 | Data core & accounts | **In progress** | Money, domain, Room/Hilt done; account UI + reconcile next |
+| 1 | Data core & accounts | **In progress** | Money, domain, Room/Hilt, account UI done; reconcile + currency selector next |
 | 2 | Manual entry engine | Not started | |
 | 3 | Organizing | Not started | |
 | 4 | Indian semantics | Not started | |
@@ -60,7 +60,8 @@ separate machine with Android Studio and a GPU.
 |---|---|
 | OS | Ubuntu 24.04 (Codespace), 2 vCPU, ~7.8 GB RAM |
 | Java | JDK **21** (`/usr/local/sdkman/candidates/java/21.0.12+1-ms`) — full JDK with `javac`; the `/usr/lib` JDK 21 is a runtime and breaks Hilt |
-| Build memory | Gradle `-Xmx2048m`, one worker, Kotlin in-process, configuration cache disabled (~8 GB RAM, no swap) |
+| Build memory | Gradle `-Xmx2048m`, one worker, Kotlin in-process, configuration cache disabled |
+| Swap | 4 GB file at `/tmp/chiu-swap`; required because the box has no swap and Hilt/KSP OOMs without it |
 | Android SDK | `/tmp/android-sdk` (963 MB) |
 | Gradle cache | `/tmp/gradle` (1.4 GB) |
 | Android CLI | `~/.local/bin/android` (v1.1.17123800) |
@@ -73,11 +74,16 @@ larger `/tmp` disk and can be recreated; nothing there is source of truth.
 **Environment setup for a new shell:**
 
 ```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-export PATH="$JAVA_HOME/bin:$HOME/.local/bin:$PATH"
-export ANDROID_HOME=/tmp/android-sdk
-export ANDROID_SDK_ROOT=/tmp/android-sdk
-export GRADLE_USER_HOME=/tmp/gradle
+source scripts/dev-env.sh
+```
+
+After a machine restart, re-enable the swap file (it is not persistent):
+
+```bash
+sudo swapon /tmp/chiu-swap
+# if the file is gone:
+# sudo fallocate -l 4G /tmp/chiu-swap && sudo chmod 600 /tmp/chiu-swap \
+#   && sudo mkswap /tmp/chiu-swap && sudo swapon /tmp/chiu-swap
 ```
 
 ---
@@ -210,13 +216,19 @@ android --sdk=/tmp/android-sdk preview render :app \
       filter, archive, sort). **46 tests total**; lint and debug APK green.
 - [x] Build fixed for this machine: full JDK 21 with `javac`, 2 GB Gradle, one worker,
       Kotlin in-process, configuration cache off.
+- [x] `MoneyParser` (11 tests) turns "₹1,234.56" / "1,00,000" into `Long` minor units.
+- [x] `UuidV7` (4 tests, injectable `Clock`) generates time-ordered account IDs.
+- [x] Accounts UI: list with computed balances, add/edit `ModalBottomSheet`, type + currency
+      chips, opening balance, credit limit, archive, empty/error states. Previews rendered.
+- [x] `AccountsViewModel` (8 tests) with Hilt activity-scoped injection; form errors are
+      enums, so all user text stays in `strings.xml`.
+- [x] **67 tests total**; lint and debug APK green. Build stable with a 4 GB swap file.
 
 ### Pending
 
 - [ ] `Clock` injection where dates/times enter the domain (arrives with the use cases).
-- [ ] Opening balance and reconcile; test `reconcile_adjusts_balance_by_the_delta`.
-- [ ] Account CRUD UI: list, add, edit, archive; test
-      `archived_account_remains_in_history_but_not_the_picker`.
+- [ ] Reconcile: set true balance and record an adjustment; test
+      `reconcile_adjusts_balance_by_the_delta`.
 - [ ] Currency + grouping selector (settings + DataStore); the formatter hook exists.
 - [ ] DataStore wiring for preferences (Phase 0 carry-over).
 - [ ] Exit criteria: create bank + credit card + loan and see correct balances.
@@ -229,6 +241,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `a7cbadc` — refactor(money): make currencies a data-driven registry
 - `9e280bd` — feat(domain): add accounts, transactions, and balance semantics
 - `05f22d6` — feat(data): persist accounts with Room and Hilt
+- `fdb85e4` — feat(accounts): add account list and add/edit flow
 
 ---
 
@@ -346,6 +359,16 @@ accessible text equivalents for every chart.
 - Build issues fixed: `/usr/lib` JDK 21 had no `javac`; daemon OOM under 8 GB/no swap.
   Now uses SDKMAN JDK 21, 2 GB Gradle, one worker, Kotlin in-process, config cache off.
 - Robolectric pinned to SDK 35 because 4.18.1 does not support compileSdk 36.
+
+### 2026-12-08 — Accounts UI
+
+- Added `MoneyParser` (11 tests) and `UuidV7` (4 tests).
+- Added `AccountsViewModel` (8 tests) and `AccountsScreen`: list, balances, add/edit sheet,
+  type/currency chips, credit limit, archive, empty/error states.
+- Replaced the generated template screen and data repository; Hilt ViewModel is
+  activity-scoped, so no extra navigation-compose dependency was needed.
+- 67 tests total; account card and empty-state previews rendered headlessly.
+- Added 4 GB swap at `/tmp/chiu-swap`; the build OOMed without it.
 
 ### 2026-12-08 — Design direction
 

@@ -1,4 +1,28 @@
 <resources>
     <string name="app_name">Chiu</string>
     <string name="amount_hidden">Amount hidden</string>
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_empty_title">No accounts yet</string>
+    <string name="accounts_empty_body">Add your first account to start tracking.</string>
+    <string name="add_account">Add account</string>
+    <string name="edit_account">Edit account</string>
+    <string name="account_name">Name</string>
+    <string name="account_type">Type</string>
+    <string name="account_currency">Currency</string>
+    <string name="opening_balance">Opening balance</string>
+    <string name="credit_limit">Credit limit</string>
+    <string name="save">Save</string>
+    <string name="archive_account">Archive account</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="error_invalid_opening_balance">Enter a valid opening balance</string>
+    <string name="error_invalid_credit_limit">Enter a valid credit limit</string>
+    <string name="error_save_failed">Could not save account</string>
+    <string name="error_archive_failed">Could not archive account</string>
+    <string name="error_load_failed">Could not load accounts</string>
+    <string name="owed">Owed</string>
+    <string name="type_bank">Bank</string>
+    <string name="type_cash">Cash</string>
+    <string name="type_wallet">Wallet</string>
+    <string name="type_credit_card">Credit card</string>
+    <string name="type_loan">Loan</string>
 </resources>

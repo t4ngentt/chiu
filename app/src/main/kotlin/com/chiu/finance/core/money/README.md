@@ -12,6 +12,8 @@
   (`$1,000,000`). The default comes from the currency.
 - Hidden minor units round half-up; shown minor units use the currency's precision.
 - No FX conversion exists; each amount is in its own currency.
+- `MoneyParser` turns user input (symbols, grouping, decimals) into `Long` minor units;
+  it rejects blank, negative, malformed, and overflowing input.
 
 This package is pure Kotlin with no Android imports, so a future iOS/KMP client can reuse it.
 
