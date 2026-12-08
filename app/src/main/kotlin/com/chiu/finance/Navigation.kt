@@ -14,11 +14,14 @@ import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransactionsScreen
+import com.chiu.finance.ui.transactions.TransactionsViewModel
 
 @Composable
 fun MainNavigation(
   accountsViewModel: AccountsViewModel,
   addTransactionViewModel: AddTransactionViewModel,
+  transactionsViewModel: TransactionsViewModel,
   settingsViewModel: SettingsViewModel,
 ) {
   val backStack = rememberNavBackStack(Accounts)
@@ -36,7 +39,15 @@ fun MainNavigation(
             AccountsScreen(
               viewModel = accountsViewModel,
               addTransactionViewModel = addTransactionViewModel,
+              onOpenTransactions = { backStack.add(Transactions) },
               onOpenSettings = { backStack.add(Settings) },
+            )
+          }
+          entry<Transactions> {
+            TransactionsScreen(
+              viewModel = transactionsViewModel,
+              addTransactionViewModel = addTransactionViewModel,
+              onBack = { backStack.removeLastOrNull() },
             )
           }
           entry<Settings> {

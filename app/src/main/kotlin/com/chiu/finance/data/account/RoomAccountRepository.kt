@@ -13,6 +13,9 @@ class RoomAccountRepository @Inject constructor(private val dao: AccountDao) : A
   override fun observeActiveAccounts(): Flow<List<Account>> =
     dao.observeActive().map { entities -> entities.map(AccountEntity::toDomain) }
 
+  override fun observeAllAccounts(): Flow<List<Account>> =
+    dao.observeAll().map { entities -> entities.map(AccountEntity::toDomain) }
+
   override suspend fun getAccount(id: String): Account? = dao.getById(id)?.toDomain()
 
   override suspend fun save(account: Account) {

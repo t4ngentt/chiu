@@ -4,6 +4,7 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 /** In-memory account repository for ViewModel tests. */
 class FakeAccountRepository : AccountRepository {
@@ -12,7 +13,10 @@ class FakeAccountRepository : AccountRepository {
   val saved = mutableListOf<Account>()
   val archived = mutableListOf<String>()
 
-  override fun observeActiveAccounts(): Flow<List<Account>> = accounts
+  override fun observeActiveAccounts(): Flow<List<Account>> =
+    accounts.map { all -> all.filterNot { it.archived } }
+
+  override fun observeAllAccounts(): Flow<List<Account>> = accounts
 
   override suspend fun getAccount(id: String): Account? =
     accounts.value.firstOrNull { it.id == id }
@@ -24,6 +28,6 @@ class FakeAccountRepository : AccountRepository {
 
   override suspend fun archive(id: String) {
     archived += id
-    accounts.value = accounts.value.filterNot { it.id == id }
+    accounts.value = accounts.value.map { if (it.id == id) it.copy(archived = true) else it }
   }
 }

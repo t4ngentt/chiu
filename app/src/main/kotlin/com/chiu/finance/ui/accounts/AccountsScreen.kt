@@ -24,11 +24,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.List as ListIcon
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -44,6 +47,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +76,7 @@ import com.chiu.finance.ui.transactions.AddTransactionViewModel
 fun AccountsScreen(
   viewModel: AccountsViewModel,
   addTransactionViewModel: AddTransactionViewModel,
+  onOpenTransactions: () -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -77,6 +84,7 @@ fun AccountsScreen(
   val formState by viewModel.formState.collectAsStateWithLifecycle()
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
+  var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
     modifier = modifier,
@@ -84,13 +92,32 @@ fun AccountsScreen(
       TopAppBar(
         title = { Text(stringResource(R.string.accounts_title)) },
         actions = {
-          TextButton(onClick = viewModel::startAdd) {
-            Text(stringResource(R.string.add_account))
-          }
-          IconButton(onClick = onOpenSettings) {
+          IconButton(onClick = onOpenTransactions) {
             Icon(
-              imageVector = Icons.Default.Settings,
-              contentDescription = stringResource(R.string.settings),
+              imageVector = Icons.Default.ListIcon,
+              contentDescription = stringResource(R.string.transactions_title),
+            )
+          }
+          IconButton(onClick = { menuOpen = true }) {
+            Icon(
+              imageVector = Icons.Default.MoreVert,
+              contentDescription = stringResource(R.string.more),
+            )
+          }
+          DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.add_account)) },
+              onClick = {
+                menuOpen = false
+                viewModel.startAdd()
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.settings)) },
+              onClick = {
+                menuOpen = false
+                onOpenSettings()
+              },
             )
           }
         },

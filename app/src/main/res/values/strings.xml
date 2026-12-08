@@ -59,4 +59,13 @@
     <string name="error_account_required">Choose an account</string>
     <string name="error_category_required">Choose a category</string>
     <string name="error_transaction_save_failed">Could not save transaction</string>
+    <string name="transactions_title">Transactions</string>
+    <string name="search_transactions">Search merchant, note, category, account</string>
+    <string name="filter_all">All</string>
+    <string name="filter_expense">Expense</string>
+    <string name="filter_income">Income</string>
+    <string name="no_transactions_title">No transactions yet</string>
+    <string name="no_transactions_body">Add your first expense or income to see it here.</string>
+    <string name="uncategorized">Uncategorized</string>
+    <string name="more">More</string>
 </resources>

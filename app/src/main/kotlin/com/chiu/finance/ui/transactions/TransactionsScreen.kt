@@ -1,0 +1,304 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionsScreen(
+  viewModel: TransactionsViewModel,
+  addTransactionViewModel: AddTransactionViewModel,
+  onBack: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  val filter by viewModel.filter.collectAsStateWithLifecycle()
+  val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
+  val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
+
+  Scaffold(
+    modifier = modifier,
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(R.string.transactions_title)) },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(
+              imageVector = Icons.Default.ArrowBack,
+              contentDescription = stringResource(R.string.back),
+            )
+          }
+        },
+      )
+    },
+    floatingActionButton = {
+      if (addForm == null) {
+        ExtendedFloatingActionButton(
+          onClick = addTransactionViewModel::open,
+          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+          text = { Text(stringResource(R.string.add_transaction)) },
+        )
+      }
+    },
+  ) { padding ->
+    Column(Modifier.padding(padding).fillMaxSize()) {
+      OutlinedTextField(
+        value = query,
+        onValueChange = viewModel::onQueryChange,
+        placeholder = { Text(stringResource(R.string.search_transactions)) },
+        leadingIcon = {
+          Icon(imageVector = Icons.Default.Search, contentDescription = null)
+        },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+      )
+
+      Row(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        TransactionFilter.entries.forEach { option ->
+          FilterChip(
+            selected = filter == option,
+            onClick = { viewModel.onFilterChange(option) },
+            label = { Text(filterLabel(option)) },
+          )
+        }
+      }
+
+      when (val state = uiState) {
+        TransactionsUiState.Loading ->
+          Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+          }
+        TransactionsUiState.Empty ->
+          EmptyTransactions(
+            modifier = Modifier.fillMaxSize(),
+            onAdd = addTransactionViewModel::open,
+          )
+        TransactionsUiState.Error ->
+          Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          }
+        is TransactionsUiState.Content ->
+          TransactionList(days = state.days, modifier = Modifier.weight(1f))
+      }
+    }
+  }
+
+  addForm?.let { form ->
+    AddTransactionSheet(
+      form = form,
+      accounts = addAccounts,
+      onDismiss = addTransactionViewModel::close,
+      onAmountChange = addTransactionViewModel::onAmountChange,
+      onTypeChange = addTransactionViewModel::onTypeChange,
+      onAccountChange = addTransactionViewModel::onAccountChange,
+      onCategoryChange = addTransactionViewModel::onCategoryChange,
+      onDateChange = addTransactionViewModel::onDateChange,
+      onMerchantChange = addTransactionViewModel::onMerchantChange,
+      onNoteChange = addTransactionViewModel::onNoteChange,
+      onSave = addTransactionViewModel::save,
+    )
+  }
+}
+
+@Composable
+private fun filterLabel(filter: TransactionFilter): String =
+  stringResource(
+    when (filter) {
+      TransactionFilter.ALL -> R.string.filter_all
+      TransactionFilter.EXPENSE -> R.string.filter_expense
+      TransactionFilter.INCOME -> R.string.filter_income
+    }
+  )
+
+@Composable
+private fun EmptyTransactions(modifier: Modifier, onAdd: () -> Unit) {
+  Column(
+    modifier = modifier.padding(32.dp),
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(
+      text = stringResource(R.string.no_transactions_title),
+      style = MaterialTheme.typography.headlineSmall,
+      textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(
+      text = stringResource(R.string.no_transactions_body),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(24.dp))
+    Button(onClick = onAdd) { Text(stringResource(R.string.add_transaction)) }
+  }
+}
+
+@Composable
+private fun TransactionList(days: List<TransactionDayUi>, modifier: Modifier) {
+  LazyColumn(
+    modifier = modifier.fillMaxSize(),
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    days.forEach { day ->
+      item(key = "day-${day.date}") { DayHeader(day) }
+      items(day.rows, key = { it.transaction.id }) { row -> TransactionRow(row) }
+    }
+  }
+}
+
+@Composable
+private fun DayHeader(day: TransactionDayUi) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Text(
+      text = day.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val currencies = day.rows.map { it.currency }.distinct()
+    if (currencies.size == 1) {
+      AmountText(
+        amountMinorUnits = day.netMinorUnits,
+        currency = currencies.single(),
+        style = MaterialTheme.typography.labelLarge,
+      )
+    }
+  }
+}
+
+@Composable
+private fun TransactionRow(row: TransactionRowUi) {
+  val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+      modifier =
+        Modifier.size(36.dp)
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text(
+        text = categoryName.take(1).uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
+    }
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f)) {
+      Text(
+        text = row.transaction.merchant ?: categoryName,
+        style = MaterialTheme.typography.titleMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = "${row.account.name} · $categoryName",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+    Spacer(Modifier.width(8.dp))
+    AmountText(
+      amountMinorUnits =
+        if (row.transaction.type == TransactionType.EXPENSE) -row.transaction.amountMinorUnits
+        else row.transaction.amountMinorUnits,
+      currency = row.currency,
+      style = MaterialTheme.typography.titleMedium,
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TransactionRowPreview() {
+  val account =
+    Account(
+      id = "bank",
+      name = "HDFC Savings",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+    )
+  val transaction =
+    Transaction(
+      id = "tx",
+      accountId = account.id,
+      categoryId = Categories.Food.id,
+      amountMinorUnits = 25_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+      merchant = "Cafe Coffee Day",
+    )
+  ChiuTheme {
+    TransactionRow(
+      TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId))
+    )
+  }
+}

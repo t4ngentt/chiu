@@ -13,6 +13,7 @@ import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransactionsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
 
   private val accountsViewModel: AccountsViewModel by viewModels()
   private val addTransactionViewModel: AddTransactionViewModel by viewModels()
+  private val transactionsViewModel: TransactionsViewModel by viewModels()
   private val settingsViewModel: SettingsViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +31,12 @@ class MainActivity : ComponentActivity() {
     setContent {
       ChiuTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-          MainNavigation(accountsViewModel, addTransactionViewModel, settingsViewModel)
+          MainNavigation(
+            accountsViewModel,
+            addTransactionViewModel,
+            transactionsViewModel,
+            settingsViewModel,
+          )
         }
       }
     }

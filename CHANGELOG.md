@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DAO/mapper/repository, and Hilt wiring.
 - Quick-add transaction sheet (amount-first, account/category chips, date picker) and live
   balance updates from the ledger.
+- Transactions list grouped by day with search and expense/income filters, including history
+  for archived accounts.
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

@@ -264,10 +264,12 @@ android --sdk=/tmp/android-sdk preview render :app \
       and category chips, date picker, optional merchant/note.
 - [x] Transactions wired into account balances; `Clock` is injected for "today".
 - [x] 8 new tests (quick-add ViewModel, accounts balance, integration expense). **100 total**.
+- [x] Transactions list grouped by day, with search across merchant/note/category/account,
+      All/Expense/Income filters, day nets (single-currency only), and archived-account history.
+- [x] 6 new tests; **106 total**, lint/APK green.
 
 ### Pending
 
-- [ ] Transactions list with search and filters.
 - [ ] Edit/delete with undo.
 - [ ] Basic transfer (two linked legs).
 - [ ] Account ledger with running balance.
@@ -439,6 +441,13 @@ text equivalents for every chart.
 - `Clock` is injected via `TimeModule`; new transactions default to today.
 - Accounts now combine accounts + transactions, so an expense immediately reduces the balance.
 - 8 new tests; **100 total**, lint and APK green.
+
+### 2026-12-08 — Transactions list
+
+- Added `TransactionsViewModel` and `TransactionsScreen`: day groups, search, type filters.
+- Archived accounts still name their history via `observeAllAccounts`.
+- Accounts top bar now opens Transactions; Add account/Settings moved into an overflow menu.
+- 6 new tests; **106 total**, lint and APK green. Row preview rendered.
 
 ### 2026-12-08 — Design direction
 

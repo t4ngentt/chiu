@@ -1,0 +1,162 @@
+package com.chiu.finance.ui.transactions
+
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TransactionsViewModelTest {
+
+  private val dispatcher = StandardTestDispatcher()
+  private val accounts = FakeAccountRepository()
+  private val transactions = FakeTransactionRepository()
+  private lateinit var viewModel: TransactionsViewModel
+
+  @Before
+  fun setUp() {
+    Dispatchers.setMain(dispatcher)
+    accounts.accounts.value = listOf(bank())
+    transactions.transactions.value = listOf(expense(), income(), transport())
+    viewModel = TransactionsViewModel(accounts, transactions)
+  }
+
+  @After
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  @Test
+  fun empty_ledger_shows_the_empty_state() = runTest(dispatcher) {
+    transactions.transactions.value = emptyList()
+
+    assertEquals(TransactionsUiState.Empty, viewModel.uiState.first { it !is TransactionsUiState.Loading })
+  }
+
+  @Test
+  fun transactions_are_grouped_by_date_newest_first() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val state = content()
+
+    assertEquals(
+      listOf(LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 7)),
+      state.days.map { it.date },
+    )
+    assertEquals(2, state.days.first().rows.size)
+    assertEquals("Cafe", state.days.first().rows.first().transaction.merchant)
+    assertEquals(Categories.Food, state.days.first().rows.first().category)
+    assertEquals("Bank", state.days.first().rows.first().account.name)
+  }
+
+  @Test
+  fun each_day_exposes_its_net_total() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val state = content()
+
+    assertEquals(-30_000L, state.days[0].netMinorUnits)
+    assertEquals(1_00_000L, state.days[1].netMinorUnits)
+  }
+
+  @Test
+  fun search_matches_merchant_note_category_and_account() = runTest(dispatcher) {
+    viewModel.onQueryChange("cafe")
+    advanceUntilIdle()
+    assertEquals(1, content().days.sumOf { it.rows.size })
+
+    viewModel.onQueryChange("lunch")
+    advanceUntilIdle()
+    assertEquals(1, content().days.sumOf { it.rows.size })
+
+    viewModel.onQueryChange("food")
+    advanceUntilIdle()
+    assertEquals(1, content().days.sumOf { it.rows.size })
+
+    viewModel.onQueryChange("bank")
+    advanceUntilIdle()
+    assertEquals(3, content().days.sumOf { it.rows.size })
+  }
+
+  @Test
+  fun expense_filter_hides_income() = runTest(dispatcher) {
+    viewModel.onFilterChange(TransactionFilter.EXPENSE)
+    advanceUntilIdle()
+
+    val state = content()
+
+    assertEquals(2, state.days.sumOf { it.rows.size })
+    assertEquals(1, state.days.size)
+  }
+
+  @Test
+  fun archived_accounts_still_name_their_history() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(archived = true))
+    advanceUntilIdle()
+
+    val state = content()
+
+    assertEquals("Bank", state.days.first().rows.first().account.name)
+  }
+
+  private suspend fun content(): TransactionsUiState.Content =
+    viewModel.uiState.first { it is TransactionsUiState.Content } as TransactionsUiState.Content
+
+  private fun bank(archived: Boolean = false) =
+    Account(
+      id = "bank",
+      name = "Bank",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 1_00_000,
+      archived = archived,
+    )
+
+  private fun expense() =
+    Transaction(
+      id = "expense",
+      accountId = "bank",
+      categoryId = "food",
+      amountMinorUnits = 25_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+      merchant = "Cafe",
+      note = "Lunch",
+    )
+
+  private fun income() =
+    Transaction(
+      id = "income",
+      accountId = "bank",
+      categoryId = "salary",
+      amountMinorUnits = 1_00_000,
+      type = TransactionType.INCOME,
+      date = LocalDate.of(2026, 12, 7),
+      note = "Dec salary",
+    )
+
+  private fun transport() =
+    Transaction(
+      id = "transport",
+      accountId = "bank",
+      categoryId = "transport",
+      amountMinorUnits = 5_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+    )
+}

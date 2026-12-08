@@ -1,0 +1,107 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Categories
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+@HiltViewModel
+class TransactionsViewModel
+@Inject
+constructor(
+  accountRepository: AccountRepository,
+  transactionRepository: TransactionRepository,
+) : ViewModel() {
+
+  private val _query = MutableStateFlow("")
+  val query: StateFlow<String> = _query.asStateFlow()
+
+  private val _filter = MutableStateFlow(TransactionFilter.ALL)
+  val filter: StateFlow<TransactionFilter> = _filter.asStateFlow()
+
+  val uiState: StateFlow<TransactionsUiState> =
+    combine(
+        accountRepository.observeAllAccounts(),
+        transactionRepository.observeAll(),
+        _query,
+        _filter,
+      ) { accounts, transactions, query, filter ->
+        val accountsById = accounts.associateBy { it.id }
+        val rows =
+          transactions
+            .mapNotNull { transaction ->
+              val account = accountsById[transaction.accountId] ?: return@mapNotNull null
+              TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId))
+            }
+            .filter { it.matches(query, filter) }
+
+        if (rows.isEmpty()) {
+          TransactionsUiState.Empty
+        } else {
+          TransactionsUiState.Content(
+            rows
+              .groupBy { it.transaction.date }
+              .entries
+              .sortedByDescending { it.key }
+              .map { (date, dayRows) ->
+                TransactionDayUi(
+                  date = date,
+                  netMinorUnits = dayRows.sumOf(::netMinorUnits),
+                  rows = dayRows,
+                )
+              }
+          )
+        }
+      }
+      .catch { emit(TransactionsUiState.Error) }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionsUiState.Loading)
+
+  fun onQueryChange(value: String) {
+    _query.value = value
+  }
+
+  fun onFilterChange(value: TransactionFilter) {
+    _filter.value = value
+  }
+
+  private fun netMinorUnits(row: TransactionRowUi): Long =
+    when (row.transaction.type) {
+      TransactionType.INCOME -> row.transaction.amountMinorUnits
+      TransactionType.EXPENSE -> -row.transaction.amountMinorUnits
+      TransactionType.TRANSFER -> 0
+    }
+
+  private fun TransactionRowUi.matches(query: String, filter: TransactionFilter): Boolean {
+    val typeMatches =
+      when (filter) {
+        TransactionFilter.ALL -> true
+        TransactionFilter.EXPENSE -> transaction.type == TransactionType.EXPENSE
+        TransactionFilter.INCOME -> transaction.type == TransactionType.INCOME
+      }
+    if (!typeMatches) return false
+
+    val term = query.trim()
+    if (term.isEmpty()) return true
+
+    val haystack =
+      listOfNotNull(
+          transaction.merchant,
+          transaction.note,
+          category?.name,
+          account.name,
+        )
+        .joinToString(" ")
+    return haystack.contains(term, ignoreCase = true)
+  }
+}

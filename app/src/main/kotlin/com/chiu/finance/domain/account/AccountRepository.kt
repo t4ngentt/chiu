@@ -10,6 +10,9 @@ interface AccountRepository {
 
   fun observeActiveAccounts(): Flow<List<Account>>
 
+  /** Includes archived accounts, so transaction history can still name them. */
+  fun observeAllAccounts(): Flow<List<Account>>
+
   suspend fun getAccount(id: String): Account?
 
   suspend fun save(account: Account)

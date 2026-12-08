@@ -6,3 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable data object Accounts : NavKey
 
 @Serializable data object Settings : NavKey
+
+@Serializable data object Transactions : NavKey
