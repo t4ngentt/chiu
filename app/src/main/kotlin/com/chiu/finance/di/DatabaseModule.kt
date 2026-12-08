@@ -18,7 +18,9 @@ object DatabaseModule {
   @Provides
   @Singleton
   fun provideDatabase(@ApplicationContext context: Context): ChiuDatabase =
-    Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db").build()
+    Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db")
+      .addMigrations(ChiuDatabase.MIGRATION_1_2)
+      .build()
 
   @Provides fun provideAccountDao(database: ChiuDatabase): AccountDao = database.accountDao()
 }

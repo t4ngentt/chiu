@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accounts UI: list with computed balances, add/edit sheet, type and currency selection,
   opening balance, credit limit, archive, and empty/error states (Phase 1).
 - `MoneyParser` for user-entered amounts and `UuidV7` for time-ordered IDs (Phase 1).
+- Account reconciliation with signed adjustments, preserved separately from the opening
+  balance; Room v2 migration (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

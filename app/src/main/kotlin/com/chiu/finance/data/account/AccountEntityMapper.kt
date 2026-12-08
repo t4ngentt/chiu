@@ -16,6 +16,7 @@ fun AccountEntity.toDomain(): Account =
     openingBalanceMinorUnits = openingBalanceMinorUnits,
     creditLimitMinorUnits = creditLimitMinorUnits,
     archived = archived,
+    adjustmentMinorUnits = adjustmentMinorUnits,
   )
 
 fun Account.toEntity(): AccountEntity =
@@ -27,4 +28,5 @@ fun Account.toEntity(): AccountEntity =
     openingBalanceMinorUnits = openingBalanceMinorUnits,
     creditLimitMinorUnits = creditLimitMinorUnits,
     archived = archived,
+    adjustmentMinorUnits = adjustmentMinorUnits,
   )

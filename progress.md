@@ -223,12 +223,13 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] `AccountsViewModel` (8 tests) with Hilt activity-scoped injection; form errors are
       enums, so all user text stays in `strings.xml`.
 - [x] **67 tests total**; lint and debug APK green. Build stable with a 4 GB swap file.
+- [x] Reconcile: a signed `adjustmentMinorUnits` stored separately from the opening balance;
+      "set actual balance" dialog for assets and "amount owed" for liabilities; Room **v2**
+      migration and schema export. 5 new tests (73 total).
 
 ### Pending
 
 - [ ] `Clock` injection where dates/times enter the domain (arrives with the use cases).
-- [ ] Reconcile: set true balance and record an adjustment; test
-      `reconcile_adjusts_balance_by_the_delta`.
 - [ ] Currency + grouping selector (settings + DataStore); the formatter hook exists.
 - [ ] DataStore wiring for preferences (Phase 0 carry-over).
 - [ ] Exit criteria: create bank + credit card + loan and see correct balances.
@@ -369,6 +370,15 @@ accessible text equivalents for every chart.
   activity-scoped, so no extra navigation-compose dependency was needed.
 - 67 tests total; account card and empty-state previews rendered headlessly.
 - Added 4 GB swap at `/tmp/chiu-swap`; the build OOMed without it.
+
+### 2026-12-08 — Reconcile
+
+- Added a signed `adjustmentMinorUnits` to `Account`, separate from the opening balance.
+- `BalanceCalculator` now includes adjustments; assets reduce/increase net, liabilities
+  adjust what is owed.
+- Room v2: `MIGRATION_1_2` adds the column with default 0; schema `2.json` exported.
+- Edit sheet gains a Reconcile dialog: actual balance for assets, amount owed for liabilities.
+- 5 new tests (balance, mapper, ViewModel); **73 total**, lint and APK green.
 
 ### 2026-12-08 — Design direction
 

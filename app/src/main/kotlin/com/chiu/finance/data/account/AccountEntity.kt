@@ -13,4 +13,5 @@ data class AccountEntity(
   val openingBalanceMinorUnits: Long,
   val creditLimitMinorUnits: Long?,
   val archived: Boolean,
+  val adjustmentMinorUnits: Long = 0,
 )

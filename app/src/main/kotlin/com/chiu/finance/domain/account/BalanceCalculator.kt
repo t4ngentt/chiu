@@ -11,7 +11,7 @@ object BalanceCalculator {
 
   fun balance(account: Account, transactions: List<Transaction>): AccountBalance {
     val relevant = transactions.filter { it.accountId == account.id }
-    val signed = relevant.sumOf(::signedAssetDelta)
+    val signed = relevant.sumOf(::signedAssetDelta) + account.adjustmentMinorUnits
     return if (account.type.isLiability) {
       val owed = account.openingBalanceMinorUnits - signed
       AccountBalance(netMinorUnits = -owed, owedMinorUnits = owed)

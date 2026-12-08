@@ -95,11 +95,32 @@ class BalanceCalculatorTest {
     assertEquals(7_500, balance.netMinorUnits)
   }
 
+  @Test
+  fun adjustment_is_included_in_an_asset_balance() {
+    val account = account(id = "bank-1", type = AccountType.BANK, opening = 1_00_000, adjustment = -20_000)
+
+    val balance = BalanceCalculator.balance(account, emptyList())
+
+    assertEquals(80_000, balance.netMinorUnits)
+  }
+
+  @Test
+  fun positive_adjustment_reduces_what_a_liability_owes() {
+    val card =
+      account(id = "card-1", type = AccountType.CREDIT_CARD, opening = 1_00_000, adjustment = 20_000)
+
+    val balance = BalanceCalculator.balance(card, emptyList())
+
+    assertEquals(-80_000, balance.netMinorUnits)
+    assertEquals(80_000, balance.owedMinorUnits)
+  }
+
   private fun account(
     id: String,
     type: AccountType,
     opening: Long,
     creditLimit: Long? = null,
+    adjustment: Long = 0,
   ): Account =
     Account(
       id = id,
@@ -108,6 +129,7 @@ class BalanceCalculatorTest {
       currency = Currencies.INR,
       openingBalanceMinorUnits = opening,
       creditLimitMinorUnits = creditLimit,
+      adjustmentMinorUnits = adjustment,
     )
 
   private fun transaction(

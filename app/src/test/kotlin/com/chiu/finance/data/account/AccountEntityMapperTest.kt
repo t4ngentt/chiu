@@ -27,6 +27,11 @@ class AccountEntityMapperTest {
   }
 
   @Test
+  fun reconciliation_adjustment_survives_the_round_trip() {
+    assertEquals(-12_345L, account(adjustment = -12_345L).toEntity().toDomain().adjustmentMinorUnits)
+  }
+
+  @Test
   fun an_unknown_currency_code_is_rejected() {
     val entity =
       AccountEntity(
@@ -45,6 +50,7 @@ class AccountEntityMapperTest {
   private fun account(
     currency: com.chiu.finance.core.money.Currency = Currencies.INR,
     archived: Boolean = false,
+    adjustment: Long = 0,
   ) =
     Account(
       id = "a",
@@ -53,5 +59,6 @@ class AccountEntityMapperTest {
       currency = currency,
       openingBalanceMinorUnits = 1_00_000,
       archived = archived,
+      adjustmentMinorUnits = adjustment,
     )
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -102,7 +104,17 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier) 
       onCreditLimitChange = viewModel::onCreditLimitChange,
       onSave = viewModel::save,
       onArchive = viewModel::archive,
+      onStartReconcile = viewModel::startReconcile,
     )
+
+    if (form.isReconciling) {
+      ReconcileDialog(
+        state = form,
+        onInputChange = viewModel::onReconcileInputChange,
+        onCancel = viewModel::cancelReconcile,
+        onConfirm = viewModel::confirmReconcile,
+      )
+    }
   }
 }
 
@@ -256,6 +268,7 @@ internal fun AccountFormSheet(
   onCreditLimitChange: (String) -> Unit,
   onSave: () -> Unit,
   onArchive: () -> Unit,
+  onStartReconcile: () -> Unit,
 ) {
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
@@ -341,6 +354,13 @@ internal fun AccountFormSheet(
       }
 
       if (state.isEditing) {
+        OutlinedButton(
+          onClick = onStartReconcile,
+          enabled = !state.isSaving,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(stringResource(R.string.reconcile))
+        }
         TextButton(onClick = onArchive, enabled = !state.isSaving) {
           Text(
             text = stringResource(R.string.archive_account),
@@ -352,11 +372,75 @@ internal fun AccountFormSheet(
   }
 }
 
+@Composable
+private fun ReconcileDialog(
+  state: AccountFormState,
+  onInputChange: (String) -> Unit,
+  onCancel: () -> Unit,
+  onConfirm: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onCancel,
+    title = { Text(stringResource(R.string.reconcile_title)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+          text =
+            stringResource(
+              if (state.type.isLiability) R.string.currently_owed else R.string.current_balance
+            ),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AmountText(
+          amountMinorUnits =
+            if (state.type.isLiability) -state.currentBalanceMinorUnits
+            else state.currentBalanceMinorUnits,
+          currency = state.currency,
+          showMinorUnits = true,
+          style = MaterialTheme.typography.headlineSmall,
+        )
+        OutlinedTextField(
+          value = state.reconcileInput.orEmpty(),
+          onValueChange = onInputChange,
+          label = {
+            Text(
+              stringResource(
+                if (state.type.isLiability) R.string.amount_owed else R.string.actual_balance
+              )
+            )
+          },
+          prefix = { Text(state.currency.symbol) },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          isError = state.error == AccountFormError.InvalidReconcileBalance,
+        )
+        if (state.error == AccountFormError.InvalidReconcileBalance) {
+          Text(
+            text = stringResource(R.string.error_invalid_reconcile_balance),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+          )
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = onConfirm, enabled = !state.isSaving) {
+        Text(stringResource(R.string.confirm))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+    },
+  )
+}
+
 private fun errorRes(error: AccountFormError): Int =
   when (error) {
     AccountFormError.NameRequired -> R.string.error_name_required
     AccountFormError.InvalidOpeningBalance -> R.string.error_invalid_opening_balance
     AccountFormError.InvalidCreditLimit -> R.string.error_invalid_credit_limit
+    AccountFormError.InvalidReconcileBalance -> R.string.error_invalid_reconcile_balance
     AccountFormError.SaveFailed -> R.string.error_save_failed
     AccountFormError.ArchiveFailed -> R.string.error_archive_failed
   }

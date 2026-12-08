@@ -48,6 +48,7 @@ class AccountsViewModel @Inject constructor(private val repository: AccountRepos
   }
 
   fun startEdit(account: Account) {
+    val balance = BalanceCalculator.balance(account, emptyList())
     _formState.value =
       AccountFormState(
         accountId = account.id,
@@ -57,6 +58,8 @@ class AccountsViewModel @Inject constructor(private val repository: AccountRepos
         openingBalanceInput = amountToInput(account.openingBalanceMinorUnits, account.currency),
         creditLimitInput =
           account.creditLimitMinorUnits?.let { amountToInput(it, account.currency) }.orEmpty(),
+        currentBalanceMinorUnits = balance.netMinorUnits,
+        adjustmentMinorUnits = account.adjustmentMinorUnits,
       )
   }
 
@@ -115,6 +118,50 @@ class AccountsViewModel @Inject constructor(private val repository: AccountRepos
           )
         )
         _formState.value = null
+      } catch (_: Exception) {
+        _formState.update { it?.copy(isSaving = false, error = AccountFormError.SaveFailed) }
+      }
+    }
+  }
+
+  fun startReconcile() = updateForm { it.copy(reconcileInput = "", error = null) }
+
+  fun onReconcileInputChange(value: String) =
+    updateForm { it.copy(reconcileInput = value, error = null) }
+
+  fun cancelReconcile() = updateForm { it.copy(reconcileInput = null, error = null) }
+
+  fun confirmReconcile() {
+    val form = _formState.value ?: return
+    val accountId = form.accountId ?: return
+    val input = form.reconcileInput ?: return
+    val actual =
+      MoneyParser.parse(input, form.currency)
+        ?: return setError(AccountFormError.InvalidReconcileBalance)
+
+    _formState.update { it?.copy(isSaving = true, error = null) }
+    viewModelScope.launch {
+      try {
+        val account = repository.getAccount(accountId)
+        if (account == null) {
+          _formState.update { it?.copy(isSaving = false, error = AccountFormError.SaveFailed) }
+          return@launch
+        }
+        val currentNet = BalanceCalculator.balance(account, emptyList()).netMinorUnits
+        val targetNet = if (account.type.isLiability) -actual else actual
+        val delta = targetNet - currentNet
+        if (delta != 0L) {
+          repository.save(account.copy(adjustmentMinorUnits = account.adjustmentMinorUnits + delta))
+        }
+        _formState.update {
+          it?.copy(
+            isSaving = false,
+            currentBalanceMinorUnits = targetNet,
+            adjustmentMinorUnits = account.adjustmentMinorUnits + delta,
+            reconcileInput = null,
+            error = null,
+          )
+        }
       } catch (_: Exception) {
         _formState.update { it?.copy(isSaving = false, error = AccountFormError.SaveFailed) }
       }

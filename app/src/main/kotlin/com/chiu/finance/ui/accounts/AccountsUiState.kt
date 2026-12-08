@@ -24,6 +24,7 @@ enum class AccountFormError {
   NameRequired,
   InvalidOpeningBalance,
   InvalidCreditLimit,
+  InvalidReconcileBalance,
   SaveFailed,
   ArchiveFailed,
 }
@@ -37,7 +38,13 @@ data class AccountFormState(
   val creditLimitInput: String = "",
   val isSaving: Boolean = false,
   val error: AccountFormError? = null,
+  val currentBalanceMinorUnits: Long = 0,
+  val adjustmentMinorUnits: Long = 0,
+  val reconcileInput: String? = null,
 ) {
   val isEditing: Boolean
     get() = accountId != null
+
+  val isReconciling: Boolean
+    get() = reconcileInput != null
 }

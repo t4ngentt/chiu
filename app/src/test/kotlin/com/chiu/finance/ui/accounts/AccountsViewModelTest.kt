@@ -138,6 +138,58 @@ class AccountsViewModelTest {
     assertNull(viewModel.formState.value)
   }
 
+  @Test
+  fun reconcile_sets_an_adjustment_so_an_asset_matches_the_actual_balance() = runTest(dispatcher) {
+    val account = bankAccount()
+    repository.accounts.value = listOf(account)
+    viewModel.startEdit(account)
+    viewModel.startReconcile()
+    viewModel.onReconcileInputChange("800")
+
+    viewModel.confirmReconcile()
+    advanceUntilIdle()
+
+    assertEquals(-20_000L, repository.saved.single().adjustmentMinorUnits)
+    assertEquals(80_000L, viewModel.formState.value?.currentBalanceMinorUnits)
+    assertNull(viewModel.formState.value?.reconcileInput)
+  }
+
+  @Test
+  fun reconcile_uses_the_amount_owed_for_a_liability() = runTest(dispatcher) {
+    val card =
+      Account(
+        id = "card-1",
+        name = "Card",
+        type = AccountType.CREDIT_CARD,
+        currency = Currencies.INR,
+        openingBalanceMinorUnits = 1_00_000,
+        creditLimitMinorUnits = 5_00_000,
+      )
+    repository.accounts.value = listOf(card)
+    viewModel.startEdit(card)
+    viewModel.startReconcile()
+    viewModel.onReconcileInputChange("800")
+
+    viewModel.confirmReconcile()
+    advanceUntilIdle()
+
+    assertEquals(20_000L, repository.saved.single().adjustmentMinorUnits)
+    assertEquals(-80_000L, viewModel.formState.value?.currentBalanceMinorUnits)
+  }
+
+  @Test
+  fun reconcile_rejects_invalid_input() = runTest(dispatcher) {
+    val account = bankAccount()
+    viewModel.startEdit(account)
+    viewModel.startReconcile()
+    viewModel.onReconcileInputChange("abc")
+
+    viewModel.confirmReconcile()
+
+    assertEquals(AccountFormError.InvalidReconcileBalance, viewModel.formState.value?.error)
+    assertTrue(repository.saved.isEmpty())
+  }
+
   private fun bankAccount() =
     Account(
       id = "bank-1",
