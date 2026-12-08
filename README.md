@@ -3,8 +3,8 @@
 A personal finance tracker for Indian finances — accounts, credit cards, loans, UPI-aware
 transactions, budgets, a finance calendar, and local-only privacy.
 
-**Status:** Phase 0 — Android project scaffold in place. The design and phased
-implementation plan live in [`docs/Chiu.md`](docs/Chiu.md).
+**Status:** Phase 0 in progress — scaffold builds and tests pass. The plan lives in
+[`docs/Chiu.md`](docs/Chiu.md); verified status lives in [`progress.md`](progress.md).
 
 ## What it will be
 
@@ -25,22 +25,32 @@ implementation plan live in [`docs/Chiu.md`](docs/Chiu.md).
 ```
 app/                    # Android application module
 gradle/                 # wrapper + version catalog (libs.versions.toml)
+scripts/dev-env.sh      # source this to configure the Android toolchain
 docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
+docs/adr/               # architecture decision records
+docs/ci/android.yml     # CI workflow template (enable with docs/ci/README.md)
 progress.md             # live phase status and verified work
-.github/workflows/      # CI (build/tests/lint/APK); pending GitHub `workflow` scope
 ```
 
 ## Building
 
 Requirements: **JDK 21**, Android SDK with **platform 36** and **build-tools 36.0.0**.
 
+On this development machine:
+
 ```bash
-# Point at your SDK (never committed)
-echo "sdk.dir=$ANDROID_HOME" > local.properties
+source scripts/dev-env.sh        # sets JDK/SDK/Gradle paths, writes local.properties
 
 ./gradlew assembleDebug          # debug APK
 ./gradlew testDebugUnitTest      # JVM unit tests
 ./gradlew lint                   # Android lint
+```
+
+Anywhere else, point Gradle at your SDK first (never committed):
+
+```bash
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+./gradlew assembleDebug
 ```
 
 The debug APK lands in `app/build/outputs/apk/debug/`.

@@ -10,6 +10,24 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 > Rule: a phase is `Done` only when every item in its Definition of Done passes.
 > Anything unverified stays `In progress`, even if it looks finished.
 
+## How this log is maintained
+
+- Update phase status at the end of every work session.
+- A phase moves to `Done` only with evidence: the command, its output, and the artifact.
+- Add one dated entry to the session log per session.
+- `docs/Chiu.md` defines what should happen; this file reports what did.
+- Never delete history. Correct an earlier entry with a new one.
+
+## Tracking assets
+
+| File | Purpose |
+|---|---|
+| `docs/Chiu.md` | Plan, rules, phases, TDD strategy — the source of truth for *what* |
+| `progress.md` | This file: status, evidence, blockers |
+| `CHANGELOG.md` | User-visible changes, Keep a Changelog format |
+| `docs/adr/` | Decisions that are hard to reverse |
+| `docs/ci/README.md` | How to activate the CI workflow |
+
 ---
 
 ## Phase overview
@@ -81,11 +99,13 @@ export GRADLE_USER_HOME=/tmp/gradle
       cloud backup and device transfer.
 - [x] Headless Compose preview rendered via `android preview` (no emulator).
 - [x] `README.md` with build instructions; `CHANGELOG.md`; `docs/adr/0001-stack.md`.
-- [x] CI workflow written at `.github/workflows/android.yml` (build + tests + lint + APK).
+- [x] CI workflow template tracked at `docs/ci/android.yml` with activation notes.
+- [x] `scripts/dev-env.sh` for reproducible toolchain setup.
 
 ### Pending
 
-- [ ] **Push CI workflow.** Blocked: GitHub token lacks `workflow` scope.
+- [ ] **Activate CI workflow.** Move `docs/ci/android.yml` to `.github/workflows/`.
+      Blocked: GitHub token lacks `workflow` scope. See `docs/ci/README.md`.
 - [ ] ktlint + detekt (only Android `lint` runs today).
 - [ ] Wire Hilt (KSP), Room, DataStore, Vico. Deferred to first use to avoid unused setup;
       AGP 9 + KSP versions need care.
@@ -95,14 +115,13 @@ export GRADLE_USER_HOME=/tmp/gradle
 
 ### Blockers
 
-1. **GitHub `workflow` scope.** Push was rejected:
+1. **GitHub `workflow` scope.** Pushing `.github/workflows/android.yml` was rejected:
    `refusing to allow an OAuth App to create or update workflow ... without workflow scope`.
-   Fix once, interactively:
+   The workflow is safely tracked as `docs/ci/android.yml`; activation steps are in
+   `docs/ci/README.md`. Fix once, interactively:
    ```bash
    env -u GITHUB_TOKEN gh auth refresh -h github.com -s workflow
    ```
-   Then commit and push the workflow. The file is currently excluded via
-   `.git/info/exclude` so it is not lost and not accidentally pushed.
 
 ### Pinned versions (why)
 
@@ -119,11 +138,8 @@ export GRADLE_USER_HOME=/tmp/gradle
 ### Reproduce Phase 0 locally
 
 ```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-export ANDROID_HOME=/tmp/android-sdk
-export GRADLE_USER_HOME=/tmp/gradle
+source scripts/dev-env.sh
 cd chiu
-echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
@@ -165,6 +181,15 @@ Room schema, `Long` paise money model, Indian formatter, `AmountText`, account C
 - Added manifest security tests; all unit tests and lint pass.
 - Rendered the first headless UI screenshot.
 - CI workflow written; push blocked by missing `workflow` token scope.
+
+### 2026-12-08 — tracking and reproducibility
+
+- Moved the CI workflow to a tracked template at `docs/ci/android.yml` so it survives a
+  clone; added activation steps in `docs/ci/README.md`.
+- Added `scripts/dev-env.sh` to configure JDK/SDK/Gradle and create `local.properties`.
+- Added this progress log and a "how this log is maintained" rule.
+- Documented tracking assets and the difference between the plan (`docs/Chiu.md`) and
+  status (`progress.md`).
 
 ---
 

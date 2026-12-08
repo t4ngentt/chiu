@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Phase 0: Android project scaffold (Kotlin, Jetpack Compose, Material 3, Navigation 3).
 - Gradle version catalog and pinned wrapper (AGP 9.0.1, Gradle 9.1.0, Kotlin 2.3.20).
-- CI workflow configuration (build, unit tests, lint, APK artifact); pending GitHub
-  `workflow` token scope.
-- Stack ADR and repository/build documentation.
+- CI workflow template at `docs/ci/android.yml` (build, unit tests, lint, APK artifact);
+  activation instructions in `docs/ci/README.md`, pending GitHub `workflow` token scope.
+- `scripts/dev-env.sh` for reproducible toolchain setup.
+- Stack ADR, README build instructions, CHANGELOG, and `progress.md` status log.
 
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.

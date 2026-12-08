@@ -6,6 +6,7 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 ## How to use this document
 
 - This is the single source of truth. **Locked decisions** (end of document) override anything else.
+- **Live status lives in `progress.md`.** This document defines what "done" means; it is not a status report. Never mark a phase done here — record it in `progress.md` with evidence.
 - Read in this order: Context → Selected features → Test strategy → the active phase → Project Rules.
 - Never change a locked decision without an ADR and explicit approval.
 - Expand only the **active** phase into task-level red→green steps. Update this document when reality diverges from it — a stale bible is worse than none.
@@ -198,8 +199,9 @@ Exit criteria
 - [ ] Phase 0 complete
 
 > Status 2026-12-08: scaffold builds (`app-debug.apk`, ~12 MB), unit tests and lint green,
-> headless Compose preview renders. CI workflow written but not pushed — the GitHub token
-> lacks the `workflow` scope. See `docs/adr/0001-stack.md` for AGP/SDK decisions.
+> headless Compose preview renders. CI workflow is tracked as `docs/ci/android.yml` and is
+> not yet active — the GitHub token lacks the `workflow` scope; see `docs/ci/README.md`.
+> See `docs/adr/0001-stack.md` for AGP/SDK decisions and `progress.md` for the full status.
 
 ## Phase 1 — Data core & accounts
 
