@@ -192,17 +192,17 @@ android --sdk=/tmp/android-sdk preview render :app \
       blur on API 31+, masked text (`₹••••••` / `$••••••`) on API 26-30; hidden from TalkBack.
 - [x] 4 `AmountText` tests; visible/hidden INR and visible USD previews rendered and checked.
 - [x] Directory READMEs for `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
+- [x] Domain model: `Account` + `AccountType` (bank, cash, wallet, credit card, loan),
+      `Transaction` + `TransactionType`, `AccountBalance`, `BalanceCalculator`.
+      Per-account `Currency`; validation in `init`.
+- [x] 12 domain tests (Account 3, BalanceCalculator 7, Transaction 2) were failing and are
+      now green. Assets add income; liabilities add expense to what is owed; other accounts
+      ignored.
+- [x] Directory READMEs for `domain/` and `domain/account/`.
 
 ### Pending
 
-- [ ] Domain model: `Account` (bank, cash, wallet, credit card, loan), `AccountType`,
-      `Transaction`, `Category`, `Tag`, `Merchant`; UUID v7 IDs; per-account `Currency`;
-      injected `Clock`.
-- [ ] Balance semantics: assets add, liabilities subtract, credit-card amount owed + limit,
-      loan outstanding principal. Tests first:
-      `asset_balance_adds_income_and_subtracts_expense`,
-      `credit_card_balance_is_amount_owed`,
-      `loan_balance_reflects_outstanding_principal`.
+- [ ] `Clock` injection where dates/times enter the domain (arrives with the use cases).
 - [ ] Room: entities, DAOs, repositories, migration scaffolding, schema v1 export.
 - [ ] Opening balance and reconcile; test `reconcile_adjusts_balance_by_the_delta`.
 - [ ] Account CRUD UI: list, add, edit, archive; test
@@ -217,6 +217,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `ba55ccd` — feat(ui): add privacy-aware AmountText and package docs
 - `b74c5d4` — feat(money): support INR and USD with selectable grouping
 - `a7cbadc` — refactor(money): make currencies a data-driven registry
+- `9e280bd` — feat(domain): add accounts, transactions, and balance semantics
 
 ---
 
@@ -293,6 +294,15 @@ accessible text equivalents for every chart.
 - ADR-0004 records the decision. Phase 5 now ships the chart component system before the
   reports, and every chart must pass the DESIGN.md checklist.
 - No code yet; this governs Phases 5 and 9.
+
+### 2026-12-08 — Domain model and balances
+
+- Found 12 untracked failing domain tests (`Account`, `BalanceCalculator`, `Transaction`)
+  already in the tree; treated them as user work and implemented to green rather than
+  deleting them.
+- Added `domain/account`: `AccountType`, `Account` (per-account `Currency`), `Transaction`,
+  `AccountBalance`, `BalanceCalculator`.
+- 38 tests total, lint green. Added directory READMEs for `domain/` and `domain/account/`.
 
 ### 2026-12-08 — Design direction
 

@@ -1,0 +1,20 @@
+# domain/account
+
+The financial core.
+
+| Type | Meaning |
+|---|---|
+| `Account` | Bank, cash, wallet, credit card, or loan; carries a `Currency` |
+| `AccountType` | `isLiability` decides balance direction |
+| `Transaction` | One positive amount + direction (`INCOME`/`EXPENSE`/`TRANSFER`) |
+| `AccountBalance` | Signed `netMinorUnits` and non-negative `owedMinorUnits` |
+| `BalanceCalculator` | Assets add income, liabilities add expense to what is owed |
+
+Rules:
+
+- Opening balances are non-negative magnitudes; a liability's opening is the amount owed.
+- Transaction amounts are strictly positive; direction is the type.
+- Transactions from other accounts are ignored by `BalanceCalculator`.
+- Paying a credit card or loan is an `INCOME` on the liability and reduces the amount owed.
+
+Tests: `app/src/test/kotlin/com/chiu/finance/domain/account/`.

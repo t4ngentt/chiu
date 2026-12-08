@@ -20,7 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formatter or UI change (ADR-0003).
 - `AmountText`, the single money-rendering composable, requires a currency and supports
   privacy blur/mask plus hidden-from-accessibility semantics (Phase 1).
-- Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
+- Domain model: `Account`/`AccountType`, `Transaction`/`TransactionType`, `AccountBalance`,
+  and `BalanceCalculator` with asset/liability semantics and per-account currency (Phase 1).
+- Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
+  `domain/account/`, `scripts/`, `docs/adr/`.
 
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,
