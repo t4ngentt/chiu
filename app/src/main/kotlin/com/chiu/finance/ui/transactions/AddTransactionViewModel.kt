@@ -50,6 +50,11 @@ constructor(
       .observeActive()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+  val recentMerchants: StateFlow<List<String>> =
+    transactionRepository
+      .observeRecentMerchants()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
   private val _formState = MutableStateFlow<AddTransactionForm?>(null)
   val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
 

@@ -77,6 +77,7 @@ fun TransactionsScreen(
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
+  val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
   val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val deletedMessage = stringResource(R.string.transaction_deleted)
@@ -178,6 +179,7 @@ fun TransactionsScreen(
       form = form,
       accounts = addAccounts,
       categories = addCategories,
+      merchantSuggestions = addMerchants,
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,

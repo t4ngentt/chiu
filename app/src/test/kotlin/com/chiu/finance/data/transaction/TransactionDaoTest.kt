@@ -73,6 +73,16 @@ class TransactionDaoTest {
   }
 
   @Test
+  fun recent_merchants_are_distinct_and_newest_first() = runTest {
+    dao.upsert(entity(id = "a", accountId = "bank", day = 1).copy(merchant = "Cafe"))
+    dao.upsert(entity(id = "b", accountId = "bank", day = 2).copy(merchant = "Cafe"))
+    dao.upsert(entity(id = "c", accountId = "bank", day = 3).copy(merchant = "Uber"))
+    dao.upsert(entity(id = "d", accountId = "bank", day = 4).copy(merchant = "  "))
+
+    assertEquals(listOf("Uber", "Cafe"), dao.observeRecentMerchants().first())
+  }
+
+  @Test
   fun delete_removes_the_transaction() = runTest {
     dao.upsert(entity(id = "tx", accountId = "bank", day = 1))
 

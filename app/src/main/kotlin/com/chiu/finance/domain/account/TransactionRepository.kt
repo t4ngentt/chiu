@@ -9,6 +9,9 @@ interface TransactionRepository {
 
   fun observeForAccount(accountId: String): Flow<List<Transaction>>
 
+  /** Distinct past merchants, newest activity first, for entry autocomplete. */
+  fun observeRecentMerchants(): Flow<List<String>>
+
   suspend fun getById(id: String): Transaction?
 
   suspend fun save(transaction: Transaction)

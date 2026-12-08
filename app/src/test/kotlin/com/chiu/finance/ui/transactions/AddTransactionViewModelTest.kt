@@ -291,6 +291,19 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun recent_merchants_are_exposed_for_autocomplete() = runTest(dispatcher) {
+    transactions.transactions.value =
+      listOf(
+        existingTransaction(),
+        existingTransaction().copy(id = "tx-2", merchant = "Uber"),
+        existingTransaction().copy(id = "tx-3", merchant = "Uber"),
+      )
+    advanceUntilIdle()
+
+    assertEquals(listOf("Cafe", "Uber"), viewModel.recentMerchants.value)
+  }
+
+  @Test
   fun open_uses_the_first_active_category_from_the_repository() = runTest(dispatcher) {
     categories.categories.value =
       listOf(Category("custom", "Custom", CategoryKind.EXPENSE), Categories.Food)

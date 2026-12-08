@@ -18,6 +18,8 @@ class RoomTransactionRepository @Inject constructor(private val dao: Transaction
   override fun observeForAccount(accountId: String): Flow<List<Transaction>> =
     dao.observeForAccount(accountId).map { entities -> entities.map(TransactionEntity::toDomain) }
 
+  override fun observeRecentMerchants(): Flow<List<String>> = dao.observeRecentMerchants()
+
   override suspend fun getById(id: String): Transaction? = dao.getById(id)?.toDomain()
 
   override suspend fun save(transaction: Transaction) {

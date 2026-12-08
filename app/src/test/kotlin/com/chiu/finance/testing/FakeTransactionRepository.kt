@@ -21,6 +21,21 @@ class FakeTransactionRepository : TransactionRepository {
   override fun observeForAccount(accountId: String): Flow<List<Transaction>> =
     transactions.map { all -> all.filter { it.accountId == accountId } }
 
+  override fun observeRecentMerchants(): Flow<List<String>> =
+    transactions.map { all ->
+      all
+        .mapNotNull { transaction -> transaction.merchant?.takeIf { it.isNotBlank() } }
+        .groupBy { it }
+        .entries
+        .sortedWith(
+          compareByDescending<Map.Entry<String, List<String>>> { entry ->
+            all.filter { it.merchant == entry.key }.maxOf { it.date }
+          }
+            .thenBy { it.key.lowercase() }
+        )
+        .map { it.key }
+    }
+
   override suspend fun getById(id: String): Transaction? =
     transactions.value.firstOrNull { it.id == id }
 

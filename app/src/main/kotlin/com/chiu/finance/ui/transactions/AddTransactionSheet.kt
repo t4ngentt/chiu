@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -48,6 +49,7 @@ fun AddTransactionSheet(
   form: AddTransactionForm,
   accounts: List<Account>,
   categories: List<Category>,
+  merchantSuggestions: List<String>,
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
@@ -167,6 +169,24 @@ fun AddTransactionSheet(
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
+        val suggestions =
+          merchantSuggestions
+            .filter {
+              form.merchant.isNotBlank() &&
+                it.contains(form.merchant.trim(), ignoreCase = true) &&
+                !it.equals(form.merchant.trim(), ignoreCase = true)
+            }
+            .take(6)
+        if (suggestions.isNotEmpty()) {
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            suggestions.forEach { suggestion ->
+              SuggestionChip(
+                onClick = { onMerchantChange(suggestion) },
+                label = { Text(suggestion) },
+              )
+            }
+          }
+        }
       }
 
       OutlinedTextField(
