@@ -319,7 +319,9 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ### Pending
 
-- [ ] Physical-device smoke run (categories, tags, saved entry, bulk categorize).
+- [ ] Physical-device smoke run (categories, tags, saved entry, bulk categorize). An
+      emulator smoke run passed: cold launch on API 36, Transactions, Settings, Categories,
+      and the seeded category catalog.
 - [ ] Tag management (rename/delete) and global tag entities — deliberately deferred; see
       ADR-0006 for the trade-off.
 
@@ -370,6 +372,9 @@ text equivalents for every chart.
 - Verified with **176 tests**, `assembleDebug`, and `lint` (all green) at `e4a97df`.
 - Final polish: archiving a parent archives its children, and an account's currency is
   locked after creation so stored minor units cannot be silently relabelled.
+- Emulator smoke on API 36: `app-debug.apk` installed and cold-launched, Transactions and
+  Settings render, and the Categories screen showed the seeded expense/income catalog.
+  Screenshots stayed in `/tmp` (no financial data, nothing committed).
 - **Verification caveat:** this local PC has the pinned AGP/Kotlin/SDK versions but the
   wrapper's Gradle 9.1.0 download stalled. Builds used the cached Gradle 9.6.1 with a
   JDK 17 toolchain. The project pins are unchanged; re-run the wrapper once on a machine

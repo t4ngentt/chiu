@@ -80,7 +80,8 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
   see ADR-0006 for when to promote them to tables.
 - Saved entries prefill the sheet (two taps), not an immediate one-tap post. This avoids
   accidental duplicate entries.
-- No physical-device run yet; no Compose UI/screenshot tests yet.
+- No physical-device run yet (an API 36 emulator smoke launch passed); no Compose
+  UI/screenshot tests yet.
 - Privacy mode/biometrics/FLAG_SECURE remain Phase 9.
 
 ---
