@@ -15,6 +15,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.money.MoneyFormatter
 
 /** What [AmountText] should render, decided without any Compose or Android dependency. */
@@ -28,16 +30,18 @@ data class AmountTextContent(val text: String, val blurred: Boolean)
  * On those versions the value is masked instead.
  */
 fun amountTextContent(
-  amountPaise: Long,
-  showPaise: Boolean,
+  amountMinorUnits: Long,
+  currency: Currency,
+  showMinorUnits: Boolean,
   hidden: Boolean,
   supportsBlur: Boolean,
+  grouping: Grouping = currency.grouping,
 ): AmountTextContent {
-  val formatted = MoneyFormatter.format(amountPaise, showPaise)
+  val formatted = MoneyFormatter.format(amountMinorUnits, currency, showMinorUnits, grouping)
   return when {
     !hidden -> AmountTextContent(formatted, blurred = false)
     supportsBlur -> AmountTextContent(formatted, blurred = true)
-    else -> AmountTextContent("₹••••••", blurred = false)
+    else -> AmountTextContent("${currency.symbol}••••••", blurred = false)
   }
 }
 
@@ -47,19 +51,23 @@ fun amountTextContent(
  */
 @Composable
 fun AmountText(
-  amountPaise: Long,
+  amountMinorUnits: Long,
+  currency: Currency,
   modifier: Modifier = Modifier,
-  showPaise: Boolean = false,
+  showMinorUnits: Boolean = false,
   hidden: Boolean = false,
+  grouping: Grouping = currency.grouping,
   style: TextStyle = LocalTextStyle.current,
 ) {
   val content =
-    remember(amountPaise, showPaise, hidden) {
+    remember(amountMinorUnits, currency, showMinorUnits, hidden, grouping) {
       amountTextContent(
-        amountPaise = amountPaise,
-        showPaise = showPaise,
+        amountMinorUnits = amountMinorUnits,
+        currency = currency,
+        showMinorUnits = showMinorUnits,
         hidden = hidden,
         supportsBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+        grouping = grouping,
       )
     }
   val hiddenDescription = stringResource(R.string.amount_hidden)
@@ -81,11 +89,17 @@ fun AmountText(
 @Preview(showBackground = true)
 @Composable
 fun AmountTextVisiblePreview() {
-  MaterialTheme { AmountText(1_23_45_600, showPaise = true) }
+  MaterialTheme { AmountText(1_23_45_600, Currency.INR, showMinorUnits = true) }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun AmountTextHiddenPreview() {
-  MaterialTheme { AmountText(1_23_45_600, showPaise = true, hidden = true) }
+  MaterialTheme { AmountText(1_23_45_600, Currency.INR, showMinorUnits = true, hidden = true) }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AmountTextUsdPreview() {
+  MaterialTheme { AmountText(1_23_456_789, Currency.USD, showMinorUnits = true) }
 }

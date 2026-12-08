@@ -14,9 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   activation instructions in `docs/ci/README.md`, pending GitHub `workflow` token scope.
 - `scripts/dev-env.sh` for reproducible toolchain setup.
 - Stack ADR, README build instructions, CHANGELOG, and `progress.md` status log.
-- `MoneyFormatter` for Indian lakh/crore grouping with half-up paise rounding (Phase 1).
-- `AmountText`, the single money-rendering composable, with privacy blur/mask and
-  hidden-from-accessibility semantics (Phase 1).
+- `MoneyFormatter` for **INR and USD** with selectable Indian/Western grouping and
+  half-up minor-unit rounding (Phase 1; ADR-0002).
+- `AmountText`, the single money-rendering composable, requires a currency and supports
+  privacy blur/mask plus hidden-from-accessibility semantics (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
 
 ### Security

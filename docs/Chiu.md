@@ -14,7 +14,8 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 
 ## Glossary
 
-- **Paise** — 1/100 of a rupee. All money is stored as an integer count of paise.
+- **Minor units** — 1/100 of a currency unit: paise for INR, cents for USD. All money is stored as an integer count of minor units.
+- **Grouping** — Indian (`₹1,00,000`) or Western (`$1,000,000`). Each currency defaults to one, and the user may override it.
 - **Lakh / Crore** — 100,000 and 10,000,000. Indian grouping: `₹1,00,000`, `₹1,00,00,000`.
 - **UPI** — Unified Payments Interface; instant bank-to-bank transfer via apps like GPay/PhonePe.
 - **P2P** — person-to-person UPI transfer. Money moving to a person, not a purchase; excluded from spending.
@@ -208,17 +209,19 @@ Exit criteria
 **Goal:** the financial vocabulary of the app exists and balances are correct.
 
 Deliverables
-- Domain model: `Account` (bank, cash, wallet, **credit card**, **loan**), `Transaction`, `Category`, `Tag`, `Merchant`. UUID v7 IDs, `Long` paise, injected `Clock`.
+- Domain model: `Account` (bank, cash, wallet, **credit card**, **loan**), `Transaction`, `Category`, `Tag`, `Merchant`. UUID v7 IDs, `Long` minor units, per-account `currency` (INR or USD), injected `Clock`.
 - Balance semantics: assets add, liabilities subtract; credit card = amount owed + limit; loan = principal + EMI schedule fields.
 - Room entities, DAOs, repositories, migrations scaffolding.
 - Account CRUD UI: list, add, edit, archive.
 - Opening balance (#5) and reconcile (#5): set true balance, record adjustment.
-- **Indian currency formatting utility (#14):** ₹ symbol, lakh/crore grouping (`₹1,00,000`), configurable paise, negative/positive handling. Unit-tested — this is used everywhere, so it must be right before anything renders money.
+- **Currency-aware formatting utility (#14):** symbol and grouping per currency — INR lakh/crore (`₹1,00,000`) and USD Western (`$1,000,000`), with the grouping selectable. Configurable minor units, negative/positive handling. Unit-tested — this is used everywhere, so it must be right before anything renders money.
 - **Single amount-rendering primitive (#44 groundwork):** one `AmountText` composable that every money value in the app uses. It reads a global privacy state and can blur itself. Building this now means the privacy toggle later is a switch, not a refactor of every screen. No screen may render money outside this component.
 
 Tests first (TDD)
-- `formats_lakh_and_crore_grouping` — `₹1,00,000` and `₹1,00,00,000`, not Western grouping.
-- `formats_negative_zero_and_paise` — signs, zero, and optional paise are correct.
+- `formats_inr_lakh_and_crore_grouping` — `₹1,00,000` and `₹1,00,00,000`.
+- `formats_usd_western_grouping` — `$1,000,000`.
+- `grouping_can_be_overridden_per_currency` — Indian grouping for USD and Western for INR.
+- `formats_negative_zero_and_minor_units` — signs, zero, and optional paise/cents are correct.
 - `amount_text_blurs_when_privacy_is_on` — the single money primitive honours privacy state.
 - `asset_balance_adds_income_and_subtracts_expense`
 - `credit_card_balance_is_amount_owed` — spend increases owed; payment decreases it.
@@ -317,7 +320,7 @@ Exit criteria
 **Goal:** answer "where did my money go?" at a glance.
 
 Deliverables
-- **Monthly dashboard (#22):** total in, total out, net savings, category split, month selector.
+- **Monthly dashboard (#22):** total in, total out, net savings, category split, month selector. Totals are grouped by currency; no FX conversion in v1.
 - **Category breakdown (#23):** pie/bar, month-over-month comparison.
 - **Trends (#24):** line chart over time, overall **and per category**.
 - **Top merchants (#26).**
@@ -567,7 +570,7 @@ A task is done only when its tests are green **and** the full suite and CI are g
 - Language: Kotlin only; Compose for UI; no XML layouts except where unavoidable.
 - Formatting enforced by ktlint; static analysis by detekt. CI fails on violations.
 - Public-facing domain logic (money math, classification, budgets) lives outside UI and is **unit-tested**.
-- Money is `Long` paise (integer minor units) — never `Float`/`Double`/`BigDecimal` for storage.
+- Money is `Long` minor units (paise or cents) — never `Float`/`Double`/`BigDecimal` for storage.
 - No secrets or API keys in the repo.
 - Prefer small, named functions over comments; comments explain *why*, not *what*.
 
@@ -597,9 +600,9 @@ A task is done only when its tests are green **and** the full suite and CI are g
 
 ## Money, dates, and data model
 
-- **Money is `Long` paise (integer minor units). Never `Float`/`Double`.** Single currency, INR, in v1.
+- **Money is `Long` minor units (paise/cents). Never `Float`/`Double`.** Each account has a `currency` (INR or USD). There is **no FX conversion** in v1: amounts are never converted, and cross-currency totals are shown per currency.
 - Store a non-negative amount plus a `TransactionType` (`INCOME`, `EXPENSE`, `TRANSFER`). The sign is derived once, never stored twice.
-- Rounding is half-up to the paise at input boundaries only; never round intermediate sums. Documented in one place.
+- Rounding is half-up to the minor unit at input boundaries only; never round intermediate sums. Documented in one place.
 - IDs are client-generated **UUID v7**, not auto-increment — safe for future sync and merges.
 - Accounting date is a `LocalDate`; audit timestamps are instants. Use `java.time` (minSdk 26). A transaction keeps the local date it was recorded on.
 - Enums persist as stable string codes via `@TypeConverters`, never ordinals. Renaming an enum value is a migration.
@@ -745,7 +748,7 @@ A phase is done only when all of these are true:
 8. **Privacy mode (#44)** is a display mask, not encryption. Biometric lock (#38) is the real access control.
 9. **Dependency injection:** Hilt with KSP. Not manual DI — one standard, consistently applied.
 10. **Charts:** Vico (Compose-native, maintained). Rejected: MPAndroidChart (View-based, stale).
-11. **Money:** `Long` paise, non-negative amount + `TransactionType`. Single currency INR.
+11. **Money:** `Long` minor units (paise/cents), non-negative amount + `TransactionType`. Currency is per account: **INR or USD**, with selectable Indian or Western grouping. No FX conversion in v1.
 12. **IDs:** client-generated UUID v7.
 13. **Dates:** `java.time`; `LocalDate` for accounting, instants for audit.
 14. **Data safety defaults:** `allowBackup=false`, `FLAG_SECURE` on money screens.

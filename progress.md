@@ -169,8 +169,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 1. Grant the `workflow` scope, copy `docs/ci/android.yml` into `.github/workflows/`, push.
 2. Add ktlint + detekt and make CI fail on violations.
 3. Wire Hilt (KSP), Room, DataStore, Vico at first use (these begin Phase 1).
-4. Start Phase 1 with failing tests first: Indian money formatter, `AmountText`,
-   account balance semantics.
+4. Phase 1 in progress: currency-aware formatter and `AmountText` are done; next is the
+   account domain model and balance semantics, test-first.
 5. Sideload `app-debug.apk` on the GPU machine once and confirm it launches.
 
 ---
@@ -181,19 +181,20 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ### Done
 
-- [x] `MoneyFormatter` in `core/money`: Indian lakh/crore grouping, half-up paise
-      rounding, negative amounts, optional paise display.
-- [x] 8 formatter tests, written first. RED observed (`Unresolved reference 'MoneyFormatter'`),
-      then GREEN; full suite 12/12.
-- [x] `AmountText` composable: formats through `MoneyFormatter`; blur on API 31+, masked text
-      on API 26-30; hidden from TalkBack semantics.
-- [x] 3 `AmountText` tests; visible/hidden previews rendered and checked.
+- [x] `MoneyFormatter` in `core/money`: **INR and USD**, selectable Indian/Western
+      grouping, half-up minor-unit rounding, negatives, optional paise/cents display.
+- [x] 14 formatter tests, written first (RED on unresolved `Currency`/signature), then GREEN.
+- [x] `Currency` enum + `Grouping` enum; ADR-0002 records the multi-currency decision.
+- [x] `AmountText` composable: requires a `Currency`, formats through `MoneyFormatter`;
+      blur on API 31+, masked text (`₹••••••` / `$••••••`) on API 26-30; hidden from TalkBack.
+- [x] 4 `AmountText` tests; visible/hidden INR and visible USD previews rendered and checked.
 - [x] Directory READMEs for `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
 
 ### Pending
 
 - [ ] Domain model: `Account` (bank, cash, wallet, credit card, loan), `AccountType`,
-      `Transaction`, `Category`, `Tag`, `Merchant`; UUID v7 IDs; injected `Clock`.
+      `Transaction`, `Category`, `Tag`, `Merchant`; UUID v7 IDs; per-account `Currency`;
+      injected `Clock`.
 - [ ] Balance semantics: assets add, liabilities subtract, credit-card amount owed + limit,
       loan outstanding principal. Tests first:
       `asset_balance_adds_income_and_subtracts_expense`,
@@ -204,12 +205,14 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [ ] Account CRUD UI: list, add, edit, archive; test
       `archived_account_remains_in_history_but_not_the_picker`.
 - [ ] Wire Hilt (KSP), Room, DataStore (Phase 0 carry-over).
+- [ ] Currency + grouping selector (settings + DataStore); the formatter hook exists.
 - [ ] Exit criteria: create bank + credit card + loan and see correct balances.
 
 ### Commits
 
 - `282701e` — feat(money): add Indian money formatter
 - `ba55ccd` — feat(ui): add privacy-aware AmountText and package docs
+- `b74c5d4` — feat(money): support INR and USD with selectable grouping
 
 ---
 
@@ -254,6 +257,15 @@ Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 - Implemented `AmountText`: formatter-backed, blur on API 31+, mask below, hidden from TalkBack.
 - Full suite green: 15/15. Rendered visible and hidden previews; hidden is unreadable.
 - Added navigation READMEs for new packages and `scripts/`, `docs/adr/`.
+
+### 2026-12-08 — Multi-currency (INR + USD)
+
+- Changed the single-currency decision: INR and USD, with selectable Indian/Western grouping.
+- Wrote 14 formatter tests first (INR, USD, grouping override) and confirmed RED.
+- Added `Currency` + `Grouping`; refactored `MoneyFormatter` and `AmountText` to require a currency.
+- Full suite green: 22/22. USD preview verified: `$1,234,567.89`.
+- ADR-0002 records the decision and the no-FX rule.
+- User-facing currency/grouping selector deferred; the formatter hook exists.
 
 ---
 
