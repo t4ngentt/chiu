@@ -2,13 +2,18 @@
 
 `MoneyFormatter` is the **only** place that turns money into text.
 
-- Input is `Long` minor units (paise for INR, cents for USD); never `Double`/`Float`.
-- Currencies: `INR` (`₹`, Indian grouping) and `USD` (`$`, Western grouping).
-- Grouping is selectable: `Grouping.INDIAN` (`₹1,00,000`) or `Grouping.WESTERN`
-  (`$1,000,000`). Defaults come from the currency.
-- Hidden minor units round half-up; shown minor units use exactly two decimals.
-- Negative amounts render as `-₹1,23,456` / `-$1,234.56`.
+- Input is `Long` minor units; precision comes from `Currency.minorUnits` (0-4), so JPY
+  (zero decimals) and KWD (three) work without formatter changes.
+- Currencies are **data-driven**: `Currency` is a data class and `Currencies` is the single
+  registry. Enabled today: INR (`₹`, Indian grouping) and USD (`$`, Western grouping).
+- Adding a currency means constructing one and adding it to `Currencies.all`; never edit
+  the formatter or `AmountText`. Persist by `code`, never by ordinal.
+- Grouping is selectable per amount: `Grouping.INDIAN` (`₹1,00,000`) or `Grouping.WESTERN`
+  (`$1,000,000`). The default comes from the currency.
+- Hidden minor units round half-up; shown minor units use the currency's precision.
 - No FX conversion exists; each amount is in its own currency.
+
+This package is pure Kotlin with no Android imports, so a future iOS/KMP client can reuse it.
 
 Tests: `app/src/test/kotlin/com/chiu/finance/core/money/MoneyFormatterTest.kt`.
 

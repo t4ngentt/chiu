@@ -1,6 +1,6 @@
 package com.chiu.finance.core.ui
 
-import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.Currencies
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,7 +13,7 @@ class AmountTextContentTest {
     val content =
       amountTextContent(
         amountMinorUnits = 1_00_00_000,
-        currency = Currency.INR,
+        currency = Currencies.INR,
         showMinorUnits = false,
         hidden = false,
         supportsBlur = true,
@@ -28,7 +28,7 @@ class AmountTextContentTest {
     val content =
       amountTextContent(
         amountMinorUnits = 1_23_456,
-        currency = Currency.USD,
+        currency = Currencies.USD,
         showMinorUnits = true,
         hidden = false,
         supportsBlur = true,
@@ -43,7 +43,7 @@ class AmountTextContentTest {
     val content =
       amountTextContent(
         amountMinorUnits = 1_00_00_000,
-        currency = Currency.INR,
+        currency = Currencies.INR,
         showMinorUnits = false,
         hidden = true,
         supportsBlur = true,
@@ -58,7 +58,7 @@ class AmountTextContentTest {
     val content =
       amountTextContent(
         amountMinorUnits = 1_23_45_600,
-        currency = Currency.USD,
+        currency = Currencies.USD,
         showMinorUnits = true,
         hidden = true,
         supportsBlur = false,

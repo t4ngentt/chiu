@@ -520,6 +520,7 @@ These apply to every line, at every phase, not just at review time.
 - One responsibility per class/file. If a file needs "and" to describe it, split it.
 - Feature code stays in its feature package; shared primitives (`AmountText`, money formatting, date utils) live in a `core` package and are the only allowed cross-feature dependencies.
 - Dependencies point inward. Domain has no Android imports.
+- Keep `core/money` and `domain` pure Kotlin. A future iOS/KMP client should be able to reuse them. Do not plan iOS now; just do not put Android types in shared logic.
 - Prefer interfaces at the boundary (repository contracts) so logic is testable without the DB.
 
 **Secure**
@@ -600,7 +601,7 @@ A task is done only when its tests are green **and** the full suite and CI are g
 
 ## Money, dates, and data model
 
-- **Money is `Long` minor units (paise/cents). Never `Float`/`Double`.** Each account has a `currency` (INR or USD). There is **no FX conversion** in v1: amounts are never converted, and cross-currency totals are shown per currency.
+- **Money is `Long` minor units (paise/cents). Never `Float`/`Double`.** Each account has a `currency` from a data-driven registry (`Currency` + `Currencies`), persisted by code. Adding a currency is data, not a formatter change. There is **no FX conversion** in v1: amounts are never converted, and cross-currency totals are shown per currency.
 - Store a non-negative amount plus a `TransactionType` (`INCOME`, `EXPENSE`, `TRANSFER`). The sign is derived once, never stored twice.
 - Rounding is half-up to the minor unit at input boundaries only; never round intermediate sums. Documented in one place.
 - IDs are client-generated **UUID v7**, not auto-increment — safe for future sync and merges.
@@ -748,7 +749,7 @@ A phase is done only when all of these are true:
 8. **Privacy mode (#44)** is a display mask, not encryption. Biometric lock (#38) is the real access control.
 9. **Dependency injection:** Hilt with KSP. Not manual DI — one standard, consistently applied.
 10. **Charts:** Vico (Compose-native, maintained). Rejected: MPAndroidChart (View-based, stale).
-11. **Money:** `Long` minor units (paise/cents), non-negative amount + `TransactionType`. Currency is per account: **INR or USD**, with selectable Indian or Western grouping. No FX conversion in v1.
+11. **Money:** `Long` minor units (paise/cents), non-negative amount + `TransactionType`. Currency is per account, **data-driven** (`Currency` + `Currencies`; INR and USD enabled now, more can be added without formatter changes), with selectable Indian or Western grouping. No FX conversion in v1.
 12. **IDs:** client-generated UUID v7.
 13. **Dates:** `java.time`; `LocalDate` for accounting, instants for audit.
 14. **Data safety defaults:** `allowBackup=false`, `FLAG_SECURE` on money screens.

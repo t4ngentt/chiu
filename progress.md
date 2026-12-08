@@ -181,10 +181,12 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ### Done
 
-- [x] `MoneyFormatter` in `core/money`: **INR and USD**, selectable Indian/Western
-      grouping, half-up minor-unit rounding, negatives, optional paise/cents display.
-- [x] 14 formatter tests, written first (RED on unresolved `Currency`/signature), then GREEN.
-- [x] `Currency` enum + `Grouping` enum; ADR-0002 records the multi-currency decision.
+- [x] `MoneyFormatter` in `core/money`: **data-driven currencies**, selectable Indian/Western
+      grouping, per-currency precision, half-up rounding, negatives.
+- [x] 18 formatter tests, written first (RED on unresolved `Currencies`), then GREEN.
+- [x] `Currency` data class + `Currencies` registry + `Grouping` enum. Extensibility proven
+      by tests with hypothetical GBP and zero-decimal JPY; no formatter change needed.
+- [x] ADR-0002 (multi-currency) and ADR-0003 (data-driven registry) record the decisions.
 - [x] `AmountText` composable: requires a `Currency`, formats through `MoneyFormatter`;
       blur on API 31+, masked text (`₹••••••` / `$••••••`) on API 26-30; hidden from TalkBack.
 - [x] 4 `AmountText` tests; visible/hidden INR and visible USD previews rendered and checked.
@@ -213,6 +215,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `282701e` — feat(money): add Indian money formatter
 - `ba55ccd` — feat(ui): add privacy-aware AmountText and package docs
 - `b74c5d4` — feat(money): support INR and USD with selectable grouping
+- `a7cbadc` — refactor(money): make currencies a data-driven registry
 
 ---
 
@@ -266,6 +269,16 @@ Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 - Full suite green: 22/22. USD preview verified: `$1,234,567.89`.
 - ADR-0002 records the decision and the no-FX rule.
 - User-facing currency/grouping selector deferred; the formatter hook exists.
+
+### 2026-12-08 — Extensible currencies
+
+- Reworked `Currency` from an enum to a data class plus a `Currencies` registry, with
+  `minorUnits` precision per currency.
+- Formatter now derives precision from the currency; tested with hypothetical GBP (2 dp)
+  and JPY (0 dp) with **no formatter change**.
+- 18 formatter tests, 26 total green. ADR-0003 added; plan and package READMEs updated.
+- Guardrail recorded: `core/money` stays pure Kotlin so a future iOS/KMP client can reuse
+  it. No iOS work is planned now.
 
 ---
 

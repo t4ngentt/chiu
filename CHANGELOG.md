@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stack ADR, README build instructions, CHANGELOG, and `progress.md` status log.
 - `MoneyFormatter` for **INR and USD** with selectable Indian/Western grouping and
   half-up minor-unit rounding (Phase 1; ADR-0002).
+- Data-driven `Currency` registry with per-currency precision; adding a currency needs no
+  formatter or UI change (ADR-0003).
 - `AmountText`, the single money-rendering composable, requires a currency and supports
   privacy blur/mask plus hidden-from-accessibility semantics (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.

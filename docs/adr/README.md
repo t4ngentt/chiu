@@ -6,6 +6,7 @@ Append-only. Supersede an old record; never rewrite one.
 |---|---|
 | [0001](0001-stack.md) | Native Android stack, AGP 9, JDK 21, compile/target SDK 36 |
 | [0002](0002-multi-currency.md) | INR + USD, selectable grouping, no FX conversion in v1 |
+| [0003](0003-extensible-currencies.md) | Currencies are a data-driven registry, not an enum; pure-Kotlin money core |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

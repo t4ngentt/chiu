@@ -1,38 +1,45 @@
 package com.chiu.finance.core.money
 
 /**
- * Formats money in minor units using a currency's symbol and grouping.
+ * Formats money in minor units using a currency's symbol, precision, and grouping.
  *
- * Amounts are always integer minor units (paise for INR, cents for USD); this is the only
- * place that turns them into text. Never format money anywhere else.
+ * Amounts are always integer minor units (paise for INR, cents for USD, none for JPY);
+ * this is the only place that turns them into text. Never format money anywhere else.
+ * No currency is hardcoded here.
  */
 object MoneyFormatter {
-
-  private const val MINOR_UNITS_PER_MAJOR = 100
-  private const val HALF_MAJOR = MINOR_UNITS_PER_MAJOR / 2
 
   fun format(
     amountMinorUnits: Long,
     currency: Currency,
     showMinorUnits: Boolean = false,
-    grouping: Grouping = currency.grouping,
+    grouping: Grouping = currency.defaultGrouping,
   ): String {
     val negative = amountMinorUnits < 0
     val absolute = if (negative) -amountMinorUnits else amountMinorUnits
     val sign = if (negative) "-" else ""
 
+    val unitsPerMajor = unitsPerMajor(currency.minorUnits)
     val major =
-      if (showMinorUnits) {
-        absolute / MINOR_UNITS_PER_MAJOR
+      if (showMinorUnits || currency.minorUnits == 0) {
+        absolute / unitsPerMajor
       } else {
-        (absolute + HALF_MAJOR) / MINOR_UNITS_PER_MAJOR
+        (absolute + unitsPerMajor / 2) / unitsPerMajor
       }
     val grouped = group(major, grouping)
 
-    if (!showMinorUnits) return "$sign${currency.symbol}$grouped"
+    if (currency.minorUnits == 0 || !showMinorUnits) {
+      return "$sign${currency.symbol}$grouped"
+    }
 
-    val minor = (absolute % MINOR_UNITS_PER_MAJOR).toString().padStart(2, '0')
+    val minor = (absolute % unitsPerMajor).toString().padStart(currency.minorUnits, '0')
     return "$sign${currency.symbol}$grouped.$minor"
+  }
+
+  private fun unitsPerMajor(minorUnits: Int): Long {
+    var units = 1L
+    repeat(minorUnits) { units *= 10 }
+    return units
   }
 
   private fun group(value: Long, grouping: Grouping): String {

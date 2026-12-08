@@ -10,14 +10,34 @@ enum class Grouping {
 }
 
 /**
- * A supported currency. Amounts are stored in minor units (paise/cents), both of which
- * have two decimal places, so one constant is enough for now.
+ * A currency definition. Adding a currency is **data, not code**: construct one and add it
+ * to [Currencies]. Nothing in the formatter or UI needs to change.
+ *
+ * Persist a currency by [code], never by ordinal or display name.
  */
-enum class Currency(
+data class Currency(
   val code: String,
   val symbol: String,
-  val grouping: Grouping,
+  val minorUnits: Int = 2,
+  val defaultGrouping: Grouping = Grouping.WESTERN,
 ) {
-  INR("INR", "₹", Grouping.INDIAN),
-  USD("USD", "\$", Grouping.WESTERN),
+  init {
+    require(code.isNotBlank()) { "Currency code must not be blank" }
+    require(minorUnits in 0..4) { "minorUnits must be between 0 and 4, was $minorUnits" }
+  }
+}
+
+/**
+ * The currencies this build knows about. This is the only place a currency is registered.
+ * INR and USD are enabled today; add more here when needed.
+ */
+object Currencies {
+
+  val INR = Currency("INR", "₹", minorUnits = 2, defaultGrouping = Grouping.INDIAN)
+  val USD = Currency("USD", "\$", minorUnits = 2, defaultGrouping = Grouping.WESTERN)
+
+  val all: List<Currency> = listOf(INR, USD)
+
+  fun byCode(code: String): Currency? =
+    all.firstOrNull { it.code.equals(code, ignoreCase = true) }
 }

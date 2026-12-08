@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.money.MoneyFormatter
@@ -35,7 +36,7 @@ fun amountTextContent(
   showMinorUnits: Boolean,
   hidden: Boolean,
   supportsBlur: Boolean,
-  grouping: Grouping = currency.grouping,
+  grouping: Grouping = currency.defaultGrouping,
 ): AmountTextContent {
   val formatted = MoneyFormatter.format(amountMinorUnits, currency, showMinorUnits, grouping)
   return when {
@@ -56,7 +57,7 @@ fun AmountText(
   modifier: Modifier = Modifier,
   showMinorUnits: Boolean = false,
   hidden: Boolean = false,
-  grouping: Grouping = currency.grouping,
+  grouping: Grouping = currency.defaultGrouping,
   style: TextStyle = LocalTextStyle.current,
 ) {
   val content =
@@ -89,17 +90,17 @@ fun AmountText(
 @Preview(showBackground = true)
 @Composable
 fun AmountTextVisiblePreview() {
-  MaterialTheme { AmountText(1_23_45_600, Currency.INR, showMinorUnits = true) }
+  MaterialTheme { AmountText(1_23_45_600, Currencies.INR, showMinorUnits = true) }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun AmountTextHiddenPreview() {
-  MaterialTheme { AmountText(1_23_45_600, Currency.INR, showMinorUnits = true, hidden = true) }
+  MaterialTheme { AmountText(1_23_45_600, Currencies.INR, showMinorUnits = true, hidden = true) }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun AmountTextUsdPreview() {
-  MaterialTheme { AmountText(1_23_456_789, Currency.USD, showMinorUnits = true) }
+  MaterialTheme { AmountText(1_23_456_789, Currencies.USD, showMinorUnits = true) }
 }
