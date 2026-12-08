@@ -244,7 +244,7 @@ Exit criteria
 
 Deliverables
 - `Transaction` with: amount, date, account, category, type, note, tags, merchant. **One category per transaction** (per decision on #8).
-- **Fast add (#2):** FAB → amount-first keypad → category chips → save. Target: under ~5 seconds for a routine expense.
+- **Global quick-add (#2):** the floating **+** in the dock opens an amount-first keypad → category chips → save from anywhere. Target: under ~5 seconds for a routine expense.
 - Edit and delete (#3); undo on delete.
 - Account ledger (#3): chronological list with running balance.
 - Global transaction list with **search & filter (#10)**: date range, amount range, category, account, text.
@@ -326,6 +326,11 @@ Deliverables
 - **Category breakdown (#23):** ranked horizontal bars by default; month-over-month deltas. A donut only for 2–3 parts; never for 6+ categories.
 - **Trends (#24):** line/area over time, overall **and per category**; a sparkline on each account card.
 - **Top merchants (#26).**
+- **Monthly Flow screen:** category-wise income → expense **Sankey** for one month, reached
+  from a "View flow" card on Home. Labelled ends, tap a flow to filter, accessible data table.
+  It is **not** a dock tab.
+- **Floating dock:** four destinations (Home, Transactions, Budgets, Calendar) plus a
+  quick-add **+**; the active destination expands into a labelled pill.
 - **Custom date ranges & yearly view (#27).**
 - **Chart component system first:** `KpiCard`, `ChartCard`, `CategoryRow`, `BudgetRing`,
   `EmptyChart` — shared, themed, accessible. Reports are composed from these, never ad-hoc.
@@ -346,6 +351,11 @@ Tests first (TDD)
 - `every_chart_has_an_accessible_text_summary`
 - `drilldown_repeats_the_period_and_total`
 - `charts_remain_readable_in_grayscale`
+- `sankey_nodes_sum_to_the_month_total`
+- `sankey_handles_uncategorized_spending`
+- `sankey_has_an_accessible_data_table`
+- `flow_screen_opens_from_home`
+- `dock_has_four_destinations_and_quick_add`
 - `dashboard_screenshot_matches_light_dark_and_privacy` (Roborazzi)
 
 Exit criteria
@@ -353,6 +363,7 @@ Exit criteria
 - Per-category trend chart works for a category with sparse data.
 - Every chart passes the `docs/DESIGN.md` checklist: title, timeframe, empty state,
   accessible summary, privacy masking, no chartjunk.
+- The Flow screen reconciles exactly with the month total and remains readable with 8 categories.
 
 - [ ] Phase 5 complete
 

@@ -318,6 +318,15 @@ accessible text equivalents for every chart.
 - Added trust rules (on-device statement, tap-through to source, delete-all-data) and the
   empty-state three-jobs rule.
 
+### 2026-12-08 — Floating dock and monthly Flow
+
+- Reviewed reference UIs (Balancebook, a minimal finance mock; the third link returned HTML).
+- Adopted a **floating pill dock**: four destinations (Home, Transactions, Budgets, Calendar)
+  plus a quick-add **+**. Five tabs would be too crowded on a phone.
+- The category-wise monthly **Sankey** is in, but on a dedicated **Flow** screen reached from
+  Home — not a fifth tab and not the default dashboard chart.
+- Updated DESIGN.md, DESIGN_RESEARCH.md, and Phase 2/5 deliverables, tests, and exit criteria.
+
 ### 2026-12-08 — Domain model and balances
 
 - Found 12 untracked failing domain tests (`Account`, `BalanceCalculator`, `Transaction`)

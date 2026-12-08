@@ -56,10 +56,39 @@ from hierarchy, spacing, and restraint — not decoration.
 
 ## Layout & spacing
 
-- 4dp grid, 8dp rhythm. Screen padding 16dp; card radius 12–16dp.
-- Prefer separators and spacing over shadows. At most two elevation levels.
+- 4dp grid, 8dp rhythm. Screen padding 16dp; **card radius 20dp**.
+- Prefer separators and spacing over shadows. Soft shadows only for the floating dock, the
+  quick-add button, and the hero card.
 - Cards are scannable blocks: label, hero value, trend, caption. No nested cards.
 - Money never truncates. If it does not fit, reduce the type scale, never the information.
+
+## Navigation & quick add
+
+- **Floating pill dock**, 16dp above the gesture area, 20–24dp radius, with four
+  destinations: Home, Transactions, Budgets, Calendar.
+- The active destination expands into a filled pill with **icon + label**; inactive items are
+  icon-only but always have an accessibility label. Never icon-only without a name.
+- **Four destinations only** — Home, Transactions, Budgets, Calendar. The monthly Sankey is
+  **not a tab**; it opens from a "View flow" card on Home. Five tabs plus a quick-add button
+  is too crowded on a phone.
+- A circular **+** at the dock's trailing edge (or centred) opens quick-add from anywhere.
+  It adds a **transaction**, not an account; adding an account is secondary on Accounts.
+- The dock is persistent. It may hide for the keyboard, never for scroll.
+- No glass/blur in v1: contrast and performance matter more than the effect.
+- Quick actions under the hero: **Add expense, Add income, Transfer, Reconcile** — the four
+  things a manual tracker actually does.
+
+## Reference teardown
+
+- **Balancebook:** oversized display type, segmented ranges (`W · M · 3M · 6M · Y · ALL`),
+  soft off-white canvas, floating dock. Take all of it. Its Sankey cashflow diagram is
+  beautiful but hard to read precisely — defer it as a post-1.0 experiment, never the main
+  chart.
+- **Minimal finance mock:** hero balance card, quick-action row, account cards, clean
+  transaction rows, floating circular **+**. Take all of it; replace its gradient card with
+  our accent surface to stay inside Quiet Ledger.
+- **DirectLending reference:** not reviewed — the URL returned an HTML block page, not an
+  image.
 
 ## Charts
 
@@ -69,6 +98,7 @@ from hierarchy, spacing, and restraint — not decoration.
 | Line / area | Spending trend over time, overall and per category |
 | Bar | Category comparison, top merchants — sorted descending, horizontal on mobile |
 | Donut | Composition with **2–3 parts only**; otherwise sorted bars or 100% stacked bar |
+| Sankey | Category-wise monthly flow on a dedicated **Flow** screen; exploration, not comparison |
 | Progress ring / bar | Budget and goal progress |
 | Calendar heatmap | Daily debit intensity (Phase 7) |
 
@@ -83,6 +113,9 @@ Rules:
 - Direct-label series and bar tips. Delete legends and gridlines where possible.
 - A chart's title states its takeaway ("Dining up 18% vs. your 3-month average"), not just
   its metric name.
+- **Sankey is a drill-down, not the default.** Home shows a "View flow" card; the Flow screen
+  shows income → categories for one month, with labelled nodes/ends and a data-table
+  fallback. Tap a flow to filter the transactions behind it.
 - Empty states do three jobs: say what will appear, teach the feature, offer one action.
 - Trust is rendered, not claimed: "your data stays on this device", tap-through from any
   total to its source transactions, and delete-all-data in Settings.
@@ -98,6 +131,13 @@ Rules:
 - **CategoryRow** — icon, name, proportional bar, amount.
 - **BudgetRing** — spend vs cap, with the remaining amount in the centre.
 - **EmptyChart** — a designed empty state with one clear next action.
+- **FloatingDock** — four destinations + quick-add; active pill expands.
+- **QuickAddFab** — circular accent button; opens transaction entry.
+- **HeroBalanceCard** — one amount, label, comparison, optional sparkline.
+- **RangeSegmentedControl** — `W / M / 3M / 6M / Y / ALL`.
+- **QuickActionRow** — expense, income, transfer, reconcile.
+- **TransactionRow** — category mark, merchant, time, tabular amount.
+- **SankeyFlow** — monthly income → categories, labelled ends, tap-to-filter, accessible table.
 
 ## Motion
 
@@ -115,6 +155,9 @@ Rules:
 - Tiny grey text, mystery icons, truncated money, colour-only meaning.
 - Four equally loud cards with no hierarchy.
 - Charts that require a legend and a caption to be understood.
+- Sankey, tree-map, or 3D as the **default** chart: the Sankey lives on its own Flow screen.
+- Glassmorphism/blur in the dock: worse contrast and performance for no information gain.
+- Icon-only navigation without accessibility labels.
 
 ## Verification
 

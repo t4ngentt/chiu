@@ -162,6 +162,10 @@ rainbow. Categorical colour is reserved for composition with **2–3 parts only*
 three parts use sorted bars or a 100% stacked bar. Preattentive research is clear: length
 and position are judged accurately, area and angle are not — so bars beat donuts.
 
+**Sankey exception:** a monthly income → category Sankey is allowed because it shows *flow*
+and proportion in one picture, which bars cannot. Keep it on a dedicated Flow screen, label
+the ends, limit it to one month and ≤8 categories, and always provide the data table.
+
 Categorical palette (Okabe–Ito derived, all ≥4.5:1 on their surface):
 
 | Hue | Light | Dark |
@@ -195,7 +199,8 @@ detail. If a screen needs a scroll to answer its question, the hierarchy is wron
 
 | Screen | The one question | Visual hierarchy |
 |---|---|---|
-| **Home** | Where did my money go this month? | Net cash flow hero + delta + sparkline → spent / saved / committed chips → category bars → trend → upcoming bills |
+| **Home** | Where did my money go this month? | Net cash flow hero + delta + sparkline → spent / saved / committed chips → category bars → trend → "View flow" card → upcoming bills |
+| **Flow** | Where did it flow? | Month selector → income → categories Sankey, labelled ends, tap a flow to filter |
 | **Accounts** | What do I have and owe? | Grouped assets/liabilities, each with balance + sparkline; per-currency totals |
 | **Add transaction** | How do I record this fast? | Amount-first keypad → account chips → category chips → save; <5s |
 | **Transactions** | What happened? | Day-grouped list, right-aligned tabular amounts, category icon, search/filter |
@@ -259,3 +264,5 @@ readable, hide the value from TalkBack.
    that shows the design intent best.
 4. Do we need a "net worth" anchor on Home, or is monthly cash flow the anchor for a
    personal, manual-entry app? Recommendation: monthly cash flow first; net worth later.
+5. Sankey layout: custom Compose paths or a library? Prototype one month with ≥8 categories
+   and verify it stays legible; the algorithm must not be the reason the screen ships late.
