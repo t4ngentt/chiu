@@ -12,6 +12,8 @@ class FakeTransactionRepository : TransactionRepository {
   val transactions = MutableStateFlow<List<Transaction>>(emptyList())
   val saved = mutableListOf<Transaction>()
   val deleted = mutableListOf<String>()
+  val recategorizedIds = mutableListOf<String>()
+  var recategorizedTo: String? = null
 
   /** Simulates a failed atomic write so rollback behaviour can be tested. */
   var failSaveTransfer = false
@@ -51,6 +53,13 @@ class FakeTransactionRepository : TransactionRepository {
     saved += inLeg
     transactions.value =
       transactions.value.filterNot { it.id == outLeg.id || it.id == inLeg.id } + outLeg + inLeg
+  }
+
+  override suspend fun categorize(ids: List<String>, categoryId: String) {
+    recategorizedIds += ids
+    recategorizedTo = categoryId
+    transactions.value =
+      transactions.value.map { if (it.id in ids) it.copy(categoryId = categoryId) else it }
   }
 
   override suspend fun delete(id: String) {

@@ -37,6 +37,11 @@ class RoomTransactionRepository @Inject constructor(private val dao: Transaction
     dao.insertTransfer(outLeg.toEntity(), inLeg.toEntity())
   }
 
+  override suspend fun categorize(ids: List<String>, categoryId: String) {
+    if (ids.isEmpty()) return
+    dao.updateCategory(ids, categoryId)
+  }
+
   override suspend fun delete(id: String) {
     dao.deleteById(id)
   }

@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class TransactionsViewModel
@@ -30,6 +32,11 @@ constructor(
 
   private val _filter = MutableStateFlow(TransactionFilter.ALL)
   val filter: StateFlow<TransactionFilter> = _filter.asStateFlow()
+
+  private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
+  val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
+
+  private val repository = transactionRepository
 
   val uiState: StateFlow<TransactionsUiState> =
     combine(
@@ -76,6 +83,30 @@ constructor(
 
   fun onFilterChange(value: TransactionFilter) {
     _filter.value = value
+    _selectedIds.value = emptySet()
+  }
+
+  fun toggleSelection(id: String) {
+    _selectedIds.update { current ->
+      if (id in current) current - id else current + id
+    }
+  }
+
+  fun clearSelection() {
+    _selectedIds.value = emptySet()
+  }
+
+  fun bulkCategorize(categoryId: String) {
+    val ids = _selectedIds.value.toList()
+    if (ids.isEmpty()) return
+    viewModelScope.launch {
+      try {
+        repository.categorize(ids, categoryId)
+        _selectedIds.value = emptySet()
+      } catch (_: Exception) {
+        // Keep the selection so the user can retry.
+      }
+    }
   }
 
   private fun netMinorUnits(row: TransactionRowUi): Long =

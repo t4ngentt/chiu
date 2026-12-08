@@ -1,7 +1,8 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -36,14 +39,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +81,8 @@ fun TransactionsScreen(
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val query by viewModel.query.collectAsStateWithLifecycle()
   val filter by viewModel.filter.collectAsStateWithLifecycle()
+  val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
+  var showCategorizeDialog by remember { mutableStateOf(false) }
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
@@ -150,6 +159,32 @@ fun TransactionsScreen(
         }
       }
 
+      if (selectedIds.isNotEmpty()) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Text(
+            text =
+              pluralStringResource(
+                R.plurals.selected_transactions,
+                selectedIds.size,
+                selectedIds.size,
+              ),
+            style = MaterialTheme.typography.labelLarge,
+          )
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = viewModel::clearSelection) {
+              Text(stringResource(R.string.clear_selection))
+            }
+            Button(onClick = { showCategorizeDialog = true }) {
+              Text(stringResource(R.string.categorize))
+            }
+          }
+        }
+      }
+
       when (val state = uiState) {
         TransactionsUiState.Loading ->
           Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -168,10 +203,39 @@ fun TransactionsScreen(
           TransactionList(
             days = state.days,
             modifier = Modifier.weight(1f),
+            selectedIds = selectedIds,
+            onToggle = viewModel::toggleSelection,
             onEdit = addTransactionViewModel::openEdit,
           )
       }
     }
+  }
+
+  if (showCategorizeDialog) {
+    AlertDialog(
+      onDismissRequest = { showCategorizeDialog = false },
+      title = { Text(stringResource(R.string.categorize)) },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          addCategories.forEach { category ->
+            TextButton(
+              onClick = {
+                viewModel.bulkCategorize(category.id)
+                showCategorizeDialog = false
+              },
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(category.name, modifier = Modifier.fillMaxWidth())
+            }
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = { showCategorizeDialog = false }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
   }
 
   addForm?.let { form ->
@@ -234,6 +298,8 @@ private fun EmptyTransactions(modifier: Modifier, onAdd: () -> Unit) {
 private fun TransactionList(
   days: List<TransactionDayUi>,
   modifier: Modifier,
+  selectedIds: Set<String>,
+  onToggle: (String) -> Unit,
   onEdit: (Transaction) -> Unit,
 ) {
   LazyColumn(
@@ -244,7 +310,16 @@ private fun TransactionList(
     days.forEach { day ->
       item(key = "day-${day.date}") { DayHeader(day) }
       items(day.rows, key = { it.transaction.id }) { row ->
-        TransactionRow(row, onClick = { onEdit(row.transaction) })
+        TransactionRow(
+          row = row,
+          selected = row.transaction.id in selectedIds,
+          selectionMode = selectedIds.isNotEmpty(),
+          onClick = {
+            if (selectedIds.isNotEmpty()) onToggle(row.transaction.id)
+            else onEdit(row.transaction)
+          },
+          onLongClick = { onToggle(row.transaction.id) },
+        )
       }
     }
   }
@@ -273,17 +348,32 @@ private fun DayHeader(day: TransactionDayUi) {
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TransactionRow(row: TransactionRowUi, onClick: () -> Unit) {
+private fun TransactionRow(
+  row: TransactionRowUi,
+  selected: Boolean = false,
+  selectionMode: Boolean = false,
+  onClick: () -> Unit,
+  onLongClick: () -> Unit = {},
+) {
   val isTransfer = row.transaction.isTransferLeg
   val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .clickable(enabled = !isTransfer, onClick = onClick)
+        .combinedClickable(
+          enabled = !isTransfer,
+          onClick = onClick,
+          onLongClick = onLongClick,
+        )
         .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    if (selectionMode && !isTransfer) {
+      Checkbox(checked = selected, onCheckedChange = { onClick() })
+      Spacer(Modifier.width(4.dp))
+    }
     Box(
       modifier =
         Modifier.size(36.dp)

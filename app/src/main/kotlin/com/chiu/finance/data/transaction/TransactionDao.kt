@@ -38,6 +38,9 @@ interface TransactionDao {
     upsert(inLeg)
   }
 
+  @Query("UPDATE transactions SET categoryId = :categoryId WHERE id IN (:ids)")
+  suspend fun updateCategory(ids: List<String>, categoryId: String)
+
   @Query("DELETE FROM transactions WHERE id = :id")
   suspend fun deleteById(id: String)
 }

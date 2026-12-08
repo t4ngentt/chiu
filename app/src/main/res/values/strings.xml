@@ -100,4 +100,10 @@
     <string name="error_parent_kind">A parent must have the same type</string>
     <string name="error_category_save_failed">Could not save category</string>
     <string name="error_category_archive_failed">Could not archive category</string>
+    <string name="clear_selection">Clear</string>
+    <string name="categorize">Categorize</string>
+    <plurals name="selected_transactions">
+        <item quantity="one">%1$d transaction selected</item>
+        <item quantity="other">%1$d transactions selected</item>
+    </plurals>
 </resources>

@@ -83,6 +83,19 @@ class TransactionDaoTest {
   }
 
   @Test
+  fun update_category_changes_every_selected_row() = runTest {
+    dao.upsert(entity(id = "a", accountId = "bank", day = 1))
+    dao.upsert(entity(id = "b", accountId = "bank", day = 2))
+    dao.upsert(entity(id = "c", accountId = "bank", day = 3))
+
+    dao.updateCategory(listOf("a", "c"), "rent")
+
+    assertEquals("rent", dao.getById("a")?.categoryId)
+    assertEquals("food", dao.getById("b")?.categoryId)
+    assertEquals("rent", dao.getById("c")?.categoryId)
+  }
+
+  @Test
   fun delete_removes_the_transaction() = runTest {
     dao.upsert(entity(id = "tx", accountId = "bank", day = 1))
 

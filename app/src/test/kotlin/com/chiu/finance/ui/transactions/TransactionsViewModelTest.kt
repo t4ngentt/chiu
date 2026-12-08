@@ -109,6 +109,34 @@ class TransactionsViewModelTest {
   }
 
   @Test
+  fun selection_toggles_and_clears() = runTest(dispatcher) {
+    viewModel.toggleSelection("expense")
+    viewModel.toggleSelection("income")
+
+    assertEquals(setOf("expense", "income"), viewModel.selectedIds.value)
+
+    viewModel.toggleSelection("expense")
+    assertEquals(setOf("income"), viewModel.selectedIds.value)
+
+    viewModel.clearSelection()
+    assertEquals(emptySet<String>(), viewModel.selectedIds.value)
+  }
+
+  @Test
+  fun bulk_categorize_updates_every_selected_transaction_and_clears_the_selection() =
+    runTest(dispatcher) {
+      viewModel.toggleSelection("expense")
+      viewModel.toggleSelection("transport")
+
+      viewModel.bulkCategorize("rent")
+      advanceUntilIdle()
+
+      assertEquals(setOf("expense", "transport"), transactions.recategorizedIds.toSet())
+      assertEquals("rent", transactions.recategorizedTo)
+      assertEquals(emptySet<String>(), viewModel.selectedIds.value)
+    }
+
+  @Test
   fun a_custom_category_resolves_its_name() = runTest(dispatcher) {
     categories.categories.value += Category("custom", "Custom", CategoryKind.EXPENSE)
     transactions.transactions.value =

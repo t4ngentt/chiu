@@ -19,5 +19,8 @@ interface TransactionRepository {
   /** Writes both transfer legs atomically; either both rows exist or neither does. */
   suspend fun saveTransfer(outLeg: Transaction, inLeg: Transaction)
 
+  /** Replaces the category on every transaction in [ids] in one query. */
+  suspend fun categorize(ids: List<String>, categoryId: String)
+
   suspend fun delete(id: String)
 }
