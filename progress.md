@@ -159,6 +159,19 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 - `8fa2087` — feat: add Phase 0 Android scaffold, manifest hardening
 - `eb11cbb` — docs: record Phase 0 status and CI scope blocker
+- `8bd0695` — docs: add phase-driven progress log
+- `cfd63c1` — chore: make CI template and toolchain setup reproducible
+
+---
+
+## Next actions (Phase 0 close-out, in order)
+
+1. Grant the `workflow` scope, copy `docs/ci/android.yml` into `.github/workflows/`, push.
+2. Add ktlint + detekt and make CI fail on violations.
+3. Wire Hilt (KSP), Room, DataStore, Vico at first use (these begin Phase 1).
+4. Start Phase 1 with failing tests first: Indian money formatter, `AmountText`,
+   account balance semantics.
+5. Sideload `app-debug.apk` on the GPU machine once and confirm it launches.
 
 ---
 
