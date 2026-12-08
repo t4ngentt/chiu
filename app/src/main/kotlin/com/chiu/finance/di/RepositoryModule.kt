@@ -1,0 +1,16 @@
+package com.chiu.finance.di
+
+import com.chiu.finance.data.account.RoomAccountRepository
+import com.chiu.finance.domain.account.AccountRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+  @Binds @Singleton abstract fun bindAccountRepository(impl: RoomAccountRepository): AccountRepository
+}

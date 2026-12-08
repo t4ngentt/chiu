@@ -5,8 +5,9 @@
 # It configures the Android toolchain that lives on this development machine and
 # creates local.properties (gitignored) when missing.
 
-# AGP 9 requires JDK 17+. JDK 21 is installed; the default JDK 25 is too new.
-export JAVA_HOME="${JAVA_HOME_OVERRIDE:-/usr/lib/jvm/java-21-openjdk-amd64}"
+# AGP 9 requires JDK 17+. Use the SDKMAN JDK 21 — the /usr/lib JRE has no javac,
+# which breaks Hilt's JavaCompile task.
+export JAVA_HOME="${JAVA_HOME_OVERRIDE:-/usr/local/sdkman/candidates/java/21.0.12+1-ms}"
 export PATH="$JAVA_HOME/bin:$HOME/.local/bin:$PATH"
 
 # Keep the SDK and Gradle caches off the small repository volume.

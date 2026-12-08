@@ -37,7 +37,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | Phase | Name | Status | Notes |
 |---|---|---|---|
 | 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
-| 1 | Data core & accounts | **In progress** | Indian money formatter done (8 tests); Room, accounts, `AmountText` next |
+| 1 | Data core & accounts | **In progress** | Money, domain, Room/Hilt done; account UI + reconcile next |
 | 2 | Manual entry engine | Not started | |
 | 3 | Organizing | Not started | |
 | 4 | Indian semantics | Not started | |
@@ -59,7 +59,8 @@ separate machine with Android Studio and a GPU.
 | Item | Value |
 |---|---|
 | OS | Ubuntu 24.04 (Codespace), 2 vCPU, ~7.8 GB RAM |
-| Java | JDK **21** (`/usr/lib/jvm/java-21-openjdk-amd64`) — not the default JDK 25 |
+| Java | JDK **21** (`/usr/local/sdkman/candidates/java/21.0.12+1-ms`) — full JDK with `javac`; the `/usr/lib` JDK 21 is a runtime and breaks Hilt |
+| Build memory | Gradle `-Xmx2048m`, one worker, Kotlin in-process, configuration cache disabled (~8 GB RAM, no swap) |
 | Android SDK | `/tmp/android-sdk` (963 MB) |
 | Gradle cache | `/tmp/gradle` (1.4 GB) |
 | Android CLI | `~/.local/bin/android` (v1.1.17123800) |
@@ -200,16 +201,24 @@ android --sdk=/tmp/android-sdk preview render :app \
       now green. Assets add income; liabilities add expense to what is owed; other accounts
       ignored.
 - [x] Directory READMEs for `domain/` and `domain/account/`.
+- [x] Room persistence: `AccountEntity`, `AccountDao`, `ChiuDatabase`, entity↔domain mapper,
+      `RoomAccountRepository`. Archived accounts are filtered in SQL, never deleted.
+- [x] Schema v1 exported and committed at `app/schemas/.../1.json`.
+- [x] Hilt (KSP) wiring: `ChiuApplication`, `DatabaseModule`, `RepositoryModule`,
+      `@AndroidEntryPoint`.
+- [x] 8 data tests: mapper round-trip/unknown currency, Robolectric DAO (upsert, active
+      filter, archive, sort). **46 tests total**; lint and debug APK green.
+- [x] Build fixed for this machine: full JDK 21 with `javac`, 2 GB Gradle, one worker,
+      Kotlin in-process, configuration cache off.
 
 ### Pending
 
 - [ ] `Clock` injection where dates/times enter the domain (arrives with the use cases).
-- [ ] Room: entities, DAOs, repositories, migration scaffolding, schema v1 export.
 - [ ] Opening balance and reconcile; test `reconcile_adjusts_balance_by_the_delta`.
 - [ ] Account CRUD UI: list, add, edit, archive; test
       `archived_account_remains_in_history_but_not_the_picker`.
-- [ ] Wire Hilt (KSP), Room, DataStore (Phase 0 carry-over).
 - [ ] Currency + grouping selector (settings + DataStore); the formatter hook exists.
+- [ ] DataStore wiring for preferences (Phase 0 carry-over).
 - [ ] Exit criteria: create bank + credit card + loan and see correct balances.
 
 ### Commits
@@ -219,6 +228,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `b74c5d4` — feat(money): support INR and USD with selectable grouping
 - `a7cbadc` — refactor(money): make currencies a data-driven registry
 - `9e280bd` — feat(domain): add accounts, transactions, and balance semantics
+- `05f22d6` — feat(data): persist accounts with Room and Hilt
 
 ---
 
@@ -316,6 +326,17 @@ accessible text equivalents for every chart.
 - Added `domain/account`: `AccountType`, `Account` (per-account `Currency`), `Transaction`,
   `AccountBalance`, `BalanceCalculator`.
 - 38 tests total, lint green. Added directory READMEs for `domain/` and `domain/account/`.
+
+### 2026-12-08 — Room, Hilt, schema v1
+
+- Wired Room 2.8.5, Hilt 2.61, KSP 2.3.15, Robolectric 4.18.1, DataStore 1.3.0.
+- Added `AccountEntity`, `AccountDao`, `ChiuDatabase`, mapper, `RoomAccountRepository`,
+  `DatabaseModule`, `RepositoryModule`, `ChiuApplication`.
+- Exported and committed Room schema v1; archived accounts filtered in SQL.
+- 8 data tests (mapper + Robolectric DAO); **46 tests total**, lint and APK green.
+- Build issues fixed: `/usr/lib` JDK 21 had no `javac`; daemon OOM under 8 GB/no swap.
+  Now uses SDKMAN JDK 21, 2 GB Gradle, one worker, Kotlin in-process, config cache off.
+- Robolectric pinned to SDK 35 because 4.18.1 does not support compileSdk 36.
 
 ### 2026-12-08 — Design direction
 

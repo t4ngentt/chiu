@@ -1,0 +1,24 @@
+package com.chiu.finance.di
+
+import android.content.Context
+import androidx.room.Room
+import com.chiu.finance.data.ChiuDatabase
+import com.chiu.finance.data.account.AccountDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+  @Provides
+  @Singleton
+  fun provideDatabase(@ApplicationContext context: Context): ChiuDatabase =
+    Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db").build()
+
+  @Provides fun provideAccountDao(database: ChiuDatabase): AccountDao = database.accountDao()
+}

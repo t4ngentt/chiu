@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   privacy blur/mask plus hidden-from-accessibility semantics (Phase 1).
 - Domain model: `Account`/`AccountType`, `Transaction`/`TransactionType`, `AccountBalance`,
   and `BalanceCalculator` with asset/liability semantics and per-account currency (Phase 1).
+- Room persistence for accounts with Hilt injection and exported schema v1; archiving is a
+  flag, never a delete (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

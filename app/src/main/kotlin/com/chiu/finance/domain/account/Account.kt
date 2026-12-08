@@ -24,6 +24,7 @@ data class Account(
   val currency: Currency,
   val openingBalanceMinorUnits: Long,
   val creditLimitMinorUnits: Long? = null,
+  val archived: Boolean = false,
 ) {
   init {
     require(id.isNotBlank()) { "Account id must not be blank" }

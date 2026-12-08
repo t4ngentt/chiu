@@ -38,7 +38,7 @@ progress.md             # live phase status and verified work
 
 ## Building
 
-Requirements: **JDK 21**, Android SDK with **platform 36** and **build-tools 36.0.0**.
+Requirements: **JDK 21 (full JDK with `javac`)**, Android SDK with **platform 36** and **build-tools 36.0.0**.
 
 On this development machine:
 
