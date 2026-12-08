@@ -2,7 +2,9 @@ package com.chiu.finance.di
 
 import com.chiu.finance.data.account.RoomAccountRepository
 import com.chiu.finance.data.preferences.DataStorePreferencesRepository
+import com.chiu.finance.data.transaction.RoomTransactionRepository
 import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import dagger.Binds
 import dagger.Module
@@ -15,6 +17,10 @@ import javax.inject.Singleton
 abstract class RepositoryModule {
 
   @Binds @Singleton abstract fun bindAccountRepository(impl: RoomAccountRepository): AccountRepository
+
+  @Binds
+  @Singleton
+  abstract fun bindTransactionRepository(impl: RoomTransactionRepository): TransactionRepository
 
   @Binds
   @Singleton

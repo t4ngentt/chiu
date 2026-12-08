@@ -140,6 +140,7 @@ class BalanceCalculatorTest {
     Transaction(
       id = "tx-$accountId-$amount-$type",
       accountId = accountId,
+      categoryId = "other",
       amountMinorUnits = amount,
       type = type,
       date = LocalDate.of(2026, 12, 8),

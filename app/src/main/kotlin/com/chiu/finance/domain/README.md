@@ -6,6 +6,8 @@ testable without a device, so a future iOS/KMP client could share it.
 | Package | Responsibility |
 |---|---|
 | `account/` | Accounts, transactions, balance semantics |
+| `category/` | Default category catalog |
+| `preferences/` | App-wide display preferences |
 
 Rules:
 

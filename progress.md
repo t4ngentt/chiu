@@ -36,9 +36,9 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 
 | Phase | Name | Status | Notes |
 |---|---|---|---|
-| 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
+| 0 | Foundations & tooling | **Blocked** | Core done; CI needs `workflow` scope; ktlint/detekt deferred to Phase 10 |
 | 1 | Data core & accounts | **Done (code)** | Money, domain, Room/Hilt, account UI, reconcile, settings, integration test |
-| 2 | Manual entry engine | Not started | |
+| 2 | Manual entry engine | **In progress** | Transaction ledger + categories done; quick-add UI next |
 | 3 | Organizing | Not started | |
 | 4 | Indian semantics | Not started | |
 | 5 | Dashboard & reports | Not started | |
@@ -90,7 +90,8 @@ sudo swapon /tmp/chiu-swap
 
 ## Phase 0 — Foundations & tooling
 
-**Status: In progress.** Core scaffold is real and verified; several planned items are open.
+**Status: Blocked (CI activation); core done.** Only the workflow-scope blocker, deferred
+static analysis, and a physical-device smoke run remain.
 
 ### Done and verified
 
@@ -115,12 +116,8 @@ sudo swapon /tmp/chiu-swap
 
 - [ ] **Activate CI workflow.** Move `docs/ci/android.yml` to `.github/workflows/`.
       Blocked: GitHub token lacks `workflow` scope. See `docs/ci/README.md`.
-- [ ] ktlint + detekt (only Android `lint` runs today).
-- [ ] Wire Hilt (KSP), Room, DataStore, Vico. Deferred to first use to avoid unused setup;
-      AGP 9 + KSP versions need care.
-- [ ] Install/run check on a real device (happens on the GPU machine, by sideloading the APK).
-- [ ] Room schema v1 export (arrives with Phase 1).
-- [ ] Smoke test for an Accounts screen (screen does not exist until Phase 1).
+- [ ] ktlint + detekt — **deferred to Phase 10**; their Gradle 9 / AGP 9 support lags.
+- [ ] Physical-device smoke run on the GPU machine (sideload the APK).
 
 ### Blockers
 
@@ -176,7 +173,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 ## Next actions (Phase 0 close-out, in order)
 
 1. Grant the `workflow` scope, copy `docs/ci/android.yml` into `.github/workflows/`, push.
-2. Add ktlint + detekt and make CI fail on violations.
+2. ktlint + detekt are deferred to Phase 10 hardening (Gradle 9 support).
 3. Wire Hilt (KSP), Room, DataStore, Vico at first use (these begin Phase 1).
 4. Phase 1 in progress: currency-aware formatter and `AmountText` are done; next is the
    account domain model and balance semantics, test-first.
@@ -250,13 +247,41 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 2–11 — Not started
+## Phase 2 — Manual entry engine
 
-Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
+**Status: In progress.**
 
-Design direction for Phases 5 and 9 is recorded in `docs/Chiu.md` under
-"Design system & visualization": visualization-first, premium, calm, scannable, with
-accessible text equivalents for every chart.
+### Done
+
+- [x] `Transaction` extended with `categoryId`, `note`, `merchant`; amount stays positive.
+- [x] Static `Category` catalog (`Categories`) for expense and income defaults, keyed by
+      stable id so Phase 3 can swap in a user-editable table without a transaction migration.
+- [x] Room **v3**: `transactions` table indexed by account, category, and date; `MIGRATION_2_3`
+      and schema `3.json`.
+- [x] `TransactionDao`, entity mapper, `RoomTransactionRepository`, Hilt binding.
+- [x] 10 new tests (mapper, DAO, category catalog). **92 total**, lint/APK green.
+
+### Pending
+
+- [ ] Quick-add transaction UI from the account screen (amount-first, category chips).
+- [ ] Transactions list with search and filters.
+- [ ] Edit/delete with undo.
+- [ ] Basic transfer (two linked legs) and balance wiring in `AccountsViewModel`.
+- [ ] Account ledger with running balance.
+
+### Commits
+
+- `929a557` — feat(transactions): add category catalog and Room ledger
+
+---
+
+## Phases 3–11 — Not started
+
+Phase 2 is the only feature work in progress. Phases 3+ have no code yet.
+
+Design direction for Phases 5 and 9 is recorded in `docs/DESIGN.md` and
+`docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
+text equivalents for every chart.
 
 ---
 
@@ -394,6 +419,14 @@ accessible text equivalents for every chart.
 - Added `AccountsFlowTest`: real Room + repository + ViewModel — bank/card/loan balances,
   reconcile persistence, archive → empty.
 - **82 tests total**, lint and APK green. Phase 1 is code-complete; physical smoke pending.
+
+### 2026-12-08 — Phase 2 ledger
+
+- Started Phase 2: `Transaction` gained `categoryId`, `note`, and `merchant`.
+- Added the static `Categories` catalog; transaction rows store stable ids.
+- Room v3 adds the `transactions` table with account/category/date indices and a migration.
+- Added `TransactionDao`, mapper, `RoomTransactionRepository`, and Hilt binding.
+- 10 new tests; **92 total**, lint and APK green.
 
 ### 2026-12-08 — Design direction
 

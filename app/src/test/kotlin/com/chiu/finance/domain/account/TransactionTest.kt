@@ -12,6 +12,7 @@ class TransactionTest {
       Transaction(
         id = "t",
         accountId = "a",
+        categoryId = "other",
         amountMinorUnits = 0,
         type = TransactionType.EXPENSE,
         date = LocalDate.of(2026, 12, 8),
@@ -25,6 +26,7 @@ class TransactionTest {
       Transaction(
         id = "t",
         accountId = "a",
+        categoryId = "other",
         amountMinorUnits = -1,
         type = TransactionType.EXPENSE,
         date = LocalDate.of(2026, 12, 8),

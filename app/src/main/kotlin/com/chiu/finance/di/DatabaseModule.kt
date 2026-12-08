@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.chiu.finance.data.ChiuDatabase
 import com.chiu.finance.data.account.AccountDao
+import com.chiu.finance.data.transaction.TransactionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,8 +20,11 @@ object DatabaseModule {
   @Singleton
   fun provideDatabase(@ApplicationContext context: Context): ChiuDatabase =
     Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db")
-      .addMigrations(ChiuDatabase.MIGRATION_1_2)
+      .addMigrations(ChiuDatabase.MIGRATION_1_2, ChiuDatabase.MIGRATION_2_3)
       .build()
 
   @Provides fun provideAccountDao(database: ChiuDatabase): AccountDao = database.accountDao()
+
+  @Provides
+  fun provideTransactionDao(database: ChiuDatabase): TransactionDao = database.transactionDao()
 }

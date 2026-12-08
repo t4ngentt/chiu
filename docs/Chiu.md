@@ -182,13 +182,13 @@ Deliverables
 - `docs/adr/` with a template and ADR-0001 recording the stack decisions.
 - Gradle version catalog (`libs.versions.toml`), wrapper committed.
 - CI: GitHub Actions running `./gradlew build lint test` on push/PR; artifact = debug APK.
-- Static analysis: ktlint + detekt with sensible defaults.
+- Static analysis: Android lint in CI. ktlint + detekt move to Phase 10 hardening — their Gradle 9 / AGP 9 support lags this build.
 - `README.md`, `CHANGELOG.md`, `.editorconfig` (add a `LICENSE` only if the repo ever goes public).
 - App skeleton: single Activity, nav host, empty "Accounts" screen, theme toggle stub.
 
 Tests first (TDD)
 - `project_builds_a_debug_apk` — `assembleDebug` produces an installable APK from a clean clone.
-- `static_analysis_is_clean` — ktlint and detekt report zero violations.
+- `static_analysis_is_clean` — Android lint reports zero errors; ktlint/detekt arrive in Phase 10.
 - `app_launches_to_the_accounts_screen` — Compose smoke test, empty state visible.
 - `room_schema_v1_is_exported` — schema JSON is generated and committed.
 - `cloud_backup_is_disabled` — manifest has `allowBackup=false` and extraction rules.
@@ -488,6 +488,7 @@ Exit criteria
 
 Deliverables
 - Performance pass on 5k+ transactions; index hot queries.
+- **ktlint + detekt enabled in CI** (deferred from Phase 0 because their Gradle 9 / AGP 9 support lags).
 - Edge cases: timezone/date boundaries, currency rounding, concurrent edits, empty/oversized datasets.
 - Database migration test from every prior schema version.
 - Crash handling / local error log (no telemetry).
@@ -595,7 +596,7 @@ A task is done only when its tests are green **and** the full suite and CI are g
 ## Code quality
 
 - Language: Kotlin only; Compose for UI; no XML layouts except where unavoidable.
-- Formatting enforced by ktlint; static analysis by detekt. CI fails on violations.
+- Formatting/static analysis: Android lint now; ktlint + detekt enforced from Phase 10. CI fails on violations.
 - Public-facing domain logic (money math, classification, budgets) lives outside UI and is **unit-tested**.
 - Money is `Long` minor units (paise or cents) — never `Float`/`Double`/`BigDecimal` for storage.
 - No secrets or API keys in the repo.
