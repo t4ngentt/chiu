@@ -1,0 +1,204 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.chiu.finance.R
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Categories
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun AddTransactionSheet(
+  form: AddTransactionForm,
+  accounts: List<Account>,
+  onDismiss: () -> Unit,
+  onAmountChange: (String) -> Unit,
+  onTypeChange: (TransactionType) -> Unit,
+  onAccountChange: (String) -> Unit,
+  onCategoryChange: (String) -> Unit,
+  onDateChange: (LocalDate) -> Unit,
+  onMerchantChange: (String) -> Unit,
+  onNoteChange: (String) -> Unit,
+  onSave: () -> Unit,
+) {
+  var showDatePicker by remember { mutableStateOf(false) }
+  val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
+  val categories =
+    if (form.type == TransactionType.INCOME) Categories.Income else Categories.Expense
+
+  ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .imePadding()
+          .padding(horizontal = 24.dp)
+          .padding(bottom = 32.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.add_transaction),
+        style = MaterialTheme.typography.headlineSmall,
+      )
+
+      OutlinedTextField(
+        value = form.amountInput,
+        onValueChange = onAmountChange,
+        label = { Text(stringResource(R.string.amount)) },
+        prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
+        textStyle = MaterialTheme.typography.headlineMedium,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+          selected = form.type == TransactionType.EXPENSE,
+          onClick = { onTypeChange(TransactionType.EXPENSE) },
+          label = { Text(stringResource(R.string.expense)) },
+        )
+        FilterChip(
+          selected = form.type == TransactionType.INCOME,
+          onClick = { onTypeChange(TransactionType.INCOME) },
+          label = { Text(stringResource(R.string.income)) },
+        )
+      }
+
+      Text(stringResource(R.string.account), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        accounts.forEach { account ->
+          FilterChip(
+            selected = form.accountId == account.id,
+            onClick = { onAccountChange(account.id) },
+            label = { Text(account.name) },
+          )
+        }
+      }
+
+      Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        categories.forEach { category ->
+          FilterChip(
+            selected = form.categoryId == category.id,
+            onClick = { onCategoryChange(category.id) },
+            label = { Text(category.name) },
+          )
+        }
+      }
+
+      OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(
+          text =
+            "${stringResource(R.string.transaction_date)} · " +
+              form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        )
+      }
+
+      OutlinedTextField(
+        value = form.merchant,
+        onValueChange = onMerchantChange,
+        label = { Text(stringResource(R.string.merchant_optional)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      OutlinedTextField(
+        value = form.note,
+        onValueChange = onNoteChange,
+        label = { Text(stringResource(R.string.note_optional)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      form.error?.let { error ->
+        Text(
+          text = stringResource(transactionErrorRes(error)),
+          color = MaterialTheme.colorScheme.error,
+          style = MaterialTheme.typography.bodySmall,
+        )
+      }
+
+      Button(
+        onClick = onSave,
+        enabled = !form.isSaving,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Text(stringResource(R.string.save))
+      }
+    }
+  }
+
+  if (showDatePicker) {
+    val pickerState =
+      rememberDatePickerState(
+        initialSelectedDateMillis =
+          form.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showDatePicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pickerState.selectedDateMillis?.let { millis ->
+              onDateChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
+            }
+            showDatePicker = false
+          }
+        ) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDatePicker = false }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    ) {
+      DatePicker(state = pickerState)
+    }
+  }
+}
+
+private fun transactionErrorRes(error: AddTransactionError): Int =
+  when (error) {
+    AddTransactionError.InvalidAmount -> R.string.error_invalid_amount
+    AddTransactionError.AccountRequired -> R.string.error_account_required
+    AddTransactionError.CategoryRequired -> R.string.error_category_required
+    AddTransactionError.SaveFailed -> R.string.error_transaction_save_failed
+  }

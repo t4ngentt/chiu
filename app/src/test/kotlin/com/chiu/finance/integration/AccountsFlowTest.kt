@@ -6,11 +6,15 @@ import androidx.test.core.app.ApplicationProvider
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.data.ChiuDatabase
 import com.chiu.finance.data.account.RoomAccountRepository
+import com.chiu.finance.data.transaction.RoomTransactionRepository
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.testing.FakePreferencesRepository
 import com.chiu.finance.ui.accounts.AccountsUiState
 import com.chiu.finance.ui.accounts.AccountsViewModel
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asExecutor
@@ -40,6 +44,7 @@ class AccountsFlowTest {
   private val dispatcher = StandardTestDispatcher()
   private lateinit var database: ChiuDatabase
   private lateinit var repository: RoomAccountRepository
+  private lateinit var transactionRepository: RoomTransactionRepository
   private lateinit var viewModel: AccountsViewModel
 
   @Before
@@ -52,7 +57,8 @@ class AccountsFlowTest {
         .setTransactionExecutor(dispatcher.asExecutor())
         .build()
     repository = RoomAccountRepository(database.accountDao())
-    viewModel = AccountsViewModel(repository, FakePreferencesRepository())
+    transactionRepository = RoomTransactionRepository(database.transactionDao())
+    viewModel = AccountsViewModel(repository, transactionRepository, FakePreferencesRepository())
   }
 
   @After
@@ -114,8 +120,28 @@ class AccountsFlowTest {
   }
 
   @Test
-  fun archiving_the_only_account_returns_the_empty_state() = runTest(dispatcher) {
-    repository.save(account("cash", "Cash", AccountType.CASH, opening = 5_000))
+  fun an_expense_reduces_the_account_balance() = runTest(dispatcher) {
+    repository.save(account("bank", "HDFC Savings", AccountType.BANK, opening = 1_00_000))
+    transactionRepository.save(
+      Transaction(
+        id = "tx",
+        accountId = "bank",
+        categoryId = "food",
+        amountMinorUnits = 25_000,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 8),
+      )
+    )
+    advanceUntilIdle()
+
+    val state =
+      viewModel.uiState.first { it is AccountsUiState.Content } as AccountsUiState.Content
+
+    assertEquals(75_000L, state.accounts.single().balance.netMinorUnits)
+  }
+
+  @Test
+  fun archiving_the_only_account_returns_the_empty_state() = runTest(dispatcher) {    repository.save(account("cash", "Cash", AccountType.CASH, opening = 5_000))
     advanceUntilIdle()
     viewModel.startEdit(repository.getAccount("cash")!!)
 

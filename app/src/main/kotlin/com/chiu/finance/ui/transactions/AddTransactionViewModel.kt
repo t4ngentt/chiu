@@ -1,0 +1,112 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.chiu.finance.core.id.UuidV7
+import com.chiu.finance.core.money.MoneyParser
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Categories
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class AddTransactionViewModel
+@Inject
+constructor(
+  private val accountRepository: AccountRepository,
+  private val transactionRepository: TransactionRepository,
+  private val clock: Clock,
+) : ViewModel() {
+
+  val accounts: StateFlow<List<Account>> =
+    accountRepository
+      .observeActiveAccounts()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  private val _formState = MutableStateFlow<AddTransactionForm?>(null)
+  val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
+
+  fun open() {
+    val firstAccount = accounts.value.firstOrNull()
+    _formState.value =
+      AddTransactionForm(
+        accountId = firstAccount?.id,
+        categoryId = Categories.Expense.first().id,
+        date = LocalDate.now(clock),
+      )
+  }
+
+  fun close() {
+    _formState.value = null
+  }
+
+  fun onAmountChange(value: String) = update { it.copy(amountInput = value, error = null) }
+
+  fun onTypeChange(type: TransactionType) = update { form ->
+    val categories = if (type == TransactionType.INCOME) Categories.Income else Categories.Expense
+    form.copy(type = type, categoryId = categories.first().id, error = null)
+  }
+
+  fun onAccountChange(accountId: String) = update { it.copy(accountId = accountId, error = null) }
+
+  fun onCategoryChange(categoryId: String) =
+    update { it.copy(categoryId = categoryId, error = null) }
+
+  fun onDateChange(date: LocalDate) = update { it.copy(date = date, error = null) }
+
+  fun onMerchantChange(value: String) = update { it.copy(merchant = value, error = null) }
+
+  fun onNoteChange(value: String) = update { it.copy(note = value, error = null) }
+
+  fun save() {
+    val form = _formState.value ?: return
+    val account =
+      form.accountId?.let { id -> accounts.value.firstOrNull { it.id == id } }
+        ?: return setError(AddTransactionError.AccountRequired)
+    val categoryId = form.categoryId ?: return setError(AddTransactionError.CategoryRequired)
+    val amount = MoneyParser.parse(form.amountInput, account.currency)
+    if (amount == null || amount <= 0L) return setError(AddTransactionError.InvalidAmount)
+
+    _formState.update { it?.copy(isSaving = true, error = null) }
+    viewModelScope.launch {
+      try {
+        transactionRepository.save(
+          Transaction(
+            id = UuidV7.generate(),
+            accountId = account.id,
+            categoryId = categoryId,
+            amountMinorUnits = amount,
+            type = form.type,
+            date = form.date,
+            merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
+            note = form.note.trim().takeIf { it.isNotEmpty() },
+          )
+        )
+        _formState.value = null
+      } catch (_: Exception) {
+        _formState.update { it?.copy(isSaving = false, error = AddTransactionError.SaveFailed) }
+      }
+    }
+  }
+
+  private fun setError(error: AddTransactionError) {
+    _formState.update { it?.copy(error = error) }
+  }
+
+  private inline fun update(transform: (AddTransactionForm) -> AddTransactionForm) {
+    _formState.update { form -> form?.let(transform) }
+  }
+}

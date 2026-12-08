@@ -62,16 +62,21 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.transactions.AddTransactionSheet
+import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountsScreen(
   viewModel: AccountsViewModel,
+  addTransactionViewModel: AddTransactionViewModel,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val formState by viewModel.formState.collectAsStateWithLifecycle()
+  val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
+  val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
 
   Scaffold(
     modifier = modifier,
@@ -79,6 +84,9 @@ fun AccountsScreen(
       TopAppBar(
         title = { Text(stringResource(R.string.accounts_title)) },
         actions = {
+          TextButton(onClick = viewModel::startAdd) {
+            Text(stringResource(R.string.add_account))
+          }
           IconButton(onClick = onOpenSettings) {
             Icon(
               imageVector = Icons.Default.Settings,
@@ -89,11 +97,11 @@ fun AccountsScreen(
       )
     },
     floatingActionButton = {
-      if (formState == null) {
+      if (formState == null && addForm == null && uiState is AccountsUiState.Content) {
         ExtendedFloatingActionButton(
-          onClick = viewModel::startAdd,
+          onClick = addTransactionViewModel::open,
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
-          text = { Text(stringResource(R.string.add_account)) },
+          text = { Text(stringResource(R.string.add_transaction)) },
         )
       }
     },
@@ -133,6 +141,22 @@ fun AccountsScreen(
         onConfirm = viewModel::confirmReconcile,
       )
     }
+  }
+
+  addForm?.let { form ->
+    AddTransactionSheet(
+      form = form,
+      accounts = addAccounts,
+      onDismiss = addTransactionViewModel::close,
+      onAmountChange = addTransactionViewModel::onAmountChange,
+      onTypeChange = addTransactionViewModel::onTypeChange,
+      onAccountChange = addTransactionViewModel::onAccountChange,
+      onCategoryChange = addTransactionViewModel::onCategoryChange,
+      onDateChange = addTransactionViewModel::onDateChange,
+      onMerchantChange = addTransactionViewModel::onMerchantChange,
+      onNoteChange = addTransactionViewModel::onNoteChange,
+      onSave = addTransactionViewModel::save,
+    )
   }
 }
 

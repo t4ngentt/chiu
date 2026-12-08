@@ -2,14 +2,16 @@ package com.chiu.finance.ui.accounts
 
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
-import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -28,13 +30,14 @@ class AccountsViewModelTest {
 
   private val dispatcher = StandardTestDispatcher()
   private val repository = FakeAccountRepository()
+  private val transactions = FakeTransactionRepository()
   private val preferences = FakePreferencesRepository()
   private lateinit var viewModel: AccountsViewModel
 
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = AccountsViewModel(repository, preferences)
+    viewModel = AccountsViewModel(repository, transactions, preferences)
   }
 
   @After
@@ -67,6 +70,27 @@ class AccountsViewModelTest {
     viewModel.startAdd()
 
     assertEquals(Currencies.USD, viewModel.formState.value?.currency)
+  }
+
+  @Test
+  fun transactions_reduce_the_account_balance() = runTest(dispatcher) {
+    repository.accounts.value = listOf(bankAccount())
+    transactions.transactions.value =
+      listOf(
+        Transaction(
+          id = "tx",
+          accountId = "bank-1",
+          categoryId = "food",
+          amountMinorUnits = 25_000,
+          type = TransactionType.EXPENSE,
+          date = LocalDate.of(2026, 12, 8),
+        )
+      )
+
+    val state =
+      viewModel.uiState.first { it is AccountsUiState.Content } as AccountsUiState.Content
+
+    assertEquals(75_000L, state.accounts.single().balance.netMinorUnits)
   }
 
   @Test
@@ -210,24 +234,4 @@ class AccountsViewModelTest {
       currency = Currencies.INR,
       openingBalanceMinorUnits = 1_00_000,
     )
-}
-
-private class FakeAccountRepository : AccountRepository {
-  val accounts = MutableStateFlow<List<Account>>(emptyList())
-  val saved = mutableListOf<Account>()
-  val archived = mutableListOf<String>()
-
-  override fun observeActiveAccounts(): Flow<List<Account>> = accounts
-
-  override suspend fun getAccount(id: String): Account? =
-    accounts.value.firstOrNull { it.id == id }
-
-  override suspend fun save(account: Account) {
-    saved += account
-    accounts.value = accounts.value.filterNot { it.id == account.id } + account
-  }
-
-  override suspend fun archive(id: String) {
-    archived += id
-  }
 }

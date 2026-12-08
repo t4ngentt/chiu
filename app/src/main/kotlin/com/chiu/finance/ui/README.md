@@ -6,6 +6,8 @@ events to a ViewModel. No business rules live here.
 | Package | Responsibility |
 |---|---|
 | `accounts/` | Account list, add/edit form, balances |
+| `transactions/` | Quick-add transaction sheet |
+| `settings/` | Currency and grouping preferences |
 | `theme/` | Material 3 theme, colours, type |
 
 Rules:

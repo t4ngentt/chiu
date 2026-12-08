@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1 integration test covering bank/card/loan balances, reconcile, and archive.
 - Phase 2 transaction ledger: category catalog, Room v3 `transactions` table with indices,
   DAO/mapper/repository, and Hilt wiring.
+- Quick-add transaction sheet (amount-first, account/category chips, date picker) and live
+  balance updates from the ledger.
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

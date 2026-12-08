@@ -13,9 +13,14 @@ import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
+import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @Composable
-fun MainNavigation(accountsViewModel: AccountsViewModel, settingsViewModel: SettingsViewModel) {
+fun MainNavigation(
+  accountsViewModel: AccountsViewModel,
+  addTransactionViewModel: AddTransactionViewModel,
+  settingsViewModel: SettingsViewModel,
+) {
   val backStack = rememberNavBackStack(Accounts)
   val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
   val groupingOverride =
@@ -30,6 +35,7 @@ fun MainNavigation(accountsViewModel: AccountsViewModel, settingsViewModel: Sett
           entry<Accounts> {
             AccountsScreen(
               viewModel = accountsViewModel,
+              addTransactionViewModel = addTransactionViewModel,
               onOpenSettings = { backStack.add(Settings) },
             )
           }

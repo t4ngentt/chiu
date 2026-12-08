@@ -260,13 +260,16 @@ android --sdk=/tmp/android-sdk preview render :app \
       and schema `3.json`.
 - [x] `TransactionDao`, entity mapper, `RoomTransactionRepository`, Hilt binding.
 - [x] 10 new tests (mapper, DAO, category catalog). **92 total**, lint/APK green.
+- [x] Quick-add `AddTransactionSheet` from Accounts: amount-first, expense/income, account
+      and category chips, date picker, optional merchant/note.
+- [x] Transactions wired into account balances; `Clock` is injected for "today".
+- [x] 8 new tests (quick-add ViewModel, accounts balance, integration expense). **100 total**.
 
 ### Pending
 
-- [ ] Quick-add transaction UI from the account screen (amount-first, category chips).
 - [ ] Transactions list with search and filters.
 - [ ] Edit/delete with undo.
-- [ ] Basic transfer (two linked legs) and balance wiring in `AccountsViewModel`.
+- [ ] Basic transfer (two linked legs).
 - [ ] Account ledger with running balance.
 
 ### Commits
@@ -427,6 +430,14 @@ text equivalents for every chart.
 - Room v3 adds the `transactions` table with account/category/date indices and a migration.
 - Added `TransactionDao`, mapper, `RoomTransactionRepository`, and Hilt binding.
 - 10 new tests; **92 total**, lint and APK green.
+
+### 2026-12-08 — Quick-add transactions
+
+- Added `AddTransactionViewModel` + `AddTransactionSheet`: amount-first entry, expense/income,
+  account/category chips, date picker, optional merchant/note.
+- `Clock` is injected via `TimeModule`; new transactions default to today.
+- Accounts now combine accounts + transactions, so an expense immediately reduces the balance.
+- 8 new tests; **100 total**, lint and APK green.
 
 ### 2026-12-08 — Design direction
 
