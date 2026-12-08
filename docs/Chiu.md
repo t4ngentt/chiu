@@ -7,6 +7,7 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 
 - This is the single source of truth. **Locked decisions** (end of document) override anything else.
 - **Live status lives in `progress.md`.** This document defines what "done" means; it is not a status report. Never mark a phase done here — record it in `progress.md` with evidence.
+- **Visual language is governed by `docs/DESIGN.md`.** UI review checks that document, not taste.
 - Read in this order: Context → Selected features → Test strategy → the active phase → Project Rules.
 - Never change a locked decision without an ADR and explicit approval.
 - Expand only the **active** phase into task-level red→green steps. Update this document when reality diverges from it — a stale bible is worse than none.
@@ -128,7 +129,7 @@ All of these are confirmed. The authoritative list is **Decisions (locked)** at 
 | 2 | Manual entry engine | Log / edit / delete / browse transactions |
 | 3 | Organizing | Categories, tags, merchants, saved entries, bulk edit |
 | 4 | Indian semantics | UPI classification, transfers, account-on-every-entry |
-| 5 | Dashboard & reports | Visualization-first dashboard and charts |
+| 5 | Dashboard & visual reports | Visualization-first dashboard and charts |
 | 6 | Budgets & goals | Category budgets, safe-to-spend, goals |
 | 7 | Finance calendar | Debit-event month map |
 | 8 | Credit cards & loans | Cycles, dues, EMI depth |
@@ -316,7 +317,7 @@ Exit criteria
 
 - [ ] Phase 4 complete
 
-## Phase 5 — Dashboard & reports
+## Phase 5 — Dashboard & visual reports
 
 **Goal:** answer "where did my money go?" at a glance.
 
@@ -326,6 +327,10 @@ Deliverables
 - **Trends (#24):** line/area over time, overall **and per category**; a sparkline on each account card.
 - **Top merchants (#26).**
 - **Custom date ranges & yearly view (#27).**
+- **Chart component system first:** `KpiCard`, `ChartCard`, `CategoryRow`, `BudgetRing`,
+  `EmptyChart` — shared, themed, accessible. Reports are composed from these, never ad-hoc.
+- **Design tokens:** type scale with tabular numerals, spacing, colour, and a colour-blind-safe
+  chart palette, per `docs/DESIGN.md`.
 - Every chart has a plain-language takeaway and an accessible text/table equivalent.
 - Empty states and sensible loading for large datasets.
 
@@ -344,6 +349,8 @@ Tests first (TDD)
 Exit criteria
 - Dashboard numbers reconcile exactly with the raw ledger for a chosen month.
 - Per-category trend chart works for a category with sparse data.
+- Every chart passes the `docs/DESIGN.md` checklist: title, timeframe, empty state,
+  accessible summary, privacy masking, no chartjunk.
 
 - [ ] Phase 5 complete
 
@@ -604,6 +611,19 @@ A task is done only when its tests are green **and** the full suite and CI are g
 - Type-safe Navigation Compose routes; no string route concatenation.
 - Every screen has `@Preview`s using fake data — never the database.
 
+## Visual design
+
+- `docs/DESIGN.md` is the visual source of truth: typography, colour, spacing, charts,
+  components, motion, copy.
+- **Visualization first.** Show the shape before the number; charts lead, tables support.
+- Money uses **tabular numerals** and never truncates. Shrink the type scale, not the data.
+- One accent colour. Semantic colours carry meaning; never colour alone.
+- Charts: bars start at zero, no 3D, no dual axes, no chartjunk, 5–7 categorical colours.
+- Every chart has a title, timeframe, empty state, accessible text summary, and a data-table
+  alternative.
+- Privacy mode masks chart values and axis labels, not just text.
+- Screenshot tests cover light, dark, privacy, and empty states.
+
 ## Money, dates, and data model
 
 - **Money is `Long` minor units (paise/cents). Never `Float`/`Double`.** Each account has a `currency` from a data-driven registry (`Currency` + `Currencies`), persisted by code. Adding a currency is data, not a formatter change. There is **no FX conversion** in v1: amounts are never converted, and cross-currency totals are shown per currency.
@@ -798,4 +818,5 @@ A phase is done only when all of these are true:
 13. **Dates:** `java.time`; `LocalDate` for accounting, instants for audit.
 14. **Data safety defaults:** `allowBackup=false`, `FLAG_SECURE` on money screens.
 15. **DB encryption:** not in v1; plain Room, guarded by biometric lock. Revisit via ADR if the threat model changes.
+16. **Visual direction:** visualization-first and premium/refined/scannable, governed by `docs/DESIGN.md` and ADR-0004. Charts are first-class, not decoration.
 16. **Design:** visualization-first, premium and scannable. Charts are product, not decoration; every chart has a takeaway and an accessible text equivalent. See "Design system & visualization".

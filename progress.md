@@ -23,6 +23,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | File | Purpose |
 |---|---|
 | `docs/Chiu.md` | Plan, rules, phases, TDD strategy — the source of truth for *what* |
+| `docs/DESIGN.md` | Visual language: type, colour, spacing, charts, motion, copy |
 | `progress.md` | This file: status, evidence, blockers |
 | `CHANGELOG.md` | User-visible changes, Keep a Changelog format |
 | `docs/adr/` | Decisions that are hard to reverse |
@@ -283,6 +284,15 @@ accessible text equivalents for every chart.
 - 18 formatter tests, 26 total green. ADR-0003 added; plan and package READMEs updated.
 - Guardrail recorded: `core/money` stays pure Kotlin so a future iOS/KMP client can reuse
   it. No iOS work is planned now.
+
+### 2026-12-08 — Design direction
+
+- Added `docs/DESIGN.md`: visualization-first, premium/refined/scannable principles,
+  typography with tabular numerals, colour rules, chart rules, core components, motion,
+  copy, and anti-patterns.
+- ADR-0004 records the decision. Phase 5 now ships the chart component system before the
+  reports, and every chart must pass the DESIGN.md checklist.
+- No code yet; this governs Phases 5 and 9.
 
 ### 2026-12-08 — Design direction
 
