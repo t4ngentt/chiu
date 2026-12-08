@@ -3,6 +3,7 @@ package com.chiu.finance.ui.accounts
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.preferences.UserPreferences
@@ -152,7 +153,7 @@ class AccountsViewModelTest {
   fun edit_updates_the_existing_account() = runTest(dispatcher) {
     val account = bankAccount()
     repository.accounts.value = listOf(account)
-    viewModel.startEdit(account)
+    viewModel.startEdit(ui(account))
     viewModel.onNameChange("Renamed")
 
     viewModel.save()
@@ -165,7 +166,7 @@ class AccountsViewModelTest {
   @Test
   fun archive_removes_the_account_currently_being_edited() = runTest(dispatcher) {
     val account = bankAccount()
-    viewModel.startEdit(account)
+    viewModel.startEdit(ui(account))
 
     viewModel.archive()
     advanceUntilIdle()
@@ -178,7 +179,7 @@ class AccountsViewModelTest {
   fun reconcile_sets_an_adjustment_so_an_asset_matches_the_actual_balance() = runTest(dispatcher) {
     val account = bankAccount()
     repository.accounts.value = listOf(account)
-    viewModel.startEdit(account)
+    viewModel.startEdit(ui(account))
     viewModel.startReconcile()
     viewModel.onReconcileInputChange("800")
 
@@ -202,7 +203,7 @@ class AccountsViewModelTest {
         creditLimitMinorUnits = 5_00_000,
       )
     repository.accounts.value = listOf(card)
-    viewModel.startEdit(card)
+    viewModel.startEdit(ui(card))
     viewModel.startReconcile()
     viewModel.onReconcileInputChange("800")
 
@@ -216,7 +217,7 @@ class AccountsViewModelTest {
   @Test
   fun reconcile_rejects_invalid_input() = runTest(dispatcher) {
     val account = bankAccount()
-    viewModel.startEdit(account)
+    viewModel.startEdit(ui(account))
     viewModel.startReconcile()
     viewModel.onReconcileInputChange("abc")
 
@@ -224,6 +225,68 @@ class AccountsViewModelTest {
 
     assertEquals(AccountFormError.InvalidReconcileBalance, viewModel.formState.value?.error)
     assertTrue(repository.saved.isEmpty())
+  }
+
+  @Test
+  fun editing_keeps_the_reconciliation_adjustment() = runTest(dispatcher) {
+    val account = bankAccount().copy(adjustmentMinorUnits = -20_000)
+    repository.accounts.value = listOf(account)
+    viewModel.startEdit(ui(account))
+    viewModel.onNameChange("Renamed")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(-20_000L, repository.saved.single().adjustmentMinorUnits)
+  }
+
+  @Test
+  fun editing_starts_from_the_balance_that_includes_transactions() = runTest(dispatcher) {
+    val account = bankAccount()
+    repository.accounts.value = listOf(account)
+    transactions.transactions.value =
+      listOf(
+        Transaction(
+          id = "tx",
+          accountId = account.id,
+          categoryId = "food",
+          amountMinorUnits = 25_000,
+          type = TransactionType.EXPENSE,
+          date = LocalDate.of(2026, 12, 8),
+        )
+      )
+    advanceUntilIdle()
+
+    viewModel.startEdit(ui(account))
+
+    assertEquals(75_000L, viewModel.formState.value?.currentBalanceMinorUnits)
+  }
+
+  @Test
+  fun reconciling_against_the_ledger_sets_the_adjustment_from_the_real_delta() = runTest(dispatcher) {
+    val account = bankAccount()
+    repository.accounts.value = listOf(account)
+    transactions.transactions.value =
+      listOf(
+        Transaction(
+          id = "tx",
+          accountId = account.id,
+          categoryId = "food",
+          amountMinorUnits = 25_000,
+          type = TransactionType.EXPENSE,
+          date = LocalDate.of(2026, 12, 8),
+        )
+      )
+    advanceUntilIdle()
+    viewModel.startEdit(ui(account))
+    viewModel.startReconcile()
+    viewModel.onReconcileInputChange("800")
+
+    viewModel.confirmReconcile()
+    advanceUntilIdle()
+
+    assertEquals(5_000L, repository.saved.single().adjustmentMinorUnits)
+    assertEquals(80_000L, viewModel.formState.value?.currentBalanceMinorUnits)
   }
 
   private fun bankAccount() =
@@ -234,4 +297,7 @@ class AccountsViewModelTest {
       currency = Currencies.INR,
       openingBalanceMinorUnits = 1_00_000,
     )
+
+  private fun ui(account: Account) =
+    AccountUi(account, BalanceCalculator.balance(account, transactions.transactions.value))
 }

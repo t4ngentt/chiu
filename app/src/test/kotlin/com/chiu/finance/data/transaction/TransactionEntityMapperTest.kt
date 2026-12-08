@@ -19,6 +19,14 @@ class TransactionEntityMapperTest {
   }
 
   @Test
+  fun a_transfer_group_round_trips_through_its_entity() {
+    val leg = transaction().copy(type = TransactionType.TRANSFER_OUT, transferGroupId = "group-1")
+
+    assertEquals(leg, leg.toEntity().toDomain())
+    assertEquals("group-1", leg.toEntity().transferGroupId)
+  }
+
+  @Test
   fun date_round_trips_as_an_epoch_day() {
     val entity = transaction(date = LocalDate.of(2026, 1, 31)).toEntity()
 

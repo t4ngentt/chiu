@@ -17,4 +17,5 @@ data class TransactionEntity(
   val dateEpochDay: Long,
   val note: String?,
   val merchant: String?,
+  val transferGroupId: String? = null,
 )

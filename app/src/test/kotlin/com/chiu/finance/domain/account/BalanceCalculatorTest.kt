@@ -115,6 +115,33 @@ class BalanceCalculatorTest {
     assertEquals(80_000, balance.owedMinorUnits)
   }
 
+  @Test
+  fun a_transfer_out_reduces_an_asset_and_a_transfer_in_increases_it() {
+    val source = account(id = "bank-1", type = AccountType.BANK, opening = 1_00_000)
+    val destination = account(id = "cash-1", type = AccountType.CASH, opening = 0)
+    val legs =
+      listOf(
+        transaction(accountId = source.id, amount = 25_000, type = TransactionType.TRANSFER_OUT),
+        transaction(accountId = destination.id, amount = 25_000, type = TransactionType.TRANSFER_IN),
+      )
+
+    assertEquals(75_000, BalanceCalculator.balance(source, legs).netMinorUnits)
+    assertEquals(25_000, BalanceCalculator.balance(destination, legs).netMinorUnits)
+  }
+
+  @Test
+  fun a_transfer_in_reduces_what_a_liability_owes() {
+    val card = account(id = "card-1", type = AccountType.CREDIT_CARD, opening = 1_00_000)
+
+    val balance =
+      BalanceCalculator.balance(
+        card,
+        listOf(transaction(accountId = card.id, amount = 40_000, type = TransactionType.TRANSFER_IN)),
+      )
+
+    assertEquals(60_000, balance.owedMinorUnits)
+  }
+
   private fun account(
     id: String,
     type: AccountType,
@@ -144,5 +171,8 @@ class BalanceCalculatorTest {
       amountMinorUnits = amount,
       type = type,
       date = LocalDate.of(2026, 12, 8),
+      transferGroupId =
+        if (type == TransactionType.TRANSFER_OUT || type == TransactionType.TRANSFER_IN) "group"
+        else null,
     )
 }

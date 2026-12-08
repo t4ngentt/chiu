@@ -11,7 +11,7 @@ import com.chiu.finance.data.transaction.TransactionEntity
 
 @Database(
   entities = [AccountEntity::class, TransactionEntity::class],
-  version = 3,
+  version = 4,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -59,6 +59,14 @@ abstract class ChiuDatabase : RoomDatabase() {
           db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_transactions_dateEpochDay` ON `transactions` (`dateEpochDay`)"
           )
+        }
+      }
+
+    /** v3 → v4: transfer legs share a group id so they can be treated atomically. */
+    val MIGRATION_3_4 =
+      object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL("ALTER TABLE transactions ADD COLUMN transferGroupId TEXT")
         }
       }
   }

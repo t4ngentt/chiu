@@ -5,7 +5,7 @@ package com.chiu.finance.domain.account
  *
  * Assets: opening + income - expense.
  * Liabilities: opening owed + expense - income. Paying a card or loan reduces what is owed.
- * Transfers are ignored here; their legs are resolved before this point.
+ * Transfer legs move money between accounts: out reduces, in increases.
  */
 object BalanceCalculator {
 
@@ -20,10 +20,12 @@ object BalanceCalculator {
     }
   }
 
-  private fun signedAssetDelta(transaction: Transaction): Long =
+  fun signedAssetDelta(transaction: Transaction): Long =
     when (transaction.type) {
       TransactionType.INCOME -> transaction.amountMinorUnits
       TransactionType.EXPENSE -> -transaction.amountMinorUnits
+      TransactionType.TRANSFER_OUT -> -transaction.amountMinorUnits
+      TransactionType.TRANSFER_IN -> transaction.amountMinorUnits
       TransactionType.TRANSFER -> 0
     }
 }

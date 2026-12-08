@@ -63,6 +63,16 @@ class TransactionDaoTest {
   }
 
   @Test
+  fun insert_transfer_writes_both_legs_in_one_call() = runTest {
+    dao.insertTransfer(
+      entity(id = "out", accountId = "bank", day = 1),
+      entity(id = "in", accountId = "cash", day = 1),
+    )
+
+    assertEquals(listOf("in", "out"), dao.observeAll().first().map { it.id }.sorted())
+  }
+
+  @Test
   fun delete_removes_the_transaction() = runTest {
     dao.upsert(entity(id = "tx", accountId = "bank", day = 1))
 

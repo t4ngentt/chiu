@@ -7,9 +7,13 @@ import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.money.MoneyParser
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.RecordTransfer
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.account.TransferError
+import com.chiu.finance.domain.account.TransferOutcome
+import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Categories
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -29,6 +33,7 @@ class AddTransactionViewModel
 constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
+  private val recordTransfer: RecordTransfer,
   private val clock: Clock,
 ) : ViewModel() {
 
@@ -44,16 +49,21 @@ constructor(
   val lastDeleted: StateFlow<Transaction?> = _lastDeleted.asStateFlow()
 
   fun open() {
-    val firstAccount = accounts.value.firstOrNull()
+    openForAccount(accounts.value.firstOrNull()?.id)
+  }
+
+  fun openForAccount(accountId: String?) {
+    val selected = accounts.value.firstOrNull { it.id == accountId } ?: accounts.value.firstOrNull()
     _formState.value =
       AddTransactionForm(
-        accountId = firstAccount?.id,
+        accountId = selected?.id,
         categoryId = Categories.Expense.first().id,
         date = LocalDate.now(clock),
       )
   }
 
   fun openEdit(transaction: Transaction) {
+    if (transaction.isTransferLeg) return
     val account = accounts.value.firstOrNull { it.id == transaction.accountId } ?: return
     _formState.value =
       AddTransactionForm(
@@ -76,10 +86,38 @@ constructor(
 
   fun onTypeChange(type: TransactionType) = update { form ->
     val categories = if (type == TransactionType.INCOME) Categories.Income else Categories.Expense
-    form.copy(type = type, categoryId = categories.first().id, error = null)
+    form.copy(
+      type = type,
+      isTransfer = false,
+      destinationAccountId = null,
+      categoryId = categories.first().id,
+      error = null,
+    )
   }
 
-  fun onAccountChange(accountId: String) = update { it.copy(accountId = accountId, error = null) }
+  fun onTransferChange() = update { form ->
+    val destination =
+      accounts.value.firstOrNull { it.id != form.accountId && !it.archived }?.id
+    form.copy(
+      isTransfer = true,
+      categoryId = null,
+      destinationAccountId = form.destinationAccountId ?: destination,
+      error = null,
+    )
+  }
+
+  fun onAccountChange(accountId: String) = update { form ->
+    form.copy(
+      accountId = accountId,
+      destinationAccountId =
+        form.destinationAccountId?.takeIf { it != accountId }
+          ?: accounts.value.firstOrNull { it.id != accountId }?.id,
+      error = null,
+    )
+  }
+
+  fun onDestinationChange(accountId: String) =
+    update { it.copy(destinationAccountId = accountId, error = null) }
 
   fun onCategoryChange(categoryId: String) =
     update { it.copy(categoryId = categoryId, error = null) }
@@ -127,6 +165,10 @@ constructor(
 
   fun save() {
     val form = _formState.value ?: return
+    if (form.isTransfer) {
+      saveTransfer(form)
+      return
+    }
     val account =
       form.accountId?.let { id -> accounts.value.firstOrNull { it.id == id } }
         ?: return setError(AddTransactionError.AccountRequired)
@@ -155,6 +197,48 @@ constructor(
       }
     }
   }
+
+  private fun saveTransfer(form: AddTransactionForm) {
+    val source =
+      form.accountId?.let { id -> accounts.value.firstOrNull { it.id == id } }
+        ?: return setError(AddTransactionError.AccountRequired)
+    val destinationId = form.destinationAccountId
+    if (destinationId.isNullOrBlank()) return setError(AddTransactionError.DestinationRequired)
+    if (destinationId == source.id) return setError(AddTransactionError.SameAccount)
+    val destination =
+      accounts.value.firstOrNull { it.id == destinationId }
+        ?: return setError(AddTransactionError.DestinationRequired)
+    val amount = MoneyParser.parse(form.amountInput, source.currency)
+    if (amount == null || amount <= 0L) return setError(AddTransactionError.InvalidAmount)
+
+    _formState.update { it?.copy(isSaving = true, error = null) }
+    viewModelScope.launch {
+      val outcome =
+        recordTransfer.execute(
+          source = source,
+          destination = destination,
+          amountMinorUnits = amount,
+          date = form.date,
+          note = form.note,
+        )
+      when (outcome) {
+        TransferOutcome.Success -> _formState.value = null
+        is TransferOutcome.Failure ->
+          _formState.update {
+            it?.copy(isSaving = false, error = outcome.error.toUiError())
+          }
+      }
+    }
+  }
+
+  private fun TransferError.toUiError(): AddTransactionError =
+    when (this) {
+      TransferError.SameAccount -> AddTransactionError.SameAccount
+      TransferError.CurrencyMismatch -> AddTransactionError.CurrencyMismatch
+      TransferError.ArchivedAccount -> AddTransactionError.AccountRequired
+      TransferError.InvalidAmount -> AddTransactionError.InvalidAmount
+      TransferError.SaveFailed -> AddTransactionError.SaveFailed
+    }
 
   private fun setError(error: AddTransactionError) {
     _formState.update { it?.copy(error = error) }

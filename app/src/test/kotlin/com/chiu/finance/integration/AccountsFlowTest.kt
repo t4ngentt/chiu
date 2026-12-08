@@ -12,6 +12,8 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.domain.account.BalanceCalculator
+import com.chiu.finance.ui.accounts.AccountUi
 import com.chiu.finance.ui.accounts.AccountsUiState
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import java.time.LocalDate
@@ -105,7 +107,8 @@ class AccountsFlowTest {
       )
     )
     advanceUntilIdle()
-    viewModel.startEdit(repository.getAccount("card")!!)
+    val card = repository.getAccount("card")!!
+    viewModel.startEdit(AccountUi(card, BalanceCalculator.balance(card, emptyList())))
     viewModel.startReconcile()
     viewModel.onReconcileInputChange("200")
 
@@ -143,7 +146,8 @@ class AccountsFlowTest {
   @Test
   fun archiving_the_only_account_returns_the_empty_state() = runTest(dispatcher) {    repository.save(account("cash", "Cash", AccountType.CASH, opening = 5_000))
     advanceUntilIdle()
-    viewModel.startEdit(repository.getAccount("cash")!!)
+    val cash = repository.getAccount("cash")!!
+    viewModel.startEdit(AccountUi(cash, BalanceCalculator.balance(cash, emptyList())))
 
     viewModel.archive()
     advanceUntilIdle()

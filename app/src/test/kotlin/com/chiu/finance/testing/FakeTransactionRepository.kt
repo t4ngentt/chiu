@@ -4,6 +4,7 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 /** In-memory transaction repository for ViewModel tests. */
 class FakeTransactionRepository : TransactionRepository {
@@ -12,7 +13,13 @@ class FakeTransactionRepository : TransactionRepository {
   val saved = mutableListOf<Transaction>()
   val deleted = mutableListOf<String>()
 
+  /** Simulates a failed atomic write so rollback behaviour can be tested. */
+  var failSaveTransfer = false
+
   override fun observeAll(): Flow<List<Transaction>> = transactions
+
+  override fun observeForAccount(accountId: String): Flow<List<Transaction>> =
+    transactions.map { all -> all.filter { it.accountId == accountId } }
 
   override suspend fun getById(id: String): Transaction? =
     transactions.value.firstOrNull { it.id == id }
@@ -21,6 +28,14 @@ class FakeTransactionRepository : TransactionRepository {
     saved += transaction
     transactions.value =
       transactions.value.filterNot { it.id == transaction.id } + transaction
+  }
+
+  override suspend fun saveTransfer(outLeg: Transaction, inLeg: Transaction) {
+    if (failSaveTransfer) throw IllegalStateException("Simulated write failure")
+    saved += outLeg
+    saved += inLeg
+    transactions.value =
+      transactions.value.filterNot { it.id == outLeg.id || it.id == inLeg.id } + outLeg + inLeg
   }
 
   override suspend fun delete(id: String) {

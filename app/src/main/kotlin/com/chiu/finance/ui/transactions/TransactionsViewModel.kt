@@ -77,8 +77,8 @@ constructor(
 
   private fun netMinorUnits(row: TransactionRowUi): Long =
     when (row.transaction.type) {
-      TransactionType.INCOME -> row.transaction.amountMinorUnits
-      TransactionType.EXPENSE -> -row.transaction.amountMinorUnits
+      TransactionType.INCOME, TransactionType.TRANSFER_IN -> row.transaction.amountMinorUnits
+      TransactionType.EXPENSE, TransactionType.TRANSFER_OUT -> -row.transaction.amountMinorUnits
       TransactionType.TRANSFER -> 0
     }
 

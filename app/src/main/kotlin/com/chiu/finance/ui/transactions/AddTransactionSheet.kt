@@ -49,7 +49,9 @@ fun AddTransactionSheet(
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
+  onTransferChange: () -> Unit,
   onAccountChange: (String) -> Unit,
+  onDestinationChange: (String) -> Unit,
   onCategoryChange: (String) -> Unit,
   onDateChange: (LocalDate) -> Unit,
   onMerchantChange: (String) -> Unit,
@@ -93,18 +95,26 @@ fun AddTransactionSheet(
 
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
-          selected = form.type == TransactionType.EXPENSE,
+          selected = !form.isTransfer && form.type == TransactionType.EXPENSE,
           onClick = { onTypeChange(TransactionType.EXPENSE) },
           label = { Text(stringResource(R.string.expense)) },
         )
         FilterChip(
-          selected = form.type == TransactionType.INCOME,
+          selected = !form.isTransfer && form.type == TransactionType.INCOME,
           onClick = { onTypeChange(TransactionType.INCOME) },
           label = { Text(stringResource(R.string.income)) },
         )
+        FilterChip(
+          selected = form.isTransfer,
+          onClick = onTransferChange,
+          label = { Text(stringResource(R.string.transfer)) },
+        )
       }
 
-      Text(stringResource(R.string.account), style = MaterialTheme.typography.labelLarge)
+      Text(
+        stringResource(if (form.isTransfer) R.string.from_account else R.string.account),
+        style = MaterialTheme.typography.labelLarge,
+      )
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         accounts.forEach { account ->
           FilterChip(
@@ -115,14 +125,27 @@ fun AddTransactionSheet(
         }
       }
 
-      Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        categories.forEach { category ->
-          FilterChip(
-            selected = form.categoryId == category.id,
-            onClick = { onCategoryChange(category.id) },
-            label = { Text(category.name) },
-          )
+      if (form.isTransfer) {
+        Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          accounts.filter { it.id != form.accountId }.forEach { account ->
+            FilterChip(
+              selected = form.destinationAccountId == account.id,
+              onClick = { onDestinationChange(account.id) },
+              label = { Text(account.name) },
+            )
+          }
+        }
+      } else {
+        Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          categories.forEach { category ->
+            FilterChip(
+              selected = form.categoryId == category.id,
+              onClick = { onCategoryChange(category.id) },
+              label = { Text(category.name) },
+            )
+          }
         }
       }
 
@@ -134,13 +157,15 @@ fun AddTransactionSheet(
         )
       }
 
-      OutlinedTextField(
-        value = form.merchant,
-        onValueChange = onMerchantChange,
-        label = { Text(stringResource(R.string.merchant_optional)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
+      if (!form.isTransfer) {
+        OutlinedTextField(
+          value = form.merchant,
+          onValueChange = onMerchantChange,
+          label = { Text(stringResource(R.string.merchant_optional)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
 
       OutlinedTextField(
         value = form.note,
@@ -213,5 +238,8 @@ private fun transactionErrorRes(error: AddTransactionError): Int =
     AddTransactionError.InvalidAmount -> R.string.error_invalid_amount
     AddTransactionError.AccountRequired -> R.string.error_account_required
     AddTransactionError.CategoryRequired -> R.string.error_category_required
+    AddTransactionError.DestinationRequired -> R.string.error_destination_required
+    AddTransactionError.SameAccount -> R.string.error_same_account
+    AddTransactionError.CurrencyMismatch -> R.string.error_transfer_currency
     AddTransactionError.SaveFailed -> R.string.error_transaction_save_failed
   }

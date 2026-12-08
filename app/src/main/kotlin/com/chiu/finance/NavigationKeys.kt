@@ -8,3 +8,5 @@ import kotlinx.serialization.Serializable
 @Serializable data object Settings : NavKey
 
 @Serializable data object Transactions : NavKey
+
+@Serializable data class Ledger(val accountId: String) : NavKey

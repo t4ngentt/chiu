@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List as ListIcon
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
@@ -77,6 +78,7 @@ fun AccountsScreen(
   viewModel: AccountsViewModel,
   addTransactionViewModel: AddTransactionViewModel,
   onOpenTransactions: () -> Unit,
+  onOpenLedger: (String) -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -141,6 +143,7 @@ fun AccountsScreen(
         AccountList(
           accounts = state.accounts,
           modifier = Modifier.padding(padding),
+          onOpenLedger = onOpenLedger,
           onEdit = viewModel::startEdit,
         )
     }
@@ -177,7 +180,9 @@ fun AccountsScreen(
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
+      onTransferChange = addTransactionViewModel::onTransferChange,
       onAccountChange = addTransactionViewModel::onAccountChange,
+      onDestinationChange = addTransactionViewModel::onDestinationChange,
       onCategoryChange = addTransactionViewModel::onCategoryChange,
       onDateChange = addTransactionViewModel::onDateChange,
       onMerchantChange = addTransactionViewModel::onMerchantChange,
@@ -229,20 +234,29 @@ private fun EmptyState(modifier: Modifier, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun AccountList(accounts: List<AccountUi>, modifier: Modifier, onEdit: (Account) -> Unit) {
+private fun AccountList(
+  accounts: List<AccountUi>,
+  modifier: Modifier,
+  onOpenLedger: (String) -> Unit,
+  onEdit: (AccountUi) -> Unit,
+) {
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     items(accounts, key = { it.account.id }) { ui ->
-      AccountCard(ui = ui, onClick = { onEdit(ui.account) })
+      AccountCard(
+        ui = ui,
+        onClick = { onOpenLedger(ui.account.id) },
+        onEdit = { onEdit(ui) },
+      )
     }
   }
 }
 
 @Composable
-private fun AccountCard(ui: AccountUi, onClick: () -> Unit) {
+private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) {
   val account = ui.account
   Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
     Row(
@@ -265,7 +279,14 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      Spacer(Modifier.width(12.dp))
+      Spacer(Modifier.width(8.dp))
+      IconButton(onClick = onEdit) {
+        Icon(
+          imageVector = Icons.Default.Edit,
+          contentDescription = stringResource(R.string.edit_account),
+        )
+      }
+      Spacer(Modifier.width(4.dp))
       Column(horizontalAlignment = Alignment.End) {
         if (account.type.isLiability) {
           Text(
@@ -530,6 +551,7 @@ private fun AccountCardPreview() {
     AccountCard(
       ui = AccountUi(account, BalanceCalculator.balance(account, emptyList())),
       onClick = {},
+      onEdit = {},
     )
   }
 }

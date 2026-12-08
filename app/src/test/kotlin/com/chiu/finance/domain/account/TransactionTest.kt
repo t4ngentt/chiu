@@ -1,6 +1,7 @@
 package com.chiu.finance.domain.account
 
 import java.time.LocalDate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -18,6 +19,36 @@ class TransactionTest {
         date = LocalDate.of(2026, 12, 8),
       )
     }
+  }
+
+  @Test
+  fun rejects_a_transfer_leg_without_a_group_id() {
+    assertThrows(IllegalArgumentException::class.java) {
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = "transfer",
+        amountMinorUnits = 1_000,
+        type = TransactionType.TRANSFER_OUT,
+        date = LocalDate.of(2026, 12, 8),
+      )
+    }
+  }
+
+  @Test
+  fun keeps_a_transfer_group_id_on_a_transfer_leg() {
+    val leg =
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = "transfer",
+        amountMinorUnits = 1_000,
+        type = TransactionType.TRANSFER_IN,
+        date = LocalDate.of(2026, 12, 8),
+        transferGroupId = "group-1",
+      )
+
+    assertEquals("group-1", leg.transferGroupId)
   }
 
   @Test

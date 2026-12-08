@@ -3,6 +3,7 @@ package com.chiu.finance.ui.transactions
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.RecordTransfer
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
@@ -40,7 +41,7 @@ class AddTransactionViewModelTest {
   fun setUp() {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
-    viewModel = AddTransactionViewModel(accounts, transactions, clock)
+    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
   }
 
   @After
@@ -106,7 +107,7 @@ class AddTransactionViewModelTest {
   @Test
   fun save_requires_an_account() = runTest(dispatcher) {
     accounts.accounts.value = emptyList()
-    viewModel = AddTransactionViewModel(accounts, transactions, clock)
+    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
     advanceUntilIdle()
     viewModel.open()
     viewModel.onAmountChange("250")
@@ -189,6 +190,67 @@ class AddTransactionViewModelTest {
     assertNull(viewModel.lastDeleted.value)
   }
 
+  @Test
+  fun open_for_an_account_prefills_the_source() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), cash())
+    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    advanceUntilIdle()
+
+    viewModel.openForAccount("bank-2")
+
+    assertEquals("bank-2", viewModel.formState.value?.accountId)
+  }
+
+  @Test
+  fun a_transfer_saves_two_linked_legs_and_closes_the_sheet() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), cash())
+    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onTransferChange()
+    viewModel.onDestinationChange("bank-2")
+    viewModel.onAmountChange("250")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(2, transactions.saved.size)
+    assertEquals(
+      setOf(TransactionType.TRANSFER_OUT, TransactionType.TRANSFER_IN),
+      transactions.saved.map { it.type }.toSet(),
+    )
+    assertNull(viewModel.formState.value)
+  }
+
+  @Test
+  fun a_transfer_requires_a_destination() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank())
+    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onTransferChange()
+    viewModel.onAmountChange("250")
+
+    viewModel.save()
+
+    assertEquals(AddTransactionError.DestinationRequired, viewModel.formState.value?.error)
+    assertTrue(transactions.saved.isEmpty())
+  }
+
+  @Test
+  fun opening_a_transfer_leg_for_edit_is_ignored() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val leg =
+      existingTransaction().copy(
+        type = TransactionType.TRANSFER_OUT,
+        transferGroupId = "group",
+      )
+
+    viewModel.openEdit(leg)
+
+    assertNull(viewModel.formState.value)
+  }
+
   private fun existingTransaction() =
     Transaction(
       id = "tx",
@@ -208,5 +270,14 @@ class AddTransactionViewModelTest {
       type = AccountType.BANK,
       currency = Currencies.INR,
       openingBalanceMinorUnits = 1_00_000,
+    )
+
+  private fun cash() =
+    Account(
+      id = "bank-2",
+      name = "Cash",
+      type = AccountType.CASH,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
     )
 }

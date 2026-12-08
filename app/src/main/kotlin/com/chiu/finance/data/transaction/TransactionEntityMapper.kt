@@ -14,6 +14,7 @@ fun TransactionEntity.toDomain(): Transaction =
     date = LocalDate.ofEpochDay(dateEpochDay),
     note = note,
     merchant = merchant,
+    transferGroupId = transferGroupId,
   )
 
 fun Transaction.toEntity(): TransactionEntity =
@@ -26,4 +27,5 @@ fun Transaction.toEntity(): TransactionEntity =
     dateEpochDay = date.toEpochDay(),
     note = note,
     merchant = merchant,
+    transferGroupId = transferGroupId,
   )

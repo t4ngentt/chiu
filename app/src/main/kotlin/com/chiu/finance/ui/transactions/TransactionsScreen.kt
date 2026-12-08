@@ -179,7 +179,9 @@ fun TransactionsScreen(
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
+      onTransferChange = addTransactionViewModel::onTransferChange,
       onAccountChange = addTransactionViewModel::onAccountChange,
+      onDestinationChange = addTransactionViewModel::onDestinationChange,
       onCategoryChange = addTransactionViewModel::onCategoryChange,
       onDateChange = addTransactionViewModel::onDateChange,
       onMerchantChange = addTransactionViewModel::onMerchantChange,
@@ -269,9 +271,13 @@ private fun DayHeader(day: TransactionDayUi) {
 
 @Composable
 private fun TransactionRow(row: TransactionRowUi, onClick: () -> Unit) {
+  val isTransfer = row.transaction.isTransferLeg
   val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
   Row(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(enabled = !isTransfer, onClick = onClick)
+        .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Box(
@@ -290,13 +296,24 @@ private fun TransactionRow(row: TransactionRowUi, onClick: () -> Unit) {
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
       Text(
-        text = row.transaction.merchant ?: categoryName,
+        text =
+          row.transaction.merchant
+            ?: if (isTransfer) stringResource(R.string.transfer) else categoryName,
         style = MaterialTheme.typography.titleMedium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
       Text(
-        text = "${row.account.name} · $categoryName",
+        text =
+          if (isTransfer) {
+            "${row.account.name} · " +
+              stringResource(
+                if (row.transaction.type == TransactionType.TRANSFER_OUT) R.string.transfer_out
+                else R.string.transfer_in
+              )
+          } else {
+            "${row.account.name} · $categoryName"
+          },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -306,8 +323,11 @@ private fun TransactionRow(row: TransactionRowUi, onClick: () -> Unit) {
     Spacer(Modifier.width(8.dp))
     AmountText(
       amountMinorUnits =
-        if (row.transaction.type == TransactionType.EXPENSE) -row.transaction.amountMinorUnits
-        else row.transaction.amountMinorUnits,
+        when (row.transaction.type) {
+          TransactionType.EXPENSE, TransactionType.TRANSFER_OUT -> -row.transaction.amountMinorUnits
+          TransactionType.INCOME, TransactionType.TRANSFER_IN -> row.transaction.amountMinorUnits
+          TransactionType.TRANSFER -> 0
+        },
       currency = row.currency,
       style = MaterialTheme.typography.titleMedium,
     )

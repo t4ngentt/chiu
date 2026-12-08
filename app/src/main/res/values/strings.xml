@@ -72,4 +72,16 @@
     <string name="delete_transaction">Delete transaction</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="undo">Undo</string>
+    <string name="ledger_title">Ledger</string>
+    <string name="ledger_empty_title">No transactions in this account</string>
+    <string name="ledger_empty_body">Add an expense or income to see its running balance here.</string>
+    <string name="archived">Archived</string>
+    <string name="transfer">Transfer</string>
+    <string name="from_account">From account</string>
+    <string name="to_account">To account</string>
+    <string name="transfer_out">Transfer out</string>
+    <string name="transfer_in">Transfer in</string>
+    <string name="error_destination_required">Choose a destination account</string>
+    <string name="error_same_account">Choose two different accounts</string>
+    <string name="error_transfer_currency">Transfers need accounts in the same currency</string>
 </resources>

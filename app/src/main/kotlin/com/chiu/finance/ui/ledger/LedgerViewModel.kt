@@ -1,0 +1,70 @@
+package com.chiu.finance.ui.ledger
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.BalanceCalculator
+import com.chiu.finance.domain.account.LedgerCalculator
+import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.category.Categories
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/**
+ * One ledger screen, selected by [open]. The ViewModel is activity-scoped like the other
+ * screens in this app, so a navigation argument enters through [open] rather than a new
+ * instance.
+ */
+@HiltViewModel
+class LedgerViewModel
+@Inject
+constructor(
+  private val accountRepository: AccountRepository,
+  private val transactionRepository: TransactionRepository,
+) : ViewModel() {
+
+  private val accountId = MutableStateFlow<String?>(null)
+
+  fun open(id: String) {
+    accountId.value = id
+  }
+
+  val uiState: StateFlow<LedgerUiState> =
+    combine(
+        accountId,
+        accountRepository.observeAllAccounts(),
+        transactionRepository.observeAll(),
+      ) { id, accounts, transactions ->
+        if (id == null) return@combine LedgerUiState.Loading
+        val account = accounts.firstOrNull { it.id == id } ?: return@combine LedgerUiState.Error
+        val relevant = transactions.filter { it.accountId == id }
+        val balance = BalanceCalculator.balance(account, relevant)
+        if (relevant.isEmpty()) {
+          LedgerUiState.Empty(account, balance)
+        } else {
+          val days =
+            LedgerCalculator.entries(account, relevant)
+              .map {
+                LedgerRowUi(
+                  transaction = it.transaction,
+                  category = Categories.byId(it.transaction.categoryId),
+                  currency = account.currency,
+                  balanceMinorUnits = it.balanceMinorUnits,
+                )
+              }
+              .groupBy { it.transaction.date }
+              .entries
+              .sortedByDescending { it.key }
+              .map { (date, rows) -> LedgerDayUi(date, rows) }
+          LedgerUiState.Content(account, balance, days)
+        }
+      }
+      .catch { emit(LedgerUiState.Error) }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LedgerUiState.Loading)
+}

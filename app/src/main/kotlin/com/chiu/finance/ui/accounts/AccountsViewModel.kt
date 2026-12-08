@@ -70,8 +70,9 @@ constructor(
     _formState.value = AccountFormState(currency = defaultCurrency)
   }
 
-  fun startEdit(account: Account) {
-    val balance = BalanceCalculator.balance(account, emptyList())
+  fun startEdit(ui: AccountUi) {
+    val account = ui.account
+    val balance = ui.balance
     _formState.value =
       AccountFormState(
         accountId = account.id,
@@ -140,6 +141,7 @@ constructor(
             currency = form.currency,
             openingBalanceMinorUnits = opening,
             creditLimitMinorUnits = creditLimit,
+            adjustmentMinorUnits = form.adjustmentMinorUnits,
           )
         )
         _formState.value = null
@@ -172,7 +174,7 @@ constructor(
           _formState.update { it?.copy(isSaving = false, error = AccountFormError.SaveFailed) }
           return@launch
         }
-        val currentNet = BalanceCalculator.balance(account, emptyList()).netMinorUnits
+        val currentNet = form.currentBalanceMinorUnits
         val targetNet = if (account.type.isLiability) -actual else actual
         val delta = targetNet - currentNet
         if (delta != 0L) {
