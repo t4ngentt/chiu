@@ -6,7 +6,10 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +31,7 @@ class TransactionsViewModelTest {
   private val dispatcher = StandardTestDispatcher()
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
+  private val categories = FakeCategoryRepository()
   private lateinit var viewModel: TransactionsViewModel
 
   @Before
@@ -35,7 +39,7 @@ class TransactionsViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income(), transport())
-    viewModel = TransactionsViewModel(accounts, transactions)
+    viewModel = TransactionsViewModel(accounts, transactions, categories)
   }
 
   @After
@@ -102,6 +106,25 @@ class TransactionsViewModelTest {
 
     assertEquals(2, state.days.sumOf { it.rows.size })
     assertEquals(1, state.days.size)
+  }
+
+  @Test
+  fun a_custom_category_resolves_its_name() = runTest(dispatcher) {
+    categories.categories.value += Category("custom", "Custom", CategoryKind.EXPENSE)
+    transactions.transactions.value =
+      listOf(
+        Transaction(
+          id = "custom-tx",
+          accountId = "bank",
+          categoryId = "custom",
+          amountMinorUnits = 5_000,
+          type = TransactionType.EXPENSE,
+          date = LocalDate.of(2026, 12, 8),
+        )
+      )
+    advanceUntilIdle()
+
+    assertEquals("Custom", content().days.single().rows.single().category?.name)
   }
 
   @Test

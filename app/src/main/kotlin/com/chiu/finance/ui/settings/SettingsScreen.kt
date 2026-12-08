@@ -19,6 +19,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,6 +44,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 @Composable
 fun SettingsScreen(
   viewModel: SettingsViewModel,
+  onOpenCategories: () -> Unit,
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -78,6 +80,7 @@ fun SettingsScreen(
           preferences = current.preferences,
           onCurrencyChange = viewModel::setDefaultCurrency,
           onGroupingChange = viewModel::setGroupingOverride,
+          onOpenCategories = onOpenCategories,
           modifier = Modifier.padding(padding),
         )
     }
@@ -90,6 +93,7 @@ private fun SettingsContent(
   preferences: UserPreferences,
   onCurrencyChange: (Currency) -> Unit,
   onGroupingChange: (Grouping?) -> Unit,
+  onOpenCategories: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -149,6 +153,10 @@ private fun SettingsContent(
       }
     }
 
+    OutlinedButton(onClick = onOpenCategories, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.categories_title))
+    }
+
     Card(modifier = Modifier.fillMaxWidth()) {
       Column(
         modifier = Modifier.padding(16.dp),
@@ -180,6 +188,7 @@ private fun SettingsContentPreview() {
       preferences = UserPreferences(defaultCurrency = Currencies.INR, groupingOverride = null),
       onCurrencyChange = {},
       onGroupingChange = {},
+      onOpenCategories = {},
       modifier = Modifier.fillMaxSize(),
     )
   }

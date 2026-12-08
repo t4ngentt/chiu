@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
-import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +22,7 @@ class TransactionsViewModel
 constructor(
   accountRepository: AccountRepository,
   transactionRepository: TransactionRepository,
+  categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
   private val _query = MutableStateFlow("")
@@ -34,15 +35,17 @@ constructor(
     combine(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
+        categoryRepository.observeAll(),
         _query,
         _filter,
-      ) { accounts, transactions, query, filter ->
+      ) { accounts, transactions, categories, query, filter ->
         val accountsById = accounts.associateBy { it.id }
+        val categoriesById = categories.associateBy { it.id }
         val rows =
           transactions
             .mapNotNull { transaction ->
               val account = accountsById[transaction.accountId] ?: return@mapNotNull null
-              TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId))
+              TransactionRowUi(transaction, account, categoriesById[transaction.categoryId])
             }
             .filter { it.matches(query, filter) }
 

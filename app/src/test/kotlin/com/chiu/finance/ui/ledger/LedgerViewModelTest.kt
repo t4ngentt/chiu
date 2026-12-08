@@ -6,6 +6,7 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,7 @@ class LedgerViewModelTest {
   private val dispatcher = StandardTestDispatcher()
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
+  private val categories = FakeCategoryRepository()
   private lateinit var viewModel: LedgerViewModel
 
   @Before
@@ -34,7 +36,7 @@ class LedgerViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income())
-    viewModel = LedgerViewModel(accounts, transactions)
+    viewModel = LedgerViewModel(accounts, transactions, categories)
   }
 
   @After

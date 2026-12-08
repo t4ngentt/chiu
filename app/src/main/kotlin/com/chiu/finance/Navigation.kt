@@ -11,6 +11,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
+import com.chiu.finance.ui.categories.CategoryScreen
+import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.ledger.LedgerScreen
 import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.settings.SettingsScreen
@@ -26,6 +28,7 @@ fun MainNavigation(
   addTransactionViewModel: AddTransactionViewModel,
   transactionsViewModel: TransactionsViewModel,
   ledgerViewModel: LedgerViewModel,
+  categoryViewModel: CategoryViewModel,
   settingsViewModel: SettingsViewModel,
 ) {
   val backStack = rememberNavBackStack(Accounts)
@@ -66,6 +69,13 @@ fun MainNavigation(
           entry<Settings> {
             SettingsScreen(
               viewModel = settingsViewModel,
+              onOpenCategories = { backStack.add(CategorySettings) },
+              onBack = { backStack.removeLastOrNull() },
+            )
+          }
+          entry<CategorySettings> {
+            CategoryScreen(
+              viewModel = categoryViewModel,
               onBack = { backStack.removeLastOrNull() },
             )
           }

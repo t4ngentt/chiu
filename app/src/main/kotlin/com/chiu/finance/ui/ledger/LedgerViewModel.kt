@@ -6,7 +6,7 @@ import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.LedgerCalculator
 import com.chiu.finance.domain.account.TransactionRepository
-import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +27,7 @@ class LedgerViewModel
 constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
+  private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
   private val accountId = MutableStateFlow<String?>(null)
@@ -40,9 +41,11 @@ constructor(
         accountId,
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
-      ) { id, accounts, transactions ->
+        categoryRepository.observeAll(),
+      ) { id, accounts, transactions, categories ->
         if (id == null) return@combine LedgerUiState.Loading
         val account = accounts.firstOrNull { it.id == id } ?: return@combine LedgerUiState.Error
+        val categoriesById = categories.associateBy { it.id }
         val relevant = transactions.filter { it.accountId == id }
         val balance = BalanceCalculator.balance(account, relevant)
         if (relevant.isEmpty()) {
@@ -53,7 +56,7 @@ constructor(
               .map {
                 LedgerRowUi(
                   transaction = it.transaction,
-                  category = Categories.byId(it.transaction.categoryId),
+                  category = categoriesById[it.transaction.categoryId],
                   currency = account.currency,
                   balanceMinorUnits = it.balanceMinorUnits,
                 )

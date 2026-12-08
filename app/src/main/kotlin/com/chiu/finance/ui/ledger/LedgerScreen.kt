@@ -61,6 +61,7 @@ fun LedgerScreen(
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
+  val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
 
   val account = when (val state = uiState) {
     is LedgerUiState.Content -> state.account
@@ -123,6 +124,7 @@ fun LedgerScreen(
     AddTransactionSheet(
       form = form,
       accounts = addAccounts,
+      categories = addCategories,
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,

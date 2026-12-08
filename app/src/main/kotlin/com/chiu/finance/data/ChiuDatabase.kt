@@ -2,22 +2,28 @@ package com.chiu.finance.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabase.Callback
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.account.AccountEntity
+import com.chiu.finance.data.category.CategoryDao
+import com.chiu.finance.data.category.CategoryEntity
 import com.chiu.finance.data.transaction.TransactionDao
 import com.chiu.finance.data.transaction.TransactionEntity
+import com.chiu.finance.domain.category.Categories
 
 @Database(
-  entities = [AccountEntity::class, TransactionEntity::class],
-  version = 4,
+  entities = [AccountEntity::class, TransactionEntity::class, CategoryEntity::class],
+  version = 5,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
   abstract fun accountDao(): AccountDao
 
   abstract fun transactionDao(): TransactionDao
+
+  abstract fun categoryDao(): CategoryDao
 
   companion object {
     /** v1 → v2: reconciliation adjustments are stored separately from the opening balance. */
@@ -69,5 +75,63 @@ abstract class ChiuDatabase : RoomDatabase() {
           db.execSQL("ALTER TABLE transactions ADD COLUMN transferGroupId TEXT")
         }
       }
+
+    /** v4 → v5: the static category catalog becomes an editable table, seeded with its ids. */
+    val MIGRATION_4_5 =
+      object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `categories` (
+              `id` TEXT NOT NULL,
+              `name` TEXT NOT NULL,
+              `kind` TEXT NOT NULL,
+              `parentId` TEXT,
+              `icon` TEXT,
+              `color` TEXT,
+              `sortOrder` INTEGER NOT NULL,
+              `archived` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_categories_parentId` ON `categories` (`parentId`)"
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_categories_archived` ON `categories` (`archived`)"
+          )
+          seedCategories(db)
+        }
+      }
+
+    /** Seeds the built-in catalog on a fresh database so first launch is never empty. */
+    val SEED_CALLBACK =
+      object : Callback() {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+          seedCategories(db)
+        }
+      }
+
+    fun seedCategories(db: SupportSQLiteDatabase) {
+      Categories.all.forEach { category ->
+        db.execSQL(
+          "INSERT OR IGNORE INTO categories " +
+            "(id, name, kind, parentId, icon, color, sortOrder, archived) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          arrayOf<Any?>(
+            category.id,
+            category.name,
+            category.kind.name,
+            category.parentId,
+            category.icon,
+            category.color,
+            category.sortOrder,
+            0,
+          ),
+        )
+      }
+    }
   }
 }

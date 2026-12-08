@@ -84,4 +84,20 @@
     <string name="error_destination_required">Choose a destination account</string>
     <string name="error_same_account">Choose two different accounts</string>
     <string name="error_transfer_currency">Transfers need accounts in the same currency</string>
+    <string name="categories_title">Categories</string>
+    <string name="expense_categories">Expense categories</string>
+    <string name="income_categories">Income categories</string>
+    <string name="add_category">Add category</string>
+    <string name="edit_category">Edit category</string>
+    <string name="category_name">Name</string>
+    <string name="category_kind">Type</string>
+    <string name="parent_category">Parent category</string>
+    <string name="no_parent">None</string>
+    <string name="color">Colour</string>
+    <string name="archive_category">Archive category</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="error_parent_kind">A parent must have the same type</string>
+    <string name="error_category_save_failed">Could not save category</string>
+    <string name="error_category_archive_failed">Could not archive category</string>
 </resources>

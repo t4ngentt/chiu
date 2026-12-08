@@ -14,7 +14,9 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.TransferError
 import com.chiu.finance.domain.account.TransferOutcome
 import com.chiu.finance.domain.account.isTransferLeg
-import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.category.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -33,6 +35,7 @@ class AddTransactionViewModel
 constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
+  categoryRepository: CategoryRepository,
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
 ) : ViewModel() {
@@ -40,6 +43,11 @@ constructor(
   val accounts: StateFlow<List<Account>> =
     accountRepository
       .observeActiveAccounts()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val categories: StateFlow<List<Category>> =
+    categoryRepository
+      .observeActive()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   private val _formState = MutableStateFlow<AddTransactionForm?>(null)
@@ -57,7 +65,7 @@ constructor(
     _formState.value =
       AddTransactionForm(
         accountId = selected?.id,
-        categoryId = Categories.Expense.first().id,
+        categoryId = firstCategory(CategoryKind.EXPENSE),
         date = LocalDate.now(clock),
       )
   }
@@ -85,12 +93,12 @@ constructor(
   fun onAmountChange(value: String) = update { it.copy(amountInput = value, error = null) }
 
   fun onTypeChange(type: TransactionType) = update { form ->
-    val categories = if (type == TransactionType.INCOME) Categories.Income else Categories.Expense
+    val kind = if (type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
     form.copy(
       type = type,
       isTransfer = false,
       destinationAccountId = null,
-      categoryId = categories.first().id,
+      categoryId = firstCategory(kind) ?: form.categoryId,
       error = null,
     )
   }
@@ -239,6 +247,9 @@ constructor(
       TransferError.InvalidAmount -> AddTransactionError.InvalidAmount
       TransferError.SaveFailed -> AddTransactionError.SaveFailed
     }
+
+  private fun firstCategory(kind: CategoryKind): String? =
+    categories.value.firstOrNull { it.kind == kind && !it.archived }?.id
 
   private fun setError(error: AddTransactionError) {
     _formState.update { it?.copy(error = error) }

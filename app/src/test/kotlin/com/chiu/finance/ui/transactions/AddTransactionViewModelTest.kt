@@ -7,7 +7,10 @@ import com.chiu.finance.domain.account.RecordTransfer
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -33,6 +36,7 @@ class AddTransactionViewModelTest {
   private val dispatcher = StandardTestDispatcher()
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
+  private val categories = FakeCategoryRepository()
   private val clock =
     Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: AddTransactionViewModel
@@ -41,7 +45,14 @@ class AddTransactionViewModelTest {
   fun setUp() {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
-    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+      )
   }
 
   @After
@@ -107,7 +118,14 @@ class AddTransactionViewModelTest {
   @Test
   fun save_requires_an_account() = runTest(dispatcher) {
     accounts.accounts.value = emptyList()
-    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+      )
     advanceUntilIdle()
     viewModel.open()
     viewModel.onAmountChange("250")
@@ -193,7 +211,14 @@ class AddTransactionViewModelTest {
   @Test
   fun open_for_an_account_prefills_the_source() = runTest(dispatcher) {
     accounts.accounts.value = listOf(bank(), cash())
-    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+      )
     advanceUntilIdle()
 
     viewModel.openForAccount("bank-2")
@@ -204,7 +229,14 @@ class AddTransactionViewModelTest {
   @Test
   fun a_transfer_saves_two_linked_legs_and_closes_the_sheet() = runTest(dispatcher) {
     accounts.accounts.value = listOf(bank(), cash())
-    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+      )
     advanceUntilIdle()
     viewModel.open()
     viewModel.onTransferChange()
@@ -225,7 +257,14 @@ class AddTransactionViewModelTest {
   @Test
   fun a_transfer_requires_a_destination() = runTest(dispatcher) {
     accounts.accounts.value = listOf(bank())
-    viewModel = AddTransactionViewModel(accounts, transactions, RecordTransfer(transactions, clock), clock)
+    viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+      )
     advanceUntilIdle()
     viewModel.open()
     viewModel.onTransferChange()
@@ -249,6 +288,17 @@ class AddTransactionViewModelTest {
     viewModel.openEdit(leg)
 
     assertNull(viewModel.formState.value)
+  }
+
+  @Test
+  fun open_uses_the_first_active_category_from_the_repository() = runTest(dispatcher) {
+    categories.categories.value =
+      listOf(Category("custom", "Custom", CategoryKind.EXPENSE), Categories.Food)
+    advanceUntilIdle()
+
+    viewModel.open()
+
+    assertEquals("custom", viewModel.formState.value?.categoryId)
   }
 
   private fun existingTransaction() =

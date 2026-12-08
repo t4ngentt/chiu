@@ -34,7 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.TransactionType
-import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -46,6 +47,7 @@ import java.time.format.FormatStyle
 fun AddTransactionSheet(
   form: AddTransactionForm,
   accounts: List<Account>,
+  categories: List<Category>,
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
@@ -61,8 +63,8 @@ fun AddTransactionSheet(
 ) {
   var showDatePicker by remember { mutableStateOf(false) }
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
-  val categories =
-    if (form.type == TransactionType.INCOME) Categories.Income else Categories.Expense
+  val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
+  val visibleCategories = categories.filter { it.kind == kind }
 
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
@@ -139,11 +141,11 @@ fun AddTransactionSheet(
       } else {
         Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          categories.forEach { category ->
+          visibleCategories.forEach { category ->
             FilterChip(
               selected = form.categoryId == category.id,
               onClick = { onCategoryChange(category.id) },
-              label = { Text(category.name) },
+              label = { Text(categoryLabel(category, categories)) },
             )
           }
         }
@@ -231,6 +233,11 @@ fun AddTransactionSheet(
       DatePicker(state = pickerState)
     }
   }
+}
+
+private fun categoryLabel(category: Category, all: List<Category>): String {
+  val parent = category.parentId?.let { id -> all.firstOrNull { it.id == id } }
+  return if (parent == null) category.name else "${parent.name} · ${category.name}"
 }
 
 private fun transactionErrorRes(error: AddTransactionError): Int =
