@@ -197,6 +197,10 @@ Exit criteria
 
 - [ ] Phase 0 complete
 
+> Status 2026-12-08: scaffold builds (`app-debug.apk`, ~12 MB), unit tests and lint green,
+> headless Compose preview renders. CI workflow written but not pushed — the GitHub token
+> lacks the `workflow` scope. See `docs/adr/0001-stack.md` for AGP/SDK decisions.
+
 ## Phase 1 — Data core & accounts
 
 **Goal:** the financial vocabulary of the app exists and balances are correct.
