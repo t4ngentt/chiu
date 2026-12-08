@@ -24,7 +24,7 @@ Read in this order:
 | 4 — Indian semantics | **Next.** |
 | 5–11 | Not started. |
 
-**Tests:** 175 JVM tests. **Build:** debug APK + lint green. Room schemas 1–8 committed.
+**Tests:** 176 JVM tests. **Build:** debug APK + lint green. Room schemas 1–8 committed.
 
 **Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
 wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
@@ -128,6 +128,7 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `eacf44c` (saved transactions), `31e2f40` (tags), `0f00beb` (bulk
-categorize), `0f94637` (merchant autocomplete), `d41e600` (categories), `0b39b46`
-(ledger + transfers + reconcile fixes).
+Latest commits: `e4a97df` (category/currency fixes), `fc8c093` (saved tags), `eacf44c`
+(saved transactions), `31e2f40` (tags), `0f00beb` (bulk categorize), `0f94637` (merchant
+autocomplete), `d41e600` (categories), `0b39b46` (ledger + transfers + reconcile fixes),
+`10f98f6` (phase 2/3 documentation).

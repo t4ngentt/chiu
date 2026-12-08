@@ -4,7 +4,7 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, and local-only privacy.
 
 **Status:** Phases 0–3 code-complete — accounts, transactions, ledger, transfers, editable
-categories, tags, merchant autocomplete, saved entries, and bulk categorize. 175 tests pass.
+categories, tags, merchant autocomplete, saved entries, and bulk categorize. 176 tests pass.
 The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md).
 

@@ -315,7 +315,7 @@ android --sdk=/tmp/android-sdk preview render :app \
       income.
 - [x] Bulk select + categorize from the transaction list (transfers excluded).
 - [x] Room v5–v8 with migrations and exported schemas 5–8; ADR-0006.
-- [x] 175 tests; lint and debug APK green.
+- [x] 176 tests; lint and debug APK green.
 
 ### Pending
 
@@ -330,6 +330,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 - `0f00beb` — feat: bulk categorize selected transactions
 - `31e2f40` — feat: add transaction tags and tag filtering
 - `eacf44c` — feat: add saved transactions for quick repeat entry
+- `fc8c093` — feat: carry tags into saved transaction templates
+- `e4a97df` — fix: archive subcategories with their parent and lock account currency
 
 ---
 
@@ -365,7 +367,9 @@ text equivalents for every chart.
   history, saved/favourite templates, and bulk categorize from the transaction list.
 - Room v5–v8 with migrations and exported schemas 5–8; ADR-0006 records the model and the
   denormalized-tag trade-off.
-- Verified with **175 tests**, `assembleDebug`, and `lint` (all green) at `eacf44c`.
+- Verified with **176 tests**, `assembleDebug`, and `lint` (all green) at `e4a97df`.
+- Final polish: archiving a parent archives its children, and an account's currency is
+  locked after creation so stored minor units cannot be silently relabelled.
 - **Verification caveat:** this local PC has the pinned AGP/Kotlin/SDK versions but the
   wrapper's Gradle 9.1.0 download stalled. Builds used the cached Gradle 9.6.1 with a
   JDK 17 toolchain. The project pins are unchanged; re-run the wrapper once on a machine

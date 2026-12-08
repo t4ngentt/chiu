@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Merchant autocomplete from transaction history.
 - Saved/favourite transaction templates for quick repeat entry.
 - Bulk selection and categorize in the transaction list.
+- Archiving a parent category archives its children; an account's currency is immutable
+  after creation to avoid relabelling stored amounts.
 - Room schema v4–v8: transfer group ids, categories, tag columns, saved templates, and
   template tags, each with a migration and exported schema.
 - ADR-0005 (transfers) and ADR-0006 (Phase 3 organizing model).
