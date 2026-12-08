@@ -26,6 +26,7 @@ implementation plan live in [`docs/Chiu.md`](docs/Chiu.md).
 app/                    # Android application module
 gradle/                 # wrapper + version catalog (libs.versions.toml)
 docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
+progress.md             # live phase status and verified work
 .github/workflows/      # CI (build/tests/lint/APK); pending GitHub `workflow` scope
 ```
 

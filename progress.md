@@ -1,0 +1,176 @@
+# Chiu — Progress Log
+
+Phase-driven record of what is actually built, verified, and still open.
+The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
+
+**Last updated:** 2026-12-08
+
+**Status legend:** `Done` · `In progress` · `Blocked` · `Not started`
+
+> Rule: a phase is `Done` only when every item in its Definition of Done passes.
+> Anything unverified stays `In progress`, even if it looks finished.
+
+---
+
+## Phase overview
+
+| Phase | Name | Status | Notes |
+|---|---|---|---|
+| 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
+| 1 | Data core & accounts | Not started | Needs Room, `AmountText`, money formatter, account CRUD |
+| 2 | Manual entry engine | Not started | |
+| 3 | Organizing | Not started | |
+| 4 | Indian semantics | Not started | |
+| 5 | Dashboard & reports | Not started | |
+| 6 | Budgets & goals | Not started | |
+| 7 | Finance calendar | Not started | |
+| 8 | Credit cards & loans | Not started | |
+| 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
+| 10 | Hardening & release | Not started | |
+| 11 | Deferred backlog | Not started | Post-1.0 |
+
+---
+
+## Environment (this machine)
+
+This box is for development and builds. Real device/emulator testing happens on a
+separate machine with Android Studio and a GPU.
+
+| Item | Value |
+|---|---|
+| OS | Ubuntu 24.04 (Codespace), 2 vCPU, ~7.8 GB RAM |
+| Java | JDK **21** (`/usr/lib/jvm/java-21-openjdk-amd64`) — not the default JDK 25 |
+| Android SDK | `/tmp/android-sdk` (963 MB) |
+| Gradle cache | `/tmp/gradle` (1.4 GB) |
+| Android CLI | `~/.local/bin/android` (v1.1.17123800) |
+| Storage | 32 GB volume: ~8.8 GB free · `/tmp` separate 44 GB: ~37 GB free |
+| Device | No emulator/device on this box. Visual checks use `android preview` |
+
+**Why `/tmp`:** the repo volume is the constrained 32 GB one. SDK and caches live on the
+larger `/tmp` disk and can be recreated; nothing there is source of truth.
+
+**Environment setup for a new shell:**
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$HOME/.local/bin:$PATH"
+export ANDROID_HOME=/tmp/android-sdk
+export ANDROID_SDK_ROOT=/tmp/android-sdk
+export GRADLE_USER_HOME=/tmp/gradle
+```
+
+---
+
+## Phase 0 — Foundations & tooling
+
+**Status: In progress.** Core scaffold is real and verified; several planned items are open.
+
+### Done and verified
+
+- [x] Git repo created on GitHub: `t4ngentt/chiu`, **public**, MIT licensed.
+- [x] Android project scaffold generated with the official `android create empty-activity`
+      template: Kotlin, Jetpack Compose, Material 3, Navigation 3.
+- [x] Gradle version catalog + pinned wrapper committed.
+- [x] `assembleDebug` succeeds → `app/build/outputs/apk/debug/app-debug.apk` (~12 MB).
+- [x] `testDebugUnitTest` passes: 4 tests.
+      - `ManifestSecurityTest`: backup disabled, only launcher exported.
+      - `MainScreenViewModelTest`: scaffold state test.
+- [x] `lint` passes.
+- [x] Manifest hardened: `allowBackup=false`, `fullBackupContent=false`,
+      `dataExtractionRules` excludes root/file/database/sharedpref/external for both
+      cloud backup and device transfer.
+- [x] Headless Compose preview rendered via `android preview` (no emulator).
+- [x] `README.md` with build instructions; `CHANGELOG.md`; `docs/adr/0001-stack.md`.
+- [x] CI workflow written at `.github/workflows/android.yml` (build + tests + lint + APK).
+
+### Pending
+
+- [ ] **Push CI workflow.** Blocked: GitHub token lacks `workflow` scope.
+- [ ] ktlint + detekt (only Android `lint` runs today).
+- [ ] Wire Hilt (KSP), Room, DataStore, Vico. Deferred to first use to avoid unused setup;
+      AGP 9 + KSP versions need care.
+- [ ] Install/run check on a real device (happens on the GPU machine, by sideloading the APK).
+- [ ] Room schema v1 export (arrives with Phase 1).
+- [ ] Smoke test for an Accounts screen (screen does not exist until Phase 1).
+
+### Blockers
+
+1. **GitHub `workflow` scope.** Push was rejected:
+   `refusing to allow an OAuth App to create or update workflow ... without workflow scope`.
+   Fix once, interactively:
+   ```bash
+   env -u GITHUB_TOKEN gh auth refresh -h github.com -s workflow
+   ```
+   Then commit and push the workflow. The file is currently excluded via
+   `.git/info/exclude` so it is not lost and not accidentally pushed.
+
+### Pinned versions (why)
+
+| Tool | Version | Reason |
+|---|---|---|
+| AGP | 9.0.1 | Template default; tested only through compileSdk 36.1 |
+| Gradle | 9.1.0 | Wrapper, matches AGP 9 |
+| Kotlin | 2.3.20 | Template default |
+| JDK | 21 | AGP requires 17+; 25 is too new |
+| compileSdk / targetSdk | 36 | AGP 9.0.1 fails with `android-37 not found` |
+| Compose BOM | 2026.03.01 | Template default |
+| Navigation | 3.0.1 | Template default |
+
+### Reproduce Phase 0 locally
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export ANDROID_HOME=/tmp/android-sdk
+export GRADLE_USER_HOME=/tmp/gradle
+cd chiu
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew lint
+```
+
+Headless UI screenshot:
+
+```bash
+android --sdk=/tmp/android-sdk preview list :app
+android --sdk=/tmp/android-sdk preview render :app \
+  --fqn com.chiu.finance.ui.main.MainScreenKt.MainScreenPreview \
+  --output=/tmp/chiu-preview
+```
+
+### Commits
+
+- `8fa2087` — feat: add Phase 0 Android scaffold, manifest hardening
+- `eb11cbb` — docs: record Phase 0 status and CI scope blocker
+
+---
+
+## Phases 1–11 — Not started
+
+No application features exist yet. The next feature work is Phase 1 (data core + accounts):
+Room schema, `Long` paise money model, Indian formatter, `AmountText`, account CRUD.
+
+---
+
+## Session log
+
+### 2026-12-08
+
+- Created public repo `t4ngentt/chiu` with MIT license, `.gitignore`, README, and the plan.
+- Verified build feasibility on this machine; installed JDK 21 + Android SDK in `/tmp`.
+- Generated and committed the Android scaffold (AGP 9.0.1, Kotlin 2.3.20, Compose).
+- Pinned compile/target SDK 36 after AGP rejected 37.
+- Hardened manifest against backup/data extraction.
+- Added manifest security tests; all unit tests and lint pass.
+- Rendered the first headless UI screenshot.
+- CI workflow written; push blocked by missing `workflow` token scope.
+
+---
+
+## Known constraints
+
+- No emulator on this box (2 vCPU, ~4 GB free RAM). Use `android preview` / Roborazzi.
+- APKs and previews are **not** committed; build output is gitignored.
+- `/tmp` caches are disposable. Reinstall steps are above.
+- Public repo: never commit real financial data, screenshots with real amounts, or secrets.
