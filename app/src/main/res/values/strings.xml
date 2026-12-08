@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Chiu</string>
+    <string name="amount_hidden">Amount hidden</string>
 </resources>

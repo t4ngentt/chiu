@@ -1,0 +1,37 @@
+package com.chiu.finance.core.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AmountTextContentTest {
+
+  @Test
+  fun visible_amount_is_formatted_through_the_money_formatter() {
+    val content =
+      amountTextContent(1_00_00_000, showPaise = false, hidden = false, supportsBlur = true)
+
+    assertEquals("₹1,00,000", content.text)
+    assertFalse(content.blurred)
+  }
+
+  @Test
+  fun hidden_amount_keeps_its_text_and_blurs_when_supported() {
+    val content =
+      amountTextContent(1_00_00_000, showPaise = false, hidden = true, supportsBlur = true)
+
+    assertEquals("₹1,00,000", content.text)
+    assertTrue(content.blurred)
+  }
+
+  @Test
+  fun hidden_amount_is_masked_when_blur_is_unsupported() {
+    val content =
+      amountTextContent(1_23_45_600, showPaise = true, hidden = true, supportsBlur = false)
+
+    assertFalse(content.blurred)
+    assertFalse(content.text.any { it.isDigit() })
+    assertTrue(content.text.startsWith("₹"))
+  }
+}

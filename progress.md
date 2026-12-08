@@ -185,10 +185,13 @@ android --sdk=/tmp/android-sdk preview render :app \
       rounding, negative amounts, optional paise display.
 - [x] 8 formatter tests, written first. RED observed (`Unresolved reference 'MoneyFormatter'`),
       then GREEN; full suite 12/12.
+- [x] `AmountText` composable: formats through `MoneyFormatter`; blur on API 31+, masked text
+      on API 26-30; hidden from TalkBack semantics.
+- [x] 3 `AmountText` tests; visible/hidden previews rendered and checked.
+- [x] Directory READMEs for `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
 
 ### Pending
 
-- [ ] `AmountText` composable: renders only through `MoneyFormatter`; `hidden` flag blurs it.
 - [ ] Domain model: `Account` (bank, cash, wallet, credit card, loan), `AccountType`,
       `Transaction`, `Category`, `Tag`, `Merchant`; UUID v7 IDs; injected `Clock`.
 - [ ] Balance semantics: assets add, liabilities subtract, credit-card amount owed + limit,
@@ -206,6 +209,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 ### Commits
 
 - `282701e` — feat(money): add Indian money formatter
+- `ba55ccd` — feat(ui): add privacy-aware AmountText and package docs
 
 ---
 
@@ -243,6 +247,13 @@ Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 - Implemented `MoneyFormatter`: Indian grouping, half-up rounding, negatives, optional paise.
 - Full unit suite green: 12/12. Committed `282701e`.
 - Next: `AmountText` (test-first), then Room/account model.
+
+### 2026-12-08 — AmountText
+
+- Wrote `AmountTextContentTest` first and confirmed RED.
+- Implemented `AmountText`: formatter-backed, blur on API 31+, mask below, hidden from TalkBack.
+- Full suite green: 15/15. Rendered visible and hidden previews; hidden is unreadable.
+- Added navigation READMEs for new packages and `scripts/`, `docs/adr/`.
 
 ---
 

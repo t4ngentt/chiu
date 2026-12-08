@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/dev-env.sh` for reproducible toolchain setup.
 - Stack ADR, README build instructions, CHANGELOG, and `progress.md` status log.
 - `MoneyFormatter` for Indian lakh/crore grouping with half-up paise rounding (Phase 1).
+- `AmountText`, the single money-rendering composable, with privacy blur/mask and
+  hidden-from-accessibility semantics (Phase 1).
+- Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
 
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.

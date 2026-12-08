@@ -1,0 +1,91 @@
+package com.chiu.finance.core.ui
+
+import android.os.Build
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.chiu.finance.R
+import com.chiu.finance.core.money.MoneyFormatter
+
+/** What [AmountText] should render, decided without any Compose or Android dependency. */
+data class AmountTextContent(val text: String, val blurred: Boolean)
+
+/**
+ * Resolves display text and blur for an amount.
+ *
+ * Privacy mode must never make the value disappear from accessibility while still being
+ * readable on screen, and it must not leak on API levels without Compose blur (26-30).
+ * On those versions the value is masked instead.
+ */
+fun amountTextContent(
+  amountPaise: Long,
+  showPaise: Boolean,
+  hidden: Boolean,
+  supportsBlur: Boolean,
+): AmountTextContent {
+  val formatted = MoneyFormatter.format(amountPaise, showPaise)
+  return when {
+    !hidden -> AmountTextContent(formatted, blurred = false)
+    supportsBlur -> AmountTextContent(formatted, blurred = true)
+    else -> AmountTextContent("₹••••••", blurred = false)
+  }
+}
+
+/**
+ * The only component allowed to render money. It delegates formatting to
+ * [MoneyFormatter] and hides the value in privacy mode.
+ */
+@Composable
+fun AmountText(
+  amountPaise: Long,
+  modifier: Modifier = Modifier,
+  showPaise: Boolean = false,
+  hidden: Boolean = false,
+  style: TextStyle = LocalTextStyle.current,
+) {
+  val content =
+    remember(amountPaise, showPaise, hidden) {
+      amountTextContent(
+        amountPaise = amountPaise,
+        showPaise = showPaise,
+        hidden = hidden,
+        supportsBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+      )
+    }
+  val hiddenDescription = stringResource(R.string.amount_hidden)
+  val privacy =
+    if (hidden) {
+      Modifier.clearAndSetSemantics { contentDescription = hiddenDescription }
+    } else {
+      Modifier
+    }
+  val blur = if (content.blurred) Modifier.blur(8.dp) else Modifier
+
+  Text(
+    text = content.text,
+    modifier = modifier.then(privacy).then(blur),
+    style = style,
+  )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AmountTextVisiblePreview() {
+  MaterialTheme { AmountText(1_23_45_600, showPaise = true) }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AmountTextHiddenPreview() {
+  MaterialTheme { AmountText(1_23_45_600, showPaise = true, hidden = true) }
+}
