@@ -19,6 +19,8 @@ transactions, budgets, a finance calendar, and local-only privacy.
 - Test-driven development: no production code without a failing test first.
 - Readable, modular, secure — see the engineering standards in the plan.
 - Every amount renders through one `AmountText` primitive, so privacy mode can never leak.
+- Visualization-first: charts and typography carry the insight, not decoration. Premium,
+  calm, scannable.
 
 ## Repository layout
 

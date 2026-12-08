@@ -34,6 +34,7 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 - Start with **manual entries** only. Bank sync / SMS parsing / statement import deferred.
 - No bank sync is possible via Plaid in India; Account Aggregator is business-only for now.
 - Design inspiration: **Sure** (`we-promise/sure`) — transactions/tags, and its privacy-mode blur.
+- **Design direction:** visualization-first, premium and scannable. Charts, typography, and spacing are part of the product, not decoration. See "Design system & visualization".
 
 ## Selected features
 
@@ -127,7 +128,7 @@ All of these are confirmed. The authoritative list is **Decisions (locked)** at 
 | 2 | Manual entry engine | Log / edit / delete / browse transactions |
 | 3 | Organizing | Categories, tags, merchants, saved entries, bulk edit |
 | 4 | Indian semantics | UPI classification, transfers, account-on-every-entry |
-| 5 | Dashboard & reports | Insight screens and charts |
+| 5 | Dashboard & reports | Visualization-first dashboard and charts |
 | 6 | Budgets & goals | Category budgets, safe-to-spend, goals |
 | 7 | Finance calendar | Debit-event month map |
 | 8 | Credit cards & loans | Cycles, dues, EMI depth |
@@ -320,11 +321,12 @@ Exit criteria
 **Goal:** answer "where did my money go?" at a glance.
 
 Deliverables
-- **Monthly dashboard (#22):** total in, total out, net savings, category split, month selector. Totals are grouped by currency; no FX conversion in v1.
-- **Category breakdown (#23):** pie/bar, month-over-month comparison.
-- **Trends (#24):** line chart over time, overall **and per category**.
+- **Visualization-first dashboard (#22):** the primary insight is visual — the biggest number plus its chart — total in, total out, net savings, month selector. Totals grouped by currency; no FX.
+- **Category breakdown (#23):** ranked horizontal bars by default; month-over-month deltas. Pie only when there are ≤ 5 slices.
+- **Trends (#24):** line/area over time, overall **and per category**; a sparkline on each account card.
 - **Top merchants (#26).**
 - **Custom date ranges & yearly view (#27).**
+- Every chart has a plain-language takeaway and an accessible text/table equivalent.
 - Empty states and sensible loading for large datasets.
 
 Tests first (TDD)
@@ -335,6 +337,8 @@ Tests first (TDD)
 - `top_merchants_are_sorted_by_descending_amount`
 - `custom_range_includes_both_boundaries`
 - `yearly_view_sums_twelve_months`
+- `long_series_is_downsampled_without_changing_its_shape`
+- `every_chart_has_an_accessible_text_summary`
 - `dashboard_screenshot_matches_light_dark_and_privacy` (Roborazzi)
 
 Exit criteria
@@ -422,6 +426,7 @@ Deliverables
 - **Privacy mode (#44):** app-wide hide/reveal toggle that blurs every `AmountText`. Persisted; fails closed on launch; one-tap toggle reachable from the main screens. Design detailed below.
 - **Android biometric lock (#38):** BiometricPrompt, graceful fallback to PIN/device credential.
 - **Home-screen quick-add widget (#39):** Glance widget → opens fast-add.
+- **Design polish audit:** typography scale, spacing, colour, elevation, and motion reviewed on every screen — premium, calm, approachable, scannable. Screenshots in light/dark/privacy.
 - Accessibility pass: touch targets, content descriptions, contrast.
 - Motion/transitions kept minimal and consistent.
 
@@ -619,6 +624,45 @@ A task is done only when its tests are green **and** the full suite and CI are g
 - Validate at the domain boundary: amount > 0, account exists, category exists, date within sane bounds.
 - A failed operation leaves the database unchanged — no partial transfer legs, no orphaned rows.
 
+## Design system & visualization
+
+**Direction:** premium, refined, approachable, scannable. Visualization-first: when a chart
+communicates a pattern better than a list, lead with the chart. The app should feel calm and
+expensive — not busy.
+
+**Visualization rules**
+- One primary insight per screen. The biggest number answers the screen's question.
+- Default to a visual: account sparklines, category bars, monthly trend line, budget rings,
+  calendar heat map.
+- Chart choice: bars for comparison, lines for change over time, rings/progress for targets,
+  heat maps for calendar density. Pie only at ≤ 5 slices; otherwise ranked bars.
+- Bars start at zero. Never truncate an axis to exaggerate change. Always label units and
+  currency.
+- Every chart is paired with a plain-language takeaway and an accessible text/table
+  equivalent. Charts are not the only way to read the data.
+- Chart values go through `MoneyFormatter`; privacy mode blurs chart labels and tooltips
+  too.
+- Downsample long series; never render thousands of points.
+
+**Typography**
+- One type family. Three or four sizes with a clear hierarchy.
+- Large, tabular-figure numbers for money; right-align amounts in lists and align decimals.
+- Intentional weights, tracking, and line height. No default-looking screens.
+- A custom font is allowed only with a licence that permits app bundling; evaluate in Phase 5.
+
+**Layout & interaction**
+- Generous whitespace, clear grouping, progressive disclosure. Scannable in two seconds.
+- Material 3 tokens only. A restrained palette with one accent. Colour carries meaning,
+  never decoration.
+- Motion is functional: 150-250 ms, interruptible, respects reduced-motion.
+- Every screen has Loading, Empty, Error, Content. Empty states teach, not scold.
+- Contrast meets WCAG AA; font scale to 200%; chart palettes are colour-blind safe.
+
+**Anti-patterns**
+- No 3D charts, gauges, or dual-axis trickery.
+- No colour-only meaning, no wall of numbers, no chart without a takeaway.
+- No animation that delays the user; no trend effect that hurts clarity.
+
 ## Accessibility & localisation
 
 - Icon-only buttons need content descriptions; decorative icons get `null`.
@@ -754,3 +798,4 @@ A phase is done only when all of these are true:
 13. **Dates:** `java.time`; `LocalDate` for accounting, instants for audit.
 14. **Data safety defaults:** `allowBackup=false`, `FLAG_SECURE` on money screens.
 15. **DB encryption:** not in v1; plain Room, guarded by biometric lock. Revisit via ADR if the threat model changes.
+16. **Design:** visualization-first, premium and scannable. Charts are product, not decoration; every chart has a takeaway and an accessible text equivalent. See "Design system & visualization".

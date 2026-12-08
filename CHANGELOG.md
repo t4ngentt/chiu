@@ -22,5 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   privacy blur/mask plus hidden-from-accessibility semantics (Phase 1).
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `scripts/`, `docs/adr/`.
 
+### Documentation
+- Design direction: visualization-first, premium/scannable UI, chart and typography rules,
+  and accessible text equivalents for charts (Phases 5 and 9).
+
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.

@@ -223,6 +223,10 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 
+Design direction for Phases 5 and 9 is recorded in `docs/Chiu.md` under
+"Design system & visualization": visualization-first, premium, calm, scannable, with
+accessible text equivalents for every chart.
+
 ---
 
 ## Session log
@@ -279,6 +283,14 @@ Phase 1 is the only feature work in progress. Phases 2+ have no code yet.
 - 18 formatter tests, 26 total green. ADR-0003 added; plan and package READMEs updated.
 - Guardrail recorded: `core/money` stays pure Kotlin so a future iOS/KMP client can reuse
   it. No iOS work is planned now.
+
+### 2026-12-08 — Design direction
+
+- Added a visualization-first, premium UI/UX direction to the plan: charts as product,
+  scannable hierarchy, intentional typography, restrained palette, functional motion.
+- Expanded Phase 5 with visualization deliverables and tests; Phase 9 with a design polish
+  audit; added a "Design system & visualization" rules section and locked decision 16.
+- Not building UI yet; this guides Phases 5 and 9.
 
 ---
 
