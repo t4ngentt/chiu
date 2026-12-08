@@ -104,6 +104,9 @@
     <string name="categorize">Categorize</string>
     <string name="tags_optional">Tags (comma separated)</string>
     <string name="all_tags">All</string>
+    <string name="saved_entries">Saved</string>
+    <string name="save_as_favourite">Save as favourite</string>
+    <string name="favourite_name_optional">Favourite name (optional)</string>
     <plurals name="selected_transactions">
         <item quantity="one">%1$d transaction selected</item>
         <item quantity="other">%1$d transactions selected</item>

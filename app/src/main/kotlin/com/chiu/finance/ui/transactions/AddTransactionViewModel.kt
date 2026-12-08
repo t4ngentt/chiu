@@ -17,6 +17,8 @@ import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.saved.SavedTransaction
+import com.chiu.finance.domain.saved.SavedTransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -39,6 +41,7 @@ constructor(
   categoryRepository: CategoryRepository,
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
+  private val savedRepository: SavedTransactionRepository,
 ) : ViewModel() {
 
   val accounts: StateFlow<List<Account>> =
@@ -61,6 +64,23 @@ constructor(
       .observeAll()
       .map { all -> all.flatMap { it.tags }.distinct().sorted() }
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val savedTransactions: StateFlow<List<SavedTransaction>> =
+    savedRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  fun useSaved(saved: SavedTransaction) {
+    val account = accounts.value.firstOrNull { it.id == saved.accountId } ?: return
+    _formState.value =
+      AddTransactionForm(
+        amountInput = MoneyFormatter.forInput(saved.amountMinorUnits, account.currency),
+        type = saved.type,
+        accountId = saved.accountId,
+        categoryId = saved.categoryId,
+        date = LocalDate.now(clock),
+        merchant = saved.merchant.orEmpty(),
+        note = saved.note.orEmpty(),
+      )
+  }
 
   private val _formState = MutableStateFlow<AddTransactionForm?>(null)
   val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
@@ -151,6 +171,12 @@ constructor(
 
   fun onTagsChange(value: String) = update { it.copy(tagsInput = value, error = null) }
 
+  fun onSaveAsFavouriteChange(enabled: Boolean) =
+    update { it.copy(saveAsFavourite = enabled, error = null) }
+
+  fun onFavouriteLabelChange(value: String) =
+    update { it.copy(favouriteLabel = value, error = null) }
+
   fun delete() {
     val form = _formState.value ?: return
     val id = form.transactionId ?: return
@@ -215,6 +241,24 @@ constructor(
             tags = parseTags(form.tagsInput),
           )
         )
+        if (form.saveAsFavourite && !form.isEditing && !form.isTransfer) {
+          savedRepository.save(
+            SavedTransaction(
+              id = UuidV7.generate(),
+              label =
+                form.favouriteLabel.trim().ifEmpty {
+                  form.merchant.trim().ifEmpty { "Favourite" }
+                },
+              accountId = account.id,
+              categoryId = categoryId,
+              amountMinorUnits = amount,
+              type = form.type,
+              merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
+              note = form.note.trim().takeIf { it.isNotEmpty() },
+              sortOrder = savedTransactions.value.size,
+            )
+          )
+        }
         _formState.value = null
       } catch (_: Exception) {
         _formState.update { it?.copy(isSaving = false, error = AddTransactionError.SaveFailed) }

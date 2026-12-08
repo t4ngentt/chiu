@@ -64,6 +64,7 @@ fun LedgerScreen(
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
   val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
   val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
+  val addSaved by addTransactionViewModel.savedTransactions.collectAsStateWithLifecycle()
 
   val account = when (val state = uiState) {
     is LedgerUiState.Content -> state.account
@@ -129,6 +130,7 @@ fun LedgerScreen(
       categories = addCategories,
       merchantSuggestions = addMerchants,
       tagSuggestions = addTags,
+      savedTransactions = addSaved,
       onDismiss = addTransactionViewModel::close,
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
@@ -140,6 +142,9 @@ fun LedgerScreen(
       onMerchantChange = addTransactionViewModel::onMerchantChange,
       onNoteChange = addTransactionViewModel::onNoteChange,
       onTagsChange = addTransactionViewModel::onTagsChange,
+      onSaveAsFavouriteChange = addTransactionViewModel::onSaveAsFavouriteChange,
+      onFavouriteLabelChange = addTransactionViewModel::onFavouriteLabelChange,
+      onUseSaved = addTransactionViewModel::useSaved,
       onSave = addTransactionViewModel::save,
       onDelete = addTransactionViewModel::delete,
     )

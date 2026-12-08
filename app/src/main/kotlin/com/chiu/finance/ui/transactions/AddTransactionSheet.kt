@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -38,6 +39,7 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.saved.SavedTransaction
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -52,6 +54,7 @@ fun AddTransactionSheet(
   categories: List<Category>,
   merchantSuggestions: List<String>,
   tagSuggestions: List<String>,
+  savedTransactions: List<SavedTransaction>,
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
@@ -63,6 +66,9 @@ fun AddTransactionSheet(
   onMerchantChange: (String) -> Unit,
   onNoteChange: (String) -> Unit,
   onTagsChange: (String) -> Unit,
+  onSaveAsFavouriteChange: (Boolean) -> Unit,
+  onFavouriteLabelChange: (String) -> Unit,
+  onUseSaved: (SavedTransaction) -> Unit,
   onSave: () -> Unit,
   onDelete: () -> Unit,
 ) {
@@ -88,6 +94,18 @@ fun AddTransactionSheet(
           ),
         style = MaterialTheme.typography.headlineSmall,
       )
+
+      if (!form.isEditing && !form.isTransfer && savedTransactions.isNotEmpty()) {
+        Text(stringResource(R.string.saved_entries), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          savedTransactions.forEach { saved ->
+            AssistChip(
+              onClick = { onUseSaved(saved) },
+              label = { Text(saved.label) },
+            )
+          }
+        }
+      }
 
       OutlinedTextField(
         value = form.amountInput,
@@ -228,6 +246,23 @@ fun AddTransactionSheet(
               label = { Text(suggestion) },
             )
           }
+        }
+      }
+
+      if (!form.isEditing && !form.isTransfer) {
+        FilterChip(
+          selected = form.saveAsFavourite,
+          onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
+          label = { Text(stringResource(R.string.save_as_favourite)) },
+        )
+        if (form.saveAsFavourite) {
+          OutlinedTextField(
+            value = form.favouriteLabel,
+            onValueChange = onFavouriteLabelChange,
+            label = { Text(stringResource(R.string.favourite_name_optional)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
         }
       }
 

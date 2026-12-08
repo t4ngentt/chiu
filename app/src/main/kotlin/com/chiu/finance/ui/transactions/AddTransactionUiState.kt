@@ -14,6 +14,8 @@ data class AddTransactionForm(
   val tagsInput: String = "",
   val isTransfer: Boolean = false,
   val destinationAccountId: String? = null,
+  val saveAsFavourite: Boolean = false,
+  val favouriteLabel: String = "",
   val isSaving: Boolean = false,
   val error: AddTransactionError? = null,
 ) {

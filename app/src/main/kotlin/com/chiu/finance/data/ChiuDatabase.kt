@@ -9,13 +9,20 @@ import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.account.AccountEntity
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.category.CategoryEntity
+import com.chiu.finance.data.saved.SavedTransactionDao
+import com.chiu.finance.data.saved.SavedTransactionEntity
 import com.chiu.finance.data.transaction.TransactionDao
 import com.chiu.finance.data.transaction.TransactionEntity
 import com.chiu.finance.domain.category.Categories
 
 @Database(
-  entities = [AccountEntity::class, TransactionEntity::class, CategoryEntity::class],
-  version = 6,
+  entities = [
+    AccountEntity::class,
+    TransactionEntity::class,
+    CategoryEntity::class,
+    SavedTransactionEntity::class,
+  ],
+  version = 7,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -24,6 +31,8 @@ abstract class ChiuDatabase : RoomDatabase() {
   abstract fun transactionDao(): TransactionDao
 
   abstract fun categoryDao(): CategoryDao
+
+  abstract fun savedTransactionDao(): SavedTransactionDao
 
   companion object {
     /** v1 → v2: reconciliation adjustments are stored separately from the opening balance. */
@@ -111,6 +120,30 @@ abstract class ChiuDatabase : RoomDatabase() {
       object : Migration(5, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {
           db.execSQL("ALTER TABLE transactions ADD COLUMN tagsCsv TEXT NOT NULL DEFAULT ''")
+        }
+      }
+
+    /** v6 → v7: reusable transaction templates for quick repeat entry. */
+    val MIGRATION_6_7 =
+      object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `saved_transactions` (
+              `id` TEXT NOT NULL,
+              `label` TEXT NOT NULL,
+              `accountId` TEXT NOT NULL,
+              `categoryId` TEXT NOT NULL,
+              `amountMinorUnits` INTEGER NOT NULL,
+              `type` TEXT NOT NULL,
+              `merchant` TEXT,
+              `note` TEXT,
+              `sortOrder` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
         }
       }
 

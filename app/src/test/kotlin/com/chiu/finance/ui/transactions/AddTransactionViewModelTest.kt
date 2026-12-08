@@ -10,7 +10,9 @@ import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakeSavedTransactionRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -37,6 +39,7 @@ class AddTransactionViewModelTest {
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
   private val categories = FakeCategoryRepository()
+  private val saved = FakeSavedTransactionRepository()
   private val clock =
     Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: AddTransactionViewModel
@@ -52,6 +55,7 @@ class AddTransactionViewModelTest {
         categories,
         RecordTransfer(transactions, clock),
         clock,
+        saved,
       )
   }
 
@@ -125,6 +129,7 @@ class AddTransactionViewModelTest {
         categories,
         RecordTransfer(transactions, clock),
         clock,
+        saved,
       )
     advanceUntilIdle()
     viewModel.open()
@@ -134,6 +139,63 @@ class AddTransactionViewModelTest {
     viewModel.save()
 
     assertEquals(AddTransactionError.AccountRequired, viewModel.formState.value?.error)
+  }
+
+  @Test
+  fun saving_with_favourite_creates_a_reusable_template() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onMerchantChange("Cafe")
+    viewModel.onSaveAsFavouriteChange(true)
+    viewModel.onFavouriteLabelChange("Morning coffee")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    val template = saved.written.single()
+    assertEquals("Morning coffee", template.label)
+    assertEquals(25_000L, template.amountMinorUnits)
+    assertEquals("bank-1", template.accountId)
+    assertEquals(Categories.Food.id, template.categoryId)
+  }
+
+  @Test
+  fun a_favourite_without_a_label_uses_the_merchant() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onMerchantChange("Cafe")
+    viewModel.onSaveAsFavouriteChange(true)
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals("Cafe", saved.written.single().label)
+  }
+
+  @Test
+  fun using_a_saved_template_prefills_the_form() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val template =
+      SavedTransaction(
+        id = "saved",
+        label = "Coffee",
+        accountId = "bank-1",
+        categoryId = Categories.Food.id,
+        amountMinorUnits = 4_000,
+        type = TransactionType.EXPENSE,
+        merchant = "Cafe",
+        note = "Regular",
+      )
+
+    viewModel.useSaved(template)
+
+    val form = viewModel.formState.value!!
+    assertEquals("bank-1", form.accountId)
+    assertEquals("40", form.amountInput)
+    assertEquals("Cafe", form.merchant)
+    assertEquals("Regular", form.note)
   }
 
   @Test
@@ -231,6 +293,7 @@ class AddTransactionViewModelTest {
         categories,
         RecordTransfer(transactions, clock),
         clock,
+        saved,
       )
     advanceUntilIdle()
 
@@ -249,6 +312,7 @@ class AddTransactionViewModelTest {
         categories,
         RecordTransfer(transactions, clock),
         clock,
+        saved,
       )
     advanceUntilIdle()
     viewModel.open()
@@ -277,6 +341,7 @@ class AddTransactionViewModelTest {
         categories,
         RecordTransfer(transactions, clock),
         clock,
+        saved,
       )
     advanceUntilIdle()
     viewModel.open()
