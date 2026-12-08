@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MoneyParser` for user-entered amounts and `UuidV7` for time-ordered IDs (Phase 1).
 - Account reconciliation with signed adjustments, preserved separately from the opening
   balance; Room v2 migration (Phase 1).
+- Settings with default currency, selectable Indian/Western grouping, DataStore persistence,
+  and an app-wide grouping override (Phase 1).
+- Phase 1 integration test covering bank/card/loan balances, reconcile, and archive.
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

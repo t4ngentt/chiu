@@ -1,0 +1,23 @@
+package com.chiu.finance.domain.preferences
+
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.Grouping
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * App-wide preferences. [groupingOverride] wins over each currency's default grouping;
+ * null means "automatic" (INR → Indian, USD → Western).
+ */
+data class UserPreferences(
+  val defaultCurrency: Currency = Currencies.INR,
+  val groupingOverride: Grouping? = null,
+)
+
+interface PreferencesRepository {
+  val preferences: Flow<UserPreferences>
+
+  suspend fun setDefaultCurrency(currency: Currency)
+
+  suspend fun setGroupingOverride(grouping: Grouping?)
+}

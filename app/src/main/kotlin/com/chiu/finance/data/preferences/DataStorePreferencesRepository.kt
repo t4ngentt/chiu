@@ -1,0 +1,50 @@
+package com.chiu.finance.data.preferences
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.UserPreferences
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+private val KEY_CURRENCY = stringPreferencesKey("default_currency_code")
+private val KEY_GROUPING = stringPreferencesKey("grouping_override")
+
+@Singleton
+class DataStorePreferencesRepository @Inject constructor(
+  private val dataStore: DataStore<Preferences>
+) : PreferencesRepository {
+
+  override val preferences: Flow<UserPreferences> =
+    dataStore.data
+      .catch { emit(emptyPreferences()) }
+      .map(Preferences::toUserPreferences)
+
+  override suspend fun setDefaultCurrency(currency: Currency) {
+    dataStore.edit { it[KEY_CURRENCY] = currency.code }
+  }
+
+  override suspend fun setGroupingOverride(grouping: Grouping?) {
+    dataStore.edit { prefs ->
+      if (grouping == null) prefs.remove(KEY_GROUPING) else prefs[KEY_GROUPING] = grouping.name
+    }
+  }
+}
+
+private fun Preferences.toUserPreferences(): UserPreferences =
+  UserPreferences(
+    defaultCurrency = this[KEY_CURRENCY]?.let(Currencies::byCode) ?: Currencies.INR,
+    groupingOverride =
+      this[KEY_GROUPING]?.let { stored ->
+        Grouping.entries.firstOrNull { it.name == stored }
+      },
+  )

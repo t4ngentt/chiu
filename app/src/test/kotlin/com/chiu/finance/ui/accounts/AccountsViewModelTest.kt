@@ -4,6 +4,8 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakePreferencesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -26,12 +28,13 @@ class AccountsViewModelTest {
 
   private val dispatcher = StandardTestDispatcher()
   private val repository = FakeAccountRepository()
+  private val preferences = FakePreferencesRepository()
   private lateinit var viewModel: AccountsViewModel
 
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = AccountsViewModel(repository)
+    viewModel = AccountsViewModel(repository, preferences)
   }
 
   @After
@@ -57,8 +60,17 @@ class AccountsViewModelTest {
   }
 
   @Test
-  fun save_rejects_a_blank_name() = runTest(dispatcher) {
+  fun start_add_uses_the_default_currency_from_settings() = runTest(dispatcher) {
+    preferences.preferences.value = UserPreferences(defaultCurrency = Currencies.USD)
+    advanceUntilIdle()
+
     viewModel.startAdd()
+
+    assertEquals(Currencies.USD, viewModel.formState.value?.currency)
+  }
+
+  @Test
+  fun save_rejects_a_blank_name() = runTest(dispatcher) {    viewModel.startAdd()
     viewModel.onNameChange("   ")
     viewModel.onOpeningBalanceChange("100")
 

@@ -57,7 +57,7 @@ fun AmountText(
   modifier: Modifier = Modifier,
   showMinorUnits: Boolean = false,
   hidden: Boolean = false,
-  grouping: Grouping = currency.defaultGrouping,
+  grouping: Grouping = effectiveGrouping(currency, LocalGrouping.current),
   style: TextStyle = LocalTextStyle.current,
 ) {
   val content =

@@ -1,0 +1,8 @@
+# test/testing
+
+Shared fakes used by more than one test. Keep them in-memory, deterministic, and free of
+Android dependencies.
+
+| Fake | Used by |
+|---|---|
+| `FakePreferencesRepository` | Accounts/Settings ViewModel tests and the integration flow |

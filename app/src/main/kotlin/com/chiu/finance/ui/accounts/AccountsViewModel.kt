@@ -3,12 +3,14 @@ package com.chiu.finance.ui.accounts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyParser
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
+import com.chiu.finance.domain.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -17,13 +19,27 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class AccountsViewModel @Inject constructor(private val repository: AccountRepository) : ViewModel() {
+class AccountsViewModel
+@Inject
+constructor(
+  private val repository: AccountRepository,
+  preferencesRepository: PreferencesRepository,
+) : ViewModel() {
+
+  private var defaultCurrency: Currency = Currencies.INR
+
+  init {
+    viewModelScope.launch {
+      preferencesRepository.preferences.collect { defaultCurrency = it.defaultCurrency }
+    }
+  }
 
   val uiState: StateFlow<AccountsUiState> =
     repository
@@ -44,7 +60,7 @@ class AccountsViewModel @Inject constructor(private val repository: AccountRepos
   val formState: StateFlow<AccountFormState?> = _formState.asStateFlow()
 
   fun startAdd() {
-    _formState.value = AccountFormState()
+    _formState.value = AccountFormState(currency = defaultCurrency)
   }
 
   fun startEdit(account: Account) {

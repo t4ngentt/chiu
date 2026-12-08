@@ -1,0 +1,67 @@
+package com.chiu.finance.ui.settings
+
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakePreferencesRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest {
+
+  private val dispatcher = StandardTestDispatcher()
+  private val repository = FakePreferencesRepository()
+  private lateinit var viewModel: SettingsViewModel
+
+  @Before
+  fun setUp() {
+    Dispatchers.setMain(dispatcher)
+    viewModel = SettingsViewModel(repository)
+  }
+
+  @After
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  @Test
+  fun preferences_are_exposed_as_content() = runTest(dispatcher) {
+    repository.preferences.value =
+      UserPreferences(defaultCurrency = Currencies.USD, groupingOverride = Grouping.INDIAN)
+
+    val state =
+      viewModel.uiState.first { it is SettingsUiState.Content } as SettingsUiState.Content
+
+    assertEquals(Currencies.USD, state.preferences.defaultCurrency)
+    assertEquals(Grouping.INDIAN, state.preferences.groupingOverride)
+  }
+
+  @Test
+  fun setting_a_default_currency_delegates_to_the_repository() = runTest(dispatcher) {
+    viewModel.setDefaultCurrency(Currencies.USD)
+    advanceUntilIdle()
+
+    assertEquals(listOf(Currencies.USD), repository.currencyChanges)
+  }
+
+  @Test
+  fun setting_a_grouping_override_delegates_to_the_repository() = runTest(dispatcher) {
+    viewModel.setGroupingOverride(Grouping.WESTERN)
+    viewModel.setGroupingOverride(null)
+    advanceUntilIdle()
+
+    assertEquals(listOf(Grouping.WESTERN, null), repository.groupingChanges)
+  }
+}

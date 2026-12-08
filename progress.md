@@ -37,7 +37,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | Phase | Name | Status | Notes |
 |---|---|---|---|
 | 0 | Foundations & tooling | **In progress** | Scaffold builds, tests + lint green; CI blocked on token scope; static analysis and DI/DB wiring pending |
-| 1 | Data core & accounts | **In progress** | Money, domain, Room/Hilt, account UI done; reconcile + currency selector next |
+| 1 | Data core & accounts | **Done (code)** | Money, domain, Room/Hilt, account UI, reconcile, settings, integration test |
 | 2 | Manual entry engine | Not started | |
 | 3 | Organizing | Not started | |
 | 4 | Indian semantics | Not started | |
@@ -186,7 +186,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Phase 1 — Data core & accounts
 
-**Status: In progress.**
+**Status: Done (code).** Device smoke run pending on the GPU machine.
 
 ### Done
 
@@ -226,13 +226,17 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] Reconcile: a signed `adjustmentMinorUnits` stored separately from the opening balance;
       "set actual balance" dialog for assets and "amount owed" for liabilities; Room **v2**
       migration and schema export. 5 new tests (73 total).
+- [x] Settings + DataStore: default currency, grouping (Automatic / Indian / Western), live
+      preview, app-wide `LocalGrouping`; new accounts use the default currency. 6 new tests.
+- [x] Phase 1 exit criteria proven by a real Room + repository + ViewModel integration test:
+      bank + credit card + loan balances, reconcile persistence, archive → empty. 3 tests.
+- [x] **82 tests total**; lint and APK green.
 
 ### Pending
 
 - [ ] `Clock` injection where dates/times enter the domain (arrives with the use cases).
-- [ ] Currency + grouping selector (settings + DataStore); the formatter hook exists.
-- [ ] DataStore wiring for preferences (Phase 0 carry-over).
-- [ ] Exit criteria: create bank + credit card + loan and see correct balances.
+- [ ] Physical-device smoke run on the GPU machine: create bank + card + loan, reconcile,
+      toggle grouping.
 
 ### Commits
 
@@ -379,6 +383,17 @@ accessible text equivalents for every chart.
 - Room v2: `MIGRATION_1_2` adds the column with default 0; schema `2.json` exported.
 - Edit sheet gains a Reconcile dialog: actual balance for assets, amount owed for liabilities.
 - 5 new tests (balance, mapper, ViewModel); **73 total**, lint and APK green.
+
+### 2026-12-08 — Settings, grouping, exit criteria
+
+- Added `UserPreferences` / `PreferencesRepository` and a DataStore-backed implementation
+  (`chiu_settings`): default currency + grouping override.
+- Settings screen with currency, Automatic/Indian/Western grouping, and a live preview.
+- `LocalGrouping` applies the override to every `AmountText`; new accounts use the default
+  currency.
+- Added `AccountsFlowTest`: real Room + repository + ViewModel — bank/card/loan balances,
+  reconcile persistence, archive → empty.
+- **82 tests total**, lint and APK green. Phase 1 is code-complete; physical smoke pending.
 
 ### 2026-12-08 — Design direction
 

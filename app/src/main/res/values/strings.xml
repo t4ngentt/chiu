@@ -34,4 +34,15 @@
     <string name="type_wallet">Wallet</string>
     <string name="type_credit_card">Credit card</string>
     <string name="type_loan">Loan</string>
+    <string name="settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="default_currency">Default currency</string>
+    <string name="default_currency_hint">Used when you create a new account.</string>
+    <string name="number_grouping">Number grouping</string>
+    <string name="number_grouping_hint">How the digits are grouped. Automatic follows the currency.</string>
+    <string name="grouping_automatic">Automatic</string>
+    <string name="grouping_indian">Indian (1,00,000)</string>
+    <string name="grouping_western">Western (100,000)</string>
+    <string name="preview">Preview</string>
+    <string name="back">Back</string>
 </resources>
