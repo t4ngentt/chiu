@@ -188,12 +188,20 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ### Pending
 
-- [ ] `AmountText` composable that renders through `MoneyFormatter` and honours privacy state.
-- [ ] Room entities, DAOs, repositories for accounts.
-- [ ] Account types and balance semantics: bank, cash, wallet, credit card, loan.
-- [ ] Opening balance and reconcile.
-- [ ] Account CRUD UI.
-- [ ] Room schema v1 export.
+- [ ] `AmountText` composable: renders only through `MoneyFormatter`; `hidden` flag blurs it.
+- [ ] Domain model: `Account` (bank, cash, wallet, credit card, loan), `AccountType`,
+      `Transaction`, `Category`, `Tag`, `Merchant`; UUID v7 IDs; injected `Clock`.
+- [ ] Balance semantics: assets add, liabilities subtract, credit-card amount owed + limit,
+      loan outstanding principal. Tests first:
+      `asset_balance_adds_income_and_subtracts_expense`,
+      `credit_card_balance_is_amount_owed`,
+      `loan_balance_reflects_outstanding_principal`.
+- [ ] Room: entities, DAOs, repositories, migration scaffolding, schema v1 export.
+- [ ] Opening balance and reconcile; test `reconcile_adjusts_balance_by_the_delta`.
+- [ ] Account CRUD UI: list, add, edit, archive; test
+      `archived_account_remains_in_history_but_not_the_picker`.
+- [ ] Wire Hilt (KSP), Room, DataStore (Phase 0 carry-over).
+- [ ] Exit criteria: create bank + credit card + loan and see correct balances.
 
 ### Commits
 
