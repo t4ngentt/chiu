@@ -3,6 +3,7 @@ package com.chiu.finance.ui.transactions
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.testing.FakeAccountRepository
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -130,6 +132,74 @@ class AddTransactionViewModelTest {
     assertEquals("Cafe", saved.merchant)
     assertNull(saved.note)
   }
+
+  @Test
+  fun open_edit_prefills_the_form() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+
+    val form = viewModel.formState.value!!
+    assertEquals("tx", form.transactionId)
+    assertEquals("250", form.amountInput)
+    assertEquals("Cafe", form.merchant)
+    assertEquals("Lunch", form.note)
+    assertEquals(true, form.isEditing)
+  }
+
+  @Test
+  fun save_updates_the_existing_transaction() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+    viewModel.onAmountChange("300")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    val saved = transactions.saved.single()
+    assertEquals("tx", saved.id)
+    assertEquals(30_000L, saved.amountMinorUnits)
+  }
+
+  @Test
+  fun delete_removes_the_transaction_and_records_it_for_undo() = runTest(dispatcher) {
+    transactions.transactions.value = listOf(existingTransaction())
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+
+    viewModel.delete()
+    advanceUntilIdle()
+
+    assertEquals(listOf("tx"), transactions.deleted)
+    assertEquals("tx", viewModel.lastDeleted.value?.id)
+    assertNull(viewModel.formState.value)
+  }
+
+  @Test
+  fun undo_restores_the_deleted_transaction() = runTest(dispatcher) {
+    transactions.transactions.value = listOf(existingTransaction())
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+    viewModel.delete()
+    advanceUntilIdle()
+
+    viewModel.undoDelete()
+    advanceUntilIdle()
+
+    assertTrue(transactions.transactions.value.any { it.id == "tx" })
+    assertNull(viewModel.lastDeleted.value)
+  }
+
+  private fun existingTransaction() =
+    Transaction(
+      id = "tx",
+      accountId = "bank-1",
+      categoryId = Categories.Food.id,
+      amountMinorUnits = 25_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+      merchant = "Cafe",
+      note = "Lunch",
+    )
 
   private fun bank() =
     Account(

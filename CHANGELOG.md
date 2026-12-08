@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   balance updates from the ledger.
 - Transactions list grouped by day with search and expense/income filters, including history
   for archived accounts.
+- Transaction editing and deletion with an Undo snackbar.
 - Package navigation READMEs under `core/`, `core/money/`, `core/ui/`, `domain/`,
   `domain/account/`, `scripts/`, `docs/adr/`.
 

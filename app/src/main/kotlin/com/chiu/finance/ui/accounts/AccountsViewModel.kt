@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.money.MoneyParser
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
@@ -13,7 +14,6 @@ import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.math.BigDecimal
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -78,9 +78,11 @@ constructor(
         name = account.name,
         type = account.type,
         currency = account.currency,
-        openingBalanceInput = amountToInput(account.openingBalanceMinorUnits, account.currency),
+        openingBalanceInput = MoneyFormatter.forInput(account.openingBalanceMinorUnits, account.currency),
         creditLimitInput =
-          account.creditLimitMinorUnits?.let { amountToInput(it, account.currency) }.orEmpty(),
+          account.creditLimitMinorUnits
+            ?.let { MoneyFormatter.forInput(it, account.currency) }
+            .orEmpty(),
         currentBalanceMinorUnits = balance.netMinorUnits,
         adjustmentMinorUnits = account.adjustmentMinorUnits,
       )
@@ -211,7 +213,4 @@ constructor(
   private inline fun updateForm(transform: (AccountFormState) -> AccountFormState) {
     _formState.update { state -> state?.let(transform) }
   }
-
-  private fun amountToInput(minorUnits: Long, currency: Currency): String =
-    BigDecimal.valueOf(minorUnits, currency.minorUnits).stripTrailingZeros().toPlainString()
 }

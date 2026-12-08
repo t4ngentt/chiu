@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.transactions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,10 +31,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,9 +76,30 @@ fun TransactionsScreen(
   val filter by viewModel.filter.collectAsStateWithLifecycle()
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
+  val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
+  val snackbarHostState = remember { SnackbarHostState() }
+  val deletedMessage = stringResource(R.string.transaction_deleted)
+  val undoLabel = stringResource(R.string.undo)
+
+  LaunchedEffect(lastDeleted) {
+    val deleted = lastDeleted
+    if (deleted != null) {
+      val result =
+        snackbarHostState.showSnackbar(
+          message = deletedMessage,
+          actionLabel = undoLabel,
+          duration = SnackbarDuration.Long,
+        )
+      if (result == SnackbarResult.ActionPerformed) {
+        addTransactionViewModel.undoDelete()
+      }
+      addTransactionViewModel.clearLastDeleted()
+    }
+  }
 
   Scaffold(
     modifier = modifier,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.transactions_title)) },
@@ -135,7 +163,11 @@ fun TransactionsScreen(
             Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
           }
         is TransactionsUiState.Content ->
-          TransactionList(days = state.days, modifier = Modifier.weight(1f))
+          TransactionList(
+            days = state.days,
+            modifier = Modifier.weight(1f),
+            onEdit = addTransactionViewModel::openEdit,
+          )
       }
     }
   }
@@ -153,6 +185,7 @@ fun TransactionsScreen(
       onMerchantChange = addTransactionViewModel::onMerchantChange,
       onNoteChange = addTransactionViewModel::onNoteChange,
       onSave = addTransactionViewModel::save,
+      onDelete = addTransactionViewModel::delete,
     )
   }
 }
@@ -192,7 +225,11 @@ private fun EmptyTransactions(modifier: Modifier, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun TransactionList(days: List<TransactionDayUi>, modifier: Modifier) {
+private fun TransactionList(
+  days: List<TransactionDayUi>,
+  modifier: Modifier,
+  onEdit: (Transaction) -> Unit,
+) {
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
@@ -200,7 +237,9 @@ private fun TransactionList(days: List<TransactionDayUi>, modifier: Modifier) {
   ) {
     days.forEach { day ->
       item(key = "day-${day.date}") { DayHeader(day) }
-      items(day.rows, key = { it.transaction.id }) { row -> TransactionRow(row) }
+      items(day.rows, key = { it.transaction.id }) { row ->
+        TransactionRow(row, onClick = { onEdit(row.transaction) })
+      }
     }
   }
 }
@@ -229,10 +268,10 @@ private fun DayHeader(day: TransactionDayUi) {
 }
 
 @Composable
-private fun TransactionRow(row: TransactionRowUi) {
+private fun TransactionRow(row: TransactionRowUi, onClick: () -> Unit) {
   val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
   Row(
-    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Box(
@@ -298,7 +337,8 @@ private fun TransactionRowPreview() {
     )
   ChiuTheme {
     TransactionRow(
-      TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId))
+      row = TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId)),
+      onClick = {},
     )
   }
 }

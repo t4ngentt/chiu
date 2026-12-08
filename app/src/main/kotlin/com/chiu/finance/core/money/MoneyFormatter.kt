@@ -1,5 +1,7 @@
 package com.chiu.finance.core.money
 
+import java.math.BigDecimal
+
 /**
  * Formats money in minor units using a currency's symbol, precision, and grouping.
  *
@@ -35,6 +37,10 @@ object MoneyFormatter {
     val minor = (absolute % unitsPerMajor).toString().padStart(currency.minorUnits, '0')
     return "$sign${currency.symbol}$grouped.$minor"
   }
+
+  /** Plain value for an input field: no symbol, no grouping, no trailing zeroes. */
+  fun forInput(amountMinorUnits: Long, currency: Currency): String =
+    BigDecimal.valueOf(amountMinorUnits, currency.minorUnits).stripTrailingZeros().toPlainString()
 
   private fun unitsPerMajor(minorUnits: Int): Long {
     var units = 1L

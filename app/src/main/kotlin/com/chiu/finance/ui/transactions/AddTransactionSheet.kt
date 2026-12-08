@@ -55,6 +55,7 @@ fun AddTransactionSheet(
   onMerchantChange: (String) -> Unit,
   onNoteChange: (String) -> Unit,
   onSave: () -> Unit,
+  onDelete: () -> Unit,
 ) {
   var showDatePicker by remember { mutableStateOf(false) }
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
@@ -72,7 +73,10 @@ fun AddTransactionSheet(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       Text(
-        text = stringResource(R.string.add_transaction),
+        text =
+          stringResource(
+            if (form.isEditing) R.string.edit_transaction else R.string.add_transaction
+          ),
         style = MaterialTheme.typography.headlineSmall,
       )
 
@@ -160,6 +164,15 @@ fun AddTransactionSheet(
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text(stringResource(R.string.save))
+      }
+
+      if (form.isEditing) {
+        TextButton(onClick = onDelete, enabled = !form.isSaving) {
+          Text(
+            text = stringResource(R.string.delete_transaction),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
       }
     }
   }

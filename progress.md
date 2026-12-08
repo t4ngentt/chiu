@@ -267,10 +267,13 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] Transactions list grouped by day, with search across merchant/note/category/account,
       All/Expense/Income filters, day nets (single-currency only), and archived-account history.
 - [x] 6 new tests; **106 total**, lint/APK green.
+- [x] Edit/delete + undo: row tap prefills the quick-add sheet in edit mode, save keeps the
+      transaction id, delete shows an Undo snackbar, undo restores the row.
+- [x] `MoneyFormatter.forInput` is shared by account and transaction edit forms.
+- [x] 5 new tests; **111 total**, lint/APK green.
 
 ### Pending
 
-- [ ] Edit/delete with undo.
 - [ ] Basic transfer (two linked legs).
 - [ ] Account ledger with running balance.
 
@@ -449,6 +452,13 @@ text equivalents for every chart.
 - Archived accounts still name their history via `observeAllAccounts`.
 - Accounts top bar now opens Transactions; Add account/Settings moved into an overflow menu.
 - 6 new tests; **106 total**, lint and APK green. Row preview rendered.
+
+### 2026-12-08 — Edit, delete, undo
+
+- Tapping a transaction opens the quick-add sheet in edit mode; save keeps its id.
+- Delete removes the row and shows an Undo snackbar; undo restores it.
+- Added `MoneyFormatter.forInput` and reused it for account and transaction prefill.
+- 5 new tests; **111 total**, lint and APK green.
 
 ### 2026-12-08 — Design direction
 

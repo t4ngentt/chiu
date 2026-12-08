@@ -3,6 +3,7 @@ package com.chiu.finance.ui.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
+import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.money.MoneyParser
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
@@ -39,6 +40,9 @@ constructor(
   private val _formState = MutableStateFlow<AddTransactionForm?>(null)
   val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
 
+  private val _lastDeleted = MutableStateFlow<Transaction?>(null)
+  val lastDeleted: StateFlow<Transaction?> = _lastDeleted.asStateFlow()
+
   fun open() {
     val firstAccount = accounts.value.firstOrNull()
     _formState.value =
@@ -46,6 +50,21 @@ constructor(
         accountId = firstAccount?.id,
         categoryId = Categories.Expense.first().id,
         date = LocalDate.now(clock),
+      )
+  }
+
+  fun openEdit(transaction: Transaction) {
+    val account = accounts.value.firstOrNull { it.id == transaction.accountId } ?: return
+    _formState.value =
+      AddTransactionForm(
+        transactionId = transaction.id,
+        amountInput = MoneyFormatter.forInput(transaction.amountMinorUnits, account.currency),
+        type = transaction.type,
+        accountId = transaction.accountId,
+        categoryId = transaction.categoryId,
+        date = transaction.date,
+        merchant = transaction.merchant.orEmpty(),
+        note = transaction.note.orEmpty(),
       )
   }
 
@@ -71,6 +90,41 @@ constructor(
 
   fun onNoteChange(value: String) = update { it.copy(note = value, error = null) }
 
+  fun delete() {
+    val form = _formState.value ?: return
+    val id = form.transactionId ?: return
+    viewModelScope.launch {
+      try {
+        val existing = transactionRepository.getById(id)
+        if (existing == null) {
+          setError(AddTransactionError.SaveFailed)
+          return@launch
+        }
+        transactionRepository.delete(id)
+        _lastDeleted.value = existing
+        _formState.value = null
+      } catch (_: Exception) {
+        setError(AddTransactionError.SaveFailed)
+      }
+    }
+  }
+
+  fun undoDelete() {
+    val transaction = _lastDeleted.value ?: return
+    viewModelScope.launch {
+      try {
+        transactionRepository.save(transaction)
+        _lastDeleted.value = null
+      } catch (_: Exception) {
+        // Keep the deleted transaction so Undo can be retried.
+      }
+    }
+  }
+
+  fun clearLastDeleted() {
+    _lastDeleted.value = null
+  }
+
   fun save() {
     val form = _formState.value ?: return
     val account =
@@ -85,7 +139,7 @@ constructor(
       try {
         transactionRepository.save(
           Transaction(
-            id = UuidV7.generate(),
+            id = form.transactionId ?: UuidV7.generate(),
             accountId = account.id,
             categoryId = categoryId,
             amountMinorUnits = amount,

@@ -68,4 +68,8 @@
     <string name="no_transactions_body">Add your first expense or income to see it here.</string>
     <string name="uncategorized">Uncategorized</string>
     <string name="more">More</string>
+    <string name="edit_transaction">Edit transaction</string>
+    <string name="delete_transaction">Delete transaction</string>
+    <string name="transaction_deleted">Transaction deleted</string>
+    <string name="undo">Undo</string>
 </resources>

@@ -46,6 +46,13 @@ class MoneyFormatterTest {
   }
 
   @Test
+  fun formats_input_without_symbol_grouping_or_trailing_zeroes() {
+    assertEquals("1234.56", MoneyFormatter.forInput(1_23_456, Currencies.INR))
+    assertEquals("1000", MoneyFormatter.forInput(1_00_000, Currencies.INR))
+    assertEquals("0", MoneyFormatter.forInput(0, Currencies.USD))
+  }
+
+  @Test
   fun formats_usd_zero() {
     assertEquals("\$0", MoneyFormatter.format(0, Currencies.USD))
   }

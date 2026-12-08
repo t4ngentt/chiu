@@ -183,6 +183,7 @@ fun AccountsScreen(
       onMerchantChange = addTransactionViewModel::onMerchantChange,
       onNoteChange = addTransactionViewModel::onNoteChange,
       onSave = addTransactionViewModel::save,
+      onDelete = addTransactionViewModel::delete,
     )
   }
 }

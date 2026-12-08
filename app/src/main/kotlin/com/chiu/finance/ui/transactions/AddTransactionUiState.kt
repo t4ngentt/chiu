@@ -4,6 +4,7 @@ import com.chiu.finance.domain.account.TransactionType
 import java.time.LocalDate
 
 data class AddTransactionForm(
+  val transactionId: String? = null,
   val amountInput: String = "",
   val type: TransactionType = TransactionType.EXPENSE,
   val accountId: String? = null,
@@ -13,7 +14,10 @@ data class AddTransactionForm(
   val note: String = "",
   val isSaving: Boolean = false,
   val error: AddTransactionError? = null,
-)
+) {
+  val isEditing: Boolean
+    get() = transactionId != null
+}
 
 enum class AddTransactionError {
   InvalidAmount,
