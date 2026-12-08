@@ -7,7 +7,7 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 
 - This is the single source of truth. **Locked decisions** (end of document) override anything else.
 - **Live status lives in `progress.md`.** This document defines what "done" means; it is not a status report. Never mark a phase done here — record it in `progress.md` with evidence.
-- **Visual language is governed by `docs/DESIGN.md`.** UI review checks that document, not taste.
+- **Visual language is governed by `docs/DESIGN.md`.** UI review checks that document, not taste; evidence and sources live in `docs/DESIGN_RESEARCH.md`.
 - Read in this order: Context → Selected features → Test strategy → the active phase → Project Rules.
 - Never change a locked decision without an ADR and explicit approval.
 - Expand only the **active** phase into task-level red→green steps. Update this document when reality diverges from it — a stale bible is worse than none.
@@ -323,7 +323,7 @@ Exit criteria
 
 Deliverables
 - **Visualization-first dashboard (#22):** the primary insight is visual — the biggest number plus its chart — total in, total out, net savings, month selector. Totals grouped by currency; no FX.
-- **Category breakdown (#23):** ranked horizontal bars by default; month-over-month deltas. Pie only when there are ≤ 5 slices.
+- **Category breakdown (#23):** ranked horizontal bars by default; month-over-month deltas. A donut only for 2–3 parts; never for 6+ categories.
 - **Trends (#24):** line/area over time, overall **and per category**; a sparkline on each account card.
 - **Top merchants (#26).**
 - **Custom date ranges & yearly view (#27).**
@@ -344,6 +344,8 @@ Tests first (TDD)
 - `yearly_view_sums_twelve_months`
 - `long_series_is_downsampled_without_changing_its_shape`
 - `every_chart_has_an_accessible_text_summary`
+- `drilldown_repeats_the_period_and_total`
+- `charts_remain_readable_in_grayscale`
 - `dashboard_screenshot_matches_light_dark_and_privacy` (Roborazzi)
 
 Exit criteria
@@ -431,6 +433,7 @@ Exit criteria
 Deliverables
 - **Dark mode / themes (#36):** full audit of every screen, not just a toggle.
 - **Privacy mode (#44):** app-wide hide/reveal toggle that blurs every `AmountText`. Persisted; fails closed on launch; one-tap toggle reachable from the main screens. Design detailed below.
+- **Delete all local data** in Settings, behind an explicit confirmation. Export is deferred; deletion is the minimum control users must have.
 - **Android biometric lock (#38):** BiometricPrompt, graceful fallback to PIN/device credential.
 - **Home-screen quick-add widget (#39):** Glance widget → opens fast-add.
 - **Design polish audit:** typography scale, spacing, colour, elevation, and motion reviewed on every screen — premium, calm, approachable, scannable. Screenshots in light/dark/privacy.
@@ -738,6 +741,7 @@ expensive — not busy.
 - Android 12+ `PendingIntent`s use `FLAG_IMMUTABLE`.
 - No `WebView`, no dynamic code loading, no reflection outside vetted libraries.
 - Never commit real transaction data, screenshots with real amounts, or the release keystore.
+- Users can delete all local data from Settings; deletion is explicit and irreversible.
 - Prefer AndroidX/Google libraries; unknown SDKs are rejected.
 
 **Threat model (v1):**

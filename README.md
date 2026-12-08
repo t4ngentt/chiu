@@ -30,6 +30,7 @@ gradle/                 # wrapper + version catalog (libs.versions.toml)
 scripts/dev-env.sh      # source this to configure the Android toolchain
 docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
 docs/DESIGN.md          # visual design: type, colour, charts, motion, copy
+docs/DESIGN_RESEARCH.md # evidence, sources, palette ratios, screen rationale
 docs/adr/               # architecture decision records
 docs/ci/android.yml     # CI workflow template (enable with docs/ci/README.md)
 progress.md             # live phase status and verified work

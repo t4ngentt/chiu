@@ -1,12 +1,25 @@
 # Chiu — Design Direction
 
 Visualization-first, premium, refined, approachable, scannable. This document makes those
-words concrete so every screen can be judged against them.
+words concrete so every screen can be judged against them. The evidence, sources, palette
+ratios, and rationale live in [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md).
 
 ## Intent
 
 A person should understand their month in **under five seconds** without reading a table.
 Numbers are the detail; shape is the story.
+
+## Chosen language: Quiet Ledger
+
+Warm paper in light, deep ink in dark, one emerald accent, editorial type. Premium comes
+from hierarchy, spacing, and restraint — not decoration.
+
+- **Type:** IBM Plex Sans, with tabular numerals for every money value.
+- **Light:** background `#F7F5F0`, surface `#FFFFFF`, ink `#14161A`, primary `#0E6B5C`.
+- **Dark:** background `#0E1116`, surface `#161A21`, ink `#ECEAE4`, primary `#5FD3BC`.
+- **Semantics:** negative `#B3402F` light / `#F08A7A` dark; never colour alone.
+- All measured contrast ratios, the categorical chart palette, and the rationale live in
+  [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md).
 
 ## Principles
 
@@ -54,8 +67,8 @@ Numbers are the detail; shape is the story.
 |---|---|
 | Sparkline | Inline trend in a KPI card |
 | Line / area | Spending trend over time, overall and per category |
-| Bar | Category comparison, top merchants |
-| Donut | Composition of a total (max 5 slices + Other) |
+| Bar | Category comparison, top merchants — sorted descending, horizontal on mobile |
+| Donut | Composition with **2–3 parts only**; otherwise sorted bars or 100% stacked bar |
 | Progress ring / bar | Budget and goal progress |
 | Calendar heatmap | Daily debit intensity (Phase 7) |
 
@@ -63,7 +76,16 @@ Rules:
 
 - Bars always start at zero. Line charts may use a non-zero baseline only with a clear label.
 - No 3D, no dual axes, no chartjunk, no drop shadows under lines.
-- Direct-label where possible; legends only when necessary.
+- **One hero number per screen**; no competing totals above the fold.
+- **Repeat the period and total on every drill-down.** Never require the user to remember a
+  number from the previous screen.
+- A sparkline sits beside every balance and category row; it is the cheapest trend cue.
+- Direct-label series and bar tips. Delete legends and gridlines where possible.
+- A chart's title states its takeaway ("Dining up 18% vs. your 3-month average"), not just
+  its metric name.
+- Empty states do three jobs: say what will appear, teach the feature, offer one action.
+- Trust is rendered, not claimed: "your data stays on this device", tap-through from any
+  total to its source transactions, and delete-all-data in Settings.
 - Every chart has a title, timeframe, empty state, and an **accessible text summary**
   plus a data-table alternative for screen readers.
 - Animation 150–250ms, purposeful, and disabled when the system requests reduced motion.
@@ -93,6 +115,15 @@ Rules:
 - Tiny grey text, mystery icons, truncated money, colour-only meaning.
 - Four equally loud cards with no hierarchy.
 - Charts that require a legend and a caption to be understood.
+
+## Verification
+
+- **5-second test:** can someone say where the money went without scrolling?
+- **Squint test:** is the intended hero the only thing that stands out?
+- **Grayscale test:** does every chart still make sense with colour removed?
+- **Contrast:** 4.5:1 text, 3:1 non-text, in both themes.
+- **Screenshot matrix:** light / dark / privacy / empty, per screen.
+- **Reconcile:** dashboard totals match the ledger exactly.
 
 ## How this is enforced
 

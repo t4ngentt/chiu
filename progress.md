@@ -24,6 +24,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 |---|---|
 | `docs/Chiu.md` | Plan, rules, phases, TDD strategy — the source of truth for *what* |
 | `docs/DESIGN.md` | Visual language: type, colour, spacing, charts, motion, copy |
+| `docs/DESIGN_RESEARCH.md` | Evidence, sources, contrast ratios, and screen rationale |
 | `progress.md` | This file: status, evidence, blockers |
 | `CHANGELOG.md` | User-visible changes, Keep a Changelog format |
 | `docs/adr/` | Decisions that are hard to reverse |
@@ -294,6 +295,18 @@ accessible text equivalents for every chart.
 - ADR-0004 records the decision. Phase 5 now ships the chart component system before the
   reports, and every chart must pass the DESIGN.md checklist.
 - No code yet; this governs Phases 5 and 9.
+
+### 2026-12-08 — Design research & Quiet Ledger
+
+- Researched finance UX psychology, chart perception, and best-in-class apps (Copilot,
+  Monarch, Jupiter, CRED, Wise, PhonePe).
+- Added `docs/DESIGN_RESEARCH.md` with citations, measured contrast, and screen blueprints.
+- Defined the **Quiet Ledger** language: IBM Plex Sans + tabular numerals, warm paper/deep
+  ink, one emerald accent, single-accent charts.
+- Corrected a chart rule: donuts only for 2–3 parts; sorted bars otherwise, because length
+  is judged accurately and area/angle are not.
+- Added trust rules (on-device statement, tap-through to source, delete-all-data) and the
+  empty-state three-jobs rule.
 
 ### 2026-12-08 — Domain model and balances
 

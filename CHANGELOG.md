@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,
   typography and chart rules, and accessible text equivalents for charts (Phases 5 and 9).
+- `docs/DESIGN_RESEARCH.md`: cited psychology and data-viz research, the Quiet Ledger
+  language, contrast-measured palettes, and screen blueprints.
 
 ### Security
 - Disabled cloud backup and device transfer; financial data stays on device.
