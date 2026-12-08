@@ -274,7 +274,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ### Commits
 
-- `929a557` — feat(transactions): add category catalog and Room ledger
+- `3dffd57` — feat(transactions): add category catalog and Room ledger
+- `215d2e0` — feat(transactions): add quick-add sheet and live balances
 
 ---
 
