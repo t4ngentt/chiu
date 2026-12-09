@@ -44,7 +44,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 3 | Organizing | **Done (code)** | Categories/subcategories, tags, merchant autocomplete, saved entries, bulk categorize |
 | 4 | Indian semantics | **Done (code)** | Spend/P2P classification, per-currency spending totals, transfers |
 | 5 | Dashboard & reports | **Done (code)** | Home, chart system, Flow, dock, range views |
-| 6 | Budgets & goals | Not started | |
+| 6 | Budgets & goals | **Done (code)** | Safe-to-spend, category budgets, alerts, goals |
 | 7 | Finance calendar | Not started | |
 | 8 | Credit cards & loans | Not started | |
 | 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
@@ -411,17 +411,67 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 6–11 — Not started
+## Phase 6 — Budgets & goals
 
-Phase 6 (budgets & goals) is next; the dock already reserves its destination.
+**Status: Done (code).** Screenshot matrix and physical-device smoke pending.
 
-Design direction for Phases 6 and 9 is recorded in `docs/DESIGN.md` and
+### Done
+
+- [x] `BudgetCalculator`: per-category progress, over state at `spent > limit`, alerts at
+      80%, per-currency isolation, and safe-to-spend (`cap − spending − committed`).
+- [x] `SavingsGoal` + `GoalContribution` with summed progress, completion at target, and
+      days-left/target-passed states.
+- [x] Room v10: `category_budgets`, `budget_plans`, `savings_goals`, `goal_contributions`
+      with migration and exported schema 10.
+- [x] Budgets ViewModel: month/currency selection, plan and category forms, goal forms,
+      contributions, archiving, validation.
+- [x] Budgets dock screen replacing the placeholder: safe-to-spend hero, overall progress,
+      alert card, category rows with near/over states, monthly plan card, goal rows.
+- [x] Month/currency controls; budgets remain per currency with no FX.
+- [x] 245 tests including budget math, DAO/mappers, ViewModel, and a Compose screen test;
+      emulator check with 80%/87% near-limit and 166% over-budget rows plus goals.
+- [x] ADR-0009.
+
+### Pending
+
+- [ ] Physical-device smoke run.
+- [ ] Budget rollover is deliberately deferred (post-1.0 backlog).
+- [ ] Recurring transactions remain out of scope; committed recurring is a manual input.
+- [ ] Roborazzi screenshot matrix still pending.
+- [ ] Replace the Calendar placeholder in Phase 7.
+
+### Commits
+
+- `34124f7` — feat: add budget and goal math
+- `3f649a4` — feat: persist budgets, plans, goals, and contributions
+- `e38d9d7` — feat: add budgets and goals view model
+- `9a22e34` — feat: add budgets and goals screen
+
+---
+
+## Phases 7–11 — Not started
+
+Phase 7 (finance calendar) is next; the dock already reserves its destination.
+
+Design direction for Phases 7 and 9 is recorded in `docs/DESIGN.md` and
 `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
 text equivalents for every chart.
 
 ---
 
 ## Session log
+
+### 2026-12-10 — Phase 6 budgets & goals
+
+- Added `domain/budget` math and tests for safe-to-spend, category progress, 80% alerts,
+  over state, zero-spend, P2P exclusion, currency isolation, and goal completion.
+- Added Room v10 tables/migration for budgets, plans, goals, and contributions.
+- Added `BudgetsViewModel` with month/currency selection, plan/category/goal forms,
+  contributions, and archiving; added the real Budgets screen and replaced the dock
+  placeholder.
+- Verified on the API 36 emulator: safe-to-spend, near-limit and over-budget rows, alert
+  card, monthly plan, goals with dates, and the edit-budget sheet.
+- **245 tests**; lint and debug APK pending the final full pass.
 
 ### 2026-12-10 — Phase 5 dashboard & reports
 

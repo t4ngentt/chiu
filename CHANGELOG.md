@@ -73,6 +73,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Floating four-destination dock + global quick-add; Home is the start destination.
 - Quiet Ledger colour tokens and tabular-numeral typography; dark mode verified.
 - ADR-0008 records the reporting model, chart choices, and dock.
+- Phase 6 budgets: per-category monthly limits with progress and 80% alerts, an overall
+  monthly cap, committed recurring spending, and safe-to-spend.
+- Savings goals with target/date, contribution tracking, progress, and completion.
+- Budgets dock destination with month/currency selection and Loading/Empty/Error/Content
+  states.
+- Room schema v10 for category budgets, plans, goals, and contributions; ADR-0009.
 
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,

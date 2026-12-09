@@ -12,6 +12,7 @@ Append-only. Supersede an old record; never rewrite one.
 | [0006](0006-organizing-model.md) | Editable categories, a denormalized tag column, and saved templates |
 | [0007](0007-spending-classification.md) | Expenses carry Spend/P2P; self-transfers stay two-leg transfers |
 | [0008](0008-reporting-charts-dock.md) | Report periods/calculators, Vico charts, Home dock, Quiet Ledger tokens |
+| [0009](0009-budgets-goals.md) | Per-currency recurring budgets, safe-to-spend, and goal contributions |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

@@ -23,11 +23,12 @@ Read in this order:
 | 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
 | 4 — Indian semantics | **Done (code)**. Spend/P2P class, per-currency spending totals. |
 | 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; screenshot matrix pending. |
-| 6 — Budgets & goals | **Next.** |
-| 7–11 | Not started. |
+| 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
+| 7 — Finance calendar | **Next.** |
+| 8–11 | Not started. |
 
-**Tests:** 217 JVM tests (including Compose dock/Flow tests). **Build:** debug APK + lint
-green. Room schemas 1–9 committed.
+**Tests:** 245 JVM/Compose tests. **Build:** debug APK + lint green. Room schemas 1–10
+committed.
 
 **Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
 wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
@@ -67,20 +68,22 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 6 — budgets & goals)
+## What to do next (Phase 7 — finance calendar)
 
-1. Add per-category monthly budgets with progress bars/rings and over/under states.
-2. Add the overall monthly cap / safe-to-spend (`cap − spent − committed recurring`).
-3. Add savings goals with contributions and progress.
-4. Budget numbers must reuse `SpendingCalculator`; never sum expenses directly.
-5. Replace the Budgets dock placeholder with the real screen; keep Loading/Empty/Error/
-   Content states and the accessible text equivalent for every ring/bar.
+1. Replace the Calendar dock placeholder with a month grid of debit events.
+2. Tap a day → bottom sheet with that day's transactions; navigate months and jump to today.
+3. Use `SpendingCalculator`/`ReportPeriod` for day totals; calendar totals must match the
+   ledger exactly.
+4. Handle month boundaries and leap days in domain tests.
+5. Keep Loading/Empty/Error/Content states and accessible day labels.
 
 ### Known gaps / deliberate deferrals
 
-- Roborazzi screenshot matrix (Home/Flow light/dark/empty) is still pending; emulator
-  screenshots and a dark-mode pass were done manually.
-- Budgets and Calendar dock destinations are honest placeholders until Phases 6–7.
+- Roborazzi screenshot matrix (Home/Flow/Budgets light/dark/empty) is still pending;
+  emulator screenshots and a dark-mode pass were done manually.
+- Calendar dock destination is an honest placeholder until Phase 7.
+- Budget rollover and recurring transactions are deferred; committed recurring spending is
+  a manual input. See ADR-0009.
 - Transfers cannot be edited as a group yet; delete and recreate.
 - Tags are a pipe-delimited column, not entities. Rename/delete/global tag UI is deferred;
   see ADR-0006 for when to promote them to tables.
@@ -126,19 +129,21 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 ```
 app/src/main/kotlin/com/chiu/finance/
   core/        money formatter/parser, AmountText, UUID v7
-  domain/      accounts, transactions, ledger, transfers, categories, saved, reports
+  domain/      accounts, transactions, ledger, transfers, categories, saved, reports,
+               budgets and goals
   data/        Room entities/DAOs/mappers/repositories, DataStore
   di/          Hilt modules
-  ui/          dashboard, charts, flow, accounts, ledger, transactions, categories,
-               navigation (dock), settings, theme
+  ui/          dashboard, charts, flow, budgets, accounts, ledger, transactions,
+               categories, navigation (dock), settings, theme
 app/src/test/  mirrors the packages + integration/
 docs/          plan, design, ADRs (0001–0006), CI template
 progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `4575438` (year→month fix), `867d31d` (dashboard, charts, Flow),
-`cbbd62c` (Phase 4 docs), `8eb0a28`
+Latest commits: `9a22e34` (budgets/goals screen), `e38d9d7` (budgets VM), `3f649a4`
+(budget persistence), `34124f7` (budget math), `4575438` (year→month fix), `867d31d`
+(dashboard, charts, Flow), `cbbd62c` (Phase 4 docs), `8eb0a28`
 (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df` (category/currency
 fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions), `31e2f40` (tags),
 `0f00beb` (bulk categorize), `0f94637` (merchant autocomplete), `d41e600` (categories),
