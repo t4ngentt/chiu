@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -28,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,7 +75,7 @@ import java.time.format.FormatStyle
 fun TransactionsScreen(
   viewModel: TransactionsViewModel,
   addTransactionViewModel: AddTransactionViewModel,
-  onBack: () -> Unit,
+  onBack: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,12 +86,7 @@ fun TransactionsScreen(
   val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
   val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
   var showCategorizeDialog by remember { mutableStateOf(false) }
-  val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
-  val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
-  val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
-  val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
-  val addSaved by addTransactionViewModel.savedTransactions.collectAsStateWithLifecycle()
   val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val deletedMessage = stringResource(R.string.transaction_deleted)
@@ -122,23 +115,16 @@ fun TransactionsScreen(
       TopAppBar(
         title = { Text(stringResource(R.string.transactions_title)) },
         navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(
-              imageVector = Icons.Default.ArrowBack,
-              contentDescription = stringResource(R.string.back),
-            )
+          if (onBack != null) {
+            IconButton(onClick = onBack) {
+              Icon(
+                imageVector = Icons.Default.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+              )
+            }
           }
         },
       )
-    },
-    floatingActionButton = {
-      if (addForm == null) {
-        ExtendedFloatingActionButton(
-          onClick = addTransactionViewModel::open,
-          icon = { Icon(Icons.Default.Add, contentDescription = null) },
-          text = { Text(stringResource(R.string.add_transaction)) },
-        )
-      }
     },
   ) { padding ->
     Column(Modifier.padding(padding).fillMaxSize()) {
@@ -290,33 +276,6 @@ fun TransactionsScreen(
     )
   }
 
-  addForm?.let { form ->
-    AddTransactionSheet(
-      form = form,
-      accounts = addAccounts,
-      categories = addCategories,
-      merchantSuggestions = addMerchants,
-      tagSuggestions = addTags,
-      savedTransactions = addSaved,
-      onDismiss = addTransactionViewModel::close,
-      onAmountChange = addTransactionViewModel::onAmountChange,
-      onTypeChange = addTransactionViewModel::onTypeChange,
-      onTransferChange = addTransactionViewModel::onTransferChange,
-      onSpendClassChange = addTransactionViewModel::onSpendClassChange,
-      onAccountChange = addTransactionViewModel::onAccountChange,
-      onDestinationChange = addTransactionViewModel::onDestinationChange,
-      onCategoryChange = addTransactionViewModel::onCategoryChange,
-      onDateChange = addTransactionViewModel::onDateChange,
-      onMerchantChange = addTransactionViewModel::onMerchantChange,
-      onNoteChange = addTransactionViewModel::onNoteChange,
-      onTagsChange = addTransactionViewModel::onTagsChange,
-      onSaveAsFavouriteChange = addTransactionViewModel::onSaveAsFavouriteChange,
-      onFavouriteLabelChange = addTransactionViewModel::onFavouriteLabelChange,
-      onUseSaved = addTransactionViewModel::useSaved,
-      onSave = addTransactionViewModel::save,
-      onDelete = addTransactionViewModel::delete,
-    )
-  }
 }
 
 @Composable
@@ -363,7 +322,7 @@ private fun TransactionList(
 ) {
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 128.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     days.forEach { day ->

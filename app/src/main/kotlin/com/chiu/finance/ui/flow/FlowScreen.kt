@@ -1,0 +1,247 @@
+package com.chiu.finance.ui.flow
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.domain.report.FlowReport
+import com.chiu.finance.ui.charts.DataTable
+import com.chiu.finance.ui.charts.DataTableRow
+import com.chiu.finance.ui.charts.EmptyChart
+import com.chiu.finance.ui.dashboard.DashboardUiState
+import com.chiu.finance.ui.dashboard.DashboardViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FlowScreen(
+  viewModel: DashboardViewModel,
+  onBack: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+  Scaffold(
+    modifier = modifier,
+    topBar = {
+      TopAppBar(
+        title = {
+          Text(
+            text =
+              (uiState as? DashboardUiState.Content)
+                ?.let { "${stringResource(R.string.flow_title)} · ${it.report.period.label}" }
+                ?: stringResource(R.string.flow_title)
+          )
+        },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+          }
+        },
+      )
+    },
+  ) { padding ->
+    when (val state = uiState) {
+      DashboardUiState.Loading ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      DashboardUiState.Error, DashboardUiState.Empty ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          Text(stringResource(R.string.flow_empty))
+        }
+      is DashboardUiState.Content ->
+        FlowContent(
+          report = state.flow,
+          modifier = Modifier.padding(padding),
+        )
+    }
+  }
+}
+
+@Composable
+private fun FlowContent(report: FlowReport, modifier: Modifier) {
+  Column(
+    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Text(
+      text = report.summary,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    if (report.totalMinorUnits == 0L) {
+      EmptyChart(
+        title = stringResource(R.string.flow_empty),
+        body = stringResource(R.string.no_spending_body),
+      )
+    } else {
+      SankeyDiagram(report, Modifier.fillMaxWidth().height(400.dp))
+      Text(
+        text = stringResource(R.string.flow_table_title),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      DataTable(
+        rows = report.rows.map { DataTableRow("${it.from} → ${it.to}", it.amountMinorUnits) },
+        currency = report.currency,
+      )
+    }
+  }
+}
+
+/**
+ * A two-column Sankey: income sources on the left, outflow categories on the right.
+ * Bands are proportional to link amounts; the text below is the accessible data table.
+ */
+@Composable
+private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
+  val primary = MaterialTheme.colorScheme.primary
+  val labelColor = MaterialTheme.colorScheme.onSurface
+  val muted = MaterialTheme.colorScheme.onSurfaceVariant
+  val total = report.totalMinorUnits.coerceAtLeast(1)
+
+  Canvas(
+    modifier =
+      modifier.semantics {
+        contentDescription = report.summary
+      }
+  ) {
+    val nodeWidth = 10.dp.toPx()
+    val gap = 14.dp.toPx()
+    val labelGap = 8.dp.toPx()
+    val labelTextSize = 11.sp.toPx()
+    val paint =
+      android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = labelColor.toArgb()
+        this.textSize = labelTextSize
+      }
+    val amountPaint =
+      android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = muted.toArgb()
+        this.textSize = labelTextSize
+      }
+
+    val left = report.incomeNodes
+    val right = report.expenseNodes
+    val leftAvailable = (size.height - gap * (left.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
+    val rightAvailable = (size.height - gap * (right.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
+    val leftHeights = left.map { it.amountMinorUnits.toFloat() / total * leftAvailable }
+    val rightHeights = right.map { it.amountMinorUnits.toFloat() / total * rightAvailable }
+    val leftTops = runningTops(leftHeights, gap)
+    val rightTops = runningTops(rightHeights, gap)
+
+    val leftIndex = left.withIndex().associate { it.value.id to it.index }
+    val rightIndex = right.withIndex().associate { it.value.id to it.index }
+    val leftUsed = FloatArray(left.size)
+    val rightUsed = FloatArray(right.size)
+
+    report.links.forEach { link ->
+      val leftNode = leftIndex[link.fromId] ?: return@forEach
+      val rightNode = rightIndex[link.toId] ?: return@forEach
+      val thickness =
+        (link.amountMinorUnits.toFloat() / total *
+            minOf(leftHeights[leftNode], rightHeights[rightNode]))
+          .coerceAtLeast(1.5f)
+      val x1 = nodeWidth
+      val x2 = size.width - nodeWidth
+      val y1 = leftTops[leftNode] + leftUsed[leftNode] + thickness / 2
+      val y2 = rightTops[rightNode] + rightUsed[rightNode] + thickness / 2
+      leftUsed[leftNode] += thickness
+      rightUsed[rightNode] += thickness
+      val path =
+        Path().apply {
+          moveTo(x1, y1)
+          cubicTo(x1 + (x2 - x1) * 0.45f, y1, x1 + (x2 - x1) * 0.55f, y2, x2, y2)
+        }
+      drawPath(
+        path,
+        primary.copy(alpha = 0.22f),
+        style = Stroke(width = thickness, cap = StrokeCap.Round),
+      )
+    }
+
+    left.forEachIndexed { index, node ->
+      drawRect(
+        primary,
+        topLeft = Offset(0f, leftTops[index]),
+        size = androidx.compose.ui.geometry.Size(nodeWidth, leftHeights[index]),
+      )
+      drawContext.canvas.nativeCanvas.drawText(
+        node.label,
+        nodeWidth + labelGap,
+        leftTops[index] + labelTextSize,
+        paint,
+      )
+      drawContext.canvas.nativeCanvas.drawText(
+        MoneyFormatter.format(node.amountMinorUnits, report.currency),
+        nodeWidth + labelGap,
+        leftTops[index] + labelTextSize * 2.1f,
+        amountPaint,
+      )
+    }
+
+    var lastLabelBaseline = -Float.MAX_VALUE
+    val labelSpacing = labelTextSize + 4.dp.toPx()
+    right.forEachIndexed { index, node ->
+      drawRect(
+        primary,
+        topLeft = Offset(size.width - nodeWidth, rightTops[index]),
+        size = androidx.compose.ui.geometry.Size(nodeWidth, rightHeights[index]),
+      )
+      val baseline =
+        maxOf(rightTops[index] + labelTextSize, lastLabelBaseline + labelSpacing)
+      lastLabelBaseline = baseline
+      val text = node.label
+      val textWidth = paint.measureText(text)
+      drawContext.canvas.nativeCanvas.drawText(
+        text,
+        size.width - nodeWidth - labelGap - textWidth,
+        baseline,
+        paint,
+      )
+    }
+  }
+}
+
+private fun runningTops(heights: List<Float>, gap: Float): List<Float> {
+  var y = 0f
+  return heights.map { height ->
+    val top = y
+    y += height + gap
+    top
+  }
+}

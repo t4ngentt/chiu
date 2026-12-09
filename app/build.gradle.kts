@@ -93,6 +93,9 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
+  // Charts
+  implementation(libs.vico.compose.m3)
+
   // Persistence
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.room.ktx)
@@ -107,4 +110,5 @@ dependencies {
   testImplementation(libs.robolectric)
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.androidx.room.testing)
+  testImplementation(libs.androidx.compose.ui.test.junit4)
 }

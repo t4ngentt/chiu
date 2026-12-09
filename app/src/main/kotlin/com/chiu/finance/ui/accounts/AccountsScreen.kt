@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List as ListIcon
 import androidx.compose.material.icons.filled.MoreVert
@@ -69,7 +70,6 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
-import com.chiu.finance.ui.transactions.AddTransactionSheet
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,16 +80,11 @@ fun AccountsScreen(
   onOpenTransactions: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenSettings: () -> Unit,
+  onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val formState by viewModel.formState.collectAsStateWithLifecycle()
-  val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
-  val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
-  val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
-  val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
-  val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
-  val addSaved by addTransactionViewModel.savedTransactions.collectAsStateWithLifecycle()
   var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
@@ -97,6 +92,14 @@ fun AccountsScreen(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.accounts_title)) },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(
+              imageVector = Icons.Default.ArrowBack,
+              contentDescription = stringResource(R.string.back),
+            )
+          }
+        },
         actions = {
           IconButton(onClick = onOpenTransactions) {
             Icon(
@@ -130,7 +133,7 @@ fun AccountsScreen(
       )
     },
     floatingActionButton = {
-      if (formState == null && addForm == null && uiState is AccountsUiState.Content) {
+      if (formState == null && uiState is AccountsUiState.Content) {
         ExtendedFloatingActionButton(
           onClick = addTransactionViewModel::open,
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -177,33 +180,6 @@ fun AccountsScreen(
     }
   }
 
-  addForm?.let { form ->
-    AddTransactionSheet(
-      form = form,
-      accounts = addAccounts,
-      categories = addCategories,
-      merchantSuggestions = addMerchants,
-      tagSuggestions = addTags,
-      savedTransactions = addSaved,
-      onDismiss = addTransactionViewModel::close,
-      onAmountChange = addTransactionViewModel::onAmountChange,
-      onTypeChange = addTransactionViewModel::onTypeChange,
-      onTransferChange = addTransactionViewModel::onTransferChange,
-      onSpendClassChange = addTransactionViewModel::onSpendClassChange,
-      onAccountChange = addTransactionViewModel::onAccountChange,
-      onDestinationChange = addTransactionViewModel::onDestinationChange,
-      onCategoryChange = addTransactionViewModel::onCategoryChange,
-      onDateChange = addTransactionViewModel::onDateChange,
-      onMerchantChange = addTransactionViewModel::onMerchantChange,
-      onNoteChange = addTransactionViewModel::onNoteChange,
-      onTagsChange = addTransactionViewModel::onTagsChange,
-      onSaveAsFavouriteChange = addTransactionViewModel::onSaveAsFavouriteChange,
-      onFavouriteLabelChange = addTransactionViewModel::onFavouriteLabelChange,
-      onUseSaved = addTransactionViewModel::useSaved,
-      onSave = addTransactionViewModel::save,
-      onDelete = addTransactionViewModel::delete,
-    )
-  }
 }
 
 @Composable

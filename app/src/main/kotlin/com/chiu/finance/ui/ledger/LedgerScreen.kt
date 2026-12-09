@@ -45,7 +45,6 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.isTransferLeg
-import com.chiu.finance.ui.transactions.AddTransactionSheet
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -59,12 +58,6 @@ fun LedgerScreen(
   modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
-  val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
-  val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
-  val addMerchants by addTransactionViewModel.recentMerchants.collectAsStateWithLifecycle()
-  val addTags by addTransactionViewModel.recentTags.collectAsStateWithLifecycle()
-  val addSaved by addTransactionViewModel.savedTransactions.collectAsStateWithLifecycle()
 
   val account = when (val state = uiState) {
     is LedgerUiState.Content -> state.account
@@ -89,7 +82,7 @@ fun LedgerScreen(
     },
     floatingActionButton = {
       val target = account
-      if (target != null && !target.archived && addForm == null) {
+      if (target != null && !target.archived) {
         ExtendedFloatingActionButton(
           onClick = { addTransactionViewModel.openForAccount(target.id) },
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -123,33 +116,6 @@ fun LedgerScreen(
     }
   }
 
-  addForm?.let { form ->
-    AddTransactionSheet(
-      form = form,
-      accounts = addAccounts,
-      categories = addCategories,
-      merchantSuggestions = addMerchants,
-      tagSuggestions = addTags,
-      savedTransactions = addSaved,
-      onDismiss = addTransactionViewModel::close,
-      onAmountChange = addTransactionViewModel::onAmountChange,
-      onTypeChange = addTransactionViewModel::onTypeChange,
-      onTransferChange = addTransactionViewModel::onTransferChange,
-      onSpendClassChange = addTransactionViewModel::onSpendClassChange,
-      onAccountChange = addTransactionViewModel::onAccountChange,
-      onDestinationChange = addTransactionViewModel::onDestinationChange,
-      onCategoryChange = addTransactionViewModel::onCategoryChange,
-      onDateChange = addTransactionViewModel::onDateChange,
-      onMerchantChange = addTransactionViewModel::onMerchantChange,
-      onNoteChange = addTransactionViewModel::onNoteChange,
-      onTagsChange = addTransactionViewModel::onTagsChange,
-      onSaveAsFavouriteChange = addTransactionViewModel::onSaveAsFavouriteChange,
-      onFavouriteLabelChange = addTransactionViewModel::onFavouriteLabelChange,
-      onUseSaved = addTransactionViewModel::useSaved,
-      onSave = addTransactionViewModel::save,
-      onDelete = addTransactionViewModel::delete,
-    )
-  }
 }
 
 @Composable

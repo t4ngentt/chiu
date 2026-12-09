@@ -1,65 +1,128 @@
-/*
- * Copyright 2026 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.chiu.finance.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
+import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 
-private val DarkColorScheme = darkColorScheme(
-    primary = primaryDark,
-    primaryContainer = primaryContainerDark,
-    secondary = secondaryDark,
-    tertiary = tertiaryDark
+/** Semantic colours that are not part of the Material colour scheme. */
+data class ChiuColors(
+  val negative: Color,
+  val warning: Color,
+  val chartPalette: List<Color>,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = primaryLight,
-    primaryContainer = primaryContainerLight,
-    secondary = secondaryLight,
-    tertiary = tertiaryLight
-)
+val LocalChiuColors =
+  staticCompositionLocalOf {
+    ChiuColors(
+      negative = NegativeLight,
+      warning = WarningLight,
+      chartPalette = CategoricalLight,
+    )
+  }
+
+private val LightColors =
+  lightColorScheme(
+    primary = EmeraldLight,
+    onPrimary = Color.White,
+    primaryContainer = EmeraldContainerLight,
+    onPrimaryContainer = InkLight,
+    secondary = MutedInkLight,
+    onSecondary = Color.White,
+    secondaryContainer = EmeraldContainerLight,
+    onSecondaryContainer = Color(0xFF123A33),
+    tertiary = WarningLight,
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF3E3C8),
+    onTertiaryContainer = Color(0xFF3D2A00),
+    background = PaperLight,
+    onBackground = InkLight,
+    surface = SurfaceLight,
+    onSurface = InkLight,
+    surfaceVariant = PaperLight,
+    onSurfaceVariant = MutedInkLight,
+    surfaceDim = Color(0xFFE8E4DC),
+    surfaceBright = Color(0xFFFBFAF7),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAF8F3),
+    surfaceContainer = Color(0xFFF2EFE8),
+    surfaceContainerHigh = Color(0xFFECE8E1),
+    surfaceContainerHighest = Color(0xFFE6E1D9),
+    outline = BorderLight,
+    outlineVariant = BorderLight,
+    inverseSurface = Color(0xFF2D3133),
+    inverseOnSurface = Color(0xFFEFF1F4),
+    inversePrimary = Color(0xFF87CFF9),
+    scrim = Color(0xFF000000),
+    error = NegativeLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFF7DDD9),
+    onErrorContainer = NegativeLight,
+  )
+
+private val DarkColors =
+  darkColorScheme(
+    primary = EmeraldDark,
+    onPrimary = Color(0xFF06251F),
+    primaryContainer = EmeraldContainerDark,
+    onPrimaryContainer = InkDark,
+    secondary = MutedInkDark,
+    onSecondary = PaperDark,
+    secondaryContainer = EmeraldContainerDark,
+    onSecondaryContainer = Color(0xFFB9EDE0),
+    tertiary = WarningDark,
+    onTertiary = PaperDark,
+    tertiaryContainer = Color(0xFF3A2C10),
+    onTertiaryContainer = Color(0xFFF3E3C8),
+    background = PaperDark,
+    onBackground = InkDark,
+    surface = SurfaceDark,
+    onSurface = InkDark,
+    surfaceVariant = SurfaceDark,
+    onSurfaceVariant = MutedInkDark,
+    surfaceDim = Color(0xFF0B0F11),
+    surfaceBright = Color(0xFF363A3C),
+    surfaceContainerLowest = Color(0xFF0B0F11),
+    surfaceContainerLow = Color(0xFF12161B),
+    surfaceContainer = Color(0xFF1A1F26),
+    surfaceContainerHigh = Color(0xFF222831),
+    surfaceContainerHighest = Color(0xFF2A313A),
+    outline = BorderDark,
+    outlineVariant = BorderDark,
+    inverseSurface = Color(0xFFE0E3E6),
+    inverseOnSurface = Color(0xFF2D3133),
+    inversePrimary = Color(0xFF00668A),
+    scrim = Color(0xFF000000),
+    error = NegativeDark,
+    onError = PaperDark,
+    errorContainer = Color(0xFF3A1713),
+    onErrorContainer = NegativeDark,
+  )
 
 @Composable
 fun ChiuTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
+  darkTheme: Boolean = isSystemInDarkTheme(),
+  content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+  MaterialTheme(
+    colorScheme = if (darkTheme) DarkColors else LightColors,
+    typography = Typography,
+  ) {
+    CompositionLocalProvider(
+      LocalChiuColors provides
+        ChiuColors(
+          negative = if (darkTheme) NegativeDark else NegativeLight,
+          warning = if (darkTheme) WarningDark else WarningLight,
+          chartPalette = if (darkTheme) CategoricalDark else CategoricalLight,
+        )
+    ) {
+      ProvideVicoTheme(rememberM3VicoTheme()) { content() }
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+  }
 }
-

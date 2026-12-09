@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,6 +60,7 @@ fun AmountText(
   hidden: Boolean = false,
   grouping: Grouping = effectiveGrouping(currency, LocalGrouping.current),
   style: TextStyle = LocalTextStyle.current,
+  color: Color = Color.Unspecified,
 ) {
   val content =
     remember(amountMinorUnits, currency, showMinorUnits, hidden, grouping) {
@@ -84,6 +86,7 @@ fun AmountText(
     text = content.text,
     modifier = modifier.then(privacy).then(blur),
     style = style,
+    color = color,
   )
 }
 
