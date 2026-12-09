@@ -90,6 +90,17 @@ class DashboardViewModelTest {
   }
 
   @Test
+  fun switching_back_to_month_keeps_the_last_month_of_the_year() = runTest(dispatcher) {
+    viewModel.selectRange(DashboardRange.YEAR)
+    advanceUntilIdle()
+
+    viewModel.selectRange(DashboardRange.MONTH)
+    advanceUntilIdle()
+
+    assertEquals(YearMonth.of(2026, 12), (content().report.period as ReportPeriod.Month).yearMonth)
+  }
+
+  @Test
   fun a_custom_range_is_inclusive() = runTest(dispatcher) {
     viewModel.setCustomRange(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 2))
     advanceUntilIdle()

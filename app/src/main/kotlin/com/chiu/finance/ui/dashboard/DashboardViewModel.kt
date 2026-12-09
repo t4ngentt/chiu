@@ -75,7 +75,7 @@ constructor(
     range.value = selected
     period.value =
       when (selected) {
-        DashboardRange.MONTH -> ReportPeriod.Month(YearMonth.from(period.value.start))
+        DashboardRange.MONTH -> ReportPeriod.Month(YearMonth.from(period.value.endInclusive))
         DashboardRange.YEAR -> ReportPeriod.Year(period.value.start.year)
         DashboardRange.CUSTOM -> period.value
       }
