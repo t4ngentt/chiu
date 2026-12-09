@@ -17,6 +17,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
+import com.chiu.finance.ui.budgets.BudgetsScreen
+import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.categories.CategoryScreen
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardScreen
@@ -43,6 +45,7 @@ fun MainNavigation(
   ledgerViewModel: LedgerViewModel,
   categoryViewModel: CategoryViewModel,
   dashboardViewModel: DashboardViewModel,
+  budgetsViewModel: BudgetsViewModel,
   settingsViewModel: SettingsViewModel,
 ) {
   val backStack = rememberNavBackStack(Home)
@@ -109,12 +112,7 @@ fun MainNavigation(
                 onBack = { backStack.removeLastOrNull() },
               )
             }
-            entry<Budgets> {
-              PlaceholderScreen(
-                title = stringResource(R.string.dock_budgets),
-                body = stringResource(R.string.budgets_placeholder),
-              )
-            }
+            entry<Budgets> { BudgetsScreen(viewModel = budgetsViewModel) }
             entry<Calendar> {
               PlaceholderScreen(
                 title = stringResource(R.string.dock_calendar),

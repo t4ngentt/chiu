@@ -1,0 +1,791 @@
+package com.chiu.finance.ui.budgets
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.domain.budget.BudgetAlert
+import com.chiu.finance.domain.budget.CategoryBudgetProgress
+import com.chiu.finance.domain.budget.GoalProgress
+import com.chiu.finance.domain.budget.MonthlyBudget
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.ui.theme.LocalChiuColors
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BudgetsScreen(viewModel: BudgetsViewModel, modifier: Modifier = Modifier) {
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+
+  Scaffold(
+    modifier = modifier,
+    topBar = { TopAppBar(title = { Text(stringResource(R.string.dock_budgets)) }) },
+    containerColor = MaterialTheme.colorScheme.background,
+  ) { padding ->
+    when (val state = uiState) {
+      BudgetsUiState.Loading ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      BudgetsUiState.Empty ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          Text(
+            text = stringResource(R.string.dashboard_empty_body),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(32.dp),
+          )
+        }
+      BudgetsUiState.Error ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+        }
+      is BudgetsUiState.Content ->
+        BudgetsContent(
+          state = state,
+          modifier = Modifier.padding(padding),
+          onPrevious = viewModel::previousMonth,
+          onNext = viewModel::nextMonth,
+          onCurrencyChange = viewModel::selectCurrency,
+          onEditPlan = viewModel::startPlan,
+          onEditBudget = { viewModel.startCategoryBudget(it.budget.categoryId) },
+          onAddBudget = { viewModel.startCategoryBudget() },
+          onAddGoal = { viewModel.startGoal() },
+          onEditGoal = { viewModel.startGoal(it.goal) },
+          onContribute = { viewModel.startContribution(it.goal) },
+        )
+    }
+  }
+
+  sheet?.let { state ->
+    BudgetSheetHost(
+      state = state,
+      categories = (uiState as? BudgetsUiState.Content)?.categories.orEmpty(),
+      currency = (uiState as? BudgetsUiState.Content)?.currency ?: return@let,
+      viewModel = viewModel,
+    )
+  }
+}
+
+@Composable
+private fun BudgetsContent(
+  state: BudgetsUiState.Content,
+  modifier: Modifier,
+  onPrevious: () -> Unit,
+  onNext: () -> Unit,
+  onCurrencyChange: (String) -> Unit,
+  onEditPlan: () -> Unit,
+  onEditBudget: (CategoryBudgetProgress) -> Unit,
+  onAddBudget: () -> Unit,
+  onAddGoal: () -> Unit,
+  onEditGoal: (GoalProgress) -> Unit,
+  onContribute: (GoalProgress) -> Unit,
+) {
+  LazyColumn(
+    modifier = modifier.fillMaxSize().testTag("budgets-list"),
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    item(key = "month") {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          IconButton(onClick = onPrevious) {
+            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.previous_period))
+          }
+          Text(
+            text = state.month.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+          )
+          IconButton(onClick = onNext) {
+            Icon(Icons.Default.ArrowForward, contentDescription = stringResource(R.string.next_period))
+          }
+        }
+        if (state.currencies.size > 1) {
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.currencies.forEach { currency ->
+              FilterChip(
+                selected = currency == state.currency,
+                onClick = { onCurrencyChange(currency.code) },
+                label = { Text("${currency.code} ${currency.symbol}") },
+              )
+            }
+          }
+        }
+      }
+    }
+
+    item(key = "overall") {
+      OverallBudgetCard(state.monthly, state.currency, onEditPlan)
+    }
+
+    if (state.monthly.alerts.isNotEmpty()) {
+      item(key = "alerts") { AlertsCard(state.monthly.alerts) }
+    }
+
+    item(key = "budgets-header") {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(R.string.category_budgets),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAddBudget) { Text(stringResource(R.string.set_budget)) }
+      }
+    }
+
+    if (state.monthly.categories.isEmpty()) {
+      item(key = "budgets-empty") {
+        Card {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.no_budgets_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+              stringResource(R.string.no_budgets_body),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onAddBudget) { Text(stringResource(R.string.set_budget)) }
+          }
+        }
+      }
+    } else {
+      items(state.monthly.categories, key = { it.budget.id }) { progress ->
+        BudgetProgressRow(progress, onClick = { onEditBudget(progress) })
+      }
+    }
+
+    item(key = "plan") {
+      MonthlyPlanCard(state.monthly, state.currency, onEditPlan)
+    }
+
+    item(key = "goals-header") {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(R.string.savings_goals),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAddGoal) { Text(stringResource(R.string.add_goal)) }
+      }
+    }
+
+    if (state.goals.isEmpty()) {
+      item(key = "goals-empty") {
+        Card {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.no_goals_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+              stringResource(R.string.no_goals_body),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onAddGoal) { Text(stringResource(R.string.add_goal)) }
+          }
+        }
+      }
+    } else {
+      items(state.goals, key = { it.goal.id }) { progress ->
+        GoalProgressRow(
+          progress = progress,
+          onClick = { onEditGoal(progress) },
+          onContribute = { onContribute(progress) },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditPlan: () -> Unit) {
+  val negative = LocalChiuColors.current.negative
+  Card(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        stringResource(R.string.safe_to_spend),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      AmountText(
+        amountMinorUnits = budget.safeToSpendMinorUnits,
+        currency = currency,
+        style = MaterialTheme.typography.displaySmall,
+        color = if (budget.safeToSpendMinorUnits < 0) negative else MaterialTheme.colorScheme.onSurface,
+      )
+      LinearProgressIndicator(
+        progress = { budget.overallFraction.coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth().height(8.dp),
+        color = if (budget.isOver) negative else MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+      )
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.spent_of_cap), style = MaterialTheme.typography.bodySmall)
+        AmountText(budget.spendingMinorUnits, currency, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.of_cap), style = MaterialTheme.typography.bodySmall)
+        AmountText(budget.capMinorUnits, currency, style = MaterialTheme.typography.bodySmall)
+        Text(
+          "· ${stringResource(R.string.committed_recurring)}",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AmountText(
+          budget.committedRecurringMinorUnits,
+          currency,
+          style = MaterialTheme.typography.bodySmall,
+        )
+      }
+      TextButton(onClick = onEditPlan) { Text(stringResource(R.string.edit_plan)) }
+    }
+  }
+}
+
+@Composable
+private fun AlertsCard(alerts: List<BudgetAlert>) {
+  val negative = LocalChiuColors.current.negative
+  val warning = LocalChiuColors.current.warning
+  Card(modifier = Modifier.fillMaxWidth()) {
+    Column(
+      Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.budget_alerts),
+        style = MaterialTheme.typography.titleSmall,
+        color = if (alerts.any { it.isOver }) negative else warning,
+      )
+      alerts.forEach { alert ->
+        Text(
+          text =
+            "${alert.label} · ${(alert.fraction * 100).toInt()}% · " +
+              stringResource(
+                if (alert.isOver) R.string.over_budget else R.string.near_limit
+              ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> Unit) {
+  val negative = LocalChiuColors.current.negative
+  val warning = LocalChiuColors.current.warning
+  val color =
+    when {
+      progress.isOver -> negative
+      progress.alert != null -> warning
+      else -> MaterialTheme.colorScheme.primary
+    }
+  Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = progress.categoryName,
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        AmountText(
+          progress.spentMinorUnits,
+          progress.budget.currency,
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          " / ",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AmountText(
+          progress.budget.monthlyLimitMinorUnits,
+          progress.budget.currency,
+          style = MaterialTheme.typography.bodySmall,
+        )
+      }
+      LinearProgressIndicator(
+        progress = { progress.fraction.coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth().height(8.dp),
+        color = color,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+      )
+      if (progress.isOver || progress.alert != null) {
+        Text(
+          text =
+            stringResource(
+              if (progress.isOver) R.string.over_budget else R.string.near_limit
+            ),
+          style = MaterialTheme.typography.labelSmall,
+          color = color,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun MonthlyPlanCard(budget: MonthlyBudget, currency: Currency, onEdit: () -> Unit) {
+  Card(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          stringResource(R.string.monthly_plan),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onEdit) { Text(stringResource(R.string.edit_plan)) }
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column {
+          Text(
+            stringResource(R.string.monthly_cap),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          AmountText(budget.capMinorUnits, currency, style = MaterialTheme.typography.titleSmall)
+        }
+        Column {
+          Text(
+            stringResource(R.string.committed_recurring),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          AmountText(
+            budget.committedRecurringMinorUnits,
+            currency,
+            style = MaterialTheme.typography.titleSmall,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun GoalProgressRow(
+  progress: GoalProgress,
+  onClick: () -> Unit,
+  onContribute: () -> Unit,
+) {
+  val goal = progress.goal
+  Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = goal.name,
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        if (progress.isComplete) {
+          Text(
+            stringResource(R.string.goal_complete),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
+      }
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        AmountText(
+          progress.contributedMinorUnits,
+          goal.currency,
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          " ${stringResource(R.string.of_cap)} ",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AmountText(
+          goal.targetMinorUnits,
+          goal.currency,
+          style = MaterialTheme.typography.bodySmall,
+        )
+        if (progress.daysLeft != null && !progress.isComplete) {
+          Spacer(Modifier.width(8.dp))
+          Text(
+            text =
+              if (progress.daysLeft >= 0) {
+                pluralStringResource(
+                  R.plurals.days_left,
+                  progress.daysLeft.toInt(),
+                  progress.daysLeft,
+                )
+              } else {
+                stringResource(R.string.target_date_passed)
+              },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+      LinearProgressIndicator(
+        progress = { progress.fraction },
+        modifier = Modifier.fillMaxWidth().height(8.dp),
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onContribute) { Text(stringResource(R.string.contribute)) }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun BudgetSheetHost(
+  state: BudgetSheetState,
+  categories: List<Category>,
+  currency: Currency,
+  viewModel: BudgetsViewModel,
+) {
+  ModalBottomSheet(onDismissRequest = viewModel::dismissSheet) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .imePadding()
+          .padding(horizontal = 24.dp)
+          .padding(bottom = 32.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      when (state) {
+        is BudgetSheetState.CategoryBudgetForm ->
+          CategoryBudgetForm(state, categories, currency, viewModel)
+        is BudgetSheetState.PlanForm -> PlanForm(state, currency, viewModel)
+        is BudgetSheetState.GoalForm -> GoalForm(state, currency, viewModel)
+        is BudgetSheetState.ContributionForm -> ContributionForm(state, viewModel)
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryBudgetForm(
+  state: BudgetSheetState.CategoryBudgetForm,
+  categories: List<Category>,
+  currency: Currency,
+  viewModel: BudgetsViewModel,
+) {
+  Text(
+    stringResource(if (state.isEditing) R.string.edit_budget else R.string.set_budget),
+    style = MaterialTheme.typography.headlineSmall,
+  )
+  Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    categories
+      .filter { it.kind == CategoryKind.EXPENSE }
+      .forEach { category ->
+        FilterChip(
+          selected = state.categoryId == category.id,
+          onClick = { viewModel.onCategoryChange(category.id) },
+          label = { Text(category.name) },
+        )
+      }
+  }
+  MoneyField(
+    value = state.limitInput,
+    onValueChange = viewModel::onLimitChange,
+    label = stringResource(R.string.monthly_limit),
+    currency = currency,
+  )
+  state.error?.let { ErrorText(it) }
+  Button(
+    onClick = viewModel::saveSheet,
+    enabled = !state.isSaving,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(stringResource(R.string.save))
+  }
+  if (state.isEditing) {
+    TextButton(onClick = viewModel::deleteCategoryBudget, enabled = !state.isSaving) {
+      Text(
+        stringResource(R.string.delete_budget),
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+  }
+}
+
+@Composable
+private fun PlanForm(
+  state: BudgetSheetState.PlanForm,
+  currency: Currency,
+  viewModel: BudgetsViewModel,
+) {
+  Text(stringResource(R.string.monthly_plan), style = MaterialTheme.typography.headlineSmall)
+  MoneyField(
+    value = state.capInput,
+    onValueChange = viewModel::onCapChange,
+    label = stringResource(R.string.monthly_cap),
+    currency = currency,
+  )
+  MoneyField(
+    value = state.committedInput,
+    onValueChange = viewModel::onCommittedChange,
+    label = stringResource(R.string.committed_recurring),
+    currency = currency,
+  )
+  Text(
+    stringResource(R.string.committed_recurring_hint),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  state.error?.let { ErrorText(it) }
+  Button(
+    onClick = viewModel::saveSheet,
+    enabled = !state.isSaving,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(stringResource(R.string.save))
+  }
+}
+
+@Composable
+private fun GoalForm(
+  state: BudgetSheetState.GoalForm,
+  currency: Currency,
+  viewModel: BudgetsViewModel,
+) {
+  var showDatePicker by remember { mutableStateOf(false) }
+  Text(
+    stringResource(if (state.isEditing) R.string.edit_goal else R.string.add_goal),
+    style = MaterialTheme.typography.headlineSmall,
+  )
+  OutlinedTextField(
+    value = state.name,
+    onValueChange = viewModel::onGoalNameChange,
+    label = { Text(stringResource(R.string.goal_name)) },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+  MoneyField(
+    value = state.targetInput,
+    onValueChange = viewModel::onGoalTargetChange,
+    label = stringResource(R.string.target_amount),
+    currency = currency,
+  )
+  OutlinedButton(
+    onClick = { showDatePicker = true },
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(
+      text =
+        state.targetDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+          ?: stringResource(R.string.target_date_optional)
+    )
+  }
+  state.error?.let { ErrorText(it) }
+  Button(
+    onClick = viewModel::saveSheet,
+    enabled = !state.isSaving,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(stringResource(R.string.save))
+  }
+  if (state.isEditing) {
+    TextButton(onClick = viewModel::archiveGoal, enabled = !state.isSaving) {
+      Text(stringResource(R.string.archive_goal), color = MaterialTheme.colorScheme.error)
+    }
+  }
+  if (showDatePicker) {
+    val pickerState =
+      rememberDatePickerState(
+        initialSelectedDateMillis =
+          state.targetDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showDatePicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pickerState.selectedDateMillis?.let { millis ->
+              viewModel.onGoalDateChange(
+                Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+              )
+            }
+            showDatePicker = false
+          }
+        ) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) }
+      },
+    ) {
+      DatePicker(state = pickerState)
+    }
+  }
+}
+
+@Composable
+private fun ContributionForm(
+  state: BudgetSheetState.ContributionForm,
+  viewModel: BudgetsViewModel,
+) {
+  var showDatePicker by remember { mutableStateOf(false) }
+  Text(state.goalName, style = MaterialTheme.typography.headlineSmall)
+  Text(
+    stringResource(R.string.contribute),
+    style = MaterialTheme.typography.labelLarge,
+  )
+  OutlinedTextField(
+    value = state.amountInput,
+    onValueChange = viewModel::onContributionAmountChange,
+    label = { Text(stringResource(R.string.contribution_amount)) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+  OutlinedButton(
+    onClick = { showDatePicker = true },
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(
+      text =
+        state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    )
+  }
+  state.error?.let { ErrorText(it) }
+  Button(
+    onClick = viewModel::saveSheet,
+    enabled = !state.isSaving,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Text(stringResource(R.string.save))
+  }
+  if (showDatePicker) {
+    val pickerState =
+      rememberDatePickerState(
+        initialSelectedDateMillis = state.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showDatePicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pickerState.selectedDateMillis?.let { millis ->
+              viewModel.onContributionDateChange(
+                Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+              )
+            }
+            showDatePicker = false
+          }
+        ) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) }
+      },
+    ) {
+      DatePicker(state = pickerState)
+    }
+  }
+}
+
+@Composable
+private fun MoneyField(
+  value: String,
+  onValueChange: (String) -> Unit,
+  label: String,
+  currency: Currency,
+) {
+  OutlinedTextField(
+    value = value,
+    onValueChange = onValueChange,
+    label = { Text(label) },
+    prefix = { Text(currency.symbol) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun ErrorText(error: BudgetFormError) {
+  Text(
+    text =
+      stringResource(
+        when (error) {
+          BudgetFormError.InvalidAmount -> R.string.error_invalid_amount
+          BudgetFormError.NameRequired -> R.string.error_name_required
+          BudgetFormError.CategoryRequired -> R.string.error_category_required
+          BudgetFormError.SaveFailed -> R.string.error_save_failed
+          BudgetFormError.ArchiveFailed -> R.string.error_archive_failed
+        }
+      ),
+    color = MaterialTheme.colorScheme.error,
+    style = MaterialTheme.typography.bodySmall,
+  )
+}
