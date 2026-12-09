@@ -79,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Budgets dock destination with month/currency selection and Loading/Empty/Error/Content
   states.
 - Room schema v10 for category budgets, plans, goals, and contributions; ADR-0009.
+- GitHub Actions CI is active and green: build, JVM/Compose tests, lint, and debug APK
+  artifact on every push to `main`.
 
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,

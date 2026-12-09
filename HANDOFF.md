@@ -17,7 +17,7 @@ Read in this order:
 
 | Phase | Status |
 |---|---|
-| 0 — Foundations | **Blocked** on CI activation. Core done; ktlint/detekt deferred to Phase 10. |
+| 0 — Foundations | **Done (code)**. CI active and green; ktlint/detekt deferred to Phase 10. |
 | 1 — Data core & accounts | **Done (code)**. Device smoke pending. |
 | 2 — Manual entry engine | **Done (code)**. Ledger, transfers, edit/delete/undo, filters. |
 | 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
@@ -98,8 +98,7 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ## Open blockers / deferred
 
-- **CI workflow not active.** The `gh` token now has the `workflow` scope; copy
-  `docs/ci/android.yml` to `.github/workflows/android.yml` and push.
+- **CI is active and green** on `main` (`.github/workflows/android.yml`).
 - **ktlint + detekt** deferred to Phase 10.
 - **Physical-device smoke run** still pending. Checklist: create bank/card/loan, add/edit/
   delete/undo a transaction, open the ledger, make a transfer, reconcile, create a category,
@@ -141,9 +140,10 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `9a22e34` (budgets/goals screen), `e38d9d7` (budgets VM), `3f649a4`
-(budget persistence), `34124f7` (budget math), `4575438` (year→month fix), `867d31d`
-(dashboard, charts, Flow), `cbbd62c` (Phase 4 docs), `8eb0a28`
+Latest commits: `7c517fa` (CI metaspace), `ca057f3` (CI setup action), `f7328b1` (CI
+activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
+VM), `3f649a4` (budget persistence), `34124f7` (budget math), `4575438` (year→month fix),
+`867d31d` (dashboard, charts, Flow), `8eb0a28`
 (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df` (category/currency
 fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions), `31e2f40` (tags),
 `0f00beb` (bulk categorize), `0f94637` (merchant autocomplete), `d41e600` (categories),

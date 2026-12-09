@@ -38,7 +38,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 
 | Phase | Name | Status | Notes |
 |---|---|---|---|
-| 0 | Foundations & tooling | **Blocked** | Core done; CI workflow still not activated; ktlint/detekt deferred to Phase 10 |
+| 0 | Foundations & tooling | **Done (code)** | CI active and green; ktlint/detekt deferred to Phase 10 |
 | 1 | Data core & accounts | **Done (code)** | Money, domain, Room/Hilt, account UI, reconcile, settings, integration test |
 | 2 | Manual entry engine | **Done (code)** | Ledger, quick-add, list/filter, edit/delete/undo, transfers, running balance |
 | 3 | Organizing | **Done (code)** | Categories/subcategories, tags, merchant autocomplete, saved entries, bulk categorize |
@@ -92,8 +92,8 @@ sudo swapon /tmp/chiu-swap
 
 ## Phase 0 — Foundations & tooling
 
-**Status: Blocked (CI activation); core done.** Only the workflow-scope blocker, deferred
-static analysis, and a physical-device smoke run remain.
+**Status: Done (code).** CI is active and green; ktlint/detekt remain deliberately deferred
+to Phase 10, and a physical-device smoke run is still pending.
 
 ### Done and verified
 
@@ -116,20 +116,15 @@ static analysis, and a physical-device smoke run remain.
 
 ### Pending
 
-- [ ] **Activate CI workflow.** Move `docs/ci/android.yml` to `.github/workflows/`.
-      Blocked: GitHub token lacks `workflow` scope. See `docs/ci/README.md`.
+- [x] **Activate CI workflow.** `.github/workflows/android.yml` is active and green on
+      `main`; the tracked template is `docs/ci/android.yml`. Added `setup-android@v4` and
+      raised Gradle metaspace to 1 GB for lint on the runner.
 - [ ] ktlint + detekt — **deferred to Phase 10**; their Gradle 9 / AGP 9 support lags.
 - [ ] Physical-device smoke run on the GPU machine (sideload the APK).
 
 ### Blockers
 
-1. **GitHub `workflow` scope.** Pushing `.github/workflows/android.yml` was rejected:
-   `refusing to allow an OAuth App to create or update workflow ... without workflow scope`.
-   The workflow is safely tracked as `docs/ci/android.yml`; activation steps are in
-   `docs/ci/README.md`. Fix once, interactively:
-   ```bash
-   env -u GITHUB_TOKEN gh auth refresh -h github.com -s workflow
-   ```
+None. The earlier `workflow` scope blocker is resolved; CI runs on every push to `main`.
 
 ### Pinned versions (why)
 
@@ -174,12 +169,9 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Activate CI: the token now has the `workflow` scope, so copy `docs/ci/android.yml` to
-   `.github/workflows/android.yml` and push (`docs/ci/README.md`).
-2. Run the physical-device smoke checklist for Phases 1–3 on the GPU machine.
-3. Start Phase 4 (Indian semantics): UPI spend / P2P / self-transfer classification, then
-   spending subtotals that exclude non-spend subtypes everywhere.
-4. ktlint + detekt remain deferred to Phase 10 hardening.
+1. Run the physical-device smoke checklist across Phases 1–6 on the GPU machine.
+2. Phase 7 is next: the finance calendar.
+3. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---
 
@@ -460,6 +452,14 @@ text equivalents for every chart.
 ---
 
 ## Session log
+
+### 2026-12-10 — CI activation
+
+- Pushed the local Phase 2–6 work to `origin/main`.
+- Activated `.github/workflows/android.yml`; upgraded `setup-android` to v4 and raised the
+  Gradle metaspace to 1 GB so lint fits on the runner.
+- CI run `48427486835` is green: setup, SDK, build, tests, lint, APK artifact. Phase 0's
+  workflow-scope blocker is closed.
 
 ### 2026-12-10 — Phase 6 budgets & goals
 
