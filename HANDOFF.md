@@ -21,10 +21,11 @@ Read in this order:
 | 1 — Data core & accounts | **Done (code)**. Device smoke pending. |
 | 2 — Manual entry engine | **Done (code)**. Ledger, transfers, edit/delete/undo, filters. |
 | 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
-| 4 — Indian semantics | **Next.** |
-| 5–11 | Not started. |
+| 4 — Indian semantics | **Done (code)**. Spend/P2P class, per-currency spending totals. |
+| 5 — Dashboard & reports | **Next.** |
+| 6–11 | Not started. |
 
-**Tests:** 176 JVM tests. **Build:** debug APK + lint green. Room schemas 1–8 committed.
+**Tests:** 188 JVM tests. **Build:** debug APK + lint green. Room schemas 1–9 committed.
 
 **Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
 wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
@@ -38,7 +39,8 @@ Re-run `./gradlew` on a machine with the 9.1.0 distribution before a release.
 1. `git clone https://github.com/t4ngentt/chiu.git` and open the folder in Android Studio.
 2. **Gradle JDK: 21** (full JDK). This project also declares `jvmToolchain(17)`, so a JDK 17
    must be visible to Gradle (Android Studio's JBR 17/21 usually covers this). If Gradle
-   cannot find it, install JDK 17 and set `org.gradle.java.installations.paths`.
+   cannot find it, install JDK 17 and set `org.gradle.java.installations.paths`. On the
+   verification PC it lives at `/home/tangent/.local/jdk17/jdk-17.0.21.1+2`.
 3. SDK: **platform 36** + **build-tools 36.0.0**. Android Studio will offer to install them.
 4. Let Android Studio create `local.properties`; it is gitignored and must not be committed.
 5. Verify:
@@ -63,15 +65,15 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 4 — Indian semantics)
+## What to do next (Phase 5 — dashboard & visual reports)
 
-1. Extend `TransactionType` or add a transaction **subtype** for UPI `spend / p2p /
-   self-transfer / income`. Keep the account on every transaction.
-2. Update every spending total (list day nets, future dashboard, budgets) to exclude P2P
-   and self-transfers. Add a regression test per total.
-3. Add classification to quick-add with sensible defaults.
-4. Build on the transfer legs from Phase 2 — do not represent transfers as unrelated rows.
-5. Then Phase 5: chart component system before reports (see `docs/DESIGN.md`).
+1. Ship the chart component system first (`KpiCard`, `ChartCard`, `CategoryRow`,
+   `BudgetRing`, `EmptyChart`, sparkline) per `docs/DESIGN.md`.
+2. Every spending number must come from `SpendingCalculator`; never sum expenses directly.
+3. Dashboard: hero net cash flow, month selector, category breakdown, trend, top merchants,
+   per-currency totals, "View flow" entry for the Sankey.
+4. Add the floating four-destination dock + quick-add as part of Phase 5.
+5. Charts need an accessible text/table equivalent, an empty state, and privacy masking.
 
 ### Known gaps / deliberate deferrals
 
@@ -80,6 +82,9 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
   see ADR-0006 for when to promote them to tables.
 - Saved entries prefill the sheet (two taps), not an immediate one-tap post. This avoids
   accidental duplicate entries.
+- Spending aggregates exist only as the transaction-list "Spent this month" line; the
+  dashboard/report cards arrive in Phase 5.
+- No payment-channel field (GPay/PhonePe/cash) by design; see locked decision 4.
 - No physical-device run yet (an API 36 emulator smoke launch passed); no Compose
   UI/screenshot tests yet.
 - Privacy mode/biometrics/FLAG_SECURE remain Phase 9.
@@ -129,7 +134,7 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `e4a97df` (category/currency fixes), `fc8c093` (saved tags), `eacf44c`
-(saved transactions), `31e2f40` (tags), `0f00beb` (bulk categorize), `0f94637` (merchant
-autocomplete), `d41e600` (categories), `0b39b46` (ledger + transfers + reconcile fixes),
-`10f98f6` (phase 2/3 documentation).
+Latest commits: `8eb0a28` (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df`
+(category/currency fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions),
+`31e2f40` (tags), `0f00beb` (bulk categorize), `0f94637` (merchant autocomplete),
+`d41e600` (categories), `0b39b46` (ledger + transfers + reconcile fixes).

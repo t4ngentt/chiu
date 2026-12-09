@@ -60,6 +60,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Room schema v4–v8: transfer group ids, categories, tag columns, saved templates, and
   template tags, each with a migration and exported schema.
 - ADR-0005 (transfers) and ADR-0006 (Phase 3 organizing model).
+- Spend/P2P classification on expenses, with a P2P toggle in quick-add.
+- `SpendingCalculator`: spending totals exclude P2P, income, and transfers, grouped per
+  currency; shown as "Spent this month" in the transaction list.
+- Room schema v9 adds each expense's `spendClass`; ADR-0007.
 
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,

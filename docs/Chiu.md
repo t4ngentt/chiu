@@ -298,7 +298,10 @@ Exit criteria
 **Goal:** the app understands how money actually moves in India.
 
 Deliverables
-- **UPI classification (#15):** transaction subtype `spend` / `p2p` / `self-transfer` / `income`. P2P and self-transfer excluded from spending totals; surfaced separately.
+- **UPI classification (#15):** expenses carry `SpendClass` `spend` or `p2p`; income is a
+  transaction type; self-transfer uses the two-leg transfer model. P2P, self-transfer, and
+  income are excluded from spending totals; P2P is surfaced separately. One
+  `SpendingCalculator` owns the definition (ADR-0007).
 - **Transfer type** formalised: links two accounts in one action.
 - **Account selection on every transaction** — which account the money came from / went into. This is core, not optional.
 - **NO payment-method/channel field** (#16 dropped): no GPay / PhonePe / Paytm / cash channel tracking in v1. Classification uses the transaction subtype only. (Account is always recorded; the channel is not.)

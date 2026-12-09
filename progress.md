@@ -42,7 +42,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 1 | Data core & accounts | **Done (code)** | Money, domain, Room/Hilt, account UI, reconcile, settings, integration test |
 | 2 | Manual entry engine | **Done (code)** | Ledger, quick-add, list/filter, edit/delete/undo, transfers, running balance |
 | 3 | Organizing | **Done (code)** | Categories/subcategories, tags, merchant autocomplete, saved entries, bulk categorize |
-| 4 | Indian semantics | Not started | |
+| 4 | Indian semantics | **Done (code)** | Spend/P2P classification, per-currency spending totals, transfers |
 | 5 | Dashboard & reports | Not started | |
 | 6 | Budgets & goals | Not started | |
 | 7 | Finance calendar | Not started | |
@@ -337,10 +337,40 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 4–11 — Not started
+## Phase 4 — Indian semantics
 
-Phases 2 and 3 are code-complete. Phase 4 (Indian semantics) is next: UPI classification,
-formalising transfers in reports, and spending subtotals that exclude P2P/self-transfers.
+**Status: Done (code).** Physical-device smoke run pending.
+
+### Done
+
+- [x] `SpendClass` (`SPEND`, `P2P`) on expenses, defaulting to `SPEND`; income and transfer
+      legs keep the default and are ignored. The constructor rejects P2P on non-expenses.
+- [x] `SpendingCalculator` is the one definition of spending: P2P, income, and transfer
+      legs are excluded; totals are per currency with no FX.
+- [x] Quick-add classification chips (Spending / P2P transfer) with a plain-language hint.
+- [x] Transaction rows label P2P entries; the transaction list shows a per-currency
+      "Spent this month" line driven by `SpendingCalculator`.
+- [x] Room v9 (`spendClass`) with migration and schema export; ADR-0007.
+- [x] Transfers remain the two-leg model (ADR-0005); self-transfers are excluded from
+      spending by type, not by a fake class. No payment-channel field was added.
+- [x] **188 tests**; lint and debug APK green.
+
+### Pending
+
+- [ ] Physical-device smoke run (P2P entry, monthly spending line, transfer exclusion).
+- [ ] Wire `SpendingCalculator` into Phase 5 dashboard/report cards; the list summary is the
+      only aggregate today.
+
+### Commits
+
+- `8eb0a28` — feat: classify expenses as spend or p2p
+
+---
+
+## Phases 5–11 — Not started
+
+Phase 5 (dashboard & visual reports) is next. It must use `SpendingCalculator` for every
+spending number and ship the chart component system before the reports.
 
 Design direction for Phases 5 and 9 is recorded in `docs/DESIGN.md` and
 `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
@@ -349,6 +379,16 @@ text equivalents for every chart.
 ---
 
 ## Session log
+
+### 2026-12-09 — Phase 4 Indian semantics
+
+- Added `SpendClass` (`SPEND`, `P2P`) to expenses, defaulting to spend; persisted in Room
+  v9 with a migration and schema export.
+- Added `SpendingCalculator` (total, P2P total, per-currency grouping) and a monthly
+  "Spent this month" line in the transaction list.
+- Added the P2P classification chips to quick-add and a P2P label on rows.
+- **188 tests**, `assembleDebug`, and `lint` green. Emulator smoke of the Phase 3 build
+  passed earlier; the Phase 4 APK is built for the next smoke run.
 
 ### 2026-12-09 — Phase 2 close-out (local PC)
 
