@@ -64,6 +64,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SpendingCalculator`: spending totals exclude P2P, income, and transfers, grouped per
   currency; shown as "Spent this month" in the transaction list.
 - Room schema v9 adds each expense's `spendClass`; ADR-0007.
+- Phase 5 dashboard: net cash flow hero, month/year/custom periods, per-currency totals,
+  category breakdown, per-category trends, top merchants, account cards with sparklines.
+- Chart component system (`KpiCard`, `ChartCard`, `CategoryBarRow`, `Sparkline`,
+  `TrendChart`, `EmptyChart`, `DataTable`) backed by Vico 2.4.4.
+- Monthly Flow screen: balanced income → outflow Sankey with a data table, reached from
+  Home.
+- Floating four-destination dock + global quick-add; Home is the start destination.
+- Quiet Ledger colour tokens and tabular-numeral typography; dark mode verified.
+- ADR-0008 records the reporting model, chart choices, and dock.
 
 ### Documentation
 - `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,

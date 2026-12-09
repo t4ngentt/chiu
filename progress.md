@@ -43,7 +43,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 2 | Manual entry engine | **Done (code)** | Ledger, quick-add, list/filter, edit/delete/undo, transfers, running balance |
 | 3 | Organizing | **Done (code)** | Categories/subcategories, tags, merchant autocomplete, saved entries, bulk categorize |
 | 4 | Indian semantics | **Done (code)** | Spend/P2P classification, per-currency spending totals, transfers |
-| 5 | Dashboard & reports | Not started | |
+| 5 | Dashboard & reports | **Done (code)** | Home, chart system, Flow, dock, range views |
 | 6 | Budgets & goals | Not started | |
 | 7 | Finance calendar | Not started | |
 | 8 | Credit cards & loans | Not started | |
@@ -367,18 +367,72 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 5–11 — Not started
+## Phase 5 — Dashboard & visual reports
 
-Phase 5 (dashboard & visual reports) is next. It must use `SpendingCalculator` for every
-spending number and ship the chart component system before the reports.
+**Status: Done (code).** Screenshot matrix and physical-device smoke pending.
 
-Design direction for Phases 5 and 9 is recorded in `docs/DESIGN.md` and
+### Done
+
+- [x] `ReportPeriod` (Month / Year / inclusive Custom), `ReportCalculator`, and
+      `FlowCalculator` in `domain/report`; no FX, per-currency totals.
+- [x] Month-over-month deltas return null when the previous period is empty.
+- [x] Daily/monthly zero-filled trends, per-category trends, and LTTB downsampling to 40
+      points.
+- [x] Balanced income → outflow Sankey with deficit/saved balancing, an 8-category cap,
+      uncategorized handling, summary, and data table.
+- [x] Vico **2.4.4** line charts plus a shared chart component system (`KpiCard`,
+      `ChartCard`, `CategoryBarRow`, `Sparkline`, `TrendChart`, `EmptyChart`, `DataTable`).
+- [x] Home dashboard: net-cash-flow hero, period controls, currency chips, quick actions,
+      account cards with sparklines, category breakdown + drill-down dialog, trend, top
+      merchants, and a View-flow card.
+- [x] Flow screen reached from Home, with a Canvas Sankey and accessible data table.
+- [x] Floating four-destination dock (Home, Transactions, Budgets, Calendar) with quick-add;
+      Home is the start destination; Budgets/Calendar are honest placeholders for Phases 6–7.
+- [x] Global quick-add host so the sheet works from every destination.
+- [x] Quiet Ledger palette, full Material surface roles, tabular numerals; light and dark
+      verified on the API 36 emulator.
+- [x] **216 tests** including report/flow math, dashboard VM, dock Compose test, and Flow
+      screen test; lint and debug APK green.
+- [x] ADR-0008.
+
+### Pending
+
+- [ ] Roborazzi screenshot matrix: Home/Flow in light, dark, empty (privacy screenshots wait
+      for Phase 9).
+- [ ] Physical-device smoke run.
+- [ ] Formal grayscale chart audit; the palette is single-accent and every chart has a text
+      equivalent, but this has only been checked visually.
+- [ ] Replace the Budgets/Calendar placeholders in Phases 6 and 7.
+
+### Commits
+
+- `867d31d` — feat: add dashboard, chart system, and flow screen
+
+---
+
+## Phases 6–11 — Not started
+
+Phase 6 (budgets & goals) is next; the dock already reserves its destination.
+
+Design direction for Phases 6 and 9 is recorded in `docs/DESIGN.md` and
 `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
 text equivalents for every chart.
 
 ---
 
 ## Session log
+
+### 2026-12-10 — Phase 5 dashboard & reports
+
+- Added the reporting domain (periods, dashboards, per-category trends, LTTB downsampling,
+  balanced Flow/Sankey math) with 18 new tests.
+- Added Vico 2.4.4 (2.5.x needs compileSdk 37) and the chart component system.
+- Built Home, the four-destination dock, global quick-add, the Flow screen, and honest
+  Budgets/Calendar placeholders. Home is the start destination.
+- Replaced the template palette with Quiet Ledger tokens and tabular numerals.
+- Verified on the API 36 emulator: Home with seeded ledger data, category bars, Vico trend,
+  top merchants, Flow Sankey + data table, quick-add from Budgets, and dark mode.
+- **216 tests**, `assembleDebug`, and `lint` green. Screenshot matrix and device smoke remain.
 
 ### 2026-12-09 — Phase 4 Indian semantics
 

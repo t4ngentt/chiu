@@ -3,9 +3,9 @@
 A personal finance tracker for Indian finances — accounts, credit cards, loans, UPI-aware
 transactions, budgets, a finance calendar, and local-only privacy.
 
-**Status:** Phases 0–4 code-complete — accounts, transactions, ledger, transfers, editable
-categories, tags, merchant autocomplete, saved entries, bulk categorize, and P2P-aware
-spending totals. 188 tests pass.
+**Status:** Phases 0–5 code-complete — accounts, transactions, ledger, transfers, editable
+categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware spending,
+and the dashboard/Flow reports. 216 tests pass.
 The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md).
 

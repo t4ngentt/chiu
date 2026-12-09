@@ -11,6 +11,7 @@ Append-only. Supersede an old record; never rewrite one.
 | [0005](0005-transfers.md) | Transfers are two linked legs with a shared group id, written atomically |
 | [0006](0006-organizing-model.md) | Editable categories, a denormalized tag column, and saved templates |
 | [0007](0007-spending-classification.md) | Expenses carry Spend/P2P; self-transfers stay two-leg transfers |
+| [0008](0008-reporting-charts-dock.md) | Report periods/calculators, Vico charts, Home dock, Quiet Ledger tokens |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

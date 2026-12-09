@@ -22,10 +22,12 @@ Read in this order:
 | 2 — Manual entry engine | **Done (code)**. Ledger, transfers, edit/delete/undo, filters. |
 | 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
 | 4 — Indian semantics | **Done (code)**. Spend/P2P class, per-currency spending totals. |
-| 5 — Dashboard & reports | **Next.** |
-| 6–11 | Not started. |
+| 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; screenshot matrix pending. |
+| 6 — Budgets & goals | **Next.** |
+| 7–11 | Not started. |
 
-**Tests:** 188 JVM tests. **Build:** debug APK + lint green. Room schemas 1–9 committed.
+**Tests:** 216 JVM tests (including Compose dock/Flow tests). **Build:** debug APK + lint
+green. Room schemas 1–9 committed.
 
 **Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
 wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
@@ -65,29 +67,29 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 5 — dashboard & visual reports)
+## What to do next (Phase 6 — budgets & goals)
 
-1. Ship the chart component system first (`KpiCard`, `ChartCard`, `CategoryRow`,
-   `BudgetRing`, `EmptyChart`, sparkline) per `docs/DESIGN.md`.
-2. Every spending number must come from `SpendingCalculator`; never sum expenses directly.
-3. Dashboard: hero net cash flow, month selector, category breakdown, trend, top merchants,
-   per-currency totals, "View flow" entry for the Sankey.
-4. Add the floating four-destination dock + quick-add as part of Phase 5.
-5. Charts need an accessible text/table equivalent, an empty state, and privacy masking.
+1. Add per-category monthly budgets with progress bars/rings and over/under states.
+2. Add the overall monthly cap / safe-to-spend (`cap − spent − committed recurring`).
+3. Add savings goals with contributions and progress.
+4. Budget numbers must reuse `SpendingCalculator`; never sum expenses directly.
+5. Replace the Budgets dock placeholder with the real screen; keep Loading/Empty/Error/
+   Content states and the accessible text equivalent for every ring/bar.
 
 ### Known gaps / deliberate deferrals
 
+- Roborazzi screenshot matrix (Home/Flow light/dark/empty) is still pending; emulator
+  screenshots and a dark-mode pass were done manually.
+- Budgets and Calendar dock destinations are honest placeholders until Phases 6–7.
 - Transfers cannot be edited as a group yet; delete and recreate.
 - Tags are a pipe-delimited column, not entities. Rename/delete/global tag UI is deferred;
   see ADR-0006 for when to promote them to tables.
 - Saved entries prefill the sheet (two taps), not an immediate one-tap post. This avoids
   accidental duplicate entries.
-- Spending aggregates exist only as the transaction-list "Spent this month" line; the
-  dashboard/report cards arrive in Phase 5.
 - No payment-channel field (GPay/PhonePe/cash) by design; see locked decision 4.
-- No physical-device run yet (an API 36 emulator smoke launch passed); no Compose
-  UI/screenshot tests yet.
-- Privacy mode/biometrics/FLAG_SECURE remain Phase 9.
+- No physical-device run yet (API 36 emulator passes done); privacy mode/biometrics/
+  FLAG_SECURE remain Phase 9.
+- Vico 2.4.4 is pinned because 2.5.x requires compileSdk 37 / AGP 9.1.
 
 ---
 
@@ -124,17 +126,19 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 ```
 app/src/main/kotlin/com/chiu/finance/
   core/        money formatter/parser, AmountText, UUID v7
-  domain/      accounts, transactions, ledger, transfers, categories, saved, preferences
+  domain/      accounts, transactions, ledger, transfers, categories, saved, reports
   data/        Room entities/DAOs/mappers/repositories, DataStore
   di/          Hilt modules
-  ui/          accounts, ledger, transactions, categories, settings, theme
+  ui/          dashboard, charts, flow, accounts, ledger, transactions, categories,
+               navigation (dock), settings, theme
 app/src/test/  mirrors the packages + integration/
 docs/          plan, design, ADRs (0001–0006), CI template
 progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `8eb0a28` (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df`
-(category/currency fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions),
-`31e2f40` (tags), `0f00beb` (bulk categorize), `0f94637` (merchant autocomplete),
-`d41e600` (categories), `0b39b46` (ledger + transfers + reconcile fixes).
+Latest commits: `867d31d` (dashboard, charts, Flow), `cbbd62c` (Phase 4 docs), `8eb0a28`
+(Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df` (category/currency
+fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions), `31e2f40` (tags),
+`0f00beb` (bulk categorize), `0f94637` (merchant autocomplete), `d41e600` (categories),
+`0b39b46` (ledger + transfers + reconcile fixes).
