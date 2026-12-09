@@ -1,0 +1,221 @@
+package com.chiu.finance.ui.budgets
+
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.budget.BudgetPlan
+import com.chiu.finance.domain.budget.CategoryBudget
+import com.chiu.finance.domain.budget.GoalContribution
+import com.chiu.finance.domain.budget.SavingsGoal
+import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeBudgetRepository
+import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakeGoalRepository
+import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BudgetsViewModelTest {
+
+  private val dispatcher = StandardTestDispatcher()
+  private val accounts = FakeAccountRepository()
+  private val transactions = FakeTransactionRepository()
+  private val categories = FakeCategoryRepository()
+  private val budgets = FakeBudgetRepository()
+  private val goals = FakeGoalRepository()
+  private val preferences = FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.INR))
+  private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
+  private lateinit var viewModel: BudgetsViewModel
+
+  @Before
+  fun setUp() {
+    Dispatchers.setMain(dispatcher)
+    accounts.accounts.value = listOf(bank(), usd())
+    transactions.transactions.value =
+      listOf(
+        tx("food", 8_000, "food", LocalDate.of(2026, 12, 3)),
+        tx("nov-food", 5_000, "food", LocalDate.of(2026, 11, 3)),
+        tx("usd-food", 2_000, "food", LocalDate.of(2026, 12, 4), accountId = "usd"),
+      )
+    budgets.budgets.value =
+      listOf(CategoryBudget("budget-food", "food", Currencies.INR, 10_000))
+    budgets.plans.value =
+      listOf(BudgetPlan(Currencies.INR, monthlyCapMinorUnits = 1_00_000, committedRecurringMinorUnits = 20_000))
+    goals.goals.value = listOf(goal(target = 10_000))
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+  }
+
+  @After
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  @Test
+  fun defaults_to_the_current_month_and_default_currency() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val content = content()
+
+    assertEquals(YearMonth.of(2026, 12), content.month)
+    assertEquals(Currencies.INR, content.currency)
+    assertEquals(8_000L, content.monthly.spendingMinorUnits)
+    assertEquals(72_000L, content.monthly.safeToSpendMinorUnits)
+    assertEquals(0.8f, content.monthly.categories.single().fraction, 0.0001f)
+  }
+
+  @Test
+  fun adding_a_category_budget_saves_and_updates_progress() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startCategoryBudget(categoryId = "rent")
+    viewModel.onCategoryChange("rent")
+    viewModel.onLimitChange("500")
+    viewModel.saveSheet()
+    advanceUntilIdle()
+
+    assertEquals("rent", budgets.savedBudgets.single().categoryId)
+    assertEquals(50_000L, budgets.savedBudgets.single().monthlyLimitMinorUnits)
+    assertNull(viewModel.sheet.value)
+  }
+
+  @Test
+  fun saving_the_plan_updates_safe_to_spend() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startPlan()
+    viewModel.onCapChange("1000")
+    viewModel.onCommittedChange("300")
+    viewModel.saveSheet()
+    advanceUntilIdle()
+
+    val plan = budgets.savedPlans.single()
+    assertEquals(1_00_000L, plan.monthlyCapMinorUnits)
+    assertEquals(30_000L, plan.committedRecurringMinorUnits)
+    assertEquals(62_000L, content().monthly.safeToSpendMinorUnits)
+  }
+
+  @Test
+  fun adding_a_contribution_updates_goal_progress() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startContribution(goal(target = 10_000))
+    viewModel.onContributionAmountChange("50")
+    viewModel.saveSheet()
+    advanceUntilIdle()
+
+    assertEquals(5_000L, goals.savedContributions.single().amountMinorUnits)
+    assertEquals(5_000L, content().goals.single().contributedMinorUnits)
+  }
+
+  @Test
+  fun a_goal_is_complete_at_its_target() = runTest(dispatcher) {
+    advanceUntilIdle()
+    goals.contributions.value =
+      listOf(GoalContribution("c1", "goal", 10_000, LocalDate.of(2026, 12, 1)))
+    advanceUntilIdle()
+
+    assertTrue(content().goals.single().isComplete)
+  }
+
+  @Test
+  fun an_invalid_limit_is_rejected() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startCategoryBudget(categoryId = "food")
+    viewModel.onLimitChange("0")
+
+    viewModel.saveSheet()
+
+    assertEquals(BudgetFormError.InvalidAmount, (viewModel.sheet.value as BudgetSheetState.CategoryBudgetForm).error)
+    assertTrue(budgets.savedBudgets.isEmpty())
+  }
+
+  @Test
+  fun previous_month_changes_the_period() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.previousMonth()
+    advanceUntilIdle()
+
+    assertEquals(YearMonth.of(2026, 11), content().month)
+    assertEquals(5_000L, content().monthly.spendingMinorUnits)
+  }
+
+  @Test
+  fun selecting_a_currency_switches_the_budget() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.selectCurrency(Currencies.USD.code)
+    advanceUntilIdle()
+
+    assertEquals(Currencies.USD, content().currency)
+    assertEquals(2_000L, content().monthly.spendingMinorUnits)
+  }
+
+  @Test
+  fun archiving_a_goal_removes_it_from_the_list() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startGoal(goal(target = 10_000))
+    viewModel.archiveGoal()
+    advanceUntilIdle()
+
+    assertEquals(listOf("goal"), goals.archived)
+    assertTrue(content().goals.isEmpty())
+  }
+
+  private suspend fun content(): BudgetsUiState.Content =
+    viewModel.uiState.first { it is BudgetsUiState.Content } as BudgetsUiState.Content
+
+  private fun bank() =
+    Account(
+      id = "bank",
+      name = "Bank",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+    )
+
+  private fun usd() =
+    Account(
+      id = "usd",
+      name = "US",
+      type = AccountType.BANK,
+      currency = Currencies.USD,
+      openingBalanceMinorUnits = 0,
+    )
+
+  private fun tx(
+    id: String,
+    amount: Long,
+    categoryId: String,
+    date: LocalDate,
+    accountId: String = "bank",
+  ) =
+    Transaction(
+      id = id,
+      accountId = accountId,
+      categoryId = categoryId,
+      amountMinorUnits = amount,
+      type = TransactionType.EXPENSE,
+      date = date,
+    )
+
+  private fun goal(target: Long) =
+    SavingsGoal("goal", "Emergency fund", Currencies.INR, target, LocalDate.of(2027, 6, 1))
+}
