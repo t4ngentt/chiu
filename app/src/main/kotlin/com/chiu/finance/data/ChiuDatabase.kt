@@ -7,6 +7,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.account.AccountEntity
+import com.chiu.finance.data.budget.BudgetDao
+import com.chiu.finance.data.budget.BudgetPlanEntity
+import com.chiu.finance.data.budget.CategoryBudgetEntity
+import com.chiu.finance.data.budget.GoalContributionEntity
+import com.chiu.finance.data.budget.GoalDao
+import com.chiu.finance.data.budget.SavingsGoalEntity
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.category.CategoryEntity
 import com.chiu.finance.data.saved.SavedTransactionDao
@@ -21,8 +27,12 @@ import com.chiu.finance.domain.category.Categories
     TransactionEntity::class,
     CategoryEntity::class,
     SavedTransactionEntity::class,
+    CategoryBudgetEntity::class,
+    BudgetPlanEntity::class,
+    SavingsGoalEntity::class,
+    GoalContributionEntity::class,
   ],
-  version = 9,
+  version = 10,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -33,6 +43,10 @@ abstract class ChiuDatabase : RoomDatabase() {
   abstract fun categoryDao(): CategoryDao
 
   abstract fun savedTransactionDao(): SavedTransactionDao
+
+  abstract fun budgetDao(): BudgetDao
+
+  abstract fun goalDao(): GoalDao
 
   companion object {
     /** v1 → v2: reconciliation adjustments are stored separately from the opening balance. */
@@ -163,6 +177,80 @@ abstract class ChiuDatabase : RoomDatabase() {
         override fun migrate(db: SupportSQLiteDatabase) {
           db.execSQL(
             "ALTER TABLE transactions ADD COLUMN spendClass TEXT NOT NULL DEFAULT 'SPEND'"
+          )
+        }
+      }
+
+    /** v9 → v10: monthly budgets, overall plans, savings goals, and goal contributions. */
+    val MIGRATION_9_10 =
+      object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `category_budgets` (
+              `id` TEXT NOT NULL,
+              `categoryId` TEXT NOT NULL,
+              `currencyCode` TEXT NOT NULL,
+              `monthlyLimitMinorUnits` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_category_budgets_categoryId` " +
+              "ON `category_budgets` (`categoryId`)"
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_category_budgets_currencyCode` " +
+              "ON `category_budgets` (`currencyCode`)"
+          )
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `budget_plans` (
+              `currencyCode` TEXT NOT NULL,
+              `monthlyCapMinorUnits` INTEGER NOT NULL,
+              `committedRecurringMinorUnits` INTEGER NOT NULL,
+              PRIMARY KEY(`currencyCode`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `savings_goals` (
+              `id` TEXT NOT NULL,
+              `name` TEXT NOT NULL,
+              `currencyCode` TEXT NOT NULL,
+              `targetMinorUnits` INTEGER NOT NULL,
+              `targetEpochDay` INTEGER,
+              `archived` INTEGER NOT NULL,
+              `sortOrder` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_savings_goals_archived` " +
+              "ON `savings_goals` (`archived`)"
+          )
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `goal_contributions` (
+              `id` TEXT NOT NULL,
+              `goalId` TEXT NOT NULL,
+              `amountMinorUnits` INTEGER NOT NULL,
+              `dateEpochDay` INTEGER NOT NULL,
+              `note` TEXT,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_goal_contributions_goalId` " +
+              "ON `goal_contributions` (`goalId`)"
           )
         }
       }

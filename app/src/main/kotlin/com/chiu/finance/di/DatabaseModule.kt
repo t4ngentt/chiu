@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.chiu.finance.data.ChiuDatabase
 import com.chiu.finance.data.account.AccountDao
+import com.chiu.finance.data.budget.BudgetDao
+import com.chiu.finance.data.budget.GoalDao
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.saved.SavedTransactionDao
 import com.chiu.finance.data.transaction.TransactionDao
@@ -31,6 +33,7 @@ object DatabaseModule {
         ChiuDatabase.MIGRATION_6_7,
         ChiuDatabase.MIGRATION_7_8,
         ChiuDatabase.MIGRATION_8_9,
+        ChiuDatabase.MIGRATION_9_10,
       )
       .addCallback(ChiuDatabase.SEED_CALLBACK)
       .build()
@@ -45,4 +48,8 @@ object DatabaseModule {
   @Provides
   fun provideSavedTransactionDao(database: ChiuDatabase): SavedTransactionDao =
     database.savedTransactionDao()
+
+  @Provides fun provideBudgetDao(database: ChiuDatabase): BudgetDao = database.budgetDao()
+
+  @Provides fun provideGoalDao(database: ChiuDatabase): GoalDao = database.goalDao()
 }
