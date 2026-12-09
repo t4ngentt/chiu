@@ -30,6 +30,7 @@ data class Transaction(
   val merchant: String? = null,
   val transferGroupId: String? = null,
   val tags: List<String> = emptyList(),
+  val spendClass: SpendClass = SpendClass.SPEND,
 ) {
   init {
     require(id.isNotBlank()) { "Transaction id must not be blank" }
@@ -43,6 +44,9 @@ data class Transaction(
     }
     require(tags.none { it.isBlank() }) { "Tags must not be blank" }
     require(tags.distinct().size == tags.size) { "Tags must not repeat" }
+    require(type == TransactionType.EXPENSE || spendClass == SpendClass.SPEND) {
+      "Only expenses may be classified as P2P"
+    }
   }
 
   val isTransferLeg: Boolean

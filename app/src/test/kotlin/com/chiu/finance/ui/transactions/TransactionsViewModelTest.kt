@@ -11,7 +11,11 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeTransactionRepository
+import com.chiu.finance.domain.account.SpendClass
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -32,6 +36,7 @@ class TransactionsViewModelTest {
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
   private val categories = FakeCategoryRepository()
+  private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: TransactionsViewModel
 
   @Before
@@ -39,7 +44,7 @@ class TransactionsViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income(), transport())
-    viewModel = TransactionsViewModel(accounts, transactions, categories)
+    viewModel = TransactionsViewModel(accounts, transactions, categories, clock)
   }
 
   @After
@@ -106,6 +111,25 @@ class TransactionsViewModelTest {
 
     assertEquals(2, state.days.sumOf { it.rows.size })
     assertEquals(1, state.days.size)
+  }
+
+  @Test
+  fun this_months_spending_excludes_p2p_income_and_other_months() = runTest(dispatcher) {
+    transactions.transactions.value =
+      listOf(
+        expense().copy(id = "spend", amountMinorUnits = 10_000),
+        expense().copy(id = "p2p", amountMinorUnits = 50_000, spendClass = SpendClass.P2P),
+        income().copy(id = "income", amountMinorUnits = 1_00_000),
+        expense().copy(
+          id = "old",
+          amountMinorUnits = 30_000,
+          date = LocalDate.of(2026, 11, 30),
+        ),
+      )
+    advanceUntilIdle()
+
+    assertEquals(10_000L, viewModel.spendingThisMonth.value.single().totalMinorUnits)
+    assertEquals(Currencies.INR, viewModel.spendingThisMonth.value.single().currency)
   }
 
   @Test

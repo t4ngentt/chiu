@@ -22,7 +22,7 @@ import com.chiu.finance.domain.category.Categories
     CategoryEntity::class,
     SavedTransactionEntity::class,
   ],
-  version = 8,
+  version = 9,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -153,6 +153,16 @@ abstract class ChiuDatabase : RoomDatabase() {
         override fun migrate(db: SupportSQLiteDatabase) {
           db.execSQL(
             "ALTER TABLE saved_transactions ADD COLUMN tagsCsv TEXT NOT NULL DEFAULT ''"
+          )
+        }
+      }
+
+    /** v8 → v9: expenses gain a spend/P2P classification for spending totals. */
+    val MIGRATION_8_9 =
+      object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            "ALTER TABLE transactions ADD COLUMN spendClass TEXT NOT NULL DEFAULT 'SPEND'"
           )
         }
       }

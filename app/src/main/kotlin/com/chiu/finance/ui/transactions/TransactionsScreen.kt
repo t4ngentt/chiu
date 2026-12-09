@@ -63,6 +63,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
@@ -85,6 +86,7 @@ fun TransactionsScreen(
   val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
   val availableTags by viewModel.availableTags.collectAsStateWithLifecycle()
   val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
+  val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
   var showCategorizeDialog by remember { mutableStateOf(false) }
   val addForm by addTransactionViewModel.formState.collectAsStateWithLifecycle()
   val addAccounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
@@ -161,6 +163,27 @@ fun TransactionsScreen(
             onClick = { viewModel.onFilterChange(option) },
             label = { Text(filterLabel(option)) },
           )
+        }
+      }
+
+      if (spendingThisMonth.isNotEmpty()) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.spent_this_month),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          spendingThisMonth.forEach { total ->
+            AmountText(
+              amountMinorUnits = total.totalMinorUnits,
+              currency = total.currency,
+              style = MaterialTheme.typography.titleSmall,
+            )
+          }
         }
       }
 
@@ -279,6 +302,7 @@ fun TransactionsScreen(
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
       onTransferChange = addTransactionViewModel::onTransferChange,
+      onSpendClassChange = addTransactionViewModel::onSpendClassChange,
       onAccountChange = addTransactionViewModel::onAccountChange,
       onDestinationChange = addTransactionViewModel::onDestinationChange,
       onCategoryChange = addTransactionViewModel::onCategoryChange,
@@ -448,6 +472,10 @@ private fun TransactionRow(
               if (row.transaction.tags.isNotEmpty()) {
                 append(" · ")
                 append(row.transaction.tags.joinToString(" ") { "#$it" })
+              }
+              if (row.transaction.spendClass == SpendClass.P2P) {
+                append(" · ")
+                append(stringResource(R.string.p2p_short))
               }
             }
           },

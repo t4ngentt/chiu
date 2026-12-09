@@ -35,8 +35,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
-import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.saved.SavedTransaction
@@ -59,6 +59,7 @@ fun AddTransactionSheet(
   onAmountChange: (String) -> Unit,
   onTypeChange: (TransactionType) -> Unit,
   onTransferChange: () -> Unit,
+  onSpendClassChange: (SpendClass) -> Unit,
   onAccountChange: (String) -> Unit,
   onDestinationChange: (String) -> Unit,
   onCategoryChange: (String) -> Unit,
@@ -134,6 +135,29 @@ fun AddTransactionSheet(
           onClick = onTransferChange,
           label = { Text(stringResource(R.string.transfer)) },
         )
+      }
+
+      if (!form.isTransfer && form.type == TransactionType.EXPENSE) {
+        Text(stringResource(R.string.classification), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FilterChip(
+            selected = form.spendClass == SpendClass.SPEND,
+            onClick = { onSpendClassChange(SpendClass.SPEND) },
+            label = { Text(stringResource(R.string.spending)) },
+          )
+          FilterChip(
+            selected = form.spendClass == SpendClass.P2P,
+            onClick = { onSpendClassChange(SpendClass.P2P) },
+            label = { Text(stringResource(R.string.p2p_transfer)) },
+          )
+        }
+        if (form.spendClass == SpendClass.P2P) {
+          Text(
+            text = stringResource(R.string.p2p_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
 
       Text(

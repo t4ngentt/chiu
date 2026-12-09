@@ -1,11 +1,13 @@
 package com.chiu.finance.ui.transactions
 
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
 
 data class AddTransactionForm(
   val transactionId: String? = null,
   val amountInput: String = "",
   val type: TransactionType = TransactionType.EXPENSE,
+  val spendClass: SpendClass = SpendClass.SPEND,
   val accountId: String? = null,
   val categoryId: String? = null,
   val date: java.time.LocalDate,

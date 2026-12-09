@@ -4,6 +4,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.RecordTransfer
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
@@ -198,6 +199,46 @@ class AddTransactionViewModelTest {
     assertEquals("40", form.amountInput)
     assertEquals("Cafe", form.merchant)
     assertEquals("Regular", form.note)
+  }
+
+  @Test
+  fun an_expense_defaults_to_spending() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+
+    assertEquals(SpendClass.SPEND, viewModel.formState.value?.spendClass)
+  }
+
+  @Test
+  fun an_expense_can_be_classified_as_p2p_and_is_saved_that_way() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onSpendClassChange(SpendClass.P2P)
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(SpendClass.P2P, transactions.saved.single().spendClass)
+  }
+
+  @Test
+  fun switching_to_income_resets_the_spend_classification() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onSpendClassChange(SpendClass.P2P)
+
+    viewModel.onTypeChange(TransactionType.INCOME)
+
+    assertEquals(SpendClass.SPEND, viewModel.formState.value?.spendClass)
+  }
+
+  @Test
+  fun opening_an_expense_for_edit_keeps_its_classification() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction().copy(spendClass = SpendClass.P2P))
+
+    assertEquals(SpendClass.P2P, viewModel.formState.value?.spendClass)
   }
 
   @Test

@@ -8,6 +8,7 @@ import com.chiu.finance.core.money.MoneyParser
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.RecordTransfer
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
@@ -116,6 +117,7 @@ constructor(
         merchant = transaction.merchant.orEmpty(),
         note = transaction.note.orEmpty(),
         tagsInput = transaction.tags.joinToString(", "),
+        spendClass = transaction.spendClass,
       )
   }
 
@@ -129,6 +131,7 @@ constructor(
     val kind = if (type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
     form.copy(
       type = type,
+      spendClass = SpendClass.SPEND,
       isTransfer = false,
       destinationAccountId = null,
       categoryId = firstCategory(kind) ?: form.categoryId,
@@ -136,11 +139,15 @@ constructor(
     )
   }
 
+  fun onSpendClassChange(spendClass: SpendClass) =
+    update { it.copy(spendClass = spendClass, error = null) }
+
   fun onTransferChange() = update { form ->
     val destination =
       accounts.value.firstOrNull { it.id != form.accountId && !it.archived }?.id
     form.copy(
       isTransfer = true,
+      spendClass = SpendClass.SPEND,
       categoryId = null,
       destinationAccountId = form.destinationAccountId ?: destination,
       error = null,
@@ -239,6 +246,7 @@ constructor(
             merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
             note = form.note.trim().takeIf { it.isNotEmpty() },
             tags = parseTags(form.tagsInput),
+            spendClass = form.spendClass,
           )
         )
         if (form.saveAsFavourite && !form.isEditing && !form.isTransfer) {

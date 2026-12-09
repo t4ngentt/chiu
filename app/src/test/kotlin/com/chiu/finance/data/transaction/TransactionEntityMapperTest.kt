@@ -35,6 +35,14 @@ class TransactionEntityMapperTest {
   }
 
   @Test
+  fun spend_classification_round_trips_through_its_entity() {
+    val p2p = transaction().copy(spendClass = com.chiu.finance.domain.account.SpendClass.P2P)
+
+    assertEquals(p2p, p2p.toEntity().toDomain())
+    assertEquals("P2P", p2p.toEntity().spendClass)
+  }
+
+  @Test
   fun date_round_trips_as_an_epoch_day() {
     val entity = transaction(date = LocalDate.of(2026, 1, 31)).toEntity()
 

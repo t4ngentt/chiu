@@ -1,5 +1,6 @@
 package com.chiu.finance.data.transaction
 
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import java.time.LocalDate
@@ -18,6 +19,7 @@ fun TransactionEntity.toDomain(): Transaction =
     merchant = merchant,
     transferGroupId = transferGroupId,
     tags = tagsCsv.split(TAG_SEPARATOR).filter { it.isNotBlank() },
+    spendClass = SpendClass.valueOf(spendClass),
   )
 
 fun Transaction.toEntity(): TransactionEntity =
@@ -32,4 +34,5 @@ fun Transaction.toEntity(): TransactionEntity =
     merchant = merchant,
     transferGroupId = transferGroupId,
     tagsCsv = tags.joinToString(TAG_SEPARATOR),
+    spendClass = spendClass.name,
   )

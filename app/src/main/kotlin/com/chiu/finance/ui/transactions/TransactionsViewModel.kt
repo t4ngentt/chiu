@@ -3,10 +3,14 @@ package com.chiu.finance.ui.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.SpendingCalculator
+import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +30,7 @@ constructor(
   accountRepository: AccountRepository,
   transactionRepository: TransactionRepository,
   categoryRepository: CategoryRepository,
+  clock: Clock,
 ) : ViewModel() {
 
   private val _query = MutableStateFlow("")
@@ -36,6 +41,20 @@ constructor(
 
   private val _tagFilter = MutableStateFlow<String?>(null)
   val tagFilter: StateFlow<String?> = _tagFilter.asStateFlow()
+
+  /** True spending for the current month; P2P, income, and transfers are excluded. */
+  val spendingThisMonth: StateFlow<List<SpendingTotal>> =
+    combine(
+        transactionRepository.observeAll(),
+        accountRepository.observeAllAccounts(),
+      ) { transactions, accounts ->
+        val month = YearMonth.now(clock)
+        SpendingCalculator.byCurrency(
+          transactions.filter { YearMonth.from(it.date) == month },
+          accounts,
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val availableTags: StateFlow<List<String>> =
     transactionRepository

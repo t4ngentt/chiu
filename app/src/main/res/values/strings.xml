@@ -107,6 +107,12 @@
     <string name="saved_entries">Saved</string>
     <string name="save_as_favourite">Save as favourite</string>
     <string name="favourite_name_optional">Favourite name (optional)</string>
+    <string name="classification">Classification</string>
+    <string name="spending">Spending</string>
+    <string name="p2p_transfer">P2P transfer</string>
+    <string name="p2p_hint">Paying a person back is not counted as spending.</string>
+    <string name="p2p_short">P2P</string>
+    <string name="spent_this_month">Spent this month</string>
     <plurals name="selected_transactions">
         <item quantity="one">%1$d transaction selected</item>
         <item quantity="other">%1$d transactions selected</item>

@@ -189,6 +189,7 @@ fun AccountsScreen(
       onAmountChange = addTransactionViewModel::onAmountChange,
       onTypeChange = addTransactionViewModel::onTypeChange,
       onTransferChange = addTransactionViewModel::onTransferChange,
+      onSpendClassChange = addTransactionViewModel::onSpendClassChange,
       onAccountChange = addTransactionViewModel::onAccountChange,
       onDestinationChange = addTransactionViewModel::onDestinationChange,
       onCategoryChange = addTransactionViewModel::onCategoryChange,
