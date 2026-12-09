@@ -5,7 +5,7 @@ transactions, budgets, a finance calendar, and local-only privacy.
 
 **Status:** Phases 0–5 code-complete — accounts, transactions, ledger, transfers, editable
 categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware spending,
-and the dashboard/Flow reports. 216 tests pass.
+and the dashboard/Flow reports. 217 tests pass.
 The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md).
 

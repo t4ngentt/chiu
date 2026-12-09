@@ -391,7 +391,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] Global quick-add host so the sheet works from every destination.
 - [x] Quiet Ledger palette, full Material surface roles, tabular numerals; light and dark
       verified on the API 36 emulator.
-- [x] **216 tests** including report/flow math, dashboard VM, dock Compose test, and Flow
+- [x] **217 tests** including report/flow math, dashboard VM, dock Compose test, and Flow
       screen test; lint and debug APK green.
 - [x] ADR-0008.
 
@@ -407,6 +407,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 ### Commits
 
 - `867d31d` — feat: add dashboard, chart system, and flow screen
+- `4575438` — fix: keep the last month when switching from year to month
 
 ---
 
@@ -432,7 +433,9 @@ text equivalents for every chart.
 - Replaced the template palette with Quiet Ledger tokens and tabular numerals.
 - Verified on the API 36 emulator: Home with seeded ledger data, category bars, Vico trend,
   top merchants, Flow Sankey + data table, quick-add from Budgets, and dark mode.
-- **216 tests**, `assembleDebug`, and `lint` green. Screenshot matrix and device smoke remain.
+- Verified the year view, category drill-down trend, Flow data table, quick-add from the
+  Budgets placeholder, and dark mode on the emulator.
+- **217 tests**, `assembleDebug`, and `lint` green. Screenshot matrix and device smoke remain.
 
 ### 2026-12-09 — Phase 4 Indian semantics
 

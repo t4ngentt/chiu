@@ -26,7 +26,7 @@ Read in this order:
 | 6 — Budgets & goals | **Next.** |
 | 7–11 | Not started. |
 
-**Tests:** 216 JVM tests (including Compose dock/Flow tests). **Build:** debug APK + lint
+**Tests:** 217 JVM tests (including Compose dock/Flow tests). **Build:** debug APK + lint
 green. Room schemas 1–9 committed.
 
 **Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
@@ -137,7 +137,8 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `867d31d` (dashboard, charts, Flow), `cbbd62c` (Phase 4 docs), `8eb0a28`
+Latest commits: `4575438` (year→month fix), `867d31d` (dashboard, charts, Flow),
+`cbbd62c` (Phase 4 docs), `8eb0a28`
 (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df` (category/currency
 fixes), `fc8c093` (saved tags), `eacf44c` (saved transactions), `31e2f40` (tags),
 `0f00beb` (bulk categorize), `0f94637` (merchant autocomplete), `d41e600` (categories),
