@@ -1,0 +1,114 @@
+package com.chiu.finance.ui.navigation
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.chiu.finance.MainNavigation
+import com.chiu.finance.domain.account.RecordTransfer
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeBudgetRepository
+import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakeGoalRepository
+import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeSavedTransactionRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import com.chiu.finance.ui.accounts.AccountsViewModel
+import com.chiu.finance.ui.budgets.BudgetsViewModel
+import com.chiu.finance.ui.calendar.CalendarViewModel
+import com.chiu.finance.ui.categories.CategoryViewModel
+import com.chiu.finance.ui.dashboard.DashboardViewModel
+import com.chiu.finance.ui.ledger.LedgerViewModel
+import com.chiu.finance.ui.settings.SettingsViewModel
+import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransactionsViewModel
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w360dp-h640dp")
+class CalendarEmptyNavigationTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  @Test
+  fun add_account_from_empty_calendar_returns_to_calendar() {
+    val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    val transactions = FakeTransactionRepository()
+    val categories = FakeCategoryRepository()
+    val preferences = FakePreferencesRepository()
+    val accountsViewModel = AccountsViewModel(accounts, transactions, preferences)
+    val addTransactionViewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+      )
+    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, clock)
+    val ledgerViewModel = LedgerViewModel(accounts, transactions, categories)
+    val categoryViewModel = CategoryViewModel(categories)
+    val dashboardViewModel = DashboardViewModel(accounts, transactions, categories, clock)
+    val budgetsViewModel =
+      BudgetsViewModel(
+        accounts,
+        transactions,
+        categories,
+        FakeBudgetRepository(),
+        FakeGoalRepository(),
+        preferences,
+        clock,
+      )
+    val calendarViewModel =
+      CalendarViewModel(accounts, transactions, categories, preferences, clock)
+    val settingsViewModel = SettingsViewModel(preferences)
+
+    compose.setContent {
+      ChiuTheme {
+        MainNavigation(
+          accountsViewModel = accountsViewModel,
+          addTransactionViewModel = addTransactionViewModel,
+          transactionsViewModel = transactionsViewModel,
+          ledgerViewModel = ledgerViewModel,
+          categoryViewModel = categoryViewModel,
+          dashboardViewModel = dashboardViewModel,
+          budgetsViewModel = budgetsViewModel,
+          calendarViewModel = calendarViewModel,
+          settingsViewModel = settingsViewModel,
+        )
+      }
+    }
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithContentDescription("Calendar").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithContentDescription("Calendar").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("No accounts in INR").fetchSemanticsNodes().isNotEmpty()
+    }
+
+    compose.onNodeWithText("Add account").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("No accounts yet").fetchSemanticsNodes().isNotEmpty()
+    }
+
+    compose.onNodeWithContentDescription("Back").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("No accounts in INR").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("No accounts in INR").assertIsDisplayed()
+  }
+}

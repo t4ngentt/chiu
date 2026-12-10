@@ -42,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,11 +80,10 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.temporal.WeekFields
 import java.time.format.DateTimeFormatter
+import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -97,8 +97,13 @@ fun CalendarScreen(
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+  /** Applies the month carried by navigation once per entry, surviving rotation. */
+  var entryMonthApplied by rememberSaveable { mutableStateOf(false) }
   LaunchedEffect(initialMonth) {
-    if (initialMonth != null) viewModel.openMonthOnce(initialMonth)
+    if (!entryMonthApplied) {
+      if (initialMonth != null) viewModel.openMonth(initialMonth) else viewModel.today()
+      entryMonthApplied = true
+    }
   }
 
   Scaffold(
@@ -153,12 +158,23 @@ private fun CalendarContent(
     }
 
   Column(
-    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
+    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
   ) {
-    MonthHeader(monthLabel, onPrevious, onNext)
-    MonthSummary(state, monthLabel, onToday)
-    MonthCard(state, locale, onDayClick = { selectedDay = it })
+    Column(
+      modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      MonthHeader(monthLabel, onPrevious, onNext)
+      MonthSummary(state, monthLabel, onToday)
+    }
+    Spacer(Modifier.height(16.dp))
+    MonthCard(
+      state = state,
+      locale = locale,
+      onDayClick = { selectedDay = it },
+      modifier = Modifier.padding(horizontal = 8.dp),
+    )
+    Spacer(Modifier.height(120.dp))
   }
 
   val day = selectedDay
@@ -279,6 +295,7 @@ private fun MonthCard(
   state: CalendarUiState.Content,
   locale: Locale,
   onDayClick: (LocalDate) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val weekStart = WeekFields.of(locale).firstDayOfWeek
   val weekdays = (0..6).map { weekStart.plus(it.toLong()) }
@@ -290,8 +307,11 @@ private fun MonthCard(
       while (size % 7 != 0) add(null)
     }
 
-  Card(modifier = Modifier.fillMaxWidth()) {
-    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+  Card(modifier = modifier.fillMaxWidth()) {
+    Column(
+      modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
       Row(modifier = Modifier.fillMaxWidth()) {
         weekdays.forEach { day ->
           Text(
@@ -362,29 +382,35 @@ private fun RowScope.DayCell(
     modifier =
       Modifier.weight(1f)
         .aspectRatio(1f)
-        .padding(2.dp)
-        .clip(RoundedCornerShape(12.dp))
-        .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
-        .then(
-          if (isToday) {
-            Modifier.border(1.5.dp, primary, RoundedCornerShape(12.dp))
-          } else {
-            Modifier
-          }
-        )
         .clickable(onClick = onClick)
         .testTag("calendar-day-${day.date}")
         .semantics(mergeDescendants = true) { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(
-        text = day.date.dayOfMonth.toString(),
-        style = MaterialTheme.typography.bodyMedium,
-      )
-      if (day.eventCount > 0 && day.spendMinorUnits == 0L) {
-        Spacer(Modifier.height(4.dp))
-        Box(Modifier.size(4.dp).clip(CircleShape).background(primary))
+    Box(
+      modifier =
+        Modifier.fillMaxSize()
+          .padding(2.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
+          .then(
+            if (isToday) {
+              Modifier.border(1.5.dp, primary, RoundedCornerShape(12.dp))
+            } else {
+              Modifier
+            }
+          ),
+      contentAlignment = Alignment.Center,
+    ) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+          text = day.date.dayOfMonth.toString(),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        if (day.eventCount > 0 && day.spendMinorUnits == 0L) {
+          Spacer(Modifier.height(4.dp))
+          Box(Modifier.size(4.dp).clip(CircleShape).background(primary))
+        }
       }
     }
   }
@@ -402,7 +428,12 @@ internal fun DaySheetContent(
   val net = rows.sumOf { signedMinorUnits(it.transaction) }
 
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 20.dp)
+        .padding(bottom = 32.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     Text(

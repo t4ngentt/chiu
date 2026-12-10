@@ -3,6 +3,7 @@ package com.chiu.finance.ui.calendar
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,7 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -25,6 +28,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneOffset
 import org.junit.Before
 import org.junit.Rule
@@ -129,6 +133,61 @@ class CalendarScreenTest {
       compose.onAllNodesWithText("December 2026").fetchSemanticsNodes().isNotEmpty()
     }
     compose.onNodeWithTag("calendar-day-2026-12-02").assertIsDisplayed()
+  }
+
+  @Test
+  fun initial_month_is_honoured() {
+    compose.setContent {
+      ChiuTheme {
+        CalendarScreen(
+          viewModel,
+          onOpenAccounts = {},
+          initialMonth = YearMonth.of(2026, 10),
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("October 2026").fetchSemanticsNodes().isNotEmpty()
+    }
+  }
+
+  @Test
+  fun busy_day_sheet_scrolls_to_the_last_transaction() {
+    transactions.transactions.value =
+      (1..15).map { index ->
+        tx("busy-$index", "Merchant $index", 1_000, LocalDate.of(2026, 12, 2))
+      }
+    setScreen()
+    compose.onNodeWithTag("calendar-day-2026-12-02").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Merchant 1").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Merchant 15").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w360dp-h640dp")
+  fun day_cells_meet_the_48dp_target_at_360dp() {
+    setScreen()
+    compose.onNodeWithTag("calendar-day-2026-12-02").assertWidthIsAtLeast(48.dp)
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w360dp-h640dp")
+  fun six_week_month_scrolls_to_the_last_day() {
+    compose.setContent {
+      ChiuTheme {
+        CalendarScreen(
+          viewModel,
+          onOpenAccounts = {},
+          initialMonth = YearMonth.of(2026, 8),
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("August 2026").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("calendar-day-2026-08-31").performScrollTo().assertIsDisplayed()
   }
 
   private fun setScreen() {

@@ -11,8 +11,9 @@ transaction.
 - **Spend** on the grid is `CalendarCalculator`'s spending total (P2P, income, and transfers
   excluded). **Events** include everything, which is why an income-only day gets a dot but
   no heat.
-- `openMonthOnce` exists because Navigation3 can recompose the screen with the same initial
-  month; it must not undo the user's month navigation.
+- `openMonth` exists because Navigation3 entries can be recreated; the screen applies the
+  navigation month once per entry with `rememberSaveable`, so rotation keeps the month the
+  user browsed to. `today()` handles a dock entry with no month argument.
 - Money is formatted only through `AmountText`; day-cell accessibility strings use the same
   currency grouping.
 - Previews:

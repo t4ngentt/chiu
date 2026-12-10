@@ -81,6 +81,7 @@ fun MainNavigation(
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenFlow = { backStack.add(Flow) },
                 onOpenCalendar = { yearMonth ->
+                  calendarViewModel.openMonth(yearMonth)
                   backStack.add(Calendar(yearMonth.year, yearMonth.monthValue))
                 },
                 onOpenSettings = { backStack.add(Settings) },
@@ -127,7 +128,7 @@ fun MainNavigation(
                   } else {
                     null
                   },
-                onOpenAccounts = { switchTab(Accounts) },
+                onOpenAccounts = { backStack.add(Accounts) },
               )
             }
             entry<Settings> {
@@ -164,7 +165,10 @@ fun MainNavigation(
               DockDestination.HOME -> switchTab(Home)
               DockDestination.TRANSACTIONS -> switchTab(Transactions)
               DockDestination.BUDGETS -> switchTab(Budgets)
-              DockDestination.CALENDAR -> switchTab(Calendar())
+              DockDestination.CALENDAR -> {
+                calendarViewModel.today()
+                switchTab(Calendar())
+              }
             }
           },
           onQuickAdd = { addTransactionViewModel.open() },

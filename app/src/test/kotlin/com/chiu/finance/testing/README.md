@@ -8,3 +8,4 @@ Android dependencies.
 | `FakePreferencesRepository` | Accounts/Settings ViewModel tests and the integration flow |
 | `FakeAccountRepository` | Accounts and quick-add ViewModel tests |
 | `FakeTransactionRepository` | Accounts and quick-add ViewModel tests |
+| `FakeGoalRepository` | Budgets and navigation tests |

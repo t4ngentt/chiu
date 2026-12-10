@@ -99,18 +99,18 @@ class CalendarViewModelTest {
   }
 
   @Test
-  fun open_month_once_applies_only_the_first_initial_month() = runTest(dispatcher) {
-    viewModel.openMonthOnce(YearMonth.of(2026, 10))
+  fun opening_a_month_applies_every_call() = runTest(dispatcher) {
+    viewModel.openMonth(YearMonth.of(2026, 10))
     advanceUntilIdle()
     assertEquals(YearMonth.of(2026, 10), content().month.yearMonth)
 
-    viewModel.openMonthOnce(YearMonth.of(2026, 1))
+    viewModel.openMonth(YearMonth.of(2026, 1))
     advanceUntilIdle()
-    assertEquals(YearMonth.of(2026, 10), content().month.yearMonth)
+    assertEquals(YearMonth.of(2026, 1), content().month.yearMonth)
 
     viewModel.next()
     advanceUntilIdle()
-    assertEquals(YearMonth.of(2026, 11), content().month.yearMonth)
+    assertEquals(YearMonth.of(2026, 2), content().month.yearMonth)
   }
 
   @Test

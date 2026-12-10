@@ -61,7 +61,6 @@ constructor(
 
   private val month = MutableStateFlow(YearMonth.now(clock))
   private val currency = MutableStateFlow<Currency?>(null)
-  private var initialMonthApplied = false
 
   init {
     viewModelScope.launch {
@@ -113,10 +112,8 @@ constructor(
       .catch { emit(CalendarUiState.Error) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState.Loading)
 
-  /** Applies the month carried by navigation exactly once; later recompositions must not reset it. */
-  fun openMonthOnce(yearMonth: YearMonth) {
-    if (initialMonthApplied) return
-    initialMonthApplied = true
+  /** Applies the month carried by navigation. New entries may open different months. */
+  fun openMonth(yearMonth: YearMonth) {
     month.value = yearMonth
   }
 
