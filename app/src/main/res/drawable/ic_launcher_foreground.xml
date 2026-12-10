@@ -7,8 +7,8 @@
     <!-- The Chiu mark: a single open ledger stroke, deliberately quiet. -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M69.6,45 A18,18 0 1 0 69.6,63"
+        android:pathData="M70.97,37.03 A24,24 0 1 0 70.97,70.97"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="7"
+        android:strokeWidth="8"
         android:strokeLineCap="round" />
 </vector>
