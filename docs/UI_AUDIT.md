@@ -41,7 +41,9 @@ quiet, premium, scannable 4.5-star product — not decoration.
 - `lintDebug` — **0 errors, 24 warnings** (dependency-update suggestions and unused legacy
   strings; no correctness findings).
 - Compose previews rendered at phone width for Home, Budgets, Flow, Settings, the account
-  empty state, the transaction row, and the dock; dark variants exist for Home and Flow.
+  empty state, the transaction row, and the dock. Dark variants for Home and Flow were
+  reviewed after fixing the preview harness to paint the theme background; surfaces, text,
+  segmented controls, progress bars, and chart links all remain legible.
 - Toolchain: Gradle 9.1.0, AGP 9.0.1, JDK 21, compile/target SDK 36.
 
 ## Still recommended (Phase 9)

@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -353,7 +354,7 @@ private fun FlowContentPreview() {
     FlowReport(
       currency = currency,
       totalInMinorUnits = 50_00_000,
-      totalOutMinorUnits = 32_00_000,
+      totalOutMinorUnits = 30_00_000,
       totalMinorUnits = 50_00_000,
       incomeNodes = listOf(FlowNode("income-salary", "Salary", 50_00_000)),
       expenseNodes =
@@ -382,5 +383,9 @@ private fun FlowContentPreview() {
         ),
       summary = "In Dec 2026, ₹50,000 came in and ₹30,000 went out. Biggest outflow: Rent ₹15,000.",
     )
-  ChiuTheme { FlowContent(report, "Dec 2026", Modifier) }
+  ChiuTheme {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      FlowContent(report, "Dec 2026", Modifier)
+    }
+  }
 }

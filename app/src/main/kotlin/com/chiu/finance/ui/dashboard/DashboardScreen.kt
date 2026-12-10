@@ -804,7 +804,7 @@ private fun DashboardContentPreview() {
     FlowReport(
       currency = currency,
       totalInMinorUnits = 50_00_000,
-      totalOutMinorUnits = 32_00_000,
+      totalOutMinorUnits = 24_50_000,
       totalMinorUnits = 50_00_000,
       incomeNodes = listOf(FlowNode("income-salary", "Salary", 50_00_000)),
       expenseNodes =
@@ -825,26 +825,28 @@ private fun DashboardContentPreview() {
           FlowRow("Salary", "Food", 9_50_000),
           FlowRow("Salary", "Saved", 25_50_000),
         ),
-      summary = "In Dec 2026, ₹50,000 came in and ₹32,000 went out.",
+      summary = "In Dec 2026, ₹50,000 came in and ₹24,500 went out.",
     )
 
   ChiuTheme {
-    DashboardContent(
-      state = DashboardUiState.Content(report, selected, flow),
-      range = DashboardRange.MONTH,
-      modifier = Modifier,
-      onRangeChange = {},
-      onPrevious = {},
-      onNext = {},
-      onOpenSettings = {},
-      onCurrencyChange = {},
-      onOpenAccounts = {},
-      onOpenLedger = {},
-      onOpenFlow = {},
-      onAddExpense = {},
-      onAddIncome = {},
-      onTransfer = {},
-      onCategoryClick = {},
-    )
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      DashboardContent(
+        state = DashboardUiState.Content(report, selected, flow),
+        range = DashboardRange.MONTH,
+        modifier = Modifier,
+        onRangeChange = {},
+        onPrevious = {},
+        onNext = {},
+        onOpenSettings = {},
+        onCurrencyChange = {},
+        onOpenAccounts = {},
+        onOpenLedger = {},
+        onOpenFlow = {},
+        onAddExpense = {},
+        onAddIncome = {},
+        onTransfer = {},
+        onCategoryClick = {},
+      )
+    }
   }
 }
