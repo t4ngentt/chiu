@@ -23,10 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.List as ListIcon
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
@@ -70,6 +69,7 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,7 +95,7 @@ fun AccountsScreen(
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.Default.ArrowBack,
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -103,7 +103,7 @@ fun AccountsScreen(
         actions = {
           IconButton(onClick = onOpenTransactions) {
             Icon(
-              imageVector = Icons.Default.ListIcon,
+              imageVector = ChiuIcons.transactions,
               contentDescription = stringResource(R.string.transactions_title),
             )
           }
@@ -307,22 +307,14 @@ private fun TypeBadge(type: AccountType) {
       Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
     contentAlignment = Alignment.Center,
   ) {
-    Text(
-      text = shortType(type),
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onPrimaryContainer,
+    Icon(
+      imageVector = ChiuIcons.account(type),
+      contentDescription = null,
+      modifier = Modifier.size(20.dp),
+      tint = MaterialTheme.colorScheme.onPrimaryContainer,
     )
   }
 }
-
-private fun shortType(type: AccountType): String =
-  when (type) {
-    AccountType.BANK -> "BK"
-    AccountType.CASH -> "CA"
-    AccountType.WALLET -> "WA"
-    AccountType.CREDIT_CARD -> "CC"
-    AccountType.LOAN -> "LN"
-  }
 
 @Composable
 private fun typeLabel(type: AccountType): String =

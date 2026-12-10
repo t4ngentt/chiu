@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,17 +33,22 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.domain.report.FlowLink
+import com.chiu.finance.domain.report.FlowNode
 import com.chiu.finance.domain.report.FlowReport
 import com.chiu.finance.ui.charts.DataTable
 import com.chiu.finance.ui.charts.DataTableRow
 import com.chiu.finance.ui.charts.EmptyChart
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
+import com.chiu.finance.ui.theme.ChiuTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +73,7 @@ fun FlowScreen(
         },
         navigationIcon = {
           IconButton(onClick = onBack) {
-            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
           }
         },
       )
@@ -244,4 +249,44 @@ private fun runningTops(heights: List<Float>, gap: Float): List<Float> {
     y += height + gap
     top
   }
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun FlowContentPreview() {
+  val currency = Currencies.INR
+  val report =
+    FlowReport(
+      currency = currency,
+      totalInMinorUnits = 50_00_000,
+      totalOutMinorUnits = 32_00_000,
+      totalMinorUnits = 50_00_000,
+      incomeNodes = listOf(FlowNode("income-salary", "Salary", 50_00_000)),
+      expenseNodes =
+        listOf(
+          FlowNode("expense-rent", "Rent", 15_00_000),
+          FlowNode("expense-food", "Food", 9_50_000),
+          FlowNode("expense-transport", "Transport", 3_20_000),
+          FlowNode("expense-shopping", "Shopping", 2_30_000),
+          FlowNode("saved", "Saved", 20_00_000),
+        ),
+      links =
+        listOf(
+          FlowLink("income-salary", "Salary", "expense-rent", "Rent", 15_00_000),
+          FlowLink("income-salary", "Salary", "expense-food", "Food", 9_50_000),
+          FlowLink("income-salary", "Salary", "expense-transport", "Transport", 3_20_000),
+          FlowLink("income-salary", "Salary", "expense-shopping", "Shopping", 2_30_000),
+          FlowLink("income-salary", "Salary", "saved", "Saved", 20_00_000),
+        ),
+      rows =
+        listOf(
+          com.chiu.finance.domain.report.FlowRow("Salary", "Rent", 15_00_000),
+          com.chiu.finance.domain.report.FlowRow("Salary", "Food", 9_50_000),
+          com.chiu.finance.domain.report.FlowRow("Salary", "Transport", 3_20_000),
+          com.chiu.finance.domain.report.FlowRow("Salary", "Shopping", 2_30_000),
+          com.chiu.finance.domain.report.FlowRow("Salary", "Saved", 20_00_000),
+        ),
+      summary = "In Dec 2026, ₹50,000 came in and ₹30,000 went out. Biggest outflow: Rent ₹15,000.",
+    )
+  ChiuTheme { FlowContent(report, Modifier) }
 }

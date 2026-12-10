@@ -2,14 +2,23 @@ package com.chiu.finance.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.chiu.finance.R
 
 /**
- * One sans family with tabular numerals. Bundling IBM Plex Sans is deferred (DESIGN_RESEARCH
- * allows the system font with tabular figures as the fallback), so amounts still align.
+ * IBM Plex Sans (SIL Open Font License, see docs/fonts/IBM-Plex-OFL.txt). One family,
+ * tabular numerals everywhere so money columns align.
  */
+private val IbmPlexSans =
+  FontFamily(
+    Font(R.font.ibm_plex_sans_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_semibold, FontWeight.SemiBold),
+  )
+
 private fun style(
   size: Int,
   weight: FontWeight = FontWeight.Normal,
@@ -17,7 +26,7 @@ private fun style(
   letterSpacing: Double = 0.0,
 ) =
   TextStyle(
-    fontFamily = FontFamily.Default,
+    fontFamily = IbmPlexSans,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
@@ -27,10 +36,10 @@ private fun style(
 
 val Typography =
   Typography(
-    displayLarge = style(40, FontWeight.SemiBold, 46),
-    displayMedium = style(34, FontWeight.SemiBold, 40),
+    displayLarge = style(42, FontWeight.SemiBold, 48),
+    displayMedium = style(36, FontWeight.SemiBold, 42),
     displaySmall = style(30, FontWeight.SemiBold, 36),
-    headlineLarge = style(28, FontWeight.SemiBold, 34),
+    headlineLarge = style(30, FontWeight.SemiBold, 36),
     headlineMedium = style(26, FontWeight.SemiBold, 32),
     headlineSmall = style(22, FontWeight.SemiBold, 28),
     titleLarge = style(20, FontWeight.SemiBold, 26),
@@ -41,5 +50,5 @@ val Typography =
     bodySmall = style(13, lineHeight = 19),
     labelLarge = style(14, FontWeight.Medium, 20, 0.1),
     labelMedium = style(12, FontWeight.Medium, 16, 0.4),
-    labelSmall = style(11, FontWeight.Medium, 15, 0.4),
+    labelSmall = style(12, FontWeight.Medium, 16, 0.4),
   )

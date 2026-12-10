@@ -84,7 +84,7 @@ fun KpiCard(
 ) {
   Card(modifier = modifier.fillMaxWidth()) {
     Column(
-      modifier = Modifier.padding(20.dp),
+      modifier = Modifier.padding(24.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Text(
@@ -95,7 +95,7 @@ fun KpiCard(
       AmountText(
         amountMinorUnits = amountMinorUnits,
         currency = currency,
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.displayMedium,
         color = amountColor,
       )
       if (deltaText != null) {
@@ -105,7 +105,7 @@ fun KpiCard(
         Sparkline(
           points = sparkline,
           summary = "$label trend",
-          modifier = Modifier.fillMaxWidth().height(36.dp),
+          modifier = Modifier.fillMaxWidth().height(52.dp),
         )
       }
     }
@@ -122,13 +122,21 @@ fun Sparkline(points: List<TrendPoint>, summary: String, modifier: Modifier = Mo
     val maxAmount = points.maxOf { it.amountMinorUnits }
     val range = (maxAmount - minAmount).coerceAtLeast(1L)
     val stepX = size.width / (points.size - 1)
-    val path = Path()
+    val line = Path()
     points.forEachIndexed { index, point ->
       val x = index * stepX
       val y = size.height - ((point.amountMinorUnits - minAmount).toFloat() / range) * size.height
-      if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+      if (index == 0) line.moveTo(x, y) else line.lineTo(x, y)
     }
-    drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+    val fill =
+      Path().apply {
+        addPath(line)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+      }
+    drawPath(fill, color.copy(alpha = 0.12f))
+    drawPath(line, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
   }
 }
 

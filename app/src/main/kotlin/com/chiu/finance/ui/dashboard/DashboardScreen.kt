@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.dashboard
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,16 +12,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,6 +36,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,20 +51,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountBalance
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.report.AccountReport
 import com.chiu.finance.domain.report.CategoryTotal
+import com.chiu.finance.domain.report.CurrencyReport
+import com.chiu.finance.domain.report.DashboardReport
+import com.chiu.finance.domain.report.FlowLink
+import com.chiu.finance.domain.report.FlowNode
+import com.chiu.finance.domain.report.FlowReport
+import com.chiu.finance.domain.report.FlowRow
+import com.chiu.finance.domain.report.MerchantTotal
+import com.chiu.finance.domain.report.ReportPeriod
+import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.charts.CategoryBarRow
 import com.chiu.finance.ui.charts.ChartCard
 import com.chiu.finance.ui.charts.DataTable
@@ -66,10 +87,13 @@ import com.chiu.finance.ui.charts.EmptyChart
 import com.chiu.finance.ui.charts.KpiCard
 import com.chiu.finance.ui.charts.Sparkline
 import com.chiu.finance.ui.charts.TrendChart
+import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,16 +117,6 @@ fun DashboardScreen(
   Scaffold(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.background,
-    topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.home_title)) },
-        actions = {
-          IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
-          }
-        },
-      )
-    },
   ) { padding ->
     when (val state = uiState) {
       DashboardUiState.Loading ->
@@ -132,6 +146,7 @@ fun DashboardScreen(
           },
           onPrevious = viewModel::previous,
           onNext = viewModel::next,
+          onOpenSettings = onOpenSettings,
           onCurrencyChange = viewModel::selectCurrency,
           onOpenAccounts = onOpenAccounts,
           onOpenLedger = onOpenLedger,
@@ -201,6 +216,7 @@ private fun DashboardContent(
   onPrevious: () -> Unit,
   onNext: () -> Unit,
   onCurrencyChange: (String) -> Unit,
+  onOpenSettings: () -> Unit,
   onOpenAccounts: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
@@ -220,6 +236,31 @@ private fun DashboardContent(
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
+    item(key = "header") {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.home_greeting),
+            style = MaterialTheme.typography.headlineMedium,
+          )
+          Text(
+            text = stringResource(R.string.home_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        IconButton(onClick = onOpenSettings) {
+          Icon(
+            imageVector = Icons.Default.Settings,
+            contentDescription = stringResource(R.string.settings),
+          )
+        }
+      }
+    }
+
     item(key = "period") {
       PeriodHeader(
         periodLabel = period.label,
@@ -265,13 +306,33 @@ private fun DashboardContent(
 
     item(key = "quick-actions") {
       Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        OutlinedButton(onClick = onAddExpense) { Text(stringResource(R.string.add_expense)) }
-        OutlinedButton(onClick = onAddIncome) { Text(stringResource(R.string.add_income)) }
-        OutlinedButton(onClick = onTransfer) { Text(stringResource(R.string.transfer)) }
-        OutlinedButton(onClick = onOpenAccounts) { Text(stringResource(R.string.accounts_title)) }
+        QuickAction(
+          icon = ChiuIcons.expense,
+          labelRes = R.string.add_expense,
+          onClick = onAddExpense,
+          modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+          icon = ChiuIcons.income,
+          labelRes = R.string.add_income,
+          onClick = onAddIncome,
+          modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+          icon = ChiuIcons.transfer,
+          labelRes = R.string.transfer,
+          onClick = onTransfer,
+          modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+          icon = ChiuIcons.accounts,
+          labelRes = R.string.accounts_title,
+          onClick = onOpenAccounts,
+          modifier = Modifier.weight(1f),
+        )
       }
     }
 
@@ -381,9 +442,41 @@ private fun DashboardContent(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
-          Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+          Icon(Icons.Rounded.ChevronRight, contentDescription = null)
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun QuickAction(
+  icon: ImageVector,
+  labelRes: Int,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    onClick = onClick,
+    modifier = modifier.height(78.dp),
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxSize().padding(8.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
+    ) {
+      Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+      Spacer(Modifier.height(6.dp))
+      Text(
+        text = stringResource(labelRes),
+        style = MaterialTheme.typography.labelSmall,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
   }
 }
@@ -396,40 +489,56 @@ private fun PeriodHeader(
   onPrevious: () -> Unit,
   onNext: () -> Unit,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       IconButton(onClick = onPrevious) {
-        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.previous_period))
+        Icon(
+          imageVector = Icons.Rounded.ChevronLeft,
+          contentDescription = stringResource(R.string.previous_period),
+        )
       }
-      Text(
-        text = periodLabel,
-        style = MaterialTheme.typography.headlineSmall,
+      Surface(
         modifier = Modifier.weight(1f),
-        textAlign = TextAlign.Center,
-      )
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      ) {
+        Text(
+          text = periodLabel,
+          style = MaterialTheme.typography.titleMedium,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.padding(vertical = 10.dp),
+        )
+      }
       IconButton(onClick = onNext) {
-        Icon(Icons.Default.ArrowForward, contentDescription = stringResource(R.string.next_period))
+        Icon(
+          imageVector = Icons.Rounded.ChevronRight,
+          contentDescription = stringResource(R.string.next_period),
+        )
       }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      FilterChip(
-        selected = range == DashboardRange.MONTH,
-        onClick = { onRangeChange(DashboardRange.MONTH) },
-        label = { Text(stringResource(R.string.range_month)) },
-      )
-      FilterChip(
-        selected = range == DashboardRange.YEAR,
-        onClick = { onRangeChange(DashboardRange.YEAR) },
-        label = { Text(stringResource(R.string.range_year)) },
-      )
-      FilterChip(
-        selected = range == DashboardRange.CUSTOM,
-        onClick = { onRangeChange(DashboardRange.CUSTOM) },
-        label = { Text(stringResource(R.string.range_custom)) },
-      )
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+      DashboardRange.entries.forEachIndexed { index, option ->
+        SegmentedButton(
+          selected = option == range,
+          onClick = { onRangeChange(option) },
+          shape = SegmentedButtonDefaults.itemShape(index, DashboardRange.entries.size),
+          label = { Text(rangeLabel(option)) },
+        )
+      }
     }
   }
 }
+
+@Composable
+private fun rangeLabel(range: DashboardRange): String =
+  stringResource(
+    when (range) {
+      DashboardRange.MONTH -> R.string.range_month
+      DashboardRange.YEAR -> R.string.range_year
+      DashboardRange.CUSTOM -> R.string.range_custom
+    }
+  )
 
 @Composable
 private fun SpendingDelta(
@@ -502,6 +611,21 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
   val account = report.account
   Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+      Box(
+        modifier =
+          Modifier.size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = ChiuIcons.account(account.type),
+          contentDescription = null,
+          modifier = Modifier.size(20.dp),
+          tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+      }
+      Spacer(Modifier.width(12.dp))
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
           text = account.name,
@@ -612,3 +736,116 @@ private fun typeLabel(type: AccountType): String =
 
 private fun Long.toLocalDate(): LocalDate =
   Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+
+@Preview(showBackground = true, heightDp = 1700)
+@Composable
+private fun DashboardContentPreview() {
+  val currency = Currencies.INR
+  val period = ReportPeriod.Month(YearMonth.of(2026, 12))
+  val trend =
+    listOf(
+      TrendPoint(LocalDate.of(2026, 12, 1), 1_20_000),
+      TrendPoint(LocalDate.of(2026, 12, 5), 2_80_000),
+      TrendPoint(LocalDate.of(2026, 12, 9), 1_60_000),
+      TrendPoint(LocalDate.of(2026, 12, 13), 3_40_000),
+      TrendPoint(LocalDate.of(2026, 12, 18), 2_10_000),
+      TrendPoint(LocalDate.of(2026, 12, 22), 4_10_000),
+      TrendPoint(LocalDate.of(2026, 12, 26), 3_60_000),
+    )
+  val categories =
+    listOf(
+      CategoryTotal("rent", "Rent", 15_00_000, trend),
+      CategoryTotal("food", "Food", 9_50_000, trend),
+      CategoryTotal("transport", "Transport", 4_20_000, trend),
+      CategoryTotal("shopping", "Shopping", 3_00_000, trend),
+    )
+  val selected =
+    CurrencyReport(
+      currency = currency,
+      incomeMinorUnits = 50_00_000,
+      expenseMinorUnits = 32_00_000,
+      spendingMinorUnits = 28_00_000,
+      p2pMinorUnits = 4_00_000,
+      netMinorUnits = 18_00_000,
+      previousSpendingMinorUnits = 25_00_000,
+      categories = categories,
+      trend = trend,
+      topMerchants =
+        listOf(MerchantTotal("Cafe Coffee Day", 2_40_000), MerchantTotal("BigBasket", 1_80_000)),
+      summary = "You spent ₹28,000 this month, 12% more than last month.",
+    )
+  val bank =
+    Account(
+      id = "bank",
+      name = "HDFC Savings",
+      type = AccountType.BANK,
+      currency = currency,
+      openingBalanceMinorUnits = 0,
+    )
+  val card =
+    Account(
+      id = "card",
+      name = "HDFC Card",
+      type = AccountType.CREDIT_CARD,
+      currency = currency,
+      openingBalanceMinorUnits = 0,
+      creditLimitMinorUnits = 20_00_000,
+    )
+  val report =
+    DashboardReport(
+      period = period,
+      currencies = listOf(selected),
+      accounts =
+        listOf(
+          AccountReport(bank, AccountBalance(1_20_00_000, 0), trend),
+          AccountReport(card, AccountBalance(-2_50_000, 2_50_000), trend),
+        ),
+    )
+  val flow =
+    FlowReport(
+      currency = currency,
+      totalInMinorUnits = 50_00_000,
+      totalOutMinorUnits = 32_00_000,
+      totalMinorUnits = 50_00_000,
+      incomeNodes = listOf(FlowNode("income-salary", "Salary", 50_00_000)),
+      expenseNodes =
+        listOf(
+          FlowNode("expense-rent", "Rent", 15_00_000),
+          FlowNode("expense-food", "Food", 9_50_000),
+          FlowNode("saved", "Saved", 25_50_000),
+        ),
+      links =
+        listOf(
+          FlowLink("income-salary", "Salary", "expense-rent", "Rent", 15_00_000),
+          FlowLink("income-salary", "Salary", "expense-food", "Food", 9_50_000),
+          FlowLink("income-salary", "Salary", "saved", "Saved", 25_50_000),
+        ),
+      rows =
+        listOf(
+          FlowRow("Salary", "Rent", 15_00_000),
+          FlowRow("Salary", "Food", 9_50_000),
+          FlowRow("Salary", "Saved", 25_50_000),
+        ),
+      summary = "In Dec 2026, ₹50,000 came in and ₹32,000 went out.",
+    )
+
+  ChiuTheme {
+    DashboardContent(
+      state = DashboardUiState.Content(report, selected, flow),
+      range = DashboardRange.MONTH,
+      modifier = Modifier,
+      onRangeChange = {},
+      onPrevious = {},
+      onNext = {},
+      onOpenSettings = {},
+      onCurrencyChange = {},
+      onOpenAccounts = {},
+      onOpenLedger = {},
+      onOpenFlow = {},
+      onAddExpense = {},
+      onAddIncome = {},
+      onTransfer = {},
+      onCategoryClick = {},
+    )
+  }
+}

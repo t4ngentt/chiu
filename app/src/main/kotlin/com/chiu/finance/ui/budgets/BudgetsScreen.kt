@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.budgets
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -19,12 +21,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,12 +37,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -51,23 +54,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.domain.budget.BudgetAlert
+import com.chiu.finance.domain.budget.BudgetAlertKind
+import com.chiu.finance.domain.budget.CategoryBudget
 import com.chiu.finance.domain.budget.CategoryBudgetProgress
 import com.chiu.finance.domain.budget.GoalProgress
 import com.chiu.finance.domain.budget.MonthlyBudget
+import com.chiu.finance.domain.budget.SavingsGoal
+import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import java.time.Instant
 import java.time.LocalDate
@@ -155,16 +166,30 @@ private fun BudgetsContent(
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           IconButton(onClick = onPrevious) {
-            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.previous_period))
+            Icon(
+              Icons.Rounded.ChevronLeft,
+              contentDescription = stringResource(R.string.previous_period),
+            )
           }
-          Text(
-            text = state.month.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())),
-            style = MaterialTheme.typography.headlineSmall,
+          Surface(
             modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-          )
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          ) {
+            Text(
+              text =
+                state.month.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())),
+              style = MaterialTheme.typography.titleMedium,
+              modifier = Modifier.padding(vertical = 10.dp),
+              textAlign = TextAlign.Center,
+            )
+          }
           IconButton(onClick = onNext) {
-            Icon(Icons.Default.ArrowForward, contentDescription = stringResource(R.string.next_period))
+            Icon(
+              Icons.Rounded.ChevronRight,
+              contentDescription = stringResource(R.string.next_period),
+            )
           }
         }
         if (state.currencies.size > 1) {
@@ -262,6 +287,23 @@ private fun BudgetsContent(
 }
 
 @Composable
+private fun BudgetBar(fraction: Float, color: Color) {
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(8.dp)
+        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+  ) {
+    Box(
+      modifier =
+        Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f))
+          .fillMaxHeight()
+          .background(color, RoundedCornerShape(50))
+    )
+  }
+}
+
+@Composable
 private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditPlan: () -> Unit) {
   val negative = LocalChiuColors.current.negative
   Card(modifier = Modifier.fillMaxWidth()) {
@@ -277,19 +319,19 @@ private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditP
         style = MaterialTheme.typography.displaySmall,
         color = if (budget.safeToSpendMinorUnits < 0) negative else MaterialTheme.colorScheme.onSurface,
       )
-      LinearProgressIndicator(
-        progress = { budget.overallFraction.coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth().height(8.dp),
+      BudgetBar(
+        fraction = budget.overallFraction,
         color = if (budget.isOver) negative else MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
       )
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.spent_of_cap), style = MaterialTheme.typography.bodySmall)
         AmountText(budget.spendingMinorUnits, currency, style = MaterialTheme.typography.bodySmall)
         Text(stringResource(R.string.of_cap), style = MaterialTheme.typography.bodySmall)
         AmountText(budget.capMinorUnits, currency, style = MaterialTheme.typography.bodySmall)
+      }
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-          "· ${stringResource(R.string.committed_recurring)}",
+          stringResource(R.string.committed_recurring),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -369,12 +411,7 @@ private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> U
           style = MaterialTheme.typography.bodySmall,
         )
       }
-      LinearProgressIndicator(
-        progress = { progress.fraction.coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth().height(8.dp),
-        color = color,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-      )
+      BudgetBar(fraction = progress.fraction, color = color)
       if (progress.isOver || progress.alert != null) {
         Text(
           text =
@@ -456,7 +493,7 @@ private fun GoalProgressRow(
         AmountText(
           progress.contributedMinorUnits,
           goal.currency,
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.titleSmall,
         )
         Text(
           " ${stringResource(R.string.of_cap)} ",
@@ -468,30 +505,24 @@ private fun GoalProgressRow(
           goal.currency,
           style = MaterialTheme.typography.bodySmall,
         )
-        if (progress.daysLeft != null && !progress.isComplete) {
-          Spacer(Modifier.width(8.dp))
-          Text(
-            text =
-              if (progress.daysLeft >= 0) {
-                pluralStringResource(
-                  R.plurals.days_left,
-                  progress.daysLeft.toInt(),
-                  progress.daysLeft,
-                )
-              } else {
-                stringResource(R.string.target_date_passed)
-              },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
       }
-      LinearProgressIndicator(
-        progress = { progress.fraction },
-        modifier = Modifier.fillMaxWidth().height(8.dp),
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-      )
+      if (progress.daysLeft != null && !progress.isComplete) {
+        Text(
+          text =
+            if (progress.daysLeft >= 0) {
+              pluralStringResource(
+                R.plurals.days_left,
+                progress.daysLeft.toInt(),
+                progress.daysLeft,
+              )
+            } else {
+              stringResource(R.string.target_date_passed)
+            },
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      BudgetBar(fraction = progress.fraction, color = MaterialTheme.colorScheme.primary)
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onContribute) { Text(stringResource(R.string.contribute)) }
       }
@@ -788,4 +819,83 @@ private fun ErrorText(error: BudgetFormError) {
     color = MaterialTheme.colorScheme.error,
     style = MaterialTheme.typography.bodySmall,
   )
+}
+
+@Preview(showBackground = true, heightDp = 1600)
+@Composable
+private fun BudgetsContentPreview() {
+  val currency = Currencies.INR
+  val foodBudget = CategoryBudget("b1", "food", currency, 10_00_000)
+  val food =
+    CategoryBudgetProgress(
+      budget = foodBudget,
+      categoryName = "Food",
+      spentMinorUnits = 8_60_000,
+      remainingMinorUnits = 1_40_000,
+      fraction = 0.86f,
+      isOver = false,
+      alert = BudgetAlert(BudgetAlertKind.CATEGORY, "Food", 0.86f, false),
+    )
+  val rentBudget = CategoryBudget("b2", "rent", currency, 15_00_000)
+  val rent =
+    CategoryBudgetProgress(
+      budget = rentBudget,
+      categoryName = "Rent",
+      spentMinorUnits = 15_00_000,
+      remainingMinorUnits = 0,
+      fraction = 1f,
+      isOver = true,
+      alert = BudgetAlert(BudgetAlertKind.CATEGORY, "Rent", 1f, true),
+    )
+  val monthly =
+    MonthlyBudget(
+      currency = currency,
+      spendingMinorUnits = 28_00_000,
+      capMinorUnits = 50_00_000,
+      committedRecurringMinorUnits = 5_00_000,
+      safeToSpendMinorUnits = 17_00_000,
+      overallFraction = 0.56f,
+      isOver = false,
+      alerts = listOf(food.alert!!, rent.alert!!),
+      categories = listOf(food, rent),
+    )
+  val goal =
+    GoalProgress(
+      goal =
+        SavingsGoal(
+          id = "g1",
+          name = "Japan trip",
+          currency = currency,
+          targetMinorUnits = 1_00_00_000,
+          targetDate = LocalDate.of(2027, 5, 1),
+        ),
+      contributedMinorUnits = 35_00_000,
+      remainingMinorUnits = 65_00_000,
+      fraction = 0.35f,
+      isComplete = false,
+      daysLeft = 142,
+    )
+  ChiuTheme {
+    BudgetsContent(
+      state =
+        BudgetsUiState.Content(
+          month = YearMonth.of(2026, 12),
+          currency = currency,
+          currencies = listOf(currency),
+          monthly = monthly,
+          goals = listOf(goal),
+          categories = Categories.Expense,
+        ),
+      modifier = Modifier,
+      onPrevious = {},
+      onNext = {},
+      onCurrencyChange = {},
+      onEditPlan = {},
+      onEditBudget = {},
+      onAddBudget = {},
+      onAddGoal = {},
+      onEditGoal = {},
+      onContribute = {},
+    )
+  }
 }

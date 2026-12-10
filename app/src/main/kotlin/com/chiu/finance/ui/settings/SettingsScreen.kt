@@ -3,23 +3,27 @@ package com.chiu.finance.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,7 +63,7 @@ fun SettingsScreen(
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.Default.ArrowBack,
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -87,7 +92,6 @@ fun SettingsScreen(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingsContent(
   preferences: UserPreferences,
@@ -98,69 +102,90 @@ private fun SettingsContent(
 ) {
   Column(
     modifier =
-      modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(24.dp),
+      modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+    verticalArrangement = Arrangement.spacedBy(28.dp),
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = stringResource(R.string.default_currency),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      Text(
-        text = stringResource(R.string.default_currency_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Currencies.all.forEach { currency ->
-          FilterChip(
-            selected = preferences.defaultCurrency == currency,
-            onClick = { onCurrencyChange(currency) },
-            label = { Text("${currency.code} ${currency.symbol}") },
-          )
-        }
-      }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = stringResource(R.string.number_grouping),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      Text(
-        text = stringResource(R.string.number_grouping_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf<Grouping?>(null, Grouping.INDIAN, Grouping.WESTERN).forEach { option ->
-          FilterChip(
-            selected = preferences.groupingOverride == option,
-            onClick = { onGroupingChange(option) },
-            label = {
-              Text(
-                stringResource(
-                  when (option) {
-                    null -> R.string.grouping_automatic
-                    Grouping.INDIAN -> R.string.grouping_indian
-                    Grouping.WESTERN -> R.string.grouping_western
-                  }
-                )
+    SettingsSection(
+      title = stringResource(R.string.default_currency),
+      hint = stringResource(R.string.default_currency_hint),
+    ) {
+      Card {
+        Column {
+          Currencies.all.forEachIndexed { index, currency ->
+            ChoiceRow(
+              title = currencyName(currency),
+              subtitle = "${currency.code} · ${currency.symbol}",
+              selected = preferences.defaultCurrency == currency,
+              onClick = { onCurrencyChange(currency) },
+            )
+            if (index < Currencies.all.lastIndex) {
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
               )
-            },
-          )
+            }
+          }
         }
       }
     }
 
-    OutlinedButton(onClick = onOpenCategories, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.categories_title))
+    SettingsSection(
+      title = stringResource(R.string.number_grouping),
+      hint = stringResource(R.string.number_grouping_hint),
+    ) {
+      Card {
+        Column {
+          listOf<Grouping?>(null, Grouping.INDIAN, Grouping.WESTERN).forEachIndexed {
+            index,
+            option ->
+            ChoiceRow(
+              title = groupingTitle(option),
+              subtitle = groupingSubtitle(option),
+              selected = preferences.groupingOverride == option,
+              onClick = { onGroupingChange(option) },
+            )
+            if (index < 2) {
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+              )
+            }
+          }
+        }
+      }
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onOpenCategories) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Category,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(stringResource(R.string.categories_title), style = MaterialTheme.typography.titleSmall)
+          Text(
+            stringResource(R.string.categories_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Icon(
+          imageVector = Icons.Rounded.ChevronRight,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+
+    Card {
       Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         Text(
           text = stringResource(R.string.preview),
@@ -173,12 +198,80 @@ private fun SettingsContent(
           showMinorUnits = true,
           grouping =
             effectiveGrouping(preferences.defaultCurrency, preferences.groupingOverride),
-          style = MaterialTheme.typography.headlineSmall,
+          style = MaterialTheme.typography.displaySmall,
         )
       }
     }
   }
 }
+
+@Composable
+private fun SettingsSection(title: String, hint: String, content: @Composable () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(text = title, style = MaterialTheme.typography.titleMedium)
+      Text(
+        text = hint,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    content()
+  }
+}
+
+@Composable
+private fun ChoiceRow(
+  title: String,
+  subtitle: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+        .padding(horizontal = 12.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    RadioButton(selected = selected, onClick = null)
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(text = title, style = MaterialTheme.typography.titleSmall)
+      Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun currencyName(currency: Currency): String =
+  stringResource(
+    if (currency.code == "INR") R.string.currency_inr_name else R.string.currency_usd_name
+  )
+
+@Composable
+private fun groupingTitle(grouping: Grouping?): String =
+  stringResource(
+    when (grouping) {
+      null -> R.string.grouping_automatic
+      Grouping.INDIAN -> R.string.grouping_indian
+      Grouping.WESTERN -> R.string.grouping_western
+    }
+  )
+
+@Composable
+private fun groupingSubtitle(grouping: Grouping?): String =
+  stringResource(
+    when (grouping) {
+      null -> R.string.grouping_auto_hint
+      Grouping.INDIAN -> R.string.grouping_indian_sample
+      Grouping.WESTERN -> R.string.grouping_western_sample
+    }
+  )
 
 @Preview(showBackground = true)
 @Composable

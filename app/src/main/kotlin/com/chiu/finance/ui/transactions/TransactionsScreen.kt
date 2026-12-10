@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -33,6 +33,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -65,6 +68,7 @@ import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -118,7 +122,7 @@ fun TransactionsScreen(
           if (onBack != null) {
             IconButton(onClick = onBack) {
               Icon(
-                imageVector = Icons.Default.ArrowBack,
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.back),
               )
             }
@@ -136,17 +140,18 @@ fun TransactionsScreen(
           Icon(imageVector = Icons.Default.Search, contentDescription = null)
         },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = CircleShape,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
       )
 
-      Row(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      SingleChoiceSegmentedButtonRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
       ) {
-        TransactionFilter.entries.forEach { option ->
-          FilterChip(
+        TransactionFilter.entries.forEachIndexed { index, option ->
+          SegmentedButton(
             selected = filter == option,
             onClick = { viewModel.onFilterChange(option) },
+            shape = SegmentedButtonDefaults.itemShape(index, TransactionFilter.entries.size),
             label = { Text(filterLabel(option)) },
           )
         }
@@ -399,10 +404,11 @@ private fun TransactionRow(
           .background(MaterialTheme.colorScheme.primaryContainer),
       contentAlignment = Alignment.Center,
     ) {
-      Text(
-        text = categoryName.take(1).uppercase(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+      Icon(
+        imageVector = ChiuIcons.category(row.category?.icon),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
       )
     }
     Spacer(Modifier.width(12.dp))

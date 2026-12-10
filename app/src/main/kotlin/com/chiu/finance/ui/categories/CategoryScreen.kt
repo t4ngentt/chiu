@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -69,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.ui.icons.ChiuIcons
 
 private val COLOR_PRESETS =
   listOf(
@@ -100,7 +101,7 @@ fun CategoryScreen(
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.Default.ArrowBack,
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -362,22 +363,7 @@ private fun parseColor(hex: String?): Color =
   }
     .getOrDefault(Color(0xFF5B616B))
 
-private fun categoryIcon(icon: String?): ImageVector =
-  when (icon) {
-    "food" -> Icons.Default.ShoppingCart
-    "home" -> Icons.Default.Home
-    "transport" -> Icons.Default.Place
-    "shopping" -> Icons.Default.ShoppingCart
-    "bills" -> Icons.Default.List
-    "health" -> Icons.Default.Favorite
-    "play" -> Icons.Default.PlayArrow
-    "education" -> Icons.Default.Info
-    "salary" -> Icons.Default.Person
-    "freelance" -> Icons.Default.Build
-    "interest" -> Icons.Default.Star
-    "gift" -> Icons.Default.FavoriteBorder
-    else -> Icons.Default.MoreVert
-  }
+private fun categoryIcon(icon: String?): ImageVector = ChiuIcons.category(icon)
 
 private fun categoryErrorRes(error: CategoryFormError): Int =
   when (error) {

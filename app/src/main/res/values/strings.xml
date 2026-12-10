@@ -38,11 +38,17 @@
     <string name="settings_title">Settings</string>
     <string name="default_currency">Default currency</string>
     <string name="default_currency_hint">Used when you create a new account.</string>
+    <string name="currency_inr_name">Indian Rupee</string>
+    <string name="currency_usd_name">US Dollar</string>
     <string name="number_grouping">Number grouping</string>
     <string name="number_grouping_hint">How the digits are grouped. Automatic follows the currency.</string>
     <string name="grouping_automatic">Automatic</string>
+    <string name="grouping_auto_hint">INR → Indian, USD → Western</string>
     <string name="grouping_indian">Indian (1,00,000)</string>
     <string name="grouping_western">Western (100,000)</string>
+    <string name="grouping_indian_sample">1,00,000</string>
+    <string name="grouping_western_sample">100,000</string>
+    <string name="categories_hint">Add, edit, and archive categories and subcategories.</string>
     <string name="preview">Preview</string>
     <string name="back">Back</string>
     <string name="add_transaction">Add transaction</string>
@@ -119,6 +125,8 @@
     <string name="dock_calendar">Calendar</string>
     <string name="quick_add">Quick add</string>
     <string name="home_title">Chiu</string>
+    <string name="home_greeting">Your money</string>
+    <string name="home_subtitle">A clear view of this month.</string>
     <string name="net_cash_flow">Net cash flow</string>
     <string name="spent_label">Spent</string>
     <string name="delta_up">↑</string>
