@@ -1,7 +1,7 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-09**. Branch `main`, HEAD `eacf44c` plus the documentation commit.
-Working tree clean; nothing has been pushed (the user asked for local-only commits).
+Snapshot taken **2026-12-10**. Branch `main`, HEAD `899d1b2`. Working tree clean.
+The UI pass is committed **locally only** — nothing has been pushed since `f03a10e`.
 
 Read in this order:
 
@@ -27,13 +27,12 @@ Read in this order:
 | 7 — Finance calendar | **Next.** |
 | 8–11 | Not started. |
 
-**Tests:** 245 JVM/Compose tests. **Build:** debug APK + lint green. Room schemas 1–10
-committed.
+**Tests:** 245 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
 
-**Verification caveat:** the local PC has the pinned AGP/Kotlin/SDK versions, but the
-wrapper's Gradle 9.1.0 download stalled. Verification used the cached Gradle **9.6.1**
-with a **JDK 17 toolchain**; `gradle/wrapper/gradle-wrapper.properties` still pins 9.1.0.
-Re-run `./gradlew` on a machine with the 9.1.0 distribution before a release.
+**Verification:** the Codespace now has the pinned SDK and Gradle 9.1.0; `./gradlew
+testDebugUnitTest assembleDebug` passes there. Lint was last green before the UI pass;
+re-run it (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---
 
@@ -140,8 +139,9 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `7c517fa` (CI metaspace), `ca057f3` (CI setup action), `f7328b1` (CI
-activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
+Latest commits: `899d1b2` (UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
+(Flow + empty states), `8c2ca32` (IBM Plex, shapes, icons, screen refinements), `f03a10e`
+(CI activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
 VM), `3f649a4` (budget persistence), `34124f7` (budget math), `4575438` (year→month fix),
 `867d31d` (dashboard, charts, Flow), `8eb0a28`
 (Spend/P2P classification), `1d41ef5` (emulator smoke), `e4a97df` (category/currency

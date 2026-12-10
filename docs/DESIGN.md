@@ -54,6 +54,13 @@ from hierarchy, spacing, and restraint — not decoration.
 - Charts use a 5–7 colour categorical palette that is colour-blind safe; beyond that,
   group into "Other".
 
+## Brand mark
+
+The launcher mark is a **single open ledger stroke** (a quiet "C") in white on emerald
+`#0E6B5C`; it ships as an adaptive icon with a monochrome layer for themed icons. The splash
+uses the same background. Keep the mark one stroke: no letterforms, no gradients, no detail
+that disappears at 48dp.
+
 ## Layout & spacing
 
 - 4dp grid, 8dp rhythm. Screen padding 16dp; **card radius 20dp**.

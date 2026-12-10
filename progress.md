@@ -464,6 +464,9 @@ text equivalents for every chart.
   quick actions. Transactions: circular search + segmented filters. Settings: radio cards.
 - Flow: card framing, per-category colour, larger labels with amounts, totals, data-table card.
 - Shared `ChiuEmptyState`; emerald adaptive icon + splash.
+- Verified on the Codespace with the pinned toolchain: `testDebugUnitTest assembleDebug`
+  green (245 tests); earlier run confirmed `lint` green. This resolves the stale
+  Gradle 9.6.1/JDK 17 caveat from 2026-12-08 — Gradle 9.1.0 and JDK 21 now work here.
 - Local commits only; **not pushed**, per instruction.
 
 ### 2026-12-10 — CI activation
