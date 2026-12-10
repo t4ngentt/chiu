@@ -452,6 +452,22 @@ class CalendarViewModelTest {
     assertEquals(2_000L, state.month.monthSpendMinorUnits)
   }
 
+  @Test
+  fun empty_when_no_account_matches_the_currency() = runTest(dispatcher) {
+    accounts.accounts.value =
+      listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
+    viewModel = CalendarViewModel(
+      accounts,
+      transactions,
+      categories,
+      FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
+      clock,
+    )
+
+    val state = viewModel.uiState.first { it is CalendarUiState.Empty } as CalendarUiState.Empty
+    assertEquals(Currencies.USD, state.currency)
+  }
+
   private suspend fun content(): CalendarUiState.Content =
     viewModel.uiState.first { it is CalendarUiState.Content } as CalendarUiState.Content
 
@@ -500,7 +516,7 @@ Expected: FAIL — unresolved `CalendarViewModel`.
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `source scripts/dev-env.sh && ./gradlew testDebugUnitTest --tests "com.chiu.finance.ui.calendar.CalendarViewModelTest"`
-Expected: PASS, 4 tests.
+Expected: PASS, 5 tests.
 
 - [ ] **Step 5: Commit**
 
