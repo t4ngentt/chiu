@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.flow
 
+import android.content.res.Configuration
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -338,6 +340,12 @@ private fun runningTops(heights: List<Float>, gap: Float): List<Float> {
 }
 
 @Preview(showBackground = true, heightDp = 900)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  heightDp = 900,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun FlowContentPreview() {
   val currency = Currencies.INR

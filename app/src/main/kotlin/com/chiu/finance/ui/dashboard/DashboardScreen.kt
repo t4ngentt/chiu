@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.dashboard
 
+import android.content.res.Configuration
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -375,8 +378,9 @@ private fun DashboardContent(
             )
           }
           if (selected.categories.size > 6) {
+            val extra = selected.categories.size - 6
             Text(
-              text = stringResource(R.string.more_categories, selected.categories.size - 6),
+              text = pluralStringResource(R.plurals.more_categories, extra, extra),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -727,6 +731,12 @@ private fun Long.toLocalDate(): LocalDate =
   Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
 
 @Preview(showBackground = true, heightDp = 1700)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  heightDp = 1700,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun DashboardContentPreview() {
   val currency = Currencies.INR

@@ -80,8 +80,8 @@ import java.time.format.FormatStyle
 fun TransactionsScreen(
   viewModel: TransactionsViewModel,
   addTransactionViewModel: AddTransactionViewModel,
-  onBack: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
+  onBack: (() -> Unit)? = null,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val query by viewModel.query.collectAsStateWithLifecycle()

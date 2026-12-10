@@ -142,7 +142,10 @@
     <string name="spending_this_period">Spending in %1$s, P2P excluded.</string>
     <string name="no_spending_title">No spending yet</string>
     <string name="no_spending_body">Add an expense and its category will appear here.</string>
-    <string name="more_categories">+%1$d more categories</string>
+    <plurals name="more_categories">
+        <item quantity="one">+%1$d more category</item>
+        <item quantity="other">+%1$d more categories</item>
+    </plurals>
     <string name="spending_trend">Spending trend</string>
     <string name="period_total">Period total</string>
     <string name="top_merchants">Top merchants</string>
