@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.LocalChiuColors
 
 enum class DockDestination(val icon: ImageVector, val labelRes: Int) {
   HOME(ChiuIcons.home, R.string.dock_home),
@@ -45,6 +46,7 @@ fun FloatingDock(
   onQuickAdd: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val accents = LocalChiuColors.current
   Surface(
     modifier = modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
     shape = RoundedCornerShape(28.dp),
@@ -62,8 +64,8 @@ fun FloatingDock(
         if (active) {
           Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = accents.dockActive,
+            contentColor = accents.onDockActive,
           ) {
             Row(
               modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),

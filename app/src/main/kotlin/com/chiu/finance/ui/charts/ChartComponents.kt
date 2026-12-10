@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import com.chiu.finance.R
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.domain.report.TrendPoint
+import com.chiu.finance.ui.theme.LocalChiuColors
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
@@ -78,11 +80,14 @@ fun KpiCard(
   currency: Currency,
   modifier: Modifier = Modifier,
   deltaText: String? = null,
-  deltaColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-  amountColor: Color = MaterialTheme.colorScheme.onSurface,
+  deltaColor: Color? = null,
   sparkline: List<TrendPoint> = emptyList(),
 ) {
-  Card(modifier = modifier.fillMaxWidth()) {
+  val hero = LocalChiuColors.current
+  Card(
+    modifier = modifier.fillMaxWidth(),
+    colors = CardDefaults.cardColors(containerColor = hero.heroSurface),
+  ) {
     Column(
       modifier = Modifier.padding(24.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -90,22 +95,27 @@ fun KpiCard(
       Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = hero.heroMuted,
       )
       AmountText(
         amountMinorUnits = amountMinorUnits,
         currency = currency,
         style = MaterialTheme.typography.displayMedium,
-        color = amountColor,
+        color = if (amountMinorUnits < 0) hero.heroNegative else hero.onHero,
       )
       if (deltaText != null) {
-        Text(text = deltaText, style = MaterialTheme.typography.bodySmall, color = deltaColor)
+        Text(
+          text = deltaText,
+          style = MaterialTheme.typography.bodySmall,
+          color = deltaColor ?: hero.heroMuted,
+        )
       }
       if (sparkline.size > 1) {
         Sparkline(
           points = sparkline,
           summary = "$label trend",
           modifier = Modifier.fillMaxWidth().height(52.dp),
+          color = hero.heroAccent,
         )
       }
     }
@@ -114,8 +124,12 @@ fun KpiCard(
 
 /** A tiny trend cue; the exact values live in the surrounding text. */
 @Composable
-fun Sparkline(points: List<TrendPoint>, summary: String, modifier: Modifier = Modifier) {
-  val color = MaterialTheme.colorScheme.primary
+fun Sparkline(
+  points: List<TrendPoint>,
+  summary: String,
+  modifier: Modifier = Modifier,
+  color: Color = MaterialTheme.colorScheme.primary,
+) {
   Canvas(modifier = modifier.semantics { contentDescription = summary }) {
     if (points.size < 2) return@Canvas
     val minAmount = points.minOf { it.amountMinorUnits }

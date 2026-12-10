@@ -94,6 +94,7 @@ import com.chiu.finance.ui.charts.Sparkline
 import com.chiu.finance.ui.charts.TrendChart
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
@@ -306,7 +307,6 @@ private fun DashboardContent(
           label = "${stringResource(R.string.net_cash_flow)} · ${period.label}",
           amountMinorUnits = selected.netMinorUnits,
           currency = selected.currency,
-          amountColor = if (selected.netMinorUnits < 0) negative else MaterialTheme.colorScheme.onSurface,
           sparkline = selected.trend,
         )
         SpendingDelta(selected.spendingMinorUnits, selected.spendingDeltaMinorUnits, selected.previousSpendingMinorUnits, selected.currency)
@@ -353,7 +353,7 @@ private fun DashboardContent(
 
     if (accounts.isNotEmpty()) {
       item(key = "accounts-header") {
-        Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.titleMedium)
+        SectionHeading(stringResource(R.string.accounts_title))
       }
       items(accounts, key = { it.account.id }) { report ->
         AccountSummaryCard(report, onClick = { onOpenLedger(report.account.id) })
@@ -484,7 +484,20 @@ private fun QuickAction(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
-      Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+      Box(
+        modifier =
+          Modifier.size(36.dp)
+            .clip(CircleShape)
+            .background(LocalChiuColors.current.sage),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          icon,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+          tint = MaterialTheme.colorScheme.primary,
+        )
+      }
       Spacer(Modifier.height(6.dp))
       Text(
         text = stringResource(labelRes),
