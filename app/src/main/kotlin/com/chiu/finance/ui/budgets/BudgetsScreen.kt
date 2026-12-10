@@ -78,6 +78,7 @@ import com.chiu.finance.domain.budget.SavingsGoal
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import java.time.Instant
@@ -216,9 +217,8 @@ private fun BudgetsContent(
 
     item(key = "budgets-header") {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = stringResource(R.string.category_budgets),
-          style = MaterialTheme.typography.titleMedium,
+        SectionHeading(
+          title = stringResource(R.string.category_budgets),
           modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onAddBudget) { Text(stringResource(R.string.set_budget)) }
@@ -251,9 +251,8 @@ private fun BudgetsContent(
 
     item(key = "goals-header") {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = stringResource(R.string.savings_goals),
-          style = MaterialTheme.typography.titleMedium,
+        SectionHeading(
+          title = stringResource(R.string.savings_goals),
           modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onAddGoal) { Text(stringResource(R.string.add_goal)) }
@@ -292,7 +291,7 @@ private fun BudgetBar(fraction: Float, color: Color) {
     modifier =
       Modifier.fillMaxWidth()
         .height(8.dp)
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+        .background(LocalChiuColors.current.progressTrack, RoundedCornerShape(50))
   ) {
     Box(
       modifier =

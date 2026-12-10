@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.chiu.finance.ui.theme.LocalChiuColors
 
 /** The designed empty state: a tonal icon, a clear title, one action. */
 @Composable
@@ -39,7 +40,7 @@ fun ChiuEmptyState(
   ) {
     Box(
       modifier =
-        Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+        Modifier.size(72.dp).clip(CircleShape).background(LocalChiuColors.current.sage),
       contentAlignment = Alignment.Center,
     ) {
       Icon(

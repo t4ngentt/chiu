@@ -652,7 +652,7 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
         modifier =
           Modifier.size(40.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(LocalChiuColors.current.sage),
         contentAlignment = Alignment.Center,
       ) {
         Icon(

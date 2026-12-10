@@ -79,6 +79,7 @@ import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -355,6 +356,7 @@ private fun RowScope.DayCell(
   val locale = LocalConfiguration.current.locales[0]
   val heat = heatLevel(day.spendMinorUnits, maxDaySpendMinorUnits)
   val primary = MaterialTheme.colorScheme.primary
+  val todayRing = LocalChiuColors.current.todayRing
   val grouping = effectiveGrouping(currency, LocalGrouping.current)
   val dateLabel = day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale))
   val spendLabel =
@@ -395,7 +397,7 @@ private fun RowScope.DayCell(
           .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
           .then(
             if (isToday) {
-              Modifier.border(1.5.dp, primary, RoundedCornerShape(12.dp))
+              Modifier.border(1.5.dp, todayRing, RoundedCornerShape(12.dp))
             } else {
               Modifier
             }
@@ -508,7 +510,7 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
       modifier =
         Modifier.size(36.dp)
           .clip(CircleShape)
-          .background(MaterialTheme.colorScheme.primaryContainer),
+          .background(LocalChiuColors.current.sage),
       contentAlignment = Alignment.Center,
     ) {
       Icon(

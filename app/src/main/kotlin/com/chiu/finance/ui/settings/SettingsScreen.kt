@@ -43,6 +43,7 @@ import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -209,7 +210,7 @@ private fun SettingsContent(
 private fun SettingsSection(title: String, hint: String, content: @Composable () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(text = title, style = MaterialTheme.typography.titleMedium)
+      SectionHeading(title)
       Text(
         text = hint,
         style = MaterialTheme.typography.bodySmall,

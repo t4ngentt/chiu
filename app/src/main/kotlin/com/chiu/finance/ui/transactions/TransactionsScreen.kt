@@ -69,6 +69,7 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
@@ -382,7 +383,7 @@ private fun TransactionRow(
       modifier =
         Modifier.size(36.dp)
           .clip(CircleShape)
-          .background(MaterialTheme.colorScheme.primaryContainer),
+          .background(LocalChiuColors.current.sage),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
