@@ -1,0 +1,134 @@
+package com.chiu.finance.ui.calendar
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.calendar.CalendarCalculator
+import com.chiu.finance.domain.calendar.CalendarMonth
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.preferences.PreferencesRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import java.time.YearMonth
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+sealed interface CalendarUiState {
+  data object Loading : CalendarUiState
+
+  data object Error : CalendarUiState
+
+  data class Empty(val currency: Currency) : CalendarUiState
+
+  data class Content(
+    val month: CalendarMonth,
+    val rowsByDay: Map<LocalDate, List<CalendarRow>>,
+    val isCurrentMonth: Boolean,
+    val today: LocalDate,
+  ) : CalendarUiState
+}
+
+/** One transaction as the day sheet needs it, with its account and category resolved. */
+data class CalendarRow(
+  val transaction: Transaction,
+  val account: Account,
+  val category: Category?,
+)
+
+@HiltViewModel
+class CalendarViewModel
+@Inject
+constructor(
+  accountRepository: AccountRepository,
+  transactionRepository: TransactionRepository,
+  categoryRepository: CategoryRepository,
+  preferencesRepository: PreferencesRepository,
+  private val clock: Clock,
+) : ViewModel() {
+
+  private val month = MutableStateFlow(YearMonth.now(clock))
+  private val currency = MutableStateFlow<Currency?>(null)
+  private var initialMonthApplied = false
+
+  init {
+    viewModelScope.launch {
+      preferencesRepository.preferences.collect { preferences ->
+        if (currency.value == null) currency.value = preferences.defaultCurrency
+      }
+    }
+  }
+
+  val uiState: StateFlow<CalendarUiState> =
+    combine(
+        accountRepository.observeAllAccounts(),
+        transactionRepository.observeAll(),
+        categoryRepository.observeAll(),
+        month,
+        currency,
+      ) { accounts, transactions, categories, month, currency ->
+        if (currency == null) {
+          CalendarUiState.Loading
+        } else {
+          val currencyAccounts = accounts.filter { it.currency == currency }
+          if (currencyAccounts.isEmpty()) {
+            CalendarUiState.Empty(currency)
+          } else {
+            val accountById = currencyAccounts.associateBy { it.id }
+            val categoriesById = categories.associateBy { it.id }
+            val rowsByDay =
+              transactions
+                .filter { it.accountId in accountById && YearMonth.from(it.date) == month }
+                .groupBy { it.date }
+                .mapValues { (_, rows) ->
+                  rows.map {
+                    CalendarRow(
+                      transaction = it,
+                      account = accountById.getValue(it.accountId),
+                      category = categoriesById[it.categoryId],
+                    )
+                  }
+                }
+            CalendarUiState.Content(
+              month = CalendarCalculator.build(month, currency, accounts, transactions),
+              rowsByDay = rowsByDay,
+              isCurrentMonth = month == YearMonth.now(clock),
+              today = LocalDate.now(clock),
+            )
+          }
+        }
+      }
+      .catch { emit(CalendarUiState.Error) }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState.Loading)
+
+  /** Applies the month carried by navigation exactly once; later recompositions must not reset it. */
+  fun openMonthOnce(yearMonth: YearMonth) {
+    if (initialMonthApplied) return
+    initialMonthApplied = true
+    month.value = yearMonth
+  }
+
+  fun previous() {
+    month.update { it.minusMonths(1) }
+  }
+
+  fun next() {
+    month.update { it.plusMonths(1) }
+  }
+
+  fun today() {
+    month.value = YearMonth.now(clock)
+  }
+}
