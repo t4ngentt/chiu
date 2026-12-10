@@ -34,6 +34,16 @@ quiet, premium, scannable 4.5-star product — not decoration.
 | 18 | Low | Settings preview card collapsed to its content width | Full-width preview card |
 | 19 | Low | Launcher/splash still template | Emerald adaptive icon and splash background |
 
+## Verification
+
+- `testDebugUnitTest` — **245 tests**, green (2026-12-10).
+- `assembleDebug` — green; debug APK produced.
+- `lintDebug` — **0 errors, 24 warnings** (dependency-update suggestions and unused legacy
+  strings; no correctness findings).
+- Compose previews rendered at phone width for Home, Budgets, Flow, Settings, the account
+  empty state, the transaction row, and the dock; dark variants exist for Home and Flow.
+- Toolchain: Gradle 9.1.0, AGP 9.0.1, JDK 21, compile/target SDK 36.
+
 ## Still recommended (Phase 9)
 
 - Roborazzi screenshot matrix: Home/Flow/Budgets/Transactions in light, dark, empty, privacy.
