@@ -82,9 +82,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI is active and green: build, JVM/Compose tests, lint, and debug APK
   artifact on every push to `main`.
 
+### Changed
+- Production UI pass: bundled IBM Plex Sans, 20dp card shape scale, white surfaces on warm
+  paper, real account/category icons, 48dp dock targets, icon quick actions, segmented range
+  and type filters, radio-card settings, redesigned Flow/Sankey, shared empty states, and an
+  emerald adaptive launcher icon.
+
 ### Documentation
-- `docs/DESIGN.md` and ADR-0004: visualization-first, premium/refined/scannable UI,
-  typography and chart rules, and accessible text equivalents for charts (Phases 5 and 9).
+- `docs/UI_AUDIT.md`: production UI review, fixes, and remaining Phase 9 polish.
+- `docs/DESIGN.md` and ADR-0004: visualization-first UI, typography and chart rules.
 - `docs/DESIGN_RESEARCH.md`: cited psychology and data-viz research, the Quiet Ledger
   language, contrast-measured palettes, and screen blueprints.
 - `HANDOFF.md`: local setup, version guardrails, remaining Phase 2 work, and resume rules.

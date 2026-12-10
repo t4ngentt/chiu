@@ -453,6 +453,19 @@ text equivalents for every chart.
 
 ## Session log
 
+### 2026-12-10 — Production UI pass
+
+- Reviewed rendered Dashboard, Budgets, Flow, Settings, Accounts empty, and transaction row.
+- Added `docs/UI_AUDIT.md` with severity-ranked findings and remaining Phase 9 work.
+- Bundled **IBM Plex Sans** (3 weights, OFL); new shape scale (20dp cards, 12dp inputs).
+- White cards on warm paper; fixed invisible dark-mode progress tracks; removed surface tint.
+- Added `material-icons-extended` + one `ChiuIcons` family; replaced letter badges.
+- Dock: 48dp targets, gesture-nav inset, real icons. Home: header, segmented ranges, icon
+  quick actions. Transactions: circular search + segmented filters. Settings: radio cards.
+- Flow: card framing, per-category colour, larger labels with amounts, totals, data-table card.
+- Shared `ChiuEmptyState`; emerald adaptive icon + splash.
+- Local commits only; **not pushed**, per instruction.
+
 ### 2026-12-10 — CI activation
 
 - Pushed the local Phase 2–6 work to `origin/main`.

@@ -14,7 +14,7 @@ Numbers are the detail; shape is the story.
 Warm paper in light, deep ink in dark, one emerald accent, editorial type. Premium comes
 from hierarchy, spacing, and restraint — not decoration.
 
-- **Type:** IBM Plex Sans, with tabular numerals for every money value.
+- **Type:** bundled **IBM Plex Sans** (Regular/Medium/SemiBold, OFL), tabular numerals for every money value.
 - **Light:** background `#F7F5F0`, surface `#FFFFFF`, ink `#14161A`, primary `#0E6B5C`.
 - **Dark:** background `#0E1116`, surface `#161A21`, ink `#ECEAE4`, primary `#5FD3BC`.
 - **Semantics:** negative `#B3402F` light / `#F08A7A` dark; never colour alone.
@@ -57,6 +57,8 @@ from hierarchy, spacing, and restraint — not decoration.
 ## Layout & spacing
 
 - 4dp grid, 8dp rhythm. Screen padding 16dp; **card radius 20dp**.
+- Cards are white blocks on warm paper; never beige-on-beige. Progress tracks use
+  `surfaceContainerHigh`, not the card surface.
 - Prefer separators and spacing over shadows. Soft shadows only for the floating dock, the
   quick-add button, and the hero card.
 - Cards are scannable blocks: label, hero value, trend, caption. No nested cards.
@@ -65,7 +67,8 @@ from hierarchy, spacing, and restraint — not decoration.
 ## Navigation & quick add
 
 - **Floating pill dock**, 16dp above the gesture area, 20–24dp radius, with four
-  destinations: Home, Transactions, Budgets, Calendar.
+  destinations: Home, Transactions, Budgets, Calendar. Targets are 48dp; gesture-nav inset
+  is required.
 - The active destination expands into a filled pill with **icon + label**; inactive items are
   icon-only but always have an accessibility label. Never icon-only without a name.
 - **Four destinations only** — Home, Transactions, Budgets, Calendar. The monthly Sankey is

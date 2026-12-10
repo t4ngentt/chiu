@@ -256,8 +256,8 @@ readable, hide the value from TalkBack.
 
 ## 8. Open questions before Phase 5
 
-1. Bundle IBM Plex Sans (adds ~300 KB) or use Roboto with tabular numerals? Decide with a
-   side-by-side screenshot.
+1. **Resolved:** IBM Plex Sans is bundled (Regular/Medium/SemiBold, OFL). The side-by-side
+   against Roboto favored Plex for hierarchy and numerals; cost is ~600 KB.
 2. Is one accent enough for 6+ categories, or does the donut need the categorical palette?
    Prototype both.
 3. Light-first or dark-first marketing screenshots? Both must be first-class; pick the one
