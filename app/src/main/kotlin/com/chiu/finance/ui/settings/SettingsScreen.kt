@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.settings
 
+import android.content.res.Configuration
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -322,21 +325,28 @@ private fun themeSubtitle(mode: ThemeMode): String =
   )
 
 @Preview(showBackground = true)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun SettingsContentPreview() {
   ChiuTheme {
-    SettingsContent(
-      preferences =
-        UserPreferences(
-          defaultCurrency = Currencies.INR,
-          groupingOverride = null,
-          themeMode = ThemeMode.LIGHT,
-        ),
-      onCurrencyChange = {},
-      onGroupingChange = {},
-      onThemeChange = {},
-      onOpenCategories = {},
-      modifier = Modifier.fillMaxSize(),
-    )
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      SettingsContent(
+        preferences =
+          UserPreferences(
+            defaultCurrency = Currencies.INR,
+            groupingOverride = null,
+            themeMode = ThemeMode.SYSTEM,
+          ),
+        onCurrencyChange = {},
+        onGroupingChange = {},
+        onThemeChange = {},
+        onOpenCategories = {},
+        modifier = Modifier.fillMaxSize(),
+      )
+    }
   }
 }
