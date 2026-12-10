@@ -28,7 +28,7 @@ Read in this order:
 | 8 — Credit cards & loans | **Next.** |
 | 8.5 — Optional onboarding | **Planned.** Skippable first run: appearance, currency, first account. |
 
-**Tests:** 270 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 281 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
@@ -75,6 +75,8 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 3. Upcoming-dues surface that feeds safe-to-spend.
 4. TDD cases: cycle boundary assignment, due-date rollover, EMI balance reduction, dues in
    safe-to-spend. Use `docs/Chiu.md` Phase 8 as the deliverable list.
+5. Phase 8.5 follows: the optional onboarding flow in `docs/Chiu.md`, built on the theme
+   preference that now ships in Settings.
 
 ### Known gaps / deliberate deferrals
 

@@ -490,6 +490,21 @@ scannable, with accessible text equivalents for every chart.
 
 ## Session log
 
+### 2026-12-10 — Emerald Editorial
+
+- Added forest / emerald / sage tokens and contrast tests; light Home now has a forest hero,
+  cream/mint numerals, sage quick-action halos, a forest dock pill, and a ledger rule.
+- Applied sage to progress tracks, empty states, account/category/sheet halos, and the
+  calendar today ring; Settings sections use the ledger rule.
+- Added `ThemeMode` (Light / System / Dark) persisted in DataStore, live switching, and a
+  Settings Appearance card. Existing installs keep following the system until Phase 8.5 sets
+  Light for new installs.
+- Added **Phase 8.5 — Optional onboarding** to `docs/Chiu.md` and the phase tables, with the
+  full design and implementation plan under `docs/superpowers/`.
+- Verified: **281 tests**, debug APK, **lint 0 errors / 24 warnings**; light/dark matrix for
+  Home, Budgets, Flow, Calendar, and Settings reviewed at phone width.
+- Branch `emerald-editorial`; local only until the final review and local merge.
+
 ### 2026-12-10 — Phase 7 finance calendar
 
 - Added `domain/calendar` with day spend (P2P/income/transfers excluded) and event counts,
