@@ -160,7 +160,7 @@ fun ChiuTheme(
           negative = if (darkTheme) NegativeDark else NegativeLight,
           warning = if (darkTheme) WarningDark else WarningLight,
           chartPalette = if (darkTheme) CategoricalDark else CategoricalLight,
-          heroSurface = if (darkTheme) SurfaceDark else ForestLight,
+          heroSurface = if (darkTheme) Color(0xFF12161B) else ForestLight,
           onHero = if (darkTheme) InkDark else OnForestLight,
           heroMuted = if (darkTheme) MutedInkDark else ForestMutedLight,
           heroAccent = if (darkTheme) EmeraldDark else HeroAccentLight,

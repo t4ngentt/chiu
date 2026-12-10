@@ -501,7 +501,7 @@ scannable, with accessible text equivalents for every chart.
   Light for new installs.
 - Added **Phase 8.5 — Optional onboarding** to `docs/Chiu.md` and the phase tables, with the
   full design and implementation plan under `docs/superpowers/`.
-- Verified: **281 tests**, debug APK, **lint 0 errors / 24 warnings**; light/dark matrix for
+- Verified: **284 tests**, debug APK, **lint 0 errors / 24 warnings**; light/dark matrix for
   Home, Budgets, Flow, Calendar, and Settings reviewed at phone width.
 - Branch `emerald-editorial`; local only until the final review and local merge.
 

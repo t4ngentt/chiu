@@ -69,6 +69,7 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
@@ -289,14 +290,14 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
 private fun TypeBadge(type: AccountType) {
   Box(
     modifier =
-      Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+      Modifier.size(40.dp).clip(CircleShape).background(LocalChiuColors.current.sage),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       imageVector = ChiuIcons.account(type),
       contentDescription = null,
       modifier = Modifier.size(20.dp),
-      tint = MaterialTheme.colorScheme.onPrimaryContainer,
+      tint = MaterialTheme.colorScheme.primary,
     )
   }
 }

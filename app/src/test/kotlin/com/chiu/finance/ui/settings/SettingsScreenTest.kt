@@ -23,10 +23,11 @@ class SettingsScreenTest {
 
   @Test
   fun choosing_dark_writes_the_theme_preference() {
+    val viewModel = SettingsViewModel(repository)
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
-          viewModel = SettingsViewModel(repository),
+          viewModel = viewModel,
           onOpenCategories = {},
           onBack = {},
         )

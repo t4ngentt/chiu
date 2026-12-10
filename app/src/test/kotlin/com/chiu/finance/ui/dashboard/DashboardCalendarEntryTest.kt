@@ -1,9 +1,15 @@
 package com.chiu.finance.ui.dashboard
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -71,5 +77,50 @@ class DashboardCalendarEntryTest {
     compose.onNodeWithTag("dashboard-month-pill").performClick()
 
     assertEquals(YearMonth.of(2026, 12), opened)
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w360dp-h640dp")
+  fun quick_actions_survive_200_percent_font_scale() {
+    val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    accounts.accounts.value =
+      listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
+    val transactions = FakeTransactionRepository()
+    val categories = FakeCategoryRepository()
+    val dashboard = DashboardViewModel(accounts, transactions, categories, clock)
+    val addTransaction =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+      )
+
+    compose.setContent {
+      val base = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
+        ChiuTheme {
+          DashboardScreen(
+            viewModel = dashboard,
+            addTransactionViewModel = addTransaction,
+            onOpenAccounts = {},
+            onAddAccount = {},
+            onOpenLedger = {},
+            onOpenFlow = {},
+            onOpenCalendar = {},
+            onOpenSettings = {},
+          )
+        }
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Add expense").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Add expense").assertIsDisplayed()
+    compose.onNodeWithText("Add income").assertIsDisplayed()
+    compose.onNodeWithText("Transfer").performScrollTo().assertIsDisplayed()
   }
 }

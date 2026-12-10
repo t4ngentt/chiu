@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
@@ -100,7 +101,7 @@ fun KpiCard(
       AmountText(
         amountMinorUnits = amountMinorUnits,
         currency = currency,
-        style = MaterialTheme.typography.displayMedium,
+        style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp),
         color = if (amountMinorUnits < 0) hero.heroNegative else hero.onHero,
       )
       if (deltaText != null) {

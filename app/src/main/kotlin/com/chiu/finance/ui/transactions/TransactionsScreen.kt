@@ -390,7 +390,7 @@ private fun TransactionRow(
         imageVector = ChiuIcons.category(row.category?.icon),
         contentDescription = null,
         modifier = Modifier.size(18.dp),
-        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        tint = MaterialTheme.colorScheme.primary,
       )
     }
     Spacer(Modifier.width(12.dp))

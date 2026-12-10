@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 /** A section label with the small emerald ledger rule. */
 @Composable
 fun SectionHeading(title: String, modifier: Modifier = Modifier) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Box(
       modifier =
         Modifier.width(16.dp)

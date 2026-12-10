@@ -5,12 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.isDark
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.calendar.CalendarViewModel
@@ -23,9 +28,15 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+  @Inject lateinit var preferencesRepository: PreferencesRepository
 
   private val accountsViewModel: AccountsViewModel by viewModels()
   private val addTransactionViewModel: AddTransactionViewModel by viewModels()
@@ -40,10 +51,26 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
+    // One tiny blocking read so the first Compose frame already has the chosen theme.
+    // DataStore is local and the flow emits immediately; the timeout prevents an ANR
+    // if the store is unexpectedly slow, falling back to the system theme.
+    val initialTheme =
+      runBlocking {
+        withTimeoutOrNull(750) { preferencesRepository.preferences.first().themeMode }
+      }
+
     enableEdgeToEdge()
     setContent {
       val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
-      val themeMode = (settings as? SettingsUiState.Content)?.preferences?.themeMode
+      val storedTheme = (settings as? SettingsUiState.Content)?.preferences?.themeMode
+      val themeMode = storedTheme ?: initialTheme
+      val darkTheme = themeMode.isDark(isSystemInDarkTheme())
+      SideEffect {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+          isAppearanceLightStatusBars = !darkTheme
+          isAppearanceLightNavigationBars = !darkTheme
+        }
+      }
       ChiuTheme(themeMode = themeMode) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
           MainNavigation(

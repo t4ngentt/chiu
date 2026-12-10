@@ -39,6 +39,12 @@ class ThemeContrastTest {
     assertContrast(OutlineDark, PaperDark, 3.0)
   }
 
+  @Test
+  fun outlines_are_visible_on_control_surfaces() {
+    assertContrast(OutlineLight, Color(0xFFEFEAE0), 3.0)
+    assertContrast(OutlineDark, Color(0xFF222932), 3.0)
+  }
+
   private fun assertContrast(a: Color, b: Color, minimum: Double) {
     val ratio = ratio(a, b)
     assertTrue("$a on $b was $ratio, wanted >= $minimum", ratio >= minimum)

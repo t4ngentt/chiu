@@ -28,7 +28,7 @@ Read in this order:
 | 8 — Credit cards & loans | **Next.** |
 | 8.5 — Optional onboarding | **Planned.** Skippable first run: appearance, currency, first account. |
 
-**Tests:** 281 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 284 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the

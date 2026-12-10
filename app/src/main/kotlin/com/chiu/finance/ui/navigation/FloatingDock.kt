@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.navigation
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
@@ -47,6 +50,7 @@ fun FloatingDock(
   modifier: Modifier = Modifier,
 ) {
   val accents = LocalChiuColors.current
+  val largeText = LocalDensity.current.fontScale >= 1.5f
   Surface(
     modifier = modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
     shape = RoundedCornerShape(28.dp),
@@ -63,20 +67,34 @@ fun FloatingDock(
         val active = destination == selected
         if (active) {
           Surface(
+            modifier = Modifier.weight(1f, fill = false),
             shape = CircleShape,
             color = accents.dockActive,
             contentColor = accents.onDockActive,
           ) {
             Row(
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+              modifier =
+                Modifier.padding(
+                  horizontal = if (largeText) 12.dp else 14.dp,
+                  vertical = 14.dp,
+                ),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              Icon(destination.icon, contentDescription = null, modifier = Modifier.size(20.dp))
-              Text(
-                text = stringResource(destination.labelRes),
-                style = MaterialTheme.typography.labelLarge,
+              Icon(
+                destination.icon,
+                contentDescription =
+                  if (largeText) stringResource(destination.labelRes) else null,
+                modifier = Modifier.size(20.dp),
               )
+              if (!largeText) {
+                Text(
+                  text = stringResource(destination.labelRes),
+                  style = MaterialTheme.typography.labelLarge,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
             }
           }
         } else {
@@ -112,6 +130,20 @@ fun FloatingDock(
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 120)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 120,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Preview(
+  name = "200% font",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 160,
+  fontScale = 2f,
+)
 @Composable
 private fun FloatingDockPreview() {
   ChiuTheme {

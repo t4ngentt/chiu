@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.budgets
 
+import android.content.res.Configuration
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -821,6 +823,12 @@ private fun ErrorText(error: BudgetFormError) {
 }
 
 @Preview(showBackground = true, heightDp = 1600)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  heightDp = 1600,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun BudgetsContentPreview() {
   val currency = Currencies.INR
@@ -875,26 +883,28 @@ private fun BudgetsContentPreview() {
       daysLeft = 142,
     )
   ChiuTheme {
-    BudgetsContent(
-      state =
-        BudgetsUiState.Content(
-          month = YearMonth.of(2026, 12),
-          currency = currency,
-          currencies = listOf(currency),
-          monthly = monthly,
-          goals = listOf(goal),
-          categories = Categories.Expense,
-        ),
-      modifier = Modifier,
-      onPrevious = {},
-      onNext = {},
-      onCurrencyChange = {},
-      onEditPlan = {},
-      onEditBudget = {},
-      onAddBudget = {},
-      onAddGoal = {},
-      onEditGoal = {},
-      onContribute = {},
-    )
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      BudgetsContent(
+        state =
+          BudgetsUiState.Content(
+            month = YearMonth.of(2026, 12),
+            currency = currency,
+            currencies = listOf(currency),
+            monthly = monthly,
+            goals = listOf(goal),
+            categories = Categories.Expense,
+          ),
+        modifier = Modifier,
+        onPrevious = {},
+        onNext = {},
+        onCurrencyChange = {},
+        onEditPlan = {},
+        onEditBudget = {},
+        onAddBudget = {},
+        onAddGoal = {},
+        onEditGoal = {},
+        onContribute = {},
+      )
+    }
   }
 }

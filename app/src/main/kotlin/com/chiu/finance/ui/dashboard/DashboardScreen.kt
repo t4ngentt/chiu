@@ -8,19 +8,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow as LayoutFlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -57,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -320,35 +324,12 @@ private fun DashboardContent(
     }
 
     item(key = "quick-actions") {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        QuickAction(
-          icon = ChiuIcons.expense,
-          labelRes = R.string.add_expense,
-          onClick = onAddExpense,
-          modifier = Modifier.weight(1f),
-        )
-        QuickAction(
-          icon = ChiuIcons.income,
-          labelRes = R.string.add_income,
-          onClick = onAddIncome,
-          modifier = Modifier.weight(1f),
-        )
-        QuickAction(
-          icon = ChiuIcons.transfer,
-          labelRes = R.string.transfer,
-          onClick = onTransfer,
-          modifier = Modifier.weight(1f),
-        )
-        QuickAction(
-          icon = ChiuIcons.accounts,
-          labelRes = R.string.accounts_title,
-          onClick = onOpenAccounts,
-          modifier = Modifier.weight(1f),
-        )
-      }
+      QuickActions(
+        onAddExpense = onAddExpense,
+        onAddIncome = onAddIncome,
+        onTransfer = onTransfer,
+        onOpenAccounts = onOpenAccounts,
+      )
     }
 
     if (accounts.isNotEmpty()) {
@@ -465,6 +446,85 @@ private fun DashboardContent(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuickActions(
+  onAddExpense: () -> Unit,
+  onAddIncome: () -> Unit,
+  onTransfer: () -> Unit,
+  onOpenAccounts: () -> Unit,
+) {
+  val largeText = LocalDensity.current.fontScale >= 1.5f
+  if (largeText) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        QuickAction(
+          icon = ChiuIcons.expense,
+          labelRes = R.string.add_expense,
+          onClick = onAddExpense,
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        QuickAction(
+          icon = ChiuIcons.income,
+          labelRes = R.string.add_income,
+          onClick = onAddIncome,
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        QuickAction(
+          icon = ChiuIcons.transfer,
+          labelRes = R.string.transfer,
+          onClick = onTransfer,
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        QuickAction(
+          icon = ChiuIcons.accounts,
+          labelRes = R.string.accounts_title,
+          onClick = onOpenAccounts,
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+      }
+    }
+  } else {
+    Row(
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      QuickAction(
+        icon = ChiuIcons.expense,
+        labelRes = R.string.add_expense,
+        onClick = onAddExpense,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      QuickAction(
+        icon = ChiuIcons.income,
+        labelRes = R.string.add_income,
+        onClick = onAddIncome,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      QuickAction(
+        icon = ChiuIcons.transfer,
+        labelRes = R.string.transfer,
+        onClick = onTransfer,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      QuickAction(
+        icon = ChiuIcons.accounts,
+        labelRes = R.string.accounts_title,
+        onClick = onOpenAccounts,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+    }
+  }
+}
+
 @Composable
 private fun QuickAction(
   icon: ImageVector,
@@ -474,7 +534,7 @@ private fun QuickAction(
 ) {
   Surface(
     onClick = onClick,
-    modifier = modifier.height(78.dp),
+    modifier = modifier.heightIn(min = 78.dp),
     shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -486,7 +546,7 @@ private fun QuickAction(
     ) {
       Box(
         modifier =
-          Modifier.size(36.dp)
+          Modifier.size(40.dp)
             .clip(CircleShape)
             .background(LocalChiuColors.current.sage),
         contentAlignment = Alignment.Center,
@@ -494,7 +554,7 @@ private fun QuickAction(
         Icon(
           icon,
           contentDescription = null,
-          modifier = Modifier.size(18.dp),
+          modifier = Modifier.size(20.dp),
           tint = MaterialTheme.colorScheme.primary,
         )
       }
@@ -555,12 +615,26 @@ private fun PeriodHeader(
       }
     }
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+      val largeText = LocalDensity.current.fontScale >= 1.5f
       DashboardRange.entries.forEachIndexed { index, option ->
         SegmentedButton(
           selected = option == range,
           onClick = { onRangeChange(option) },
           shape = SegmentedButtonDefaults.itemShape(index, DashboardRange.entries.size),
-          label = { Text(rangeLabel(option)) },
+          label = {
+            Text(
+              text = rangeLabel(option),
+              style =
+                if (largeText) {
+                  MaterialTheme.typography.labelSmall
+                } else {
+                  MaterialTheme.typography.labelMedium
+                },
+              maxLines = 1,
+              softWrap = false,
+              overflow = TextOverflow.Ellipsis,
+            )
+          },
         )
       }
     }
@@ -577,6 +651,7 @@ private fun rangeLabel(range: DashboardRange): String =
     }
   )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpendingDelta(
   current: Long,
@@ -584,7 +659,10 @@ private fun SpendingDelta(
   previous: Long?,
   currency: Currency,
 ) {
-  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+  LayoutFlowRow(
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
     Text(
       text = stringResource(R.string.spent_label),
       style = MaterialTheme.typography.bodySmall,
@@ -619,11 +697,13 @@ private fun SpendingDelta(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlowRowOfTotals(income: Long, out: Long, p2p: Long, currency: Currency) {
-  Row(
-    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+  LayoutFlowRow(
+    modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     TotalChip(stringResource(R.string.in_label), income, currency)
     TotalChip(stringResource(R.string.out_label), out, currency)
@@ -646,56 +726,116 @@ private fun TotalChip(label: String, amount: Long, currency: Currency) {
 @Composable
 private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
   val account = report.account
+  val largeText = LocalDensity.current.fontScale >= 1.5f
   Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-      Box(
-        modifier =
-          Modifier.size(40.dp)
-            .clip(CircleShape)
-            .background(LocalChiuColors.current.sage),
-        contentAlignment = Alignment.Center,
+    if (largeText) {
+      Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Icon(
-          imageVector = ChiuIcons.account(account.type),
-          contentDescription = null,
-          modifier = Modifier.size(20.dp),
-          tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-      }
-      Spacer(Modifier.width(12.dp))
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-          text = account.name,
-          style = MaterialTheme.typography.titleMedium,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text = "${typeLabel(account.type)} · ${account.currency.code}",
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (report.trend.size > 1) {
-          Sparkline(
-            points = report.trend,
-            summary = "${account.name} trend",
-            modifier = Modifier.fillMaxWidth().height(28.dp),
-          )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          AccountBadge(account)
+          Spacer(Modifier.width(12.dp))
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = account.name,
+              style = MaterialTheme.typography.titleMedium,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+              text = "${typeLabel(account.type)} · ${account.currency.code}",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+          if (report.trend.size > 1) {
+            Sparkline(
+              points = report.trend,
+              summary = "${account.name} trend",
+              modifier = Modifier.weight(1f).height(28.dp),
+            )
+          } else {
+            Spacer(Modifier.weight(1f))
+          }
+          Spacer(Modifier.width(8.dp))
+          AccountAmount(report)
         }
       }
-      Spacer(Modifier.width(12.dp))
-      Column(horizontalAlignment = Alignment.End) {
-        if (account.type.isLiability) {
+    } else {
+      Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        AccountBadge(account)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
-            text = stringResource(R.string.owed),
-            style = MaterialTheme.typography.labelSmall,
+            text = account.name,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = "${typeLabel(account.type)} · ${account.currency.code}",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          AmountText(report.balance.owedMinorUnits, account.currency, style = MaterialTheme.typography.titleMedium)
-        } else {
-          AmountText(report.balance.netMinorUnits, account.currency, style = MaterialTheme.typography.titleMedium)
+          if (report.trend.size > 1) {
+            Sparkline(
+              points = report.trend,
+              summary = "${account.name} trend",
+              modifier = Modifier.fillMaxWidth().height(28.dp),
+            )
+          }
         }
+        Spacer(Modifier.width(12.dp))
+        AccountAmount(report)
       }
+    }
+  }
+}
+
+@Composable
+private fun AccountBadge(account: Account) {
+  Box(
+    modifier =
+      Modifier.size(40.dp)
+        .clip(CircleShape)
+        .background(LocalChiuColors.current.sage),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = ChiuIcons.account(account.type),
+      contentDescription = null,
+      modifier = Modifier.size(20.dp),
+      tint = MaterialTheme.colorScheme.primary,
+    )
+  }
+}
+
+@Composable
+private fun AccountAmount(report: AccountReport) {
+  val account = report.account
+  Column(horizontalAlignment = Alignment.End) {
+    if (account.type.isLiability) {
+      Text(
+        text = stringResource(R.string.owed),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      AmountText(
+        report.balance.owedMinorUnits,
+        account.currency,
+        style = MaterialTheme.typography.titleMedium,
+      )
+    } else {
+      AmountText(
+        report.balance.netMinorUnits,
+        account.currency,
+        style = MaterialTheme.typography.titleMedium,
+      )
     }
   }
 }
@@ -768,6 +908,13 @@ private fun Long.toLocalDate(): LocalDate =
   showBackground = true,
   heightDp = 1700,
   uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Preview(
+  name = "200% font",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 1700,
+  fontScale = 2f,
 )
 @Composable
 private fun DashboardContentPreview() {
