@@ -81,6 +81,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Room schema v10 for category budgets, plans, goals, and contributions; ADR-0009.
 - GitHub Actions CI is active and green: build, JVM/Compose tests, lint, and debug APK
   artifact on every push to `main`.
+- Finance calendar: a spending month grid with four-step heat, activity dots, today ring,
+  month navigation and Today, plus a read-only day sheet showing every transaction with
+  Spent and Net. Reachable from the dock and Home's month pill.
 
 ### Changed
 - Production UI pass: bundled IBM Plex Sans, 20dp card shape scale, white surfaces on warm

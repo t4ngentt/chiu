@@ -45,7 +45,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 4 | Indian semantics | **Done (code)** | Spend/P2P classification, per-currency spending totals, transfers |
 | 5 | Dashboard & reports | **Done (code)** | Home, chart system, Flow, dock, range views |
 | 6 | Budgets & goals | **Done (code)** | Safe-to-spend, category budgets, alerts, goals |
-| 7 | Finance calendar | Not started | |
+| 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
 | 8 | Credit cards & loans | Not started | |
 | 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | Not started | |
@@ -169,8 +169,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Run the physical-device smoke checklist across Phases 1–6 on the GPU machine.
-2. Phase 7 is next: the finance calendar.
+1. Run the physical-device smoke checklist across Phases 1–7 on the GPU machine.
+2. Phase 8 is next: credit cards & loans.
 3. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---
@@ -441,17 +441,63 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 7–11 — Not started
+## Phase 7 — Finance calendar
 
-Phase 7 (finance calendar) is next; the dock already reserves its destination.
+**Status: Done (code).** Physical-device smoke and screenshot matrix pending.
 
-Design direction for Phases 7 and 9 is recorded in `docs/DESIGN.md` and
-`docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm, scannable, with accessible
-text equivalents for every chart.
+### Done
+
+- [x] `domain/calendar`: `CalendarCalculator` with per-day spend (expenses only, P2P
+      excluded), event counts (all legs), every day of the month, and locale week offset.
+- [x] `CalendarViewModel`: default currency, month navigation, open-once initial month,
+      day-row map, and Loading/Empty/Error/Content states.
+- [x] Calendar screen: month pill with chevrons, four-step heat grid with activity dots and
+      a today ring, legend, month summary, Today action, and accessible day descriptions.
+- [x] Read-only day sheet: full date, Spent/Net, and every transaction with signed amounts
+      and category icons.
+- [x] Dock destination and Home month-pill entry; placeholder screen/string removed.
+- [x] 20 new tests (9 calculator, 5 view model, 5 screen, 1 Home entry); **265 total**.
+- [x] Verified: `testDebugUnitTest assembleDebug lintDebug` green; lint **0 errors / 24
+      warnings**; light, dark, and sheet previews reviewed at phone width.
+
+### Pending
+
+- [ ] Physical-device smoke run.
+- [ ] Roborazzi screenshot matrix (Home/Flow/Budgets/Calendar light/dark/empty).
+- [ ] Calendar currency switcher is deferred; the screen follows the default currency.
+- [ ] Reminders and recurring events remain out of scope.
+
+### Commits
+
+- `a756341` — feat: add day spend calculator
+- `4095e64` — feat: add calendar view model
+- `a002b8b` — feat: add month grid and day sheet
+- `65fc6f3` — feat: wire dock and home entry
+
+---
+
+## Phases 8–11 — Not started
+
+Phase 8 (credit cards & loans) is next. Design direction for Phases 8 and 9 is recorded in
+`docs/DESIGN.md` and `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm,
+scannable, with accessible text equivalents for every chart.
 
 ---
 
 ## Session log
+
+### 2026-12-10 — Phase 7 finance calendar
+
+- Added `domain/calendar` with day spend (P2P/income/transfers excluded) and event counts,
+  plus locale week-start offsets; totals reuse `SpendingCalculator`.
+- Added `CalendarViewModel` with default currency, month navigation, one-shot initial month,
+  day rows, and Loading/Empty/Error/Content.
+- Added the Calendar screen: four-step heat grid, activity dots, today ring, legend, month
+  summary, Today, accessible day descriptions, and a read-only day sheet with Spent/Net.
+- Wired the dock and Home month pill; removed the placeholder screen and string.
+- Verified: **265 tests**, debug APK, **lint 0 errors / 24 warnings**; light, dark, and sheet
+  previews rendered at phone width.
+- Commits `a756341`, `4095e64`, `a002b8b`, `65fc6f3`; local only, **not pushed**.
 
 ### 2026-12-10 — Production UI pass
 

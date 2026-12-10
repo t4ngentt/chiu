@@ -1,7 +1,7 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-10**. Branch `main`, HEAD `899d1b2`. Working tree clean.
-The UI pass is committed **locally only** — nothing has been pushed since `f03a10e`.
+Snapshot taken **2026-12-10**. Phase 7 is committed on branch `phase-7-calendar`; merge it
+into `main` before resuming. Working tree clean; nothing has been pushed since `f03a10e`.
 
 Read in this order:
 
@@ -24,15 +24,15 @@ Read in this order:
 | 4 — Indian semantics | **Done (code)**. Spend/P2P class, per-currency spending totals. |
 | 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; screenshot matrix pending. |
 | 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
-| 7 — Finance calendar | **Next.** |
-| 8–11 | Not started. |
+| 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
+| 8 — Credit cards & loans | **Next.** |
 
-**Tests:** 245 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 265 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
 
-**Verification:** the Codespace now has the pinned SDK and Gradle 9.1.0; `./gradlew
-testDebugUnitTest assembleDebug` passes there. Lint was last green before the UI pass;
-re-run it (and ktlint/detekt once Phase 10 adds them) before a release.
+**Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
+Codespace with the pinned toolchain; lint reports **0 errors / 24 warnings**. Re-run the
+suite (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---
 
@@ -67,20 +67,19 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 7 — finance calendar)
+## What to do next (Phase 8 — credit cards & loans)
 
-1. Replace the Calendar dock placeholder with a month grid of debit events.
-2. Tap a day → bottom sheet with that day's transactions; navigate months and jump to today.
-3. Use `SpendingCalculator`/`ReportPeriod` for day totals; calendar totals must match the
-   ledger exactly.
-4. Handle month boundaries and leap days in domain tests.
-5. Keep Loading/Empty/Error/Content states and accessible day labels.
+1. Credit card billing cycle: statement period, due date, amount due, minimum/paid status.
+2. Loan tracking: principal, EMI, tenure, remaining balance.
+3. Upcoming-dues surface that feeds safe-to-spend.
+4. TDD cases: cycle boundary assignment, due-date rollover, EMI balance reduction, dues in
+   safe-to-spend. Use `docs/Chiu.md` Phase 8 as the deliverable list.
 
 ### Known gaps / deliberate deferrals
 
-- Roborazzi screenshot matrix (Home/Flow/Budgets light/dark/empty) is still pending;
-  emulator screenshots and a dark-mode pass were done manually.
-- Calendar dock destination is an honest placeholder until Phase 7.
+- Roborazzi screenshot matrix (Home/Flow/Budgets/Calendar light/dark/empty) is still pending;
+  emulator screenshots and dark-mode passes were done manually.
+- Calendar follows the app's default currency; a calendar currency switcher is deferred.
 - Budget rollover and recurring transactions are deferred; committed recurring spending is
   a manual input. See ADR-0009.
 - Transfers cannot be edited as a group yet; delete and recreate.
@@ -139,7 +138,9 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `899d1b2` (UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
+Latest commits: `65fc6f3` (calendar dock/Home wiring), `a002b8b` (calendar screen),
+`4095e64` (calendar view model), `a756341` (calendar math), `30adf57` + `8c0e7b0` (calendar
+design/plan), `899d1b2` (UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
 (Flow + empty states), `8c2ca32` (IBM Plex, shapes, icons, screen refinements), `f03a10e`
 (CI activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
 VM), `3f649a4` (budget persistence), `34124f7` (budget math), `4575438` (year→month fix),
