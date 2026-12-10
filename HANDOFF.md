@@ -1,7 +1,7 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-10**. Phase 7 is committed on branch `phase-7-calendar`; merge it
-into `main` before resuming. Working tree clean; nothing has been pushed since `f03a10e`.
+Snapshot taken **2026-12-10**. Branch `main`; Phase 7 is merged locally and the working tree
+is clean. Nothing has been pushed since `f03a10e`.
 
 Read in this order:
 
