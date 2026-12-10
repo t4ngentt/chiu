@@ -91,9 +91,9 @@ import kotlin.math.ceil
 @Composable
 fun CalendarScreen(
   viewModel: CalendarViewModel,
-  initialMonth: YearMonth? = null,
   onOpenAccounts: () -> Unit,
   modifier: Modifier = Modifier,
+  initialMonth: YearMonth? = null,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -574,14 +574,14 @@ private fun previewMonth(): CalendarMonth {
   val yearMonth = YearMonth.of(2026, 12)
   val spends =
     mapOf(
-      2 to 30_000L,
-      5 to 15_000L,
+      2 to 30_00_000L,
+      5 to 15_00_000L,
       7 to 0L,
-      8 to 4_000L,
-      12 to 22_000L,
-      18 to 9_000L,
-      25 to 6_000L,
-      29 to 12_000L,
+      8 to 4_00_000L,
+      12 to 22_00_000L,
+      18 to 9_00_000L,
+      25 to 6_00_000L,
+      29 to 12_00_000L,
     )
   val days =
     (1..yearMonth.lengthOfMonth()).map { dayOfMonth ->
@@ -612,7 +612,7 @@ private fun previewRows(): List<CalendarRow> {
           id = "food",
           accountId = account.id,
           categoryId = Categories.Food.id,
-          amountMinorUnits = 30_000,
+          amountMinorUnits = 30_00_000,
           type = TransactionType.EXPENSE,
           date = date,
           merchant = "Cafe Coffee Day",
@@ -626,7 +626,7 @@ private fun previewRows(): List<CalendarRow> {
           id = "salary",
           accountId = account.id,
           categoryId = Categories.Salary.id,
-          amountMinorUnits = 1_00_000,
+          amountMinorUnits = 1_00_00_000,
           type = TransactionType.INCOME,
           date = date,
         ),
