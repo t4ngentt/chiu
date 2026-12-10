@@ -15,4 +15,6 @@ transaction.
   month; it must not undo the user's month navigation.
 - Money is formatted only through `AmountText`; day-cell accessibility strings use the same
   currency grouping.
-- Previews: `CalendarContentPreview` (light + dark) and `CalendarDaySheetPreview`.
+- Previews:
+  - `com.chiu.finance.ui.calendar.CalendarScreenKt.CalendarContentPreview` (light + dark)
+  - `com.chiu.finance.ui.calendar.CalendarScreenKt.CalendarDaySheetPreview`

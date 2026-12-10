@@ -1,0 +1,637 @@
+package com.chiu.finance.ui.calendar
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.effectiveGrouping
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.SpendClass
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.account.isTransferLeg
+import com.chiu.finance.domain.calendar.CalendarCalculator
+import com.chiu.finance.domain.calendar.CalendarDay
+import com.chiu.finance.domain.calendar.CalendarMonth
+import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.ceil
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendarScreen(
+  viewModel: CalendarViewModel,
+  initialMonth: YearMonth? = null,
+  onOpenAccounts: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+  LaunchedEffect(initialMonth) {
+    if (initialMonth != null) viewModel.openMonthOnce(initialMonth)
+  }
+
+  Scaffold(
+    modifier = modifier,
+    topBar = { TopAppBar(title = { Text(stringResource(R.string.dock_calendar)) }) },
+    containerColor = MaterialTheme.colorScheme.background,
+  ) { padding ->
+    when (val current = state) {
+      CalendarUiState.Loading ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      CalendarUiState.Error ->
+        Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
+          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+        }
+      is CalendarUiState.Empty ->
+        ChiuEmptyState(
+          icon = ChiuIcons.calendar,
+          title = stringResource(R.string.calendar_empty_title, current.currency.code),
+          body = stringResource(R.string.calendar_empty_body),
+          actionLabel = stringResource(R.string.add_account),
+          onAction = onOpenAccounts,
+          modifier = Modifier.fillMaxSize().padding(padding),
+        )
+      is CalendarUiState.Content ->
+        CalendarContent(
+          state = current,
+          onPrevious = viewModel::previous,
+          onNext = viewModel::next,
+          onToday = viewModel::today,
+          modifier = Modifier.padding(padding),
+        )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CalendarContent(
+  state: CalendarUiState.Content,
+  onPrevious: () -> Unit,
+  onNext: () -> Unit,
+  onToday: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
+  val locale = LocalConfiguration.current.locales[0]
+  val monthLabel =
+    remember(state.month.yearMonth, locale) {
+      state.month.yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+    }
+
+  Column(
+    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    MonthHeader(monthLabel, onPrevious, onNext)
+    MonthSummary(state, monthLabel, onToday)
+    MonthCard(state, locale, onDayClick = { selectedDay = it })
+  }
+
+  val day = selectedDay
+  if (day != null) {
+    val selected = state.month.days.first { it.date == day }
+    ModalBottomSheet(onDismissRequest = { selectedDay = null }) {
+      DaySheetContent(
+        date = selected.date,
+        day = selected,
+        rows = state.rowsByDay[selected.date].orEmpty(),
+        currency = state.month.currency,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MonthHeader(monthLabel: String, onPrevious: () -> Unit, onNext: () -> Unit) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    IconButton(onClick = onPrevious) {
+      Icon(
+        imageVector = Icons.Rounded.ChevronLeft,
+        contentDescription = stringResource(R.string.previous_period),
+      )
+    }
+    Surface(
+      modifier = Modifier.weight(1f),
+      shape = CircleShape,
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      border = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        MaterialTheme.colorScheme.outlineVariant,
+      ),
+    ) {
+      Text(
+        text = monthLabel,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(vertical = 10.dp),
+      )
+    }
+    IconButton(onClick = onNext) {
+      Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = stringResource(R.string.next_period),
+      )
+    }
+  }
+}
+
+@Composable
+private fun MonthSummary(
+  state: CalendarUiState.Content,
+  monthLabel: String,
+  onToday: () -> Unit,
+) {
+  val muted = MaterialTheme.colorScheme.onSurfaceVariant
+  val primary = MaterialTheme.colorScheme.primary
+
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (state.month.monthSpendMinorUnits > 0L) {
+          Text(
+            text = stringResource(R.string.calendar_spent_in, monthLabel),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+          )
+          AmountText(
+            amountMinorUnits = state.month.monthSpendMinorUnits,
+            currency = state.month.currency,
+            style = MaterialTheme.typography.headlineSmall,
+          )
+        } else {
+          Text(
+            text = stringResource(R.string.calendar_no_spending, monthLabel),
+            style = MaterialTheme.typography.bodyMedium,
+            color = muted,
+          )
+        }
+      }
+      if (!state.isCurrentMonth) {
+        TextButton(onClick = onToday) { Text(stringResource(R.string.calendar_today)) }
+      }
+    }
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.calendar_less),
+        style = MaterialTheme.typography.labelSmall,
+        color = muted,
+      )
+      repeat(4) { index ->
+        Box(
+          modifier =
+            Modifier.size(12.dp)
+              .clip(RoundedCornerShape(3.dp))
+              .background(primary.copy(alpha = heatAlpha(index + 1)))
+        )
+      }
+      Text(
+        text = stringResource(R.string.calendar_more),
+        style = MaterialTheme.typography.labelSmall,
+        color = muted,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MonthCard(
+  state: CalendarUiState.Content,
+  locale: Locale,
+  onDayClick: (LocalDate) -> Unit,
+) {
+  val weekStart = WeekFields.of(locale).firstDayOfWeek
+  val weekdays = (0..6).map { weekStart.plus(it.toLong()) }
+  val offset = CalendarCalculator.leadingBlanks(state.month.yearMonth, weekStart)
+  val cells =
+    buildList {
+      repeat(offset) { add(null) }
+      addAll(state.month.days)
+      while (size % 7 != 0) add(null)
+    }
+
+  Card(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Row(modifier = Modifier.fillMaxWidth()) {
+        weekdays.forEach { day ->
+          Text(
+            text = day.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
+      cells.chunked(7).forEach { week ->
+        Row(modifier = Modifier.fillMaxWidth()) {
+          week.forEach { day ->
+            if (day == null) {
+              Spacer(Modifier.weight(1f).aspectRatio(1f))
+            } else {
+              DayCell(
+                day = day,
+                maxDaySpendMinorUnits = state.month.maxDaySpendMinorUnits,
+                currency = state.month.currency,
+                isToday = day.date == state.today,
+                onClick = { onDayClick(day.date) },
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun RowScope.DayCell(
+  day: CalendarDay,
+  maxDaySpendMinorUnits: Long,
+  currency: Currency,
+  isToday: Boolean,
+  onClick: () -> Unit,
+) {
+  val locale = LocalConfiguration.current.locales[0]
+  val heat = heatLevel(day.spendMinorUnits, maxDaySpendMinorUnits)
+  val primary = MaterialTheme.colorScheme.primary
+  val grouping = effectiveGrouping(currency, LocalGrouping.current)
+  val dateLabel = day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale))
+  val spendLabel =
+    MoneyFormatter.format(day.spendMinorUnits, currency, grouping = grouping)
+  val description =
+    buildString {
+      append(
+        if (day.spendMinorUnits > 0L) {
+          stringResource(R.string.calendar_day_with_spend, dateLabel, spendLabel)
+        } else {
+          stringResource(R.string.calendar_day_no_spend, dateLabel)
+        }
+      )
+      append(", ")
+      append(
+        pluralStringResource(
+          R.plurals.calendar_day_event_count,
+          day.eventCount,
+          day.eventCount,
+        )
+      )
+    }
+
+  Box(
+    modifier =
+      Modifier.weight(1f)
+        .aspectRatio(1f)
+        .padding(2.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
+        .then(
+          if (isToday) {
+            Modifier.border(1.5.dp, primary, RoundedCornerShape(12.dp))
+          } else {
+            Modifier
+          }
+        )
+        .clickable(onClick = onClick)
+        .testTag("calendar-day-${day.date}")
+        .semantics(mergeDescendants = true) { contentDescription = description },
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(
+        text = day.date.dayOfMonth.toString(),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      if (day.eventCount > 0 && day.spendMinorUnits == 0L) {
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.size(4.dp).clip(CircleShape).background(primary))
+      }
+    }
+  }
+}
+
+@Composable
+internal fun DaySheetContent(
+  date: LocalDate,
+  day: CalendarDay,
+  rows: List<CalendarRow>,
+  currency: Currency,
+  modifier: Modifier = Modifier,
+) {
+  val locale = LocalConfiguration.current.locales[0]
+  val net = rows.sumOf { signedMinorUnits(it.transaction) }
+
+  Column(
+    modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Text(
+      text = date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale)),
+      style = MaterialTheme.typography.titleLarge,
+    )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+      DayStat(stringResource(R.string.calendar_spent), day.spendMinorUnits, currency)
+      DayStat(stringResource(R.string.calendar_net), net, currency)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (rows.isEmpty()) {
+      Text(
+        text = stringResource(R.string.calendar_no_transactions),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    } else {
+      rows.forEach { row -> DayTransactionRow(row, currency) }
+    }
+  }
+}
+
+@Composable
+private fun DayStat(label: String, amountMinorUnits: Long, currency: Currency) {
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    AmountText(
+      amountMinorUnits = amountMinorUnits,
+      currency = currency,
+      style = MaterialTheme.typography.titleLarge,
+    )
+  }
+}
+
+@Composable
+private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
+  val isTransfer = row.transaction.isTransferLeg
+  val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
+  val title =
+    row.transaction.merchant
+      ?: if (isTransfer) stringResource(R.string.transfer) else categoryName
+  val supporting =
+    if (isTransfer) {
+      row.account.name +
+        " · " +
+        stringResource(
+          if (row.transaction.type == TransactionType.TRANSFER_OUT) R.string.transfer_out
+          else R.string.transfer_in
+        )
+    } else {
+      buildString {
+        append(row.account.name)
+        append(" · ")
+        append(categoryName)
+        if (row.transaction.spendClass == SpendClass.P2P) {
+          append(" · ")
+          append(stringResource(R.string.p2p_short))
+        }
+      }
+    }
+
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+      modifier =
+        Modifier.size(36.dp)
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector =
+          ChiuIcons.category(row.category?.icon ?: if (isTransfer) "transfer" else null),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
+    }
+    Spacer(Modifier.width(12.dp))
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = supporting,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+    Spacer(Modifier.width(8.dp))
+    AmountText(
+      amountMinorUnits = signedMinorUnits(row.transaction),
+      currency = currency,
+      style = MaterialTheme.typography.titleMedium,
+    )
+  }
+}
+
+private fun signedMinorUnits(transaction: Transaction): Long =
+  when (transaction.type) {
+    TransactionType.EXPENSE, TransactionType.TRANSFER_OUT -> -transaction.amountMinorUnits
+    TransactionType.INCOME, TransactionType.TRANSFER_IN -> transaction.amountMinorUnits
+    TransactionType.TRANSFER -> 0L
+  }
+
+private fun heatLevel(spendMinorUnits: Long, maxDaySpendMinorUnits: Long): Int =
+  if (spendMinorUnits <= 0L || maxDaySpendMinorUnits <= 0L) {
+    0
+  } else {
+    ceil(4.0 * spendMinorUnits / maxDaySpendMinorUnits).toInt().coerceIn(1, 4)
+  }
+
+private fun heatAlpha(level: Int): Float = 0.08f + 0.06f * level
+
+@Preview(showBackground = true, heightDp = 900)
+@Preview(
+  name = "Dark",
+  showBackground = true,
+  heightDp = 900,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun CalendarContentPreview() {
+  val month = previewMonth()
+  val content =
+    CalendarUiState.Content(
+      month = month,
+      rowsByDay = previewRows().groupBy { it.transaction.date },
+      isCurrentMonth = true,
+      today = LocalDate.of(2026, 12, 9),
+    )
+  ChiuTheme {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      CalendarContent(content, onPrevious = {}, onNext = {}, onToday = {}, modifier = Modifier)
+    }
+  }
+}
+
+@Preview(showBackground = true, heightDp = 700)
+@Composable
+private fun CalendarDaySheetPreview() {
+  val day = previewMonth().days.first { it.date.dayOfMonth == 2 }
+  ChiuTheme {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+      DaySheetContent(
+        date = day.date,
+        day = day,
+        rows = previewRows(),
+        currency = Currencies.INR,
+        modifier = Modifier.padding(16.dp),
+      )
+    }
+  }
+}
+
+private fun previewMonth(): CalendarMonth {
+  val yearMonth = YearMonth.of(2026, 12)
+  val spends =
+    mapOf(
+      2 to 30_000L,
+      5 to 15_000L,
+      7 to 0L,
+      8 to 4_000L,
+      12 to 22_000L,
+      18 to 9_000L,
+      25 to 6_000L,
+      29 to 12_000L,
+    )
+  val days =
+    (1..yearMonth.lengthOfMonth()).map { dayOfMonth ->
+      val spend = spends[dayOfMonth] ?: 0L
+      CalendarDay(
+        date = yearMonth.atDay(dayOfMonth),
+        spendMinorUnits = spend,
+        eventCount = if (spend > 0) 2 else if (dayOfMonth == 7) 1 else 0,
+      )
+    }
+  return CalendarMonth(
+    yearMonth = yearMonth,
+    currency = Currencies.INR,
+    days = days,
+    monthSpendMinorUnits = days.sumOf { it.spendMinorUnits },
+    maxDaySpendMinorUnits = days.maxOf { it.spendMinorUnits },
+  )
+}
+
+private fun previewRows(): List<CalendarRow> {
+  val account =
+    Account("bank", "HDFC Savings", AccountType.BANK, Currencies.INR, 0)
+  val date = LocalDate.of(2026, 12, 2)
+  return listOf(
+    CalendarRow(
+      transaction =
+        Transaction(
+          id = "food",
+          accountId = account.id,
+          categoryId = Categories.Food.id,
+          amountMinorUnits = 30_000,
+          type = TransactionType.EXPENSE,
+          date = date,
+          merchant = "Cafe Coffee Day",
+        ),
+      account = account,
+      category = Categories.Food,
+    ),
+    CalendarRow(
+      transaction =
+        Transaction(
+          id = "salary",
+          accountId = account.id,
+          categoryId = Categories.Salary.id,
+          amountMinorUnits = 1_00_000,
+          type = TransactionType.INCOME,
+          date = date,
+        ),
+      account = account,
+      category = Categories.Salary,
+    ),
+  )
+}

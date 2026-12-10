@@ -1,0 +1,161 @@
+package com.chiu.finance.ui.calendar
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.SpendClass
+import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class CalendarScreenTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  private val accounts = FakeAccountRepository()
+  private val transactions = FakeTransactionRepository()
+  private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
+  private lateinit var viewModel: CalendarViewModel
+
+  @Before
+  fun setUp() {
+    accounts.accounts.value =
+      listOf(Account("bank", "HDFC Savings", AccountType.BANK, Currencies.INR, 0))
+    transactions.transactions.value =
+      listOf(
+        tx("food", "Cafe Coffee Day", 30_000, LocalDate.of(2026, 12, 2)),
+        tx("p2p", "Asha", 10_000, LocalDate.of(2026, 12, 2), spendClass = SpendClass.P2P),
+        tx(
+          "salary",
+          "Salary",
+          1_00_000,
+          LocalDate.of(2026, 12, 2),
+          type = TransactionType.INCOME,
+          categoryId = "salary",
+        ),
+        tx("usd", "US coffee", 2_000, LocalDate.of(2026, 12, 2), accountId = "usd"),
+      )
+    viewModel =
+      CalendarViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        FakePreferencesRepository(),
+        clock,
+      )
+  }
+
+  @Test
+  fun tapping_a_day_opens_that_days_transactions() {
+    setScreen()
+    compose.onNodeWithTag("calendar-day-2026-12-02").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Cafe Coffee Day").fetchSemanticsNodes().isNotEmpty()
+    }
+
+    compose.onNodeWithText("Cafe Coffee Day").assertExists()
+    compose.onNodeWithText("Asha").assertExists()
+    compose.onNodeWithText("Spent").assertExists()
+    compose.onNodeWithText("Net").assertExists()
+  }
+
+  @Test
+  fun empty_day_sheet_says_no_transactions() {
+    setScreen()
+    compose.onNodeWithTag("calendar-day-2026-12-15").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("No transactions on this day.").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("No transactions on this day.").assertExists()
+  }
+
+  @Test
+  fun month_arrows_change_the_visible_month() {
+    setScreen()
+    compose.onNodeWithContentDescription("Next period").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("January 2027").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("January 2027").assertExists()
+  }
+
+  @Test
+  fun day_cells_expose_spoken_descriptions() {
+    setScreen()
+    compose.waitUntil(5_000) {
+      compose
+        .onAllNodesWithContentDescription("2 December", substring = true)
+        .fetchSemanticsNodes()
+        .isNotEmpty()
+    }
+  }
+
+  @Test
+  fun grid_survives_200_percent_font_scale() {
+    compose.setContent {
+      val base = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
+        ChiuTheme { CalendarScreen(viewModel, onOpenAccounts = {}) }
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("December 2026").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("calendar-day-2026-12-02").assertIsDisplayed()
+  }
+
+  private fun setScreen() {
+    compose.setContent { ChiuTheme { CalendarScreen(viewModel, onOpenAccounts = {}) } }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("December 2026").fetchSemanticsNodes().isNotEmpty()
+    }
+  }
+
+  private fun tx(
+    id: String,
+    merchant: String,
+    amount: Long,
+    date: LocalDate,
+    type: TransactionType = TransactionType.EXPENSE,
+    categoryId: String = "food",
+    accountId: String = "bank",
+    spendClass: SpendClass = SpendClass.SPEND,
+  ) =
+    Transaction(
+      id = id,
+      accountId = accountId,
+      categoryId = categoryId,
+      amountMinorUnits = amount,
+      type = type,
+      date = date,
+      merchant = merchant,
+      spendClass = spendClass,
+    )
+}

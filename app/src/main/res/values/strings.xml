@@ -212,4 +212,21 @@
         <item quantity="one">%1$d transaction selected</item>
         <item quantity="other">%1$d transactions selected</item>
     </plurals>
+
+    <string name="calendar_spent_in">Spent in %1$s</string>
+    <string name="calendar_no_spending">No spending recorded in %1$s.</string>
+    <string name="calendar_less">Less</string>
+    <string name="calendar_more">More</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_spent">Spent</string>
+    <string name="calendar_net">Net</string>
+    <string name="calendar_no_transactions">No transactions on this day.</string>
+    <string name="calendar_empty_title">No accounts in %1$s</string>
+    <string name="calendar_empty_body">Add an account to see its days here.</string>
+    <string name="calendar_day_with_spend">%1$s: spent %2$s</string>
+    <string name="calendar_day_no_spend">%1$s: no spending</string>
+    <plurals name="calendar_day_event_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
 </resources>
