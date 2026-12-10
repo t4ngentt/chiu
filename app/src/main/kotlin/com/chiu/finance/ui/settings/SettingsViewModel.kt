@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -39,5 +40,9 @@ class SettingsViewModel @Inject constructor(private val repository: PreferencesR
 
   fun setGroupingOverride(grouping: Grouping?) {
     viewModelScope.launch { repository.setGroupingOverride(grouping) }
+  }
+
+  fun setThemeMode(themeMode: ThemeMode) {
+    viewModelScope.launch { repository.setThemeMode(themeMode) }
   }
 }

@@ -2,6 +2,7 @@ package com.chiu.finance.ui.settings
 
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.testing.FakePreferencesRepository
 import kotlinx.coroutines.Dispatchers
@@ -63,5 +64,13 @@ class SettingsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(listOf(Grouping.WESTERN, null), repository.groupingChanges)
+  }
+
+  @Test
+  fun setting_a_theme_mode_delegates_to_the_repository() = runTest(dispatcher) {
+    viewModel.setThemeMode(ThemeMode.DARK)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ThemeMode.DARK), repository.themeChanges)
   }
 }

@@ -2,14 +2,23 @@ package com.chiu.finance.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Quiet Ledger tokens. Contrast ratios and rationale live in docs/DESIGN_RESEARCH.md.
-val PaperLight = Color(0xFFF7F5F0)
+// Quiet Ledger — Emerald Editorial tokens.
+// Contrast ratios and rationale live in docs/superpowers/specs/2026-12-10-emerald-editorial-onboarding-design.md.
+val PaperLight = Color(0xFFF6F3EC)
 val SurfaceLight = Color(0xFFFFFFFF)
-val InkLight = Color(0xFF14161A)
-val MutedInkLight = Color(0xFF5B616B)
-val BorderLight = Color(0xFFE4E0D8)
-val EmeraldLight = Color(0xFF0E6B5C)
-val EmeraldContainerLight = Color(0xFFD7EBE5)
+val InkLight = Color(0xFF121A17)
+val MutedInkLight = Color(0xFF5D6862)
+val BorderLight = Color(0xFFDDD8CC)
+val OutlineLight = Color(0xFF7C877F)
+val EmeraldLight = Color(0xFF0F6B57)
+val EmeraldContainerLight = Color(0xFFD9ECE4)
+val SageLight = Color(0xFFE7F0EA)
+val SandLight = Color(0xFFEFE7D7)
+val ForestLight = Color(0xFF103B32)
+val OnForestLight = Color(0xFFF3F8F4)
+val ForestMutedLight = Color(0xFFB9CFC4)
+val HeroAccentLight = Color(0xFF8FE3C7)
+val HeroNegativeLight = Color(0xFFFFB4A6)
 val NegativeLight = Color(0xFFB3402F)
 val WarningLight = Color(0xFF8A5A00)
 
@@ -17,9 +26,15 @@ val PaperDark = Color(0xFF0E1116)
 val SurfaceDark = Color(0xFF161A21)
 val InkDark = Color(0xFFECEAE4)
 val MutedInkDark = Color(0xFFA0A6AF)
-val BorderDark = Color(0xFF262B33)
+val BorderDark = Color(0xFF2A313A)
+val OutlineDark = Color(0xFF5A686F)
 val EmeraldDark = Color(0xFF5FD3BC)
 val EmeraldContainerDark = Color(0xFF143D35)
+val SageDark = Color(0xFF1A2A25)
+val SandDark = Color(0xFF2A2418)
+val ForestDark = Color(0xFF102A24)
+val OnForestDark = Color(0xFFE6F4EE)
+val ForestMutedDark = Color(0xFF9DB8AC)
 val NegativeDark = Color(0xFFF08A7A)
 val WarningDark = Color(0xFFE0B45C)
 

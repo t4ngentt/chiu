@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 data class UserPreferences(
   val defaultCurrency: Currency = Currencies.INR,
   val groupingOverride: Grouping? = null,
+  val themeMode: ThemeMode? = null,
 )
 
 interface PreferencesRepository {
@@ -20,4 +21,6 @@ interface PreferencesRepository {
   suspend fun setDefaultCurrency(currency: Currency)
 
   suspend fun setGroupingOverride(grouping: Grouping?)
+
+  suspend fun setThemeMode(themeMode: ThemeMode)
 }

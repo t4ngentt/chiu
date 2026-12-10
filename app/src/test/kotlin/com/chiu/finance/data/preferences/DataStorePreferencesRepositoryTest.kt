@@ -1,0 +1,34 @@
+package com.chiu.finance.data.preferences
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.chiu.finance.domain.preferences.ThemeMode
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class DataStorePreferencesRepositoryTest {
+
+  @get:Rule val tempFolder = TemporaryFolder()
+
+  @Test
+  fun theme_mode_survives_a_new_repository_instance() = runBlocking {
+    val file = File(tempFolder.root, "settings.preferences_pb")
+    val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val store = PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
+      val repository = DataStorePreferencesRepository(store)
+      repository.setThemeMode(ThemeMode.DARK)
+      assertEquals(ThemeMode.DARK, repository.preferences.first().themeMode)
+    } finally {
+      scope.cancel()
+    }
+  }
+}

@@ -1,0 +1,52 @@
+package com.chiu.finance.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import kotlin.math.max
+import kotlin.math.min
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ThemeContrastTest {
+
+  @Test
+  fun light_text_pairs_meet_aa() {
+    assertContrast(ForestLight, OnForestLight, 7.0)
+    assertContrast(EmeraldLight, Color.White, 4.5)
+    assertContrast(MutedInkLight, PaperLight, 4.5)
+    assertContrast(InkLight, PaperLight, 7.0)
+    assertContrast(NegativeLight, PaperLight, 4.5)
+    assertContrast(HeroNegativeLight, ForestLight, 4.5)
+    assertContrast(HeroAccentLight, ForestLight, 4.5)
+  }
+
+  @Test
+  fun light_control_outline_is_visible() {
+    assertContrast(OutlineLight, PaperLight, 3.0)
+  }
+
+  @Test
+  fun light_green_on_sage_meets_aa() {
+    assertContrast(EmeraldLight, SageLight, 4.5)
+    assertContrast(InkLight, SageLight, 4.5)
+  }
+
+  @Test
+  fun dark_pairs_keep_their_character() {
+    assertContrast(EmeraldDark, PaperDark, 4.5)
+    assertContrast(MutedInkDark, PaperDark, 4.5)
+    assertContrast(InkDark, PaperDark, 7.0)
+    assertContrast(OutlineDark, PaperDark, 3.0)
+  }
+
+  private fun assertContrast(a: Color, b: Color, minimum: Double) {
+    val ratio = ratio(a, b)
+    assertTrue("$a on $b was $ratio, wanted >= $minimum", ratio >= minimum)
+  }
+
+  private fun ratio(a: Color, b: Color): Double {
+    val la = a.luminance().toDouble() + 0.05
+    val lb = b.luminance().toDouble() + 0.05
+    return max(la, lb) / min(la, lb)
+  }
+}

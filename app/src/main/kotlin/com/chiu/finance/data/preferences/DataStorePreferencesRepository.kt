@@ -9,6 +9,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.map
 
 private val KEY_CURRENCY = stringPreferencesKey("default_currency_code")
 private val KEY_GROUPING = stringPreferencesKey("grouping_override")
+private val KEY_THEME = stringPreferencesKey("theme_mode")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -38,6 +40,10 @@ class DataStorePreferencesRepository @Inject constructor(
       if (grouping == null) prefs.remove(KEY_GROUPING) else prefs[KEY_GROUPING] = grouping.name
     }
   }
+
+  override suspend fun setThemeMode(themeMode: ThemeMode) {
+    dataStore.edit { it[KEY_THEME] = themeMode.name }
+  }
 }
 
 private fun Preferences.toUserPreferences(): UserPreferences =
@@ -46,5 +52,9 @@ private fun Preferences.toUserPreferences(): UserPreferences =
     groupingOverride =
       this[KEY_GROUPING]?.let { stored ->
         Grouping.entries.firstOrNull { it.name == stored }
+      },
+    themeMode =
+      this[KEY_THEME]?.let { stored ->
+        ThemeMode.entries.firstOrNull { it.name == stored }
       },
   )
