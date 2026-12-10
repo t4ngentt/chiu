@@ -69,6 +69,7 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -234,9 +235,13 @@ fun TransactionsScreen(
             CircularProgressIndicator()
           }
         TransactionsUiState.Empty ->
-          EmptyTransactions(
+          ChiuEmptyState(
+            icon = ChiuIcons.transactions,
+            title = stringResource(R.string.no_transactions_title),
+            body = stringResource(R.string.no_transactions_body),
+            actionLabel = stringResource(R.string.add_transaction),
+            onAction = addTransactionViewModel::open,
             modifier = Modifier.fillMaxSize(),
-            onAdd = addTransactionViewModel::open,
           )
         TransactionsUiState.Error ->
           Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -292,30 +297,6 @@ private fun filterLabel(filter: TransactionFilter): String =
       TransactionFilter.INCOME -> R.string.filter_income
     }
   )
-
-@Composable
-private fun EmptyTransactions(modifier: Modifier, onAdd: () -> Unit) {
-  Column(
-    modifier = modifier.padding(32.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = stringResource(R.string.no_transactions_title),
-      style = MaterialTheme.typography.headlineSmall,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(8.dp))
-    Text(
-      text = stringResource(R.string.no_transactions_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(24.dp))
-    Button(onClick = onAdd) { Text(stringResource(R.string.add_transaction)) }
-  }
-}
 
 @Composable
 private fun TransactionList(

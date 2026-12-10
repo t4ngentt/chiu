@@ -182,7 +182,7 @@ private fun SettingsContent(
       }
     }
 
-    Card {
+    Card(modifier = Modifier.fillMaxWidth()) {
       Column(
         modifier = Modifier.padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -1,8 +1,10 @@
 package com.chiu.finance.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,9 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.ChiuTheme
 
 enum class DockDestination(val icon: ImageVector, val labelRes: Int) {
   HOME(ChiuIcons.home, R.string.dock_home),
@@ -101,6 +105,16 @@ fun FloatingDock(
           contentDescription = stringResource(R.string.quick_add),
         )
       }
+    }
+  }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 120)
+@Composable
+private fun FloatingDockPreview() {
+  ChiuTheme {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+      FloatingDock(selected = DockDestination.HOME, onSelect = {}, onQuickAdd = {})
     }
   }
 }

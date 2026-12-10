@@ -70,6 +70,7 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,7 +145,15 @@ fun AccountsScreen(
   ) { padding ->
     when (val state = uiState) {
       AccountsUiState.Loading -> LoadingState(Modifier.padding(padding))
-      AccountsUiState.Empty -> EmptyState(Modifier.padding(padding), viewModel::startAdd)
+      AccountsUiState.Empty ->
+        ChiuEmptyState(
+          icon = ChiuIcons.accounts,
+          title = stringResource(R.string.accounts_empty_title),
+          body = stringResource(R.string.accounts_empty_body),
+          actionLabel = stringResource(R.string.add_account),
+          onAction = viewModel::startAdd,
+          modifier = Modifier.padding(padding),
+        )
       AccountsUiState.Error -> ErrorState(Modifier.padding(padding))
       is AccountsUiState.Content ->
         AccountList(
@@ -195,30 +204,6 @@ private fun ErrorState(modifier: Modifier) {
       style = MaterialTheme.typography.bodyLarge,
       textAlign = TextAlign.Center,
     )
-  }
-}
-
-@Composable
-private fun EmptyState(modifier: Modifier, onAdd: () -> Unit) {
-  Column(
-    modifier = modifier.fillMaxSize().padding(32.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = stringResource(R.string.accounts_empty_title),
-      style = MaterialTheme.typography.headlineSmall,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(8.dp))
-    Text(
-      text = stringResource(R.string.accounts_empty_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(24.dp))
-    Button(onClick = onAdd) { Text(stringResource(R.string.add_account)) }
   }
 }
 
@@ -541,5 +526,14 @@ private fun AccountCardPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun EmptyStatePreview() {
-  ChiuTheme { EmptyState(Modifier.fillMaxSize(), onAdd = {}) }
+  ChiuTheme {
+    ChiuEmptyState(
+      icon = ChiuIcons.accounts,
+      title = "No accounts yet",
+      body = "Add your first account to start tracking.",
+      actionLabel = "Add account",
+      onAction = {},
+      modifier = Modifier.fillMaxSize(),
+    )
+  }
 }

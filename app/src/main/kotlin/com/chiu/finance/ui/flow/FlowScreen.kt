@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,12 +26,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,9 +42,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.res.ResourcesCompat
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.domain.report.FlowLink
 import com.chiu.finance.domain.report.FlowNode
 import com.chiu.finance.domain.report.FlowReport
@@ -49,6 +57,7 @@ import com.chiu.finance.ui.charts.EmptyChart
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.LocalChiuColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +100,7 @@ fun FlowScreen(
       is DashboardUiState.Content ->
         FlowContent(
           report = state.flow,
+          periodLabel = state.report.period.label,
           modifier = Modifier.padding(padding),
         )
     }
@@ -98,33 +108,91 @@ fun FlowScreen(
 }
 
 @Composable
-private fun FlowContent(report: FlowReport, modifier: Modifier) {
+private fun FlowContent(report: FlowReport, periodLabel: String, modifier: Modifier) {
   Column(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Column(
+        modifier = Modifier.padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.flow_heading),
+            style = MaterialTheme.typography.titleMedium,
+          )
+          Text(
+            text = periodLabel,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Text(
+          text = report.summary,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          FlowTotal(
+            label = stringResource(R.string.in_label),
+            amountMinorUnits = report.totalInMinorUnits,
+            currency = report.currency,
+          )
+          FlowTotal(
+            label = stringResource(R.string.out_label),
+            amountMinorUnits = report.totalOutMinorUnits,
+            currency = report.currency,
+          )
+        }
+        if (report.totalMinorUnits == 0L) {
+          EmptyChart(
+            title = stringResource(R.string.flow_empty),
+            body = stringResource(R.string.no_spending_body),
+          )
+        } else {
+          SankeyDiagram(report, Modifier.fillMaxWidth().height(340.dp))
+        }
+      }
+    }
+
+    if (report.totalMinorUnits != 0L) {
+      Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+          modifier = Modifier.padding(20.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.flow_table_title),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          DataTable(
+            rows = report.rows.map { DataTableRow("${it.from} → ${it.to}", it.amountMinorUnits) },
+            currency = report.currency,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun FlowTotal(label: String, amountMinorUnits: Long, currency: Currency) {
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
     Text(
-      text = report.summary,
-      style = MaterialTheme.typography.bodySmall,
+      text = label,
+      style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-
-    if (report.totalMinorUnits == 0L) {
-      EmptyChart(
-        title = stringResource(R.string.flow_empty),
-        body = stringResource(R.string.no_spending_body),
-      )
-    } else {
-      SankeyDiagram(report, Modifier.fillMaxWidth().height(400.dp))
-      Text(
-        text = stringResource(R.string.flow_table_title),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      DataTable(
-        rows = report.rows.map { DataTableRow("${it.from} → ${it.to}", it.amountMinorUnits) },
-        currency = report.currency,
-      )
-    }
+    AmountText(
+      amountMinorUnits = amountMinorUnits,
+      currency = currency,
+      style = MaterialTheme.typography.titleMedium,
+    )
   }
 }
 
@@ -137,6 +205,8 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
   val primary = MaterialTheme.colorScheme.primary
   val labelColor = MaterialTheme.colorScheme.onSurface
   val muted = MaterialTheme.colorScheme.onSurfaceVariant
+  val palette = LocalChiuColors.current.chartPalette
+  val typeface = ResourcesCompat.getFont(LocalContext.current, R.font.ibm_plex_sans_medium)
   val total = report.totalMinorUnits.coerceAtLeast(1)
 
   Canvas(
@@ -148,16 +218,21 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
     val nodeWidth = 10.dp.toPx()
     val gap = 14.dp.toPx()
     val labelGap = 8.dp.toPx()
-    val labelTextSize = 11.sp.toPx()
+    val labelTextSize = 12.sp.toPx()
+    val labelSpacing = labelTextSize + 4.dp.toPx()
+    val corner = CornerRadius(3.dp.toPx())
+
     val paint =
       android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         color = labelColor.toArgb()
         this.textSize = labelTextSize
+        this.typeface = typeface
       }
     val amountPaint =
       android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         color = muted.toArgb()
         this.textSize = labelTextSize
+        this.typeface = typeface
       }
 
     val left = report.incomeNodes
@@ -168,6 +243,7 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
     val rightHeights = right.map { it.amountMinorUnits.toFloat() / total * rightAvailable }
     val leftTops = runningTops(leftHeights, gap)
     val rightTops = runningTops(rightHeights, gap)
+    val rightColors = right.mapIndexed { index, _ -> palette[index % palette.size] }
 
     val leftIndex = left.withIndex().associate { it.value.id to it.index }
     val rightIndex = right.withIndex().associate { it.value.id to it.index }
@@ -194,38 +270,40 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
         }
       drawPath(
         path,
-        primary.copy(alpha = 0.22f),
+        rightColors[rightNode].copy(alpha = 0.32f),
         style = Stroke(width = thickness, cap = StrokeCap.Round),
       )
     }
 
     left.forEachIndexed { index, node ->
-      drawRect(
-        primary,
+      drawRoundRect(
+        color = primary,
         topLeft = Offset(0f, leftTops[index]),
-        size = androidx.compose.ui.geometry.Size(nodeWidth, leftHeights[index]),
+        size = Size(nodeWidth, leftHeights[index]),
+        cornerRadius = corner,
       )
+      val baseline = leftTops[index] + labelTextSize + 2.dp.toPx()
       drawContext.canvas.nativeCanvas.drawText(
         node.label,
         nodeWidth + labelGap,
-        leftTops[index] + labelTextSize,
+        baseline,
         paint,
       )
       drawContext.canvas.nativeCanvas.drawText(
         MoneyFormatter.format(node.amountMinorUnits, report.currency),
         nodeWidth + labelGap,
-        leftTops[index] + labelTextSize * 2.1f,
+        baseline + labelSpacing,
         amountPaint,
       )
     }
 
     var lastLabelBaseline = -Float.MAX_VALUE
-    val labelSpacing = labelTextSize + 4.dp.toPx()
     right.forEachIndexed { index, node ->
-      drawRect(
-        primary,
+      drawRoundRect(
+        color = rightColors[index],
         topLeft = Offset(size.width - nodeWidth, rightTops[index]),
-        size = androidx.compose.ui.geometry.Size(nodeWidth, rightHeights[index]),
+        size = Size(nodeWidth, rightHeights[index]),
+        cornerRadius = corner,
       )
       val baseline =
         maxOf(rightTops[index] + labelTextSize, lastLabelBaseline + labelSpacing)
@@ -237,6 +315,14 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
         size.width - nodeWidth - labelGap - textWidth,
         baseline,
         paint,
+      )
+      val amount = MoneyFormatter.format(node.amountMinorUnits, report.currency)
+      val amountWidth = amountPaint.measureText(amount)
+      drawContext.canvas.nativeCanvas.drawText(
+        amount,
+        size.width - nodeWidth - labelGap - amountWidth,
+        baseline + labelSpacing,
+        amountPaint,
       )
     }
   }
@@ -288,5 +374,5 @@ private fun FlowContentPreview() {
         ),
       summary = "In Dec 2026, ₹50,000 came in and ₹30,000 went out. Biggest outflow: Rent ₹15,000.",
     )
-  ChiuTheme { FlowContent(report, Modifier) }
+  ChiuTheme { FlowContent(report, "Dec 2026", Modifier) }
 }

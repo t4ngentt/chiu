@@ -161,6 +161,7 @@
     <string name="dashboard_empty_title">Nothing to chart yet</string>
     <string name="dashboard_empty_body">Add an account, then log a transaction to see your month take shape.</string>
     <string name="flow_title">Flow</string>
+    <string name="flow_heading">Income → spending</string>
     <string name="flow_empty">No flow to show for this period</string>
     <string name="flow_table_title">Data table</string>
     <string name="budgets_placeholder">Budgets arrive in Phase 6. The dock keeps the destination ready.</string>

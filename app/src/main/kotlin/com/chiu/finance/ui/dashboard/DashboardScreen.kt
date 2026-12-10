@@ -88,6 +88,7 @@ import com.chiu.finance.ui.charts.KpiCard
 import com.chiu.finance.ui.charts.Sparkline
 import com.chiu.finance.ui.charts.TrendChart
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
@@ -700,26 +701,14 @@ private fun EmptyDashboard(
   modifier: Modifier,
   onAddAccount: () -> Unit,
 ) {
-  Column(
-    modifier = modifier.fillMaxSize().padding(32.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = stringResource(R.string.dashboard_empty_title),
-      style = MaterialTheme.typography.headlineSmall,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(8.dp))
-    Text(
-      text = stringResource(R.string.dashboard_empty_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(24.dp))
-    Button(onClick = onAddAccount) { Text(stringResource(R.string.add_account)) }
-  }
+  ChiuEmptyState(
+    icon = ChiuIcons.accounts,
+    title = stringResource(R.string.dashboard_empty_title),
+    body = stringResource(R.string.dashboard_empty_body),
+    actionLabel = stringResource(R.string.add_account),
+    onAction = onAddAccount,
+    modifier = modifier.fillMaxSize(),
+  )
 }
 
 @Composable
