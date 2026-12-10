@@ -27,7 +27,7 @@ Read in this order:
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
 | 8 — Credit cards & loans | **Next.** |
 
-**Tests:** 265 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 270 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the

@@ -456,7 +456,10 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] Read-only day sheet: full date, Spent/Net, and every transaction with signed amounts
       and category icons.
 - [x] Dock destination and Home month-pill entry; placeholder screen/string removed.
-- [x] 20 new tests (9 calculator, 5 view model, 5 screen, 1 Home entry); **265 total**.
+- [x] 25 new tests (9 calculator, 5 view model, 9 screen, 1 Home entry, 1 Calendar→Accounts
+      navigation); **270 total**.
+- [x] Final review fixes: scrollable day sheet, per-entry month handling, add-on-top Accounts
+      navigation, 120dp dock inset, and 48dp day targets at 360dp.
 - [x] Verified: `testDebugUnitTest assembleDebug lintDebug` green; lint **0 errors / 24
       warnings**; light, dark, and sheet previews reviewed at phone width.
 
@@ -495,8 +498,10 @@ scannable, with accessible text equivalents for every chart.
 - Added the Calendar screen: four-step heat grid, activity dots, today ring, legend, month
   summary, Today, accessible day descriptions, and a read-only day sheet with Spent/Net.
 - Wired the dock and Home month pill; removed the placeholder screen and string.
-- Verified: **265 tests**, debug APK, **lint 0 errors / 24 warnings**; light, dark, and sheet
+- Verified: **270 tests**, debug APK, **lint 0 errors / 24 warnings**; light, dark, and sheet
   previews rendered at phone width.
+- Final review fixes: scrollable sheet, per-entry month entry, add-on-top Accounts, dock
+  inset, and 48dp day targets at 360dp.
 - Commits `a756341`, `4095e64`, `a002b8b`, `65fc6f3`; local only, **not pushed**.
 
 ### 2026-12-10 — Production UI pass
