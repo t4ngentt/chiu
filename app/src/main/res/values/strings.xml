@@ -212,6 +212,15 @@
         <item quantity="other">%1$d transactions selected</item>
     </plurals>
 
+    <string name="appearance">Appearance</string>
+    <string name="appearance_hint">Choose how Chiu looks. System follows your phone.</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_hint">Warm paper and forest hero</string>
+    <string name="theme_system">System</string>
+    <string name="theme_system_hint">Follow the phone</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_hint">Deep ink with emerald accents</string>
+
     <string name="calendar_spent_in">Spent in %1$s</string>
     <string name="calendar_no_spending">No spending recorded in %1$s.</string>
     <string name="calendar_less">Less</string>

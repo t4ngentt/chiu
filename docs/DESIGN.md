@@ -15,7 +15,8 @@ Warm paper in light, deep ink in dark, one emerald accent, editorial type. Premi
 from hierarchy, spacing, and restraint — not decoration.
 
 - **Type:** bundled **IBM Plex Sans** (Regular/Medium/SemiBold, OFL), tabular numerals for every money value.
-- **Light:** background `#F7F5F0`, surface `#FFFFFF`, ink `#14161A`, primary `#0E6B5C`.
+- **Light:** background `#F6F3EC`, surface `#FFFFFF`, ink `#121A17`, primary `#0F6B57`,
+  forest `#103B32`, sage `#E7F0EA`.
 - **Dark:** background `#0E1116`, surface `#161A21`, ink `#ECEAE4`, primary `#5FD3BC`.
 - **Semantics:** negative `#B3402F` light / `#F08A7A` dark; never colour alone.
 - All measured contrast ratios, the categorical chart palette, and the rationale live in
@@ -48,11 +49,26 @@ from hierarchy, spacing, and restraint — not decoration.
 
 ## Colour
 
-- Neutral base + **one** accent. Semantic positive/negative/warning colours are separate.
+- **Emerald Editorial:** one green family, three tones.
+  - **Forest** for the single hero/brand surface (`#103B32` light).
+  - **Emerald** for action and signal (`#0F6B57`).
+  - **Sage** for washes, selected states, and icon halos (`#E7F0EA`).
+- **One forest content surface per screen.** The dock's active pill is navigation chrome and
+  does not count as content.
+- **Sage stays under ~20% of the viewport.** It is a wash, never a slab.
+- **No green-on-green.** Cream text on forest, ink or emerald on sage, measured pairs only.
+- **Numbers stay ink**, except cream on the forest hero. Colour never changes a number's
+  meaning without a sign or label.
+- **Outlines:** `outline` is for interactive borders and meets 3:1; `outlineVariant` is for
+  decorative dividers only.
+- Neutral base + one green family. Semantic positive/negative/warning colours are separate.
 - Never encode meaning by colour alone — pair with text, icon, or shape.
-- AA contrast in light and dark. Dark mode is a first-class theme, not an inversion.
+- AA contrast in light and dark. Dark mode is a first-class theme, not an inversion; it keeps
+  its deep-ink surfaces and precise emerald rather than becoming uniformly green.
 - Charts use a 5–7 colour categorical palette that is colour-blind safe; beyond that,
   group into "Other".
+- **Appearance:** Light / System / Dark, editable in Settings. New installs will default to
+  Light when Phase 8.5 onboarding ships; existing installs keep following the phone.
 
 ## Brand mark
 
@@ -161,7 +177,7 @@ Rules:
 
 ## Anti-patterns
 
-- Chartjunk, gradients everywhere, more than one accent.
+- Chartjunk, gradients everywhere, more than one green family.
 - Tiny grey text, mystery icons, truncated money, colour-only meaning.
 - Four equally loud cards with no hierarchy.
 - Charts that require a legend and a caption to be understood.

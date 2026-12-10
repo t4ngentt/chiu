@@ -441,6 +441,44 @@ Exit criteria
 
 - [ ] Phase 8 complete
 
+## Phase 8.5 — Optional onboarding
+
+**Goal:** a calm, skippable first run that sets appearance, currency/grouping, and the first
+account, then gets out of the way.
+
+Deliverables
+- One-time onboarding, shown only before `onboardingCompleted`; **Skip** top right on every
+  step, Back on steps 2–3, and four progress dots.
+- Welcome with a forest cover and a Light / System / Dark appearance choice (Light is the new
+  install default; the choice previews live).
+- Currency and grouping with a live sample amount using the existing formatter.
+- First account saved immediately on the step; Ready summarizes it.
+- Ready hides the first-transaction link when no account exists (quick-add cannot save
+  without one).
+- Atomic preference completion: theme, currency, grouping, and the completed flag in one
+  DataStore edit. Existing installs with an account are backfilled complete with System
+  theme and never see the flow.
+- No resume surface; Settings remains the home for every preference.
+
+Tests first (TDD)
+- `new_install_defaults_to_light_and_onboarding_incomplete`
+- `existing_install_with_an_account_is_backfilled_complete_with_system_theme`
+- `existing_install_without_an_account_shows_onboarding_in_light`
+- `skip_persists_staged_choices_and_completes`
+- `completion_writes_theme_currency_grouping_in_one_edit`
+- `theme_choice_previews_without_persisting`
+- `account_step_creates_an_account_and_shows_it_in_ready`
+- `welcome_skip_reaches_home`
+- `flow_survives_200_percent_font_scale`
+
+Exit criteria
+- A fresh install can skip in under 5 seconds and land on Home.
+- The chosen appearance, currency, and grouping survive relaunch.
+- Existing installs never see the flow and keep following the system theme.
+- Days with no account or no transactions still render cleanly on Home.
+
+- [ ] Phase 8.5 complete
+
 ## Phase 9 — Platform polish
 
 **Goal:** it stops feeling like a dev build.

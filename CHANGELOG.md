@@ -86,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Spent and Net. Reachable from the dock and Home's month pill.
 
 ### Changed
+- Emerald Editorial visual pass: forest hero, sage accents, and a Light / System / Dark
+  appearance setting in Settings. Dark mode keeps its existing palette and character.
 - Production UI pass: bundled IBM Plex Sans, 20dp card shape scale, white surfaces on warm
   paper, real account/category icons, 48dp dock targets, icon quick actions, segmented range
   and type filters, radio-card settings, redesigned Flow/Sankey, shared empty states, and an

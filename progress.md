@@ -46,7 +46,8 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 5 | Dashboard & reports | **Done (code)** | Home, chart system, Flow, dock, range views |
 | 6 | Budgets & goals | **Done (code)** | Safe-to-spend, category budgets, alerts, goals |
 | 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
-| 8 | Credit cards & loans | Not started | |
+| 8 | Credit cards & loans | Not started | Statement cycle, dues, EMI balance |
+| 8.5 | Optional onboarding | Not started | Skippable first run: appearance, currency, first account |
 | 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
@@ -170,7 +171,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 ## Next actions (in order)
 
 1. Run the physical-device smoke checklist across Phases 1–7 on the GPU machine.
-2. Phase 8 is next: credit cards & loans.
+2. Phase 8 is next: credit cards & loans. Phase 8.5 (optional onboarding) follows.
 3. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---

@@ -26,6 +26,7 @@ Read in this order:
 | 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
 | 8 — Credit cards & loans | **Next.** |
+| 8.5 — Optional onboarding | **Planned.** Skippable first run: appearance, currency, first account. |
 
 **Tests:** 270 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.

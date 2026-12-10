@@ -42,6 +42,7 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.effectiveGrouping
+import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -86,6 +87,7 @@ fun SettingsScreen(
           preferences = current.preferences,
           onCurrencyChange = viewModel::setDefaultCurrency,
           onGroupingChange = viewModel::setGroupingOverride,
+          onThemeChange = viewModel::setThemeMode,
           onOpenCategories = onOpenCategories,
           modifier = Modifier.padding(padding),
         )
@@ -98,6 +100,7 @@ private fun SettingsContent(
   preferences: UserPreferences,
   onCurrencyChange: (Currency) -> Unit,
   onGroupingChange: (Grouping?) -> Unit,
+  onThemeChange: (ThemeMode) -> Unit,
   onOpenCategories: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -106,6 +109,30 @@ private fun SettingsContent(
       modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(28.dp),
   ) {
+    SettingsSection(
+      title = stringResource(R.string.appearance),
+      hint = stringResource(R.string.appearance_hint),
+    ) {
+      Card {
+        Column {
+          ThemeMode.entries.forEachIndexed { index, mode ->
+            ChoiceRow(
+              title = themeTitle(mode),
+              subtitle = themeSubtitle(mode),
+              selected = (preferences.themeMode ?: ThemeMode.SYSTEM) == mode,
+              onClick = { onThemeChange(mode) },
+            )
+            if (index < ThemeMode.entries.lastIndex) {
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+              )
+            }
+          }
+        }
+      }
+    }
+
     SettingsSection(
       title = stringResource(R.string.default_currency),
       hint = stringResource(R.string.default_currency_hint),
@@ -274,14 +301,40 @@ private fun groupingSubtitle(grouping: Grouping?): String =
     }
   )
 
+@Composable
+private fun themeTitle(mode: ThemeMode): String =
+  stringResource(
+    when (mode) {
+      ThemeMode.LIGHT -> R.string.theme_light
+      ThemeMode.SYSTEM -> R.string.theme_system
+      ThemeMode.DARK -> R.string.theme_dark
+    }
+  )
+
+@Composable
+private fun themeSubtitle(mode: ThemeMode): String =
+  stringResource(
+    when (mode) {
+      ThemeMode.LIGHT -> R.string.theme_light_hint
+      ThemeMode.SYSTEM -> R.string.theme_system_hint
+      ThemeMode.DARK -> R.string.theme_dark_hint
+    }
+  )
+
 @Preview(showBackground = true)
 @Composable
 private fun SettingsContentPreview() {
   ChiuTheme {
     SettingsContent(
-      preferences = UserPreferences(defaultCurrency = Currencies.INR, groupingOverride = null),
+      preferences =
+        UserPreferences(
+          defaultCurrency = Currencies.INR,
+          groupingOverride = null,
+          themeMode = ThemeMode.LIGHT,
+        ),
       onCurrencyChange = {},
       onGroupingChange = {},
+      onThemeChange = {},
       onOpenCategories = {},
       modifier = Modifier.fillMaxSize(),
     )
