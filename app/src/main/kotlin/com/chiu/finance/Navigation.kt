@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -19,6 +18,8 @@ import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsScreen
 import com.chiu.finance.ui.budgets.BudgetsViewModel
+import com.chiu.finance.ui.calendar.CalendarScreen
+import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryScreen
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardScreen
@@ -28,7 +29,6 @@ import com.chiu.finance.ui.ledger.LedgerScreen
 import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.navigation.DockDestination
 import com.chiu.finance.ui.navigation.FloatingDock
-import com.chiu.finance.ui.placeholder.PlaceholderScreen
 import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
@@ -36,6 +36,7 @@ import com.chiu.finance.ui.transactions.AddTransactionHost
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsScreen
 import com.chiu.finance.ui.transactions.TransactionsViewModel
+import java.time.YearMonth
 
 @Composable
 fun MainNavigation(
@@ -46,6 +47,7 @@ fun MainNavigation(
   categoryViewModel: CategoryViewModel,
   dashboardViewModel: DashboardViewModel,
   budgetsViewModel: BudgetsViewModel,
+  calendarViewModel: CalendarViewModel,
   settingsViewModel: SettingsViewModel,
 ) {
   val backStack = rememberNavBackStack(Home)
@@ -78,6 +80,9 @@ fun MainNavigation(
                 },
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenFlow = { backStack.add(Flow) },
+                onOpenCalendar = { yearMonth ->
+                  backStack.add(Calendar(yearMonth.year, yearMonth.monthValue))
+                },
                 onOpenSettings = { backStack.add(Settings) },
               )
             }
@@ -113,10 +118,16 @@ fun MainNavigation(
               )
             }
             entry<Budgets> { BudgetsScreen(viewModel = budgetsViewModel) }
-            entry<Calendar> {
-              PlaceholderScreen(
-                title = stringResource(R.string.dock_calendar),
-                body = stringResource(R.string.calendar_placeholder),
+            entry<Calendar> { key ->
+              CalendarScreen(
+                viewModel = calendarViewModel,
+                initialMonth =
+                  if (key.year != null && key.month != null) {
+                    YearMonth.of(key.year, key.month)
+                  } else {
+                    null
+                  },
+                onOpenAccounts = { switchTab(Accounts) },
               )
             }
             entry<Settings> {
@@ -142,7 +153,7 @@ fun MainNavigation(
           Home -> DockDestination.HOME
           Transactions -> DockDestination.TRANSACTIONS
           Budgets -> DockDestination.BUDGETS
-          Calendar -> DockDestination.CALENDAR
+          is Calendar -> DockDestination.CALENDAR
           else -> null
         }
       if (dockDestination != null) {
@@ -153,7 +164,7 @@ fun MainNavigation(
               DockDestination.HOME -> switchTab(Home)
               DockDestination.TRANSACTIONS -> switchTab(Transactions)
               DockDestination.BUDGETS -> switchTab(Budgets)
-              DockDestination.CALENDAR -> switchTab(Calendar)
+              DockDestination.CALENDAR -> switchTab(Calendar())
             }
           },
           onQuickAdd = { addTransactionViewModel.open() },

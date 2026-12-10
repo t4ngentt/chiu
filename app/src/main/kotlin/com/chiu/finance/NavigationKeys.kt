@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Budgets : NavKey
 
-@Serializable data object Calendar : NavKey
+@Serializable data class Calendar(val year: Int? = null, val month: Int? = null) : NavKey
 
 @Serializable data object Flow : NavKey
 

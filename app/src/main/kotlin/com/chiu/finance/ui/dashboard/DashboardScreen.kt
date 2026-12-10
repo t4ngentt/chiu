@@ -4,6 +4,7 @@ import android.content.res.Configuration
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -109,6 +111,7 @@ fun DashboardScreen(
   onAddAccount: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
+  onOpenCalendar: (YearMonth) -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -155,6 +158,7 @@ fun DashboardScreen(
           onOpenAccounts = onOpenAccounts,
           onOpenLedger = onOpenLedger,
           onOpenFlow = onOpenFlow,
+          onOpenCalendar = onOpenCalendar,
           onAddExpense = addTransactionViewModel::open,
           onAddIncome = {
             addTransactionViewModel.open()
@@ -224,6 +228,7 @@ private fun DashboardContent(
   onOpenAccounts: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
+  onOpenCalendar: (YearMonth) -> Unit,
   onAddExpense: () -> Unit,
   onAddIncome: () -> Unit,
   onTransfer: () -> Unit,
@@ -272,6 +277,12 @@ private fun DashboardContent(
         onRangeChange = onRangeChange,
         onPrevious = onPrevious,
         onNext = onNext,
+        onOpenCalendar =
+          if (range == DashboardRange.MONTH) {
+            { onOpenCalendar(YearMonth.from(period.endInclusive)) }
+          } else {
+            null
+          },
       )
     }
 
@@ -493,6 +504,7 @@ private fun PeriodHeader(
   onRangeChange: (DashboardRange) -> Unit,
   onPrevious: () -> Unit,
   onNext: () -> Unit,
+  onOpenCalendar: (() -> Unit)?,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -503,7 +515,14 @@ private fun PeriodHeader(
         )
       }
       Surface(
-        modifier = Modifier.weight(1f),
+        modifier =
+          Modifier.weight(1f).then(
+            if (onOpenCalendar != null) {
+              Modifier.clickable(onClick = onOpenCalendar).testTag("dashboard-month-pill")
+            } else {
+              Modifier
+            }
+          ),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -842,6 +861,7 @@ private fun DashboardContentPreview() {
         onOpenAccounts = {},
         onOpenLedger = {},
         onOpenFlow = {},
+        onOpenCalendar = {},
         onAddExpense = {},
         onAddIncome = {},
         onTransfer = {},

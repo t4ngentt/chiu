@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
+import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.ledger.LedgerViewModel
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
   private val categoryViewModel: CategoryViewModel by viewModels()
   private val dashboardViewModel: DashboardViewModel by viewModels()
   private val budgetsViewModel: BudgetsViewModel by viewModels()
+  private val calendarViewModel: CalendarViewModel by viewModels()
   private val settingsViewModel: SettingsViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
             categoryViewModel,
             dashboardViewModel,
             budgetsViewModel,
+            calendarViewModel,
             settingsViewModel,
           )
         }

@@ -168,7 +168,6 @@
     <string name="flow_empty">No flow to show for this period</string>
     <string name="flow_table_title">Data table</string>
     <string name="budgets_placeholder">Budgets arrive in Phase 6. The dock keeps the destination ready.</string>
-    <string name="calendar_placeholder">The finance calendar arrives in Phase 7. The dock keeps the destination ready.</string>
     <string name="chart_empty_body">No data for this chart yet.</string>
     <string name="safe_to_spend">Safe to spend</string>
     <string name="spent_of_cap">Spent</string>
