@@ -65,6 +65,7 @@ import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
@@ -103,6 +104,7 @@ fun AccountsScreen(
           }
         },
         actions = {
+          PrivacyToggleButton()
           IconButton(onClick = onOpenTransactions) {
             Icon(
               imageVector = ChiuIcons.transactions,

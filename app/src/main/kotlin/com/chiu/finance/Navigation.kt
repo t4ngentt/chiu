@@ -14,6 +14,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.LocalPrivacyToggle
 import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsScreen
@@ -55,13 +57,17 @@ fun MainNavigation(
   val groupingOverride =
     (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
   val current = backStack.lastOrNull()
+  val privacy = LocalPrivacy.current
 
   fun switchTab(destination: NavKey) {
     while (backStack.size > 1) backStack.removeLastOrNull()
     if (backStack.isEmpty()) backStack.add(destination) else backStack[0] = destination
   }
 
-  CompositionLocalProvider(LocalGrouping provides groupingOverride) {
+  CompositionLocalProvider(
+    LocalGrouping provides groupingOverride,
+    LocalPrivacyToggle provides { settingsViewModel.setPrivacyMode(!privacy) },
+  ) {
     Box(Modifier.fillMaxSize()) {
       NavDisplay(
         backStack = backStack,

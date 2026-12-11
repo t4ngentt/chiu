@@ -22,6 +22,7 @@ private val KEY_CURRENCY = stringPreferencesKey("default_currency_code")
 private val KEY_GROUPING = stringPreferencesKey("grouping_override")
 private val KEY_THEME = stringPreferencesKey("theme_mode")
 private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
+private val KEY_PRIVACY = booleanPreferencesKey("privacy_mode")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -45,6 +46,10 @@ class DataStorePreferencesRepository @Inject constructor(
 
   override suspend fun setThemeMode(themeMode: ThemeMode) {
     dataStore.edit { it[KEY_THEME] = themeMode.name }
+  }
+
+  override suspend fun setPrivacyMode(enabled: Boolean) {
+    dataStore.edit { it[KEY_PRIVACY] = enabled }
   }
 
   override suspend fun completeOnboarding(
@@ -77,4 +82,5 @@ private fun Preferences.toUserPreferences(): UserPreferences =
         ThemeMode.entries.firstOrNull { it.name == stored }
       },
     onboardingCompleted = this[KEY_ONBOARDING],
+    privacyMode = this[KEY_PRIVACY] ?: false,
   )

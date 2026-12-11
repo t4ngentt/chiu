@@ -1,10 +1,13 @@
 package com.chiu.finance.core.ui
 
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -57,7 +60,7 @@ fun AmountText(
   currency: Currency,
   modifier: Modifier = Modifier,
   showMinorUnits: Boolean = false,
-  hidden: Boolean = false,
+  hidden: Boolean = LocalPrivacy.current,
   grouping: Grouping = effectiveGrouping(currency, LocalGrouping.current),
   style: TextStyle = LocalTextStyle.current,
   color: Color = Color.Unspecified,
@@ -80,7 +83,15 @@ fun AmountText(
     } else {
       Modifier
     }
-  val blur = if (content.blurred) Modifier.blur(8.dp) else Modifier
+  // Starts at the target on first composition, so a cold start with privacy on is
+  // blurred immediately; only later changes animate.
+  val blurRadius by
+    animateFloatAsState(
+      targetValue = if (content.blurred) 8f else 0f,
+      animationSpec = tween(durationMillis = 180),
+      label = "amountBlur",
+    )
+  val blur = if (blurRadius > 0.01f) Modifier.blur(blurRadius.dp) else Modifier
 
   Text(
     text = content.text,
@@ -93,7 +104,9 @@ fun AmountText(
 @Preview(showBackground = true)
 @Composable
 fun AmountTextVisiblePreview() {
-  MaterialTheme { AmountText(1_23_45_600, Currencies.INR, showMinorUnits = true) }
+  MaterialTheme {
+    AmountText(1_23_45_600, Currencies.INR, showMinorUnits = true, hidden = false)
+  }
 }
 
 @Preview(showBackground = true)
@@ -105,5 +118,7 @@ fun AmountTextHiddenPreview() {
 @Preview(showBackground = true)
 @Composable
 fun AmountTextUsdPreview() {
-  MaterialTheme { AmountText(1_23_456_789, Currencies.USD, showMinorUnits = true) }
+  MaterialTheme {
+    AmountText(1_23_456_789, Currencies.USD, showMinorUnits = true, hidden = false)
+  }
 }

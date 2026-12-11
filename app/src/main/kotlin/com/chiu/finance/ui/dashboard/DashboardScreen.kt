@@ -73,6 +73,7 @@ import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountBalance
 import com.chiu.finance.domain.account.AccountType
@@ -271,6 +272,7 @@ private fun DashboardContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
+        PrivacyToggleButton()
         IconButton(onClick = onOpenSettings) {
           Icon(
             imageVector = Icons.Default.Settings,

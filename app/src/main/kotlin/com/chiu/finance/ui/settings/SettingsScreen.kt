@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,8 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
@@ -73,6 +76,7 @@ fun SettingsScreen(
             )
           }
         },
+        actions = { PrivacyToggleButton() },
       )
     },
   ) { padding ->
@@ -333,20 +337,22 @@ private fun themeSubtitle(mode: ThemeMode): String =
 @Composable
 private fun SettingsContentPreview() {
   ChiuTheme {
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-      SettingsContent(
-        preferences =
-          UserPreferences(
-            defaultCurrency = Currencies.INR,
-            groupingOverride = null,
-            themeMode = ThemeMode.SYSTEM,
-          ),
-        onCurrencyChange = {},
-        onGroupingChange = {},
-        onThemeChange = {},
-        onOpenCategories = {},
-        modifier = Modifier.fillMaxSize(),
-      )
+    CompositionLocalProvider(LocalPrivacy provides false) {
+      Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        SettingsContent(
+          preferences =
+            UserPreferences(
+              defaultCurrency = Currencies.INR,
+              groupingOverride = null,
+              themeMode = ThemeMode.SYSTEM,
+            ),
+          onCurrencyChange = {},
+          onGroupingChange = {},
+          onThemeChange = {},
+          onOpenCategories = {},
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
     }
   }
 }

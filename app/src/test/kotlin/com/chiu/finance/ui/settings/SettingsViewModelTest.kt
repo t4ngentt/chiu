@@ -73,4 +73,13 @@ class SettingsViewModelTest {
 
     assertEquals(listOf(ThemeMode.DARK), repository.themeChanges)
   }
+
+  @Test
+  fun setting_privacy_mode_delegates_to_the_repository() = runTest(dispatcher) {
+    viewModel.setPrivacyMode(true)
+    viewModel.setPrivacyMode(false)
+    advanceUntilIdle()
+
+    assertEquals(listOf(true, false), repository.privacyChanges)
+  }
 }

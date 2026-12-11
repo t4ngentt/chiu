@@ -9,12 +9,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.bootstrapPrivacyMode
 import com.chiu.finance.domain.preferences.isDark
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
@@ -55,13 +58,16 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    // One tiny blocking read so the first Compose frame already has the chosen theme.
-    // DataStore is local and the flow emits immediately; the timeout prevents an ANR
-    // if the store is unexpectedly slow, falling back to the system theme.
-    val initialTheme =
+    // One tiny blocking read so the first Compose frame already has the chosen theme and
+    // privacy state. DataStore is local and the flow emits immediately; the timeout prevents
+    // an ANR if the store is unexpectedly slow, falling back to the system theme and
+    // fail-closed privacy (amounts masked).
+    val bootstrap =
       runBlocking {
-        withTimeoutOrNull(750) { preferencesRepository.preferences.first().themeMode }
+        withTimeoutOrNull(750) { preferencesRepository.preferences.first() }
       }
+    val initialTheme = bootstrap?.themeMode
+    val initialPrivacy = bootstrapPrivacyMode(bootstrap?.privacyMode)
 
     enableEdgeToEdge()
     setContent {
@@ -69,6 +75,8 @@ class MainActivity : ComponentActivity() {
       val onboarding by onboardingViewModel.uiState.collectAsStateWithLifecycle()
       val storedTheme = (settings as? SettingsUiState.Content)?.preferences?.themeMode
       val themeMode = storedTheme ?: initialTheme
+      val storedPrivacy = (settings as? SettingsUiState.Content)?.preferences?.privacyMode
+      val privacyMode = storedPrivacy ?: initialPrivacy
       val onboardingContent = (onboarding as? OnboardingUiState.Show)?.content
       val displayTheme = onboardingContent?.themeMode ?: themeMode
       val darkTheme = displayTheme.isDark(isSystemInDarkTheme())
@@ -79,27 +87,32 @@ class MainActivity : ComponentActivity() {
         }
       }
       ChiuTheme(themeMode = displayTheme) {
-        when (onboarding) {
-          OnboardingUiState.Loading ->
-            Surface(
-              modifier = Modifier.fillMaxSize(),
-              color = MaterialTheme.colorScheme.background,
-            ) {}
-          is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
-          OnboardingUiState.App ->
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-              MainNavigation(
-                accountsViewModel,
-                addTransactionViewModel,
-                transactionsViewModel,
-                ledgerViewModel,
-                categoryViewModel,
-                dashboardViewModel,
-                budgetsViewModel,
-                calendarViewModel,
-                settingsViewModel,
-              )
-            }
+        CompositionLocalProvider(LocalPrivacy provides privacyMode) {
+          when (onboarding) {
+            OnboardingUiState.Loading ->
+              Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+              ) {}
+            is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
+            OnboardingUiState.App ->
+              Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+              ) {
+                MainNavigation(
+                  accountsViewModel,
+                  addTransactionViewModel,
+                  transactionsViewModel,
+                  ledgerViewModel,
+                  categoryViewModel,
+                  dashboardViewModel,
+                  budgetsViewModel,
+                  calendarViewModel,
+                  settingsViewModel,
+                )
+              }
+          }
         }
       }
     }

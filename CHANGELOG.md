@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Privacy mode: an eye toggle on Home, Accounts, Transactions, and Settings blurs every
+  amount app-wide. Persisted; fails closed on launch so balances never flash.
 - Optional four-screen onboarding: Light/System/Dark appearance, currency/grouping with a
   live sample, first account, and a Ready summary. Skip top-right, one-time only; existing
   installs with an account are backfilled and never see it.

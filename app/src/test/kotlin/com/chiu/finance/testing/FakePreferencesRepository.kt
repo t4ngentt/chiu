@@ -16,6 +16,7 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   val currencyChanges = mutableListOf<Currency>()
   val groupingChanges = mutableListOf<Grouping?>()
   val themeChanges = mutableListOf<ThemeMode>()
+  val privacyChanges = mutableListOf<Boolean>()
 
   override suspend fun setDefaultCurrency(currency: Currency) {
     currencyChanges += currency
@@ -30,6 +31,11 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   override suspend fun setThemeMode(themeMode: ThemeMode) {
     themeChanges += themeMode
     preferences.value = preferences.value.copy(themeMode = themeMode)
+  }
+
+  override suspend fun setPrivacyMode(enabled: Boolean) {
+    privacyChanges += enabled
+    preferences.value = preferences.value.copy(privacyMode = enabled)
   }
 
   var failComplete = false

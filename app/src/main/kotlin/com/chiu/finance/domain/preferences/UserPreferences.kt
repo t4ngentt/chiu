@@ -14,6 +14,7 @@ data class UserPreferences(
   val groupingOverride: Grouping? = null,
   val themeMode: ThemeMode? = null,
   val onboardingCompleted: Boolean? = null,
+  val privacyMode: Boolean = false,
 )
 
 interface PreferencesRepository {
@@ -24,6 +25,8 @@ interface PreferencesRepository {
   suspend fun setGroupingOverride(grouping: Grouping?)
 
   suspend fun setThemeMode(themeMode: ThemeMode)
+
+  suspend fun setPrivacyMode(enabled: Boolean)
 
   /** Atomically finishes onboarding: theme, currency, grouping, and the one-time flag. */
   suspend fun completeOnboarding(

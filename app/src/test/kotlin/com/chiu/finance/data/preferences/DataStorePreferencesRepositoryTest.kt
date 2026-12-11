@@ -10,6 +10,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -29,6 +30,28 @@ class DataStorePreferencesRepositoryTest {
       assertEquals(ThemeMode.DARK, repository.preferences.first().themeMode)
     } finally {
       scope.cancel()
+    }
+  }
+
+  @Test
+  fun privacy_mode_survives_a_restart() = runBlocking {
+    val file = File(tempFolder.root, "privacy.preferences_pb")
+    val firstScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val firstStore =
+        PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
+      DataStorePreferencesRepository(firstStore).setPrivacyMode(true)
+    } finally {
+      firstScope.cancel()
+    }
+
+    val secondScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val secondStore =
+        PreferenceDataStoreFactory.create(scope = secondScope, produceFile = { file })
+      assertTrue(DataStorePreferencesRepository(secondStore).preferences.first().privacyMode)
+    } finally {
+      secondScope.cancel()
     }
   }
 }

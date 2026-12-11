@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Chiu</string>
     <string name="amount_hidden">Amount hidden</string>
+    <string name="show_amounts">Show amounts</string>
+    <string name="hide_amounts">Hide amounts</string>
     <string name="accounts_title">Accounts</string>
     <string name="accounts_empty_title">No accounts yet</string>
     <string name="accounts_empty_body">Add your first account to start tracking.</string>

@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.SpendClass
@@ -130,6 +131,7 @@ fun TransactionsScreen(
             }
           }
         },
+        actions = { PrivacyToggleButton() },
       )
     },
   ) { padding ->

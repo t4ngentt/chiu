@@ -45,4 +45,8 @@ class SettingsViewModel @Inject constructor(private val repository: PreferencesR
   fun setThemeMode(themeMode: ThemeMode) {
     viewModelScope.launch { repository.setThemeMode(themeMode) }
   }
+
+  fun setPrivacyMode(enabled: Boolean) {
+    viewModelScope.launch { repository.setPrivacyMode(enabled) }
+  }
 }

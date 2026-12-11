@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-11
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -48,7 +48,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
-| 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
+| 9 | Platform polish | **In progress** | Privacy mode done; delete-all, biometrics, widget, polish pending |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
@@ -550,6 +550,17 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-11 — Phase 9 privacy mode
+
+- Added persisted `privacyMode` with a fail-closed bootstrap: amounts stay masked until
+  DataStore emits, including the 750ms timeout path.
+- `AmountText` now defaults to `LocalPrivacy`; 8dp blur with a 180ms transition, masked
+  fallback on API 26-30, and the existing hidden semantics for TalkBack.
+- Shared eye toggle in Dashboard, Accounts, Transactions, and Settings; the root provider
+  updates every screen instantly.
+- Verified: **330 tests, 0 failures** (`testDebugUnitTest`), including persistence,
+  fail-closed default, toggle wiring, and DataStore restart.
 
 ### 2026-12-11 — Phase 8.5 optional onboarding
 
