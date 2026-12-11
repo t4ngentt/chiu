@@ -537,7 +537,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 ### Commits
 
 - `d722187` — docs: add optional onboarding implementation plan
-- implementation commit — feat: add optional onboarding
+- `8146dfb` — feat: add optional onboarding
 
 ---
 
