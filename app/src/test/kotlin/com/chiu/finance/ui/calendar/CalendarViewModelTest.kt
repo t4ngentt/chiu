@@ -10,6 +10,7 @@ import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -36,6 +37,7 @@ class CalendarViewModelTest {
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
   private val categories = FakeCategoryRepository()
+  private val tags = FakeTagRepository()
   private val preferences = FakePreferencesRepository()
   private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: CalendarViewModel
@@ -62,7 +64,7 @@ class CalendarViewModelTest {
           SpendClass.P2P,
         ),
       )
-    viewModel = CalendarViewModel(accounts, transactions, categories, preferences, clock)
+    viewModel = CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
   }
 
   @After
@@ -120,6 +122,7 @@ class CalendarViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
         clock,
       )
@@ -137,6 +140,7 @@ class CalendarViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
         clock,
       )

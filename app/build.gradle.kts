@@ -43,6 +43,12 @@ android {
   testOptions {
     unitTests.isIncludeAndroidResources = true
   }
+
+  sourceSets {
+    getByName("debug").assets.srcDir("$projectDir/schemas")
+    getByName("test").assets.srcDir("$projectDir/schemas")
+    getByName("androidTest").assets.srcDir("$projectDir/schemas")
+  }
 }
 
 ksp {

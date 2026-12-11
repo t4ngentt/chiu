@@ -8,6 +8,9 @@ import com.chiu.finance.data.budget.BudgetDao
 import com.chiu.finance.data.budget.GoalDao
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.saved.SavedTransactionDao
+import com.chiu.finance.data.tag.SavedTransactionTagDao
+import com.chiu.finance.data.tag.TagDao
+import com.chiu.finance.data.tag.TransactionTagDao
 import com.chiu.finance.data.transaction.TransactionDao
 import dagger.Module
 import dagger.Provides
@@ -35,6 +38,7 @@ object DatabaseModule {
         ChiuDatabase.MIGRATION_8_9,
         ChiuDatabase.MIGRATION_9_10,
         ChiuDatabase.MIGRATION_10_11,
+        ChiuDatabase.MIGRATION_11_12,
       )
       .addCallback(ChiuDatabase.SEED_CALLBACK)
       .build()
@@ -53,4 +57,14 @@ object DatabaseModule {
   @Provides fun provideBudgetDao(database: ChiuDatabase): BudgetDao = database.budgetDao()
 
   @Provides fun provideGoalDao(database: ChiuDatabase): GoalDao = database.goalDao()
+
+  @Provides fun provideTagDao(database: ChiuDatabase): TagDao = database.tagDao()
+
+  @Provides
+  fun provideTransactionTagDao(database: ChiuDatabase): TransactionTagDao =
+    database.transactionTagDao()
+
+  @Provides
+  fun provideSavedTransactionTagDao(database: ChiuDatabase): SavedTransactionTagDao =
+    database.savedTransactionTagDao()
 }

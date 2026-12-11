@@ -8,6 +8,8 @@ import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.YearMonth
@@ -30,6 +32,7 @@ constructor(
   accountRepository: AccountRepository,
   transactionRepository: TransactionRepository,
   categoryRepository: CategoryRepository,
+  tagRepository: TagRepository,
   clock: Clock,
 ) : ViewModel() {
 
@@ -56,10 +59,14 @@ constructor(
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-  val availableTags: StateFlow<List<String>> =
-    transactionRepository
-      .observeAll()
-      .map { all -> all.flatMap { it.tags }.distinct().sorted() }
+  val availableTags: StateFlow<List<Tag>> =
+    combine(
+        transactionRepository.observeAll(),
+        tagRepository.observeAll(),
+      ) { transactions, catalog ->
+        val usedIds = transactions.flatMap { it.tagIds }.toSet()
+        catalog.filter { it.id in usedIds }.sortedBy { it.name.lowercase() }
+      }
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
@@ -81,15 +88,22 @@ constructor(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
         categoryRepository.observeAll(),
+        tagRepository.observeAll(),
         criteria,
-      ) { accounts, transactions, categories, criteria ->
+      ) { accounts, transactions, categories, tags, criteria ->
         val accountsById = accounts.associateBy { it.id }
         val categoriesById = categories.associateBy { it.id }
+        val tagsById = tags.associateBy { it.id }
         val rows =
           transactions
             .mapNotNull { transaction ->
               val account = accountsById[transaction.accountId] ?: return@mapNotNull null
-              TransactionRowUi(transaction, account, categoriesById[transaction.categoryId])
+              TransactionRowUi(
+                transaction = transaction,
+                account = account,
+                category = transaction.categoryId?.let(categoriesById::get),
+                tags = transaction.tagIds.mapNotNull(tagsById::get),
+              )
             }
             .filter { it.matches(criteria) }
 
@@ -166,7 +180,7 @@ constructor(
         TransactionFilter.INCOME -> transaction.type == TransactionType.INCOME
       }
     if (!typeMatches) return false
-    if (criteria.tag != null && criteria.tag !in transaction.tags) return false
+    if (criteria.tag != null && criteria.tag !in transaction.tagIds) return false
 
     val term = criteria.query.trim()
     if (term.isEmpty()) return true

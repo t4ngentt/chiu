@@ -14,7 +14,6 @@ fun AddTransactionHost(viewModel: AddTransactionViewModel) {
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
   val categories by viewModel.categories.collectAsStateWithLifecycle()
   val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
-  val tags by viewModel.recentTags.collectAsStateWithLifecycle()
   val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
 
   form?.let { state ->
@@ -23,7 +22,6 @@ fun AddTransactionHost(viewModel: AddTransactionViewModel) {
       accounts = accounts,
       categories = categories,
       merchantSuggestions = merchants,
-      tagSuggestions = tags,
       savedTransactions = saved,
       onDismiss = viewModel::close,
       onAmountChange = viewModel::onAmountChange,
@@ -36,7 +34,6 @@ fun AddTransactionHost(viewModel: AddTransactionViewModel) {
       onDateChange = viewModel::onDateChange,
       onMerchantChange = viewModel::onMerchantChange,
       onNoteChange = viewModel::onNoteChange,
-      onTagsChange = viewModel::onTagsChange,
       onSaveAsFavouriteChange = viewModel::onSaveAsFavouriteChange,
       onFavouriteLabelChange = viewModel::onFavouriteLabelChange,
       onUseSaved = viewModel::useSaved,

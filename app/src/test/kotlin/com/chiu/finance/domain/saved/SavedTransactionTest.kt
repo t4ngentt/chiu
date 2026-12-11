@@ -3,6 +3,7 @@ package com.chiu.finance.domain.saved
 import com.chiu.finance.domain.account.TransactionType
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -21,7 +22,26 @@ class SavedTransactionTest {
     assertEquals(saved.type, transaction.type)
     assertEquals(saved.merchant, transaction.merchant)
     assertEquals(LocalDate.of(2026, 12, 9), transaction.date)
-    assertEquals(listOf("work"), transaction.tags)
+    assertEquals(listOf("tag-work"), transaction.tagIds)
+  }
+
+  @Test
+  fun category_is_optional() {
+    val uncategorized = saved().copy(categoryId = null)
+
+    assertNull(uncategorized.toTransaction("new-id", LocalDate.of(2026, 12, 9)).categoryId)
+  }
+
+  @Test
+  fun a_present_category_must_not_be_blank() {
+    assertThrows(IllegalArgumentException::class.java) { saved().copy(categoryId = " ") }
+  }
+
+  @Test
+  fun tag_ids_must_not_repeat() {
+    assertThrows(IllegalArgumentException::class.java) {
+      saved().copy(tagIds = listOf("tag-work", "tag-work"))
+    }
   }
 
   @Test
@@ -41,6 +61,6 @@ class SavedTransactionTest {
       type = TransactionType.EXPENSE,
       merchant = "Cafe",
       note = "Regular",
-      tags = listOf("work"),
+      tagIds = listOf("tag-work"),
     )
 }

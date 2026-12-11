@@ -57,9 +57,10 @@ class AccountsFlowTest {
       Room.inMemoryDatabaseBuilder(context, ChiuDatabase::class.java)
         .setQueryExecutor(dispatcher.asExecutor())
         .setTransactionExecutor(dispatcher.asExecutor())
+        .allowMainThreadQueries()
         .build()
     repository = RoomAccountRepository(database.accountDao())
-    transactionRepository = RoomTransactionRepository(database.transactionDao())
+    transactionRepository = RoomTransactionRepository(database.transactionDao(), database.transactionTagDao(), database)
     viewModel = AccountsViewModel(repository, transactionRepository, FakePreferencesRepository())
   }
 

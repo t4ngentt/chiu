@@ -7,6 +7,7 @@ import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.LedgerCalculator
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
   private val categoryRepository: CategoryRepository,
+  private val tagRepository: TagRepository,
 ) : ViewModel() {
 
   private val accountId = MutableStateFlow<String?>(null)
@@ -42,10 +44,12 @@ constructor(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
         categoryRepository.observeAll(),
-      ) { id, accounts, transactions, categories ->
+        tagRepository.observeAll(),
+      ) { id, accounts, transactions, categories, tags ->
         if (id == null) return@combine LedgerUiState.Loading
         val account = accounts.firstOrNull { it.id == id } ?: return@combine LedgerUiState.Error
         val categoriesById = categories.associateBy { it.id }
+        val tagsById = tags.associateBy { it.id }
         val relevant = transactions.filter { it.accountId == id }
         val balance = BalanceCalculator.balance(account, relevant)
         if (relevant.isEmpty()) {
@@ -56,9 +60,10 @@ constructor(
               .map {
                 LedgerRowUi(
                   transaction = it.transaction,
-                  category = categoriesById[it.transaction.categoryId],
+                  category = it.transaction.categoryId?.let(categoriesById::get),
                   currency = account.currency,
                   balanceMinorUnits = it.balanceMinorUnits,
+                  tags = it.transaction.tagIds.mapNotNull(tagsById::get),
                 )
               }
               .groupBy { it.transaction.date }

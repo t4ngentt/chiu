@@ -3,9 +3,7 @@ package com.chiu.finance.data.saved
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.saved.SavedTransaction
 
-private const val TAG_SEPARATOR = "|"
-
-fun SavedTransactionEntity.toDomain(): SavedTransaction =
+fun SavedTransactionEntity.toDomain(tagIds: List<String> = emptyList()): SavedTransaction =
   SavedTransaction(
     id = id,
     label = label,
@@ -16,7 +14,7 @@ fun SavedTransactionEntity.toDomain(): SavedTransaction =
     merchant = merchant,
     note = note,
     sortOrder = sortOrder,
-    tags = tagsCsv.split(TAG_SEPARATOR).filter { it.isNotBlank() },
+    tagIds = tagIds,
   )
 
 fun SavedTransaction.toEntity(): SavedTransactionEntity =
@@ -30,5 +28,4 @@ fun SavedTransaction.toEntity(): SavedTransactionEntity =
     merchant = merchant,
     note = note,
     sortOrder = sortOrder,
-    tagsCsv = tags.joinToString(TAG_SEPARATOR),
   )

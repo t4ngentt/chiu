@@ -6,6 +6,7 @@ import com.chiu.finance.data.budget.RoomGoalRepository
 import com.chiu.finance.data.category.RoomCategoryRepository
 import com.chiu.finance.data.preferences.DataStorePreferencesRepository
 import com.chiu.finance.data.saved.RoomSavedTransactionRepository
+import com.chiu.finance.data.tag.RoomTagRepository
 import com.chiu.finance.data.transaction.RoomTransactionRepository
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.TransactionRepository
@@ -14,6 +15,7 @@ import com.chiu.finance.domain.budget.GoalRepository
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.saved.SavedTransactionRepository
+import com.chiu.finance.domain.tag.TagRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -49,4 +51,6 @@ abstract class RepositoryModule {
   abstract fun bindBudgetRepository(impl: RoomBudgetRepository): BudgetRepository
 
   @Binds @Singleton abstract fun bindGoalRepository(impl: RoomGoalRepository): GoalRepository
+
+  @Binds @Singleton abstract fun bindTagRepository(impl: RoomTagRepository): TagRepository
 }

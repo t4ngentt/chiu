@@ -5,6 +5,7 @@ import com.chiu.finance.domain.account.AccountBalance
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.tag.Tag
 import java.time.LocalDate
 
 data class LedgerRowUi(
@@ -12,6 +13,7 @@ data class LedgerRowUi(
   val category: Category?,
   val currency: Currency,
   val balanceMinorUnits: Long,
+  val tags: List<Tag> = emptyList(),
 )
 
 data class LedgerDayUi(val date: LocalDate, val rows: List<LedgerRowUi>)

@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,12 +59,6 @@ constructor(
       .observeRecentMerchants()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-  val recentTags: StateFlow<List<String>> =
-    transactionRepository
-      .observeAll()
-      .map { all -> all.flatMap { it.tags }.distinct().sorted() }
-      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
   val savedTransactions: StateFlow<List<SavedTransaction>> =
     savedRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -80,6 +73,7 @@ constructor(
         date = LocalDate.now(clock),
         merchant = saved.merchant.orEmpty(),
         note = saved.note.orEmpty(),
+        tagIds = saved.tagIds,
       )
   }
 
@@ -98,7 +92,7 @@ constructor(
     _formState.value =
       AddTransactionForm(
         accountId = selected?.id,
-        categoryId = firstCategory(CategoryKind.EXPENSE),
+        categoryId = null,
         date = LocalDate.now(clock),
       )
   }
@@ -116,7 +110,7 @@ constructor(
         date = transaction.date,
         merchant = transaction.merchant.orEmpty(),
         note = transaction.note.orEmpty(),
-        tagsInput = transaction.tags.joinToString(", "),
+        tagIds = transaction.tagIds,
         spendClass = transaction.spendClass,
       )
   }
@@ -129,12 +123,14 @@ constructor(
 
   fun onTypeChange(type: TransactionType) = update { form ->
     val kind = if (type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
+    val selectedKind =
+      form.categoryId?.let { id -> categories.value.firstOrNull { it.id == id }?.kind }
     form.copy(
       type = type,
       spendClass = SpendClass.SPEND,
       isTransfer = false,
       destinationAccountId = null,
-      categoryId = firstCategory(kind) ?: form.categoryId,
+      categoryId = form.categoryId.takeIf { selectedKind == kind },
       error = null,
     )
   }
@@ -167,7 +163,7 @@ constructor(
   fun onDestinationChange(accountId: String) =
     update { it.copy(destinationAccountId = accountId, error = null) }
 
-  fun onCategoryChange(categoryId: String) =
+  fun onCategoryChange(categoryId: String?) =
     update { it.copy(categoryId = categoryId, error = null) }
 
   fun onDateChange(date: LocalDate) = update { it.copy(date = date, error = null) }
@@ -176,7 +172,12 @@ constructor(
 
   fun onNoteChange(value: String) = update { it.copy(note = value, error = null) }
 
-  fun onTagsChange(value: String) = update { it.copy(tagsInput = value, error = null) }
+  fun onTagToggle(tagId: String) = update { form ->
+    form.copy(
+      tagIds = if (tagId in form.tagIds) form.tagIds - tagId else form.tagIds + tagId,
+      error = null,
+    )
+  }
 
   fun onSaveAsFavouriteChange(enabled: Boolean) =
     update { it.copy(saveAsFavourite = enabled, error = null) }
@@ -228,7 +229,7 @@ constructor(
     val account =
       form.accountId?.let { id -> accounts.value.firstOrNull { it.id == id } }
         ?: return setError(AddTransactionError.AccountRequired)
-    val categoryId = form.categoryId ?: return setError(AddTransactionError.CategoryRequired)
+    val categoryId = form.categoryId
     val amount = MoneyParser.parse(form.amountInput, account.currency)
     if (amount == null || amount <= 0L) return setError(AddTransactionError.InvalidAmount)
 
@@ -245,7 +246,7 @@ constructor(
             date = form.date,
             merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
             note = form.note.trim().takeIf { it.isNotEmpty() },
-            tags = parseTags(form.tagsInput),
+            tagIds = form.tagIds,
             spendClass = form.spendClass,
           )
         )
@@ -264,7 +265,7 @@ constructor(
               merchant = form.merchant.trim().takeIf { it.isNotEmpty() },
               note = form.note.trim().takeIf { it.isNotEmpty() },
               sortOrder = savedTransactions.value.size,
-              tags = parseTags(form.tagsInput),
+              tagIds = form.tagIds,
             )
           )
         }
@@ -316,12 +317,6 @@ constructor(
       TransferError.InvalidAmount -> AddTransactionError.InvalidAmount
       TransferError.SaveFailed -> AddTransactionError.SaveFailed
     }
-
-  private fun parseTags(input: String): List<String> =
-    input.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(10)
-
-  private fun firstCategory(kind: CategoryKind): String? =
-    categories.value.firstOrNull { it.kind == kind && !it.archived }?.id
 
   private fun setError(error: AddTransactionError) {
     _formState.update { it?.copy(error = error) }

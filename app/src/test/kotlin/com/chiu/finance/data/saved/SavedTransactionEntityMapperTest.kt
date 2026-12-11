@@ -20,9 +20,24 @@ class SavedTransactionEntityMapperTest {
         merchant = "Cafe",
         note = "Regular",
         sortOrder = 2,
-        tags = listOf("work"),
+        tagIds = listOf("tag-work"),
       )
 
-    assertEquals(saved, saved.toEntity().toDomain())
+    assertEquals(saved, saved.toEntity().toDomain(saved.tagIds))
+  }
+
+  @Test
+  fun a_missing_category_round_trips_as_null() {
+    val saved =
+      SavedTransaction(
+        id = "saved",
+        label = "Coffee",
+        accountId = "cash",
+        categoryId = null,
+        amountMinorUnits = 4_000,
+        type = TransactionType.EXPENSE,
+      )
+
+    assertEquals(saved, saved.toEntity().toDomain(emptyList()))
   }
 }

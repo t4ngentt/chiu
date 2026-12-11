@@ -14,6 +14,7 @@ import com.chiu.finance.testing.FakeBudgetRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeGoalRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeSavedTransactionRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.ui.accounts.AccountsViewModel
@@ -47,6 +48,7 @@ class CalendarEmptyNavigationTest {
     val accounts = FakeAccountRepository()
     val transactions = FakeTransactionRepository()
     val categories = FakeCategoryRepository()
+    val tags = FakeTagRepository()
     val preferences = FakePreferencesRepository()
     val accountsViewModel = AccountsViewModel(accounts, transactions, preferences)
     val addTransactionViewModel =
@@ -58,8 +60,8 @@ class CalendarEmptyNavigationTest {
         clock,
         FakeSavedTransactionRepository(),
       )
-    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, clock)
-    val ledgerViewModel = LedgerViewModel(accounts, transactions, categories)
+    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock)
+    val ledgerViewModel = LedgerViewModel(accounts, transactions, categories, tags)
     val categoryViewModel = CategoryViewModel(categories)
     val dashboardViewModel = DashboardViewModel(accounts, transactions, categories, clock)
     val budgetsViewModel =
@@ -73,7 +75,7 @@ class CalendarEmptyNavigationTest {
         clock,
       )
     val calendarViewModel =
-      CalendarViewModel(accounts, transactions, categories, preferences, clock)
+      CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
     val settingsViewModel = SettingsViewModel(preferences)
 
     compose.setContent {

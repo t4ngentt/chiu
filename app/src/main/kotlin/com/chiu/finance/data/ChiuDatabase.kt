@@ -5,6 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabase.Callback
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.chiu.finance.core.id.UuidV7
 import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.account.AccountEntity
 import com.chiu.finance.data.budget.BudgetDao
@@ -17,9 +18,19 @@ import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.category.CategoryEntity
 import com.chiu.finance.data.saved.SavedTransactionDao
 import com.chiu.finance.data.saved.SavedTransactionEntity
+import com.chiu.finance.data.tag.SavedTransactionTagDao
+import com.chiu.finance.data.tag.SavedTransactionTagEntity
+import com.chiu.finance.data.tag.TagDao
+import com.chiu.finance.data.tag.TagEntity
+import com.chiu.finance.data.tag.TransactionTagDao
+import com.chiu.finance.data.tag.TransactionTagEntity
 import com.chiu.finance.data.transaction.TransactionDao
 import com.chiu.finance.data.transaction.TransactionEntity
 import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.StarterCategories
+import com.chiu.finance.domain.tag.TagPalette
+import java.util.Locale
 
 @Database(
   entities = [
@@ -31,8 +42,11 @@ import com.chiu.finance.domain.category.Categories
     BudgetPlanEntity::class,
     SavingsGoalEntity::class,
     GoalContributionEntity::class,
+    TagEntity::class,
+    TransactionTagEntity::class,
+    SavedTransactionTagEntity::class,
   ],
-  version = 11,
+  version = 12,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -47,6 +61,12 @@ abstract class ChiuDatabase : RoomDatabase() {
   abstract fun budgetDao(): BudgetDao
 
   abstract fun goalDao(): GoalDao
+
+  abstract fun tagDao(): TagDao
+
+  abstract fun transactionTagDao(): TransactionTagDao
+
+  abstract fun savedTransactionTagDao(): SavedTransactionTagDao
 
   companion object {
     /** v1 → v2: reconciliation adjustments are stored separately from the opening balance. */
@@ -125,7 +145,7 @@ abstract class ChiuDatabase : RoomDatabase() {
           db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_categories_archived` ON `categories` (`archived`)"
           )
-          seedCategories(db)
+          seedLegacyCategories(db)
         }
       }
 
@@ -270,16 +290,107 @@ abstract class ChiuDatabase : RoomDatabase() {
         }
       }
 
+    /** v11 → v12: tags become a catalog with joins; categoryId becomes nullable. */
+    val MIGRATION_11_12 =
+      object : Migration(11, 12) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `tags` (
+              `id` TEXT NOT NULL,
+              `name` TEXT NOT NULL,
+              `icon` TEXT,
+              `color` TEXT NOT NULL,
+              `archived` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL("CREATE INDEX IF NOT EXISTS `index_tags_archived` ON `tags` (`archived`)")
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `transaction_tags` (
+              `transactionId` TEXT NOT NULL,
+              `tagId` TEXT NOT NULL,
+              PRIMARY KEY(`transactionId`, `tagId`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_transaction_tags_tagId` " +
+              "ON `transaction_tags` (`tagId`)"
+          )
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `saved_transaction_tags` (
+              `savedTransactionId` TEXT NOT NULL,
+              `tagId` TEXT NOT NULL,
+              PRIMARY KEY(`savedTransactionId`, `tagId`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_saved_transaction_tags_tagId` " +
+              "ON `saved_transaction_tags` (`tagId`)"
+          )
+
+          val transactionTags = readCsvTags(db, "transactions", "id", "tagsCsv")
+          val savedTags = readCsvTags(db, "saved_transactions", "id", "tagsCsv")
+
+          val names = LinkedHashMap<String, String>()
+          (transactionTags.values.flatten() + savedTags.values.flatten()).forEach { name ->
+            names.putIfAbsent(name.lowercase(Locale.ROOT), name)
+          }
+          val tagIdByName = LinkedHashMap<String, String>()
+          names.entries.forEachIndexed { index, entry ->
+            val tagId = UuidV7.generate()
+            tagIdByName[entry.key] = tagId
+            db.execSQL(
+              "INSERT INTO tags (id, name, icon, color, archived) VALUES (?, ?, ?, ?, ?)",
+              arrayOf<Any?>(tagId, entry.value, null, TagPalette.colorAt(index), 0),
+            )
+          }
+
+          rebuildTransactions(db)
+          rebuildSavedTransactions(db)
+
+          transactionTags.forEach { (transactionId, tagNames) ->
+            linkTags(db, "transaction_tags", "transactionId", transactionId, tagNames, tagIdByName)
+          }
+          savedTags.forEach { (savedId, tagNames) ->
+            linkTags(
+              db,
+              "saved_transaction_tags",
+              "savedTransactionId",
+              savedId,
+              tagNames,
+              tagIdByName,
+            )
+          }
+        }
+      }
+
     /** Seeds the built-in catalog on a fresh database so first launch is never empty. */
     val SEED_CALLBACK =
       object : Callback() {
         override fun onCreate(db: SupportSQLiteDatabase) {
-          seedCategories(db)
+          seedStarterCategories(db)
         }
       }
 
-    fun seedCategories(db: SupportSQLiteDatabase) {
-      Categories.all.forEach { category ->
+    fun seedStarterCategories(db: SupportSQLiteDatabase) {
+      seedCategories(db, StarterCategories.all)
+    }
+
+    fun seedLegacyCategories(db: SupportSQLiteDatabase) {
+      seedCategories(db, Categories.all)
+    }
+
+    private fun seedCategories(db: SupportSQLiteDatabase, categories: List<Category>) {
+      categories.forEach { category ->
         db.execSQL(
           "INSERT OR IGNORE INTO categories " +
             "(id, name, kind, parentId, icon, color, sortOrder, archived) " +
@@ -296,6 +407,127 @@ abstract class ChiuDatabase : RoomDatabase() {
           ),
         )
       }
+    }
+
+    private fun readCsvTags(
+      db: SupportSQLiteDatabase,
+      table: String,
+      idColumn: String,
+      tagsColumn: String,
+    ): Map<String, List<String>> {
+      val result = LinkedHashMap<String, List<String>>()
+      db.query("SELECT `$idColumn`, `$tagsColumn` FROM `$table`").use { cursor ->
+        while (cursor.moveToNext()) {
+          val names =
+            cursor
+              .getString(1)
+              .orEmpty()
+              .split("|")
+              .map { it.trim() }
+              .filter { it.isNotEmpty() }
+              .distinctBy { it.lowercase(Locale.ROOT) }
+          if (names.isNotEmpty()) result[cursor.getString(0)] = names
+        }
+      }
+      return result
+    }
+
+    private fun linkTags(
+      db: SupportSQLiteDatabase,
+      table: String,
+      ownerColumn: String,
+      ownerId: String,
+      tagNames: List<String>,
+      tagIdByName: Map<String, String>,
+    ) {
+      tagNames.forEach { name ->
+        val tagId = tagIdByName[name.lowercase(Locale.ROOT)] ?: return@forEach
+        db.execSQL(
+          "INSERT OR IGNORE INTO `$table` (`$ownerColumn`, `tagId`) VALUES (?, ?)",
+          arrayOf(ownerId, tagId),
+        )
+      }
+    }
+
+    private fun rebuildTransactions(db: SupportSQLiteDatabase) {
+      db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `transactions_new` (
+          `id` TEXT NOT NULL,
+          `accountId` TEXT NOT NULL,
+          `categoryId` TEXT,
+          `amountMinorUnits` INTEGER NOT NULL,
+          `type` TEXT NOT NULL,
+          `dateEpochDay` INTEGER NOT NULL,
+          `note` TEXT,
+          `merchant` TEXT,
+          `transferGroupId` TEXT,
+          `spendClass` TEXT NOT NULL,
+          PRIMARY KEY(`id`)
+        )
+        """
+          .trimIndent()
+      )
+      db.execSQL(
+        """
+        INSERT INTO `transactions_new`
+          (`id`, `accountId`, `categoryId`, `amountMinorUnits`, `type`, `dateEpochDay`,
+           `note`, `merchant`, `transferGroupId`, `spendClass`)
+        SELECT
+          `id`, `accountId`, `categoryId`, `amountMinorUnits`, `type`, `dateEpochDay`,
+          `note`, `merchant`, `transferGroupId`, `spendClass`
+        FROM `transactions`
+        """
+          .trimIndent()
+      )
+      db.execSQL("DROP TABLE `transactions`")
+      db.execSQL("ALTER TABLE `transactions_new` RENAME TO `transactions`")
+      db.execSQL(
+        "CREATE INDEX IF NOT EXISTS `index_transactions_accountId` " +
+          "ON `transactions` (`accountId`)"
+      )
+      db.execSQL(
+        "CREATE INDEX IF NOT EXISTS `index_transactions_categoryId` " +
+          "ON `transactions` (`categoryId`)"
+      )
+      db.execSQL(
+        "CREATE INDEX IF NOT EXISTS `index_transactions_dateEpochDay` " +
+          "ON `transactions` (`dateEpochDay`)"
+      )
+    }
+
+    private fun rebuildSavedTransactions(db: SupportSQLiteDatabase) {
+      db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `saved_transactions_new` (
+          `id` TEXT NOT NULL,
+          `label` TEXT NOT NULL,
+          `accountId` TEXT NOT NULL,
+          `categoryId` TEXT,
+          `amountMinorUnits` INTEGER NOT NULL,
+          `type` TEXT NOT NULL,
+          `merchant` TEXT,
+          `note` TEXT,
+          `sortOrder` INTEGER NOT NULL,
+          PRIMARY KEY(`id`)
+        )
+        """
+          .trimIndent()
+      )
+      db.execSQL(
+        """
+        INSERT INTO `saved_transactions_new`
+          (`id`, `label`, `accountId`, `categoryId`, `amountMinorUnits`, `type`,
+           `merchant`, `note`, `sortOrder`)
+        SELECT
+          `id`, `label`, `accountId`, `categoryId`, `amountMinorUnits`, `type`,
+          `merchant`, `note`, `sortOrder`
+        FROM `saved_transactions`
+        """
+          .trimIndent()
+      )
+      db.execSQL("DROP TABLE `saved_transactions`")
+      db.execSQL("ALTER TABLE `saved_transactions_new` RENAME TO `saved_transactions`")
     }
   }
 }

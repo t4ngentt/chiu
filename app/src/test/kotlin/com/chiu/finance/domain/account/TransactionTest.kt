@@ -2,10 +2,40 @@ package com.chiu.finance.domain.account
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class TransactionTest {
+
+  @Test
+  fun category_is_optional() {
+    val uncategorized =
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = null,
+        amountMinorUnits = 1,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 8),
+      )
+
+    assertNull(uncategorized.categoryId)
+  }
+
+  @Test
+  fun a_present_category_must_not_be_blank() {
+    assertThrows(IllegalArgumentException::class.java) {
+      Transaction(
+        id = "t",
+        accountId = "a",
+        categoryId = " ",
+        amountMinorUnits = 1,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 8),
+      )
+    }
+  }
 
   @Test
   fun rejects_a_zero_amount() {
@@ -52,7 +82,7 @@ class TransactionTest {
   }
 
   @Test
-  fun rejects_blank_or_duplicate_tags() {
+  fun rejects_blank_or_duplicate_tag_ids() {
     assertThrows(IllegalArgumentException::class.java) {
       Transaction(
         id = "t",
@@ -61,7 +91,7 @@ class TransactionTest {
         amountMinorUnits = 1,
         type = TransactionType.EXPENSE,
         date = LocalDate.of(2026, 12, 8),
-        tags = listOf(" "),
+        tagIds = listOf(" "),
       )
     }
     assertThrows(IllegalArgumentException::class.java) {
@@ -72,7 +102,7 @@ class TransactionTest {
         amountMinorUnits = 1,
         type = TransactionType.EXPENSE,
         date = LocalDate.of(2026, 12, 8),
-        tags = listOf("work", "work"),
+        tagIds = listOf("tag-work", "tag-work"),
       )
     }
   }

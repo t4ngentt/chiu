@@ -23,6 +23,7 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.Clock
@@ -71,6 +72,7 @@ class CalendarScreenTest {
         accounts,
         transactions,
         FakeCategoryRepository(),
+        FakeTagRepository(),
         FakePreferencesRepository(),
         clock,
       )

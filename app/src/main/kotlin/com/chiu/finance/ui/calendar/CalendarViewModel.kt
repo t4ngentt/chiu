@@ -12,6 +12,8 @@ import com.chiu.finance.domain.calendar.CalendarMonth
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -46,6 +48,7 @@ data class CalendarRow(
   val transaction: Transaction,
   val account: Account,
   val category: Category?,
+  val tags: List<Tag> = emptyList(),
 )
 
 @HiltViewModel
@@ -55,6 +58,7 @@ constructor(
   accountRepository: AccountRepository,
   transactionRepository: TransactionRepository,
   categoryRepository: CategoryRepository,
+  tagRepository: TagRepository,
   preferencesRepository: PreferencesRepository,
   private val clock: Clock,
 ) : ViewModel() {
@@ -70,14 +74,20 @@ constructor(
     }
   }
 
+  private val catalog =
+    combine(categoryRepository.observeAll(), tagRepository.observeAll()) { categories, tags ->
+      categories to tags
+    }
+
   val uiState: StateFlow<CalendarUiState> =
     combine(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
-        categoryRepository.observeAll(),
+        catalog,
         month,
         currency,
-      ) { accounts, transactions, categories, month, currency ->
+      ) { accounts, transactions, catalogs, month, currency ->
+        val (categories, tags) = catalogs
         if (currency == null) {
           CalendarUiState.Loading
         } else {
@@ -87,6 +97,7 @@ constructor(
           } else {
             val accountById = currencyAccounts.associateBy { it.id }
             val categoriesById = categories.associateBy { it.id }
+            val tagsById = tags.associateBy { it.id }
             val rowsByDay =
               transactions
                 .filter { it.accountId in accountById && YearMonth.from(it.date) == month }
@@ -96,7 +107,8 @@ constructor(
                     CalendarRow(
                       transaction = it,
                       account = accountById.getValue(it.accountId),
-                      category = categoriesById[it.categoryId],
+                      category = it.categoryId?.let(categoriesById::get),
+                      tags = it.tagIds.mapNotNull(tagsById::get),
                     )
                   }
                 }

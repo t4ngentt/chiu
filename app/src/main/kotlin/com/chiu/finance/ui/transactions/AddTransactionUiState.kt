@@ -13,7 +13,7 @@ data class AddTransactionForm(
   val date: java.time.LocalDate,
   val merchant: String = "",
   val note: String = "",
-  val tagsInput: String = "",
+  val tagIds: List<String> = emptyList(),
   val isTransfer: Boolean = false,
   val destinationAccountId: String? = null,
   val saveAsFavourite: Boolean = false,
@@ -28,7 +28,6 @@ data class AddTransactionForm(
 enum class AddTransactionError {
   InvalidAmount,
   AccountRequired,
-  CategoryRequired,
   DestinationRequired,
   SameAccount,
   CurrencyMismatch,

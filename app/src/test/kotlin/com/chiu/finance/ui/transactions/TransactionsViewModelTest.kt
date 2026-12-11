@@ -8,8 +8,10 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.domain.account.SpendClass
 import java.time.Clock
@@ -36,6 +38,14 @@ class TransactionsViewModelTest {
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
   private val categories = FakeCategoryRepository()
+  private val tags =
+    FakeTagRepository(
+      listOf(
+        Tag("tag-work", "Work"),
+        Tag("tag-personal", "Personal"),
+        Tag("tag-reimbursable", "Reimbursable"),
+      )
+    )
   private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: TransactionsViewModel
 
@@ -44,7 +54,7 @@ class TransactionsViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income(), transport())
-    viewModel = TransactionsViewModel(accounts, transactions, categories, clock)
+    viewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock)
   }
 
   @After
@@ -136,12 +146,12 @@ class TransactionsViewModelTest {
   fun tag_filter_combines_with_the_type_filter() = runTest(dispatcher) {
     transactions.transactions.value =
       listOf(
-        expense().copy(tags = listOf("work")),
-        expense().copy(id = "other", tags = listOf("personal")),
+        expense().copy(tagIds = listOf("tag-work")),
+        expense().copy(id = "other", tagIds = listOf("tag-personal")),
       )
     advanceUntilIdle()
 
-    viewModel.onTagFilterChange("work")
+    viewModel.onTagFilterChange("tag-work")
     advanceUntilIdle()
 
     val rows = content().days.flatMap { it.rows }
@@ -149,15 +159,26 @@ class TransactionsViewModelTest {
   }
 
   @Test
-  fun available_tags_are_distinct_across_the_ledger() = runTest(dispatcher) {
+  fun available_tags_are_only_the_ones_used_by_the_ledger() = runTest(dispatcher) {
     transactions.transactions.value =
       listOf(
-        expense().copy(tags = listOf("work", "reimbursable")),
-        expense().copy(id = "other", tags = listOf("work")),
+        expense().copy(tagIds = listOf("tag-work", "tag-reimbursable")),
+        expense().copy(id = "other", tagIds = listOf("tag-work")),
       )
     advanceUntilIdle()
 
-    assertEquals(listOf("reimbursable", "work"), viewModel.availableTags.value)
+    assertEquals(
+      listOf("Reimbursable", "Work"),
+      viewModel.availableTags.value.map { it.name },
+    )
+  }
+
+  @Test
+  fun a_history_row_resolves_its_tags() = runTest(dispatcher) {
+    transactions.transactions.value = listOf(expense().copy(tagIds = listOf("tag-work")))
+    advanceUntilIdle()
+
+    assertEquals(listOf("Work"), content().days.single().rows.single().tags.map { it.name })
   }
 
   @Test

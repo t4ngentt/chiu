@@ -57,11 +57,15 @@ object FlowCalculator {
     val incomeGroups =
       inPeriod.filter { it.type == TransactionType.INCOME }
         .groupBy { it.categoryId }
-        .map { (id, rows) -> node(id, categoriesById[id]?.name, rows.sumOf { it.amountMinorUnits }, "income") }
+        .map { (id, rows) ->
+          node(id, id?.let(categoriesById::get)?.name, rows.sumOf { it.amountMinorUnits }, "income")
+        }
     val outflowGroups =
       inPeriod.filter { it.type == TransactionType.EXPENSE }
         .groupBy { it.categoryId }
-        .map { (id, rows) -> node(id, categoriesById[id]?.name, rows.sumOf { it.amountMinorUnits }, "expense") }
+        .map { (id, rows) ->
+          node(id, id?.let(categoriesById::get)?.name, rows.sumOf { it.amountMinorUnits }, "expense")
+        }
 
     val totalIn = incomeGroups.sumOf { it.amountMinorUnits }
     val totalOut = outflowGroups.sumOf { it.amountMinorUnits }
@@ -146,9 +150,9 @@ object FlowCalculator {
     )
   }
 
-  private fun node(id: String, name: String?, amount: Long, prefix: String): FlowNode =
+  private fun node(id: String?, name: String?, amount: Long, prefix: String): FlowNode =
     FlowNode(
-      id = "$prefix-$id",
+      id = "$prefix-${id ?: "__uncategorized__"}",
       label = name ?: "Uncategorized",
       amountMinorUnits = amount,
     )

@@ -194,13 +194,13 @@ fun TransactionsScreen(
               label = { Text(stringResource(R.string.all_tags)) },
             )
           }
-          items(availableTags, key = { it }) { tag ->
+          items(availableTags, key = { it.id }) { tag ->
             FilterChip(
-              selected = tagFilter == tag,
+              selected = tagFilter == tag.id,
               onClick = {
-                viewModel.onTagFilterChange(if (tagFilter == tag) null else tag)
+                viewModel.onTagFilterChange(if (tagFilter == tag.id) null else tag.id)
               },
-              label = { Text("#$tag") },
+              label = { Text(tag.name) },
             )
           }
         }
@@ -418,9 +418,9 @@ private fun TransactionRow(
               append(row.account.name)
               append(" · ")
               append(categoryName)
-              if (row.transaction.tags.isNotEmpty()) {
+              if (row.tags.isNotEmpty()) {
                 append(" · ")
-                append(row.transaction.tags.joinToString(" ") { "#$it" })
+                append(row.tags.joinToString(" ") { "#${it.name}" })
               }
               if (row.transaction.spendClass == SpendClass.P2P) {
                 append(" · ")
@@ -471,7 +471,7 @@ private fun TransactionRowPreview() {
     )
   ChiuTheme {
     TransactionRow(
-      row = TransactionRowUi(transaction, account, Categories.byId(transaction.categoryId)),
+      row = TransactionRowUi(transaction, account, transaction.categoryId?.let(Categories::byId)),
       onClick = {},
     )
   }

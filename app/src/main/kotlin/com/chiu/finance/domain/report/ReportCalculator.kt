@@ -168,13 +168,17 @@ object ReportCalculator {
       .map { (categoryId, rows) ->
         CategoryTotal(
           categoryId = categoryId,
-          name = categoriesById[categoryId]?.name ?: "Uncategorized",
+          name = categoryId?.let(categoriesById::get)?.name ?: "Uncategorized",
           amountMinorUnits = rows.sumOf { it.amountMinorUnits },
           trend = spendingTrend(period, rows),
         )
       }
       .filter { it.amountMinorUnits > 0 }
-      .sortedWith(compareByDescending<CategoryTotal> { it.amountMinorUnits }.thenBy { it.name })
+      .sortedWith(
+        compareByDescending<CategoryTotal> { it.amountMinorUnits }
+          .thenBy { it.categoryId == null }
+          .thenBy { it.name }
+      )
 
   private fun topMerchants(transactions: List<Transaction>): List<MerchantTotal> =
     transactions

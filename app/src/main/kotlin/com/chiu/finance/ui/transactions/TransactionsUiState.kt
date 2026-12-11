@@ -4,12 +4,14 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.tag.Tag
 import java.time.LocalDate
 
 data class TransactionRowUi(
   val transaction: Transaction,
   val account: Account,
   val category: Category?,
+  val tags: List<Tag> = emptyList(),
 ) {
   val currency: Currency
     get() = account.currency

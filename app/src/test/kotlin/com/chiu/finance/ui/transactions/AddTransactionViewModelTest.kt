@@ -66,32 +66,35 @@ class AddTransactionViewModelTest {
   }
 
   @Test
-  fun open_defaults_to_today_the_first_account_and_an_expense_category() = runTest(dispatcher) {
-    advanceUntilIdle()
+  fun open_defaults_to_today_and_the_first_account_without_forcing_a_category() =
+    runTest(dispatcher) {
+      advanceUntilIdle()
 
-    viewModel.open()
+      viewModel.open()
 
-    val form = viewModel.formState.value!!
-    assertEquals(LocalDate.of(2026, 12, 8), form.date)
-    assertEquals("bank-1", form.accountId)
-    assertEquals(TransactionType.EXPENSE, form.type)
-    assertEquals(Categories.Food.id, form.categoryId)
-  }
+      val form = viewModel.formState.value!!
+      assertEquals(LocalDate.of(2026, 12, 8), form.date)
+      assertEquals("bank-1", form.accountId)
+      assertEquals(TransactionType.EXPENSE, form.type)
+      assertNull(form.categoryId)
+    }
 
   @Test
-  fun switching_to_income_selects_an_income_category() = runTest(dispatcher) {
+  fun switching_type_drops_a_category_of_the_other_kind() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.open()
+    viewModel.onCategoryChange(Categories.Food.id)
 
     viewModel.onTypeChange(TransactionType.INCOME)
 
-    assertEquals(Categories.Salary.id, viewModel.formState.value?.categoryId)
+    assertNull(viewModel.formState.value?.categoryId)
   }
 
   @Test
   fun save_creates_an_expense_for_the_selected_account() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.open()
+    viewModel.onCategoryChange(Categories.Food.id)
     viewModel.onAmountChange("250")
 
     viewModel.save()
@@ -104,6 +107,18 @@ class AddTransactionViewModelTest {
     assertEquals(TransactionType.EXPENSE, saved.type)
     assertEquals(LocalDate.of(2026, 12, 8), saved.date)
     assertNull(viewModel.formState.value)
+  }
+
+  @Test
+  fun save_works_without_a_category() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertNull(transactions.saved.single().categoryId)
   }
 
   @Test
@@ -148,16 +163,17 @@ class AddTransactionViewModelTest {
     viewModel.open()
     viewModel.onAmountChange("250")
     viewModel.onMerchantChange("Cafe")
+    viewModel.onCategoryChange(Categories.Food.id)
     viewModel.onSaveAsFavouriteChange(true)
     viewModel.onFavouriteLabelChange("Morning coffee")
-    viewModel.onTagsChange("work")
+    viewModel.onTagToggle("tag-work")
 
     viewModel.save()
     advanceUntilIdle()
 
     val template = saved.written.single()
     assertEquals("Morning coffee", template.label)
-    assertEquals(listOf("work"), template.tags)
+    assertEquals(listOf("tag-work"), template.tagIds)
     assertEquals(25_000L, template.amountMinorUnits)
     assertEquals("bank-1", template.accountId)
     assertEquals(Categories.Food.id, template.categoryId)
@@ -242,16 +258,14 @@ class AddTransactionViewModelTest {
   }
 
   @Test
-  fun tags_are_split_trimmed_and_deduplicated() = runTest(dispatcher) {
+  fun toggling_a_tag_adds_and_removes_it() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.open()
-    viewModel.onAmountChange("250")
-    viewModel.onTagsChange(" work, , Work, reimbursable ")
+    viewModel.onTagToggle("tag-work")
+    assertEquals(listOf("tag-work"), viewModel.formState.value?.tagIds)
 
-    viewModel.save()
-    advanceUntilIdle()
-
-    assertEquals(listOf("work", "Work", "reimbursable"), transactions.saved.single().tags)
+    viewModel.onTagToggle("tag-work")
+    assertEquals(emptyList<String>(), viewModel.formState.value?.tagIds)
   }
 
   @Test
@@ -425,14 +439,14 @@ class AddTransactionViewModelTest {
   }
 
   @Test
-  fun open_uses_the_first_active_category_from_the_repository() = runTest(dispatcher) {
+  fun open_never_preselects_a_category_from_the_repository() = runTest(dispatcher) {
     categories.categories.value =
       listOf(Category("custom", "Custom", CategoryKind.EXPENSE), Categories.Food)
     advanceUntilIdle()
 
     viewModel.open()
 
-    assertEquals("custom", viewModel.formState.value?.categoryId)
+    assertNull(viewModel.formState.value?.categoryId)
   }
 
   private fun existingTransaction() =

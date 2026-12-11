@@ -53,7 +53,6 @@ fun AddTransactionSheet(
   accounts: List<Account>,
   categories: List<Category>,
   merchantSuggestions: List<String>,
-  tagSuggestions: List<String>,
   savedTransactions: List<SavedTransaction>,
   onDismiss: () -> Unit,
   onAmountChange: (String) -> Unit,
@@ -62,11 +61,10 @@ fun AddTransactionSheet(
   onSpendClassChange: (SpendClass) -> Unit,
   onAccountChange: (String) -> Unit,
   onDestinationChange: (String) -> Unit,
-  onCategoryChange: (String) -> Unit,
+  onCategoryChange: (String?) -> Unit,
   onDateChange: (LocalDate) -> Unit,
   onMerchantChange: (String) -> Unit,
   onNoteChange: (String) -> Unit,
-  onTagsChange: (String) -> Unit,
   onSaveAsFavouriteChange: (Boolean) -> Unit,
   onFavouriteLabelChange: (String) -> Unit,
   onUseSaved: (SavedTransaction) -> Unit,
@@ -242,37 +240,6 @@ fun AddTransactionSheet(
         modifier = Modifier.fillMaxWidth(),
       )
 
-      OutlinedTextField(
-        value = form.tagsInput,
-        onValueChange = onTagsChange,
-        label = { Text(stringResource(R.string.tags_optional)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      val lastTag = form.tagsInput.substringAfterLast(',').trim()
-      val tagSuggestionsVisible =
-        tagSuggestions
-          .filter {
-            lastTag.isNotBlank() &&
-              it.contains(lastTag, ignoreCase = true) &&
-              !it.equals(lastTag, ignoreCase = true)
-          }
-          .take(6)
-      if (tagSuggestionsVisible.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          tagSuggestionsVisible.forEach { suggestion ->
-            SuggestionChip(
-              onClick = {
-                val prefix =
-                  form.tagsInput.substringBeforeLast(',', missingDelimiterValue = "").trim()
-                onTagsChange(if (prefix.isEmpty()) suggestion else "$prefix, $suggestion")
-              },
-              label = { Text(suggestion) },
-            )
-          }
-        }
-      }
-
       if (!form.isEditing && !form.isTransfer) {
         FilterChip(
           selected = form.saveAsFavourite,
@@ -357,7 +324,6 @@ private fun transactionErrorRes(error: AddTransactionError): Int =
   when (error) {
     AddTransactionError.InvalidAmount -> R.string.error_invalid_amount
     AddTransactionError.AccountRequired -> R.string.error_account_required
-    AddTransactionError.CategoryRequired -> R.string.error_category_required
     AddTransactionError.DestinationRequired -> R.string.error_destination_required
     AddTransactionError.SameAccount -> R.string.error_same_account
     AddTransactionError.CurrencyMismatch -> R.string.error_transfer_currency

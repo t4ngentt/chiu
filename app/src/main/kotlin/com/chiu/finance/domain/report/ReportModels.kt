@@ -8,7 +8,7 @@ import java.time.LocalDate
 data class TrendPoint(val date: LocalDate, val amountMinorUnits: Long)
 
 data class CategoryTotal(
-  val categoryId: String,
+  val categoryId: String?,
   val name: String,
   val amountMinorUnits: Long,
   /** Per-category trend for the same period, zero-filled and downsampled. */

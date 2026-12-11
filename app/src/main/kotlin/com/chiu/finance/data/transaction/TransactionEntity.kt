@@ -11,13 +11,12 @@ import androidx.room.PrimaryKey
 data class TransactionEntity(
   @PrimaryKey val id: String,
   val accountId: String,
-  val categoryId: String,
+  val categoryId: String?,
   val amountMinorUnits: Long,
   val type: String,
   val dateEpochDay: Long,
   val note: String?,
   val merchant: String?,
   val transferGroupId: String? = null,
-  val tagsCsv: String = "",
   val spendClass: String = "SPEND",
 )
