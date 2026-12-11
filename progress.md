@@ -533,7 +533,7 @@ Phase 8.5 (optional onboarding) is next. Design direction for Phases 8.5 and 9 i
   reserve. Card dues are not subtracted from safe-to-spend (purchases already are spending).
 - Verified: **310 tests**, debug APK, **lint 0 errors / 25 warnings**; Home/Budgets light and
   dark rendered.
-- Branch `phase-8-credit-loans`; local only until review and merge.
+- Merged to `main` locally at `31eb2b7`; not pushed.
 
 ### 2026-12-10 — Emerald Editorial
 

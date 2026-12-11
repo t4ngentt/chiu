@@ -1,8 +1,8 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-11**. Branch `main`; **Emerald Editorial is merged locally** at
-`8f1bf50`. `origin/main` is still `499094c`; the visual pass and review fixes are not pushed.
-One unrelated blank-line edit in `docs/adr/0003-extensible-currencies.md` is uncommitted.
+Snapshot taken **2026-12-11**. Branch `main`; **Emerald Editorial and Phase 8 are merged
+locally** at `31eb2b7`. `origin/main` is still `499094c`; neither pass is pushed. One unrelated
+blank-line edit in `docs/adr/0003-extensible-currencies.md` is uncommitted.
 
 Read in this order:
 
