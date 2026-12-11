@@ -46,7 +46,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 5 | Dashboard & reports | **Done (code)** | Home, chart system, Flow, dock, range views |
 | 6 | Budgets & goals | **Done (code)** | Safe-to-spend, category budgets, alerts, goals |
 | 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
-| 8 | Credit cards & loans | Not started | Statement cycle, dues, EMI balance |
+| 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | Not started | Skippable first run: appearance, currency, first account |
 | 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | Not started | |
@@ -170,8 +170,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Run the physical-device smoke checklist across Phases 1–7 on the GPU machine.
-2. Phase 8 is next: credit cards & loans. Phase 8.5 (optional onboarding) follows.
+1. Run the physical-device smoke checklist across Phases 1–8 on the GPU machine.
+2. Phase 8.5 is next: optional onboarding.
 3. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---
@@ -480,15 +480,60 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 8–11 — Not started
+## Phase 8 — Credit cards & loans
 
-Phase 8 (credit cards & loans) is next. Design direction for Phases 8 and 9 is recorded in
-`docs/DESIGN.md` and `docs/DESIGN_RESEARCH.md`: visualization-first, premium, calm,
-scannable, with accessible text equivalents for every chart.
+**Status: Done (code).** Physical-device smoke and screenshot matrix pending.
+
+### Done
+
+- [x] Card terms: statement day, due day, minimum percentage/floor, optional.
+- [x] `DuesCalculator`: statement cycle from the ledger, payments after the statement,
+      unbilled spend, minimum/paid states, due-date rollover, month-end clamping.
+- [x] Loan terms: original principal, EMI, tenure, EMI day; remaining from the ledger.
+- [x] Room v11 with exported schema 11 and `MIGRATION_10_11`.
+- [x] Account form fields and validation for cycles and loan terms.
+- [x] Home **Upcoming** card: unpaid card dues and loan EMIs, overdue marked, +N more.
+- [x] Safe-to-spend reserves loan EMIs; card dues stay informational because purchases are
+      already spending (no double count).
+- [x] 19 new tests; **303 total**. Lint **0 errors / 25 warnings**.
+
+### Pending
+
+- [ ] Physical-device smoke run.
+- [ ] Roborazzi screenshot matrix.
+- [ ] Amortization/interest split and statement snapshots are deliberately deferred.
+
+### Commits
+
+- `ad4c757` — feat: add dues math for cards and loans
+- `31b6123` — feat: persist card and loan terms in room v11
+- `8fca53c` — feat: capture card cycles and loan terms
+- `a0bc040` — feat: surface upcoming dues and reserve loan emis
+
+---
+
+## Phases 8.5–11 — Next
+
+Phase 8.5 (optional onboarding) is next. Design direction for Phases 8.5 and 9 is recorded in
+`docs/DESIGN.md`, `docs/DESIGN_RESEARCH.md`, and `docs/superpowers/`.
 
 ---
 
 ## Session log
+
+### 2026-12-11 — Phase 8 credit cards & loans
+
+- Added card statement terms and loan terms to `Account`, with validation.
+- Added `domain/dues`: ledger-derived statement amount, payments after close, unbilled
+  spend, minimum/paid states, overdue, due-date rollover, month-end clamping, loan EMI dates,
+  and loan reserve.
+- Room v11 with nullable columns, exported schema 11, and `MIGRATION_10_11`.
+- Account form captures billing cycles and loan terms; blank means “not set”.
+- Home shows an **Upcoming** card of unpaid card dues and loan EMIs; Budgets shows the loan
+  reserve. Card dues are not subtracted from safe-to-spend (purchases already are spending).
+- Verified: **303 tests**, debug APK, **lint 0 errors / 25 warnings**; Home/Budgets light and
+  dark rendered.
+- Branch `phase-8-credit-loans`; local only until review and merge.
 
 ### 2026-12-10 — Emerald Editorial
 

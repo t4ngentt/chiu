@@ -26,17 +26,17 @@ Read in this order:
 | 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; screenshot matrix pending. |
 | 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
-| 8 — Credit cards & loans | **Next.** |
-| 8.5 — Optional onboarding | **Planned.** Skippable first run: appearance, currency, first account. |
+| 8 — Credit cards & loans | **Done (code)**. Statement cycles, dues, loan EMIs, Home surface. |
+| 8.5 — Optional onboarding | **Next.** Skippable first run: appearance, currency, first account. |
 | 9 — Platform polish | **In progress.** Emerald Editorial shipped locally; privacy, biometrics, widget pending. |
 | 10 — Hardening & release | Not started. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 284 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
-(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–10 committed.
+**Tests:** 303 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–11 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
-Codespace with the pinned toolchain; lint reports **0 errors / 24 warnings**. Re-run the
+Codespace with the pinned toolchain; lint reports **0 errors / 25 warnings**. Re-run the
 suite (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---
@@ -72,20 +72,23 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 8 — credit cards & loans)
+## What to do next (Phase 8.5 — optional onboarding)
 
-1. Credit card billing cycle: statement period, due date, amount due, minimum/paid status.
-2. Loan tracking: principal, EMI, tenure, remaining balance.
-3. Upcoming-dues surface that feeds safe-to-spend.
-4. TDD cases: cycle boundary assignment, due-date rollover, EMI balance reduction, dues in
-   safe-to-spend. Use `docs/Chiu.md` Phase 8 as the deliverable list.
-5. Phase 8.5 follows: the optional onboarding flow in `docs/Chiu.md`, built on the theme
-   preference that now ships in Settings.
+1. Build the four-screen flow in `docs/Chiu.md`: Welcome + appearance, currency/grouping,
+   first account, Ready.
+2. Reuse the theme preference and Settings appearance now shipped; new installs default to
+   Light, existing installs backfill System.
+3. Keep Skip top-right, one-time only, no resume surface, atomic preference completion.
+4. Use the approved design and plan in `docs/superpowers/`.
+5. After 8.5, finish the remaining Phase 9 items: privacy, delete-all, biometrics, widget.
 
 ### Known gaps / deliberate deferrals
 
 - Roborazzi screenshot matrix (Home/Flow/Budgets/Calendar light/dark/empty) is still pending;
   emulator screenshots and dark-mode passes were done manually.
+- Card statement snapshots, interest, and loan amortization are deferred; dues derive from
+  the ledger, and loans use informational terms.
+- Migration 10→11 is exercised by the all-version migration pass in Phase 10.
 - Calendar follows the app's default currency; a calendar currency switcher is deferred.
 - Budget rollover and recurring transactions are deferred; committed recurring spending is
   a manual input. See ADR-0009.
@@ -145,12 +148,13 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `8f1bf50` (review fixes / large text), `d48f5ac` (Emerald Editorial evidence),
-`12ab6a4` (dark appearance preview), `7fedcfc` (appearance + Phase 8.5), `9917f0a` (secondary
-surfaces), `9d3c720` (Home hero), `d276cc5` (tokens + theme mode), `65fc6f3` (calendar dock/Home
-wiring), `a002b8b` (calendar screen), `4095e64` (calendar view model), `a756341` (calendar math),
-`30adf57` + `8c0e7b0` (calendar design/plan), `899d1b2` (UI audit docs), `996adc8` (launcher
-icon / splash), `f70dfe7`
+Latest commits: `a0bc040` (Home dues + loan reserve), `8fca53c` (account terms), `31b6123`
+(Room v11), `ad4c757` (dues math), `1997c29` (Phase 8 design/plan), `8f1bf50` (review fixes /
+large text), `d48f5ac` (Emerald Editorial evidence), `12ab6a4` (dark appearance preview),
+`7fedcfc` (appearance + Phase 8.5), `9917f0a` (secondary surfaces), `9d3c720` (Home hero),
+`d276cc5` (tokens + theme mode), `65fc6f3` (calendar dock/Home wiring), `a002b8b` (calendar
+screen), `4095e64` (calendar view model), `a756341` (calendar math), `30adf57` + `8c0e7b0`
+(calendar design/plan), `899d1b2` (UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
 (Flow + empty states), `8c2ca32` (IBM Plex, shapes, icons, screen refinements), `f03a10e`
 (CI activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
 VM), `3f649a4` (budget persistence), `34124f7` (budget math), `4575438` (year→month fix),

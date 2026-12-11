@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Credit-card statement cycles: statement/due days, amount due, minimum due/paid state,
+  overdue detection, and an **Upcoming** card on Home.
+- Loan terms (original principal, EMI, tenure, EMI day) and a loan-EMI reserve in
+  safe-to-spend. Room schema v11.
 - Phase 0: Android project scaffold (Kotlin, Jetpack Compose, Material 3, Navigation 3).
 - Gradle version catalog and pinned wrapper (AGP 9.0.1, Gradle 9.1.0, Kotlin 2.3.20).
 - CI workflow template at `docs/ci/android.yml` (build, unit tests, lint, APK artifact);
