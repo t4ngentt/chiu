@@ -74,7 +74,7 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
         name = category.name,
         kind = category.kind,
         parentId = category.parentId,
-        icon = category.icon ?: "other",
+        icon = category.icon,
         color = category.color ?: "#5B616B",
         sortOrder = category.sortOrder,
         archived = category.archived,
@@ -106,6 +106,8 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
   }
 
   fun onColorChange(color: String) = updateForm { it.copy(color = color, error = null) }
+
+  fun onIconChange(icon: String?) = updateForm { it.copy(icon = icon, error = null) }
 
   fun save() {
     val form = _formState.value ?: return

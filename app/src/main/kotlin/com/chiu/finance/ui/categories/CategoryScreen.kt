@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.categories
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,8 +62,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,19 +75,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.TagPalette
+import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.icons.CategoryIconChoices
 import com.chiu.finance.ui.icons.ChiuIcons
-
-private val COLOR_PRESETS =
-  listOf(
-    "#007A5A",
-    "#0072B2",
-    "#2E7FA3",
-    "#A85C8A",
-    "#A85F00",
-    "#B34700",
-    "#613A73",
-    "#5B616B",
-  )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -147,6 +144,7 @@ fun CategoryScreen(
       onNameChange = viewModel::onNameChange,
       onKindChange = viewModel::onKindChange,
       onParentChange = viewModel::onParentChange,
+      onIconChange = viewModel::onIconChange,
       onColorChange = viewModel::onColorChange,
       onSave = viewModel::save,
       onArchive = viewModel::archive,
@@ -251,6 +249,7 @@ private fun CategoryFormSheet(
   onNameChange: (String) -> Unit,
   onKindChange: (CategoryKind) -> Unit,
   onParentChange: (String?) -> Unit,
+  onIconChange: (String?) -> Unit,
   onColorChange: (String) -> Unit,
   onSave: () -> Unit,
   onArchive: () -> Unit,
@@ -280,6 +279,51 @@ private fun CategoryFormSheet(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        val previewCategory =
+          Category(
+            id = "preview",
+            name = state.name.ifBlank { "Category" },
+            kind = state.kind,
+            icon = state.icon,
+            color = state.color,
+          )
+        CategoryMark(
+          category = previewCategory,
+          modifier = Modifier.testTag("category-mark-preview"),
+        )
+        Text(
+          text = state.name.ifBlank { stringResource(R.string.preview) },
+          style = MaterialTheme.typography.titleMedium,
+        )
+      }
+
+      Text(stringResource(R.string.icon), style = MaterialTheme.typography.labelLarge)
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = 6,
+      ) {
+        IconChoiceCell(
+          selected = state.icon == null,
+          description = stringResource(R.string.icon_none),
+          icon = ChiuIcons.category(null),
+          onClick = { onIconChange(null) },
+        )
+        CategoryIconChoices.forEach { choice ->
+          IconChoiceCell(
+            selected = state.icon == choice.key,
+            description = stringResource(choice.labelRes),
+            icon = ChiuIcons.category(choice.key),
+            onClick = { onIconChange(choice.key) },
+          )
+        }
+      }
 
       Text(stringResource(R.string.category_kind), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -317,15 +361,39 @@ private fun CategoryFormSheet(
       }
 
       Text(stringResource(R.string.color), style = MaterialTheme.typography.labelLarge)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        COLOR_PRESETS.forEach { hex ->
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = 8,
+      ) {
+        TagPalette.colors.forEachIndexed { index, hex ->
+          val selected = state.color.equals(hex, ignoreCase = true)
+          val label = paletteLabel(index)
           Box(
             modifier =
               Modifier.size(36.dp)
                 .clip(CircleShape)
                 .background(parseColor(hex))
-                .clickable { onColorChange(hex) },
-          )
+                .border(
+                  width = if (selected) 3.dp else 0.dp,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  shape = CircleShape,
+                )
+                .clickable { onColorChange(hex) }
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+          ) {
+            if (selected) {
+              val checkColor =
+                if (parseColor(hex).luminance() > 0.5f) Color.Black else Color.White
+              Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = checkColor,
+              )
+            }
+          }
         }
       }
 
@@ -362,6 +430,60 @@ private fun parseColor(hex: String?): Color =
     Color(android.graphics.Color.parseColor(hex ?: "#5B616B"))
   }
     .getOrDefault(Color(0xFF5B616B))
+
+@Composable
+private fun IconChoiceCell(
+  selected: Boolean,
+  description: String,
+  icon: ImageVector,
+  onClick: () -> Unit,
+) {
+  Box(
+    modifier =
+      Modifier.size(44.dp)
+        .clip(CircleShape)
+        .background(
+          if (selected) MaterialTheme.colorScheme.primaryContainer
+          else MaterialTheme.colorScheme.surfaceVariant
+        )
+        .border(
+          width = if (selected) 2.dp else 1.dp,
+          color =
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.outlineVariant,
+          shape = CircleShape,
+        )
+        .clickable(onClick = onClick)
+        .semantics { contentDescription = description },
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      modifier = Modifier.size(22.dp),
+      tint =
+        if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+@Composable
+private fun paletteLabel(index: Int): String =
+  stringResource(
+    when (index) {
+      0 -> R.string.palette_amber
+      1 -> R.string.palette_fern
+      2 -> R.string.palette_indigo
+      3 -> R.string.palette_coral
+      4 -> R.string.palette_rose
+      5 -> R.string.palette_orchid
+      6 -> R.string.palette_ember
+      7 -> R.string.palette_sky
+      8 -> R.string.palette_violet
+      else -> R.string.palette_mint
+    }
+  )
 
 private fun categoryIcon(icon: String?): ImageVector = ChiuIcons.category(icon)
 

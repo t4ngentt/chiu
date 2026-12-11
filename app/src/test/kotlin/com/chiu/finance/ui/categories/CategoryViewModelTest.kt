@@ -3,6 +3,7 @@ package com.chiu.finance.ui.categories
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.testing.FakeCategoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,6 +122,39 @@ class CategoryViewModelTest {
     advanceUntilIdle()
 
     assertEquals(setOf(Categories.Food.id, child.id), repository.archived.toSet())
+  }
+
+  @Test
+  fun editing_a_category_saves_its_icon() = runTest(dispatcher) {
+    repository.categories.value = listOf(Categories.Food)
+    advanceUntilIdle()
+    viewModel.startEdit(Categories.Food)
+
+    viewModel.onIconChange("coffee")
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals("coffee", repository.saved.single().icon)
+  }
+
+  @Test
+  fun a_new_category_defaults_to_no_icon() {
+    viewModel.startAdd(CategoryKind.EXPENSE)
+
+    assertNull(viewModel.formState.value?.icon)
+  }
+
+  @Test
+  fun choosing_a_palette_colour_saves_the_hex() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startAdd(CategoryKind.EXPENSE)
+    viewModel.onNameChange("Coffee")
+    viewModel.onColorChange(TagPalette.colors.last())
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(TagPalette.colors.last(), repository.saved.single().color)
   }
 
   @Test

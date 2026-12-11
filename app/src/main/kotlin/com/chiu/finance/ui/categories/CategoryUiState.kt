@@ -31,7 +31,7 @@ data class CategoryFormState(
   val name: String = "",
   val kind: CategoryKind = CategoryKind.EXPENSE,
   val parentId: String? = null,
-  val icon: String = "other",
+  val icon: String? = null,
   val color: String = "#5B616B",
   val sortOrder: Int = 0,
   val archived: Boolean = false,
