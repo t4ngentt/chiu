@@ -1,0 +1,162 @@
+package com.chiu.finance.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.markDiscColor
+import com.chiu.finance.ui.theme.markGlyphColor
+
+/**
+ * Category identity at the leading edge of a row. Decorative when the category name is
+ * already next to it; the monogram is the fallback when no icon is chosen.
+ */
+@Composable
+fun CategoryMark(
+  category: Category?,
+  modifier: Modifier = Modifier,
+  size: Dp = 36.dp,
+) {
+  val dark = isSystemInDarkTheme()
+  val hex = category?.color ?: "#737373"
+  val glyph = markGlyphColor(hex, dark)
+  Box(
+    modifier = modifier.size(size).clip(CircleShape).background(markDiscColor(hex)),
+    contentAlignment = Alignment.Center,
+  ) {
+    when {
+      category?.icon != null ->
+        Icon(
+          imageVector = ChiuIcons.category(category.icon),
+          contentDescription = null,
+          modifier = Modifier.size(size * 0.53f),
+          tint = glyph,
+        )
+      category != null ->
+        Text(
+          text = monogram(category.name),
+          style = MaterialTheme.typography.labelLarge,
+          color = glyph,
+          maxLines = 1,
+        )
+      else ->
+        Text(
+          text = "–",
+          style = MaterialTheme.typography.labelLarge,
+          color = glyph,
+        )
+    }
+  }
+}
+
+/** A tag mark: icon disc, or a tinted text pill when the tag has no icon. */
+@Composable
+fun TagMark(
+  tag: Tag,
+  modifier: Modifier = Modifier,
+  size: Dp = 18.dp,
+) {
+  val dark = isSystemInDarkTheme()
+  val glyph = markGlyphColor(tag.color, dark)
+  val description = "${tag.name} tag"
+  if (tag.icon != null) {
+    Box(
+      modifier =
+        modifier
+          .size(size)
+          .clip(CircleShape)
+          .background(markDiscColor(tag.color))
+          .semantics { contentDescription = description },
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = ChiuIcons.category(tag.icon),
+        contentDescription = null,
+        modifier = Modifier.size(size * 0.62f),
+        tint = glyph,
+      )
+    }
+  } else {
+    Box(
+      modifier =
+        modifier
+          .heightIn(min = size)
+          .clip(RoundedCornerShape(4.dp))
+          .background(markDiscColor(tag.color))
+          .border(1.dp, glyph.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
+          .semantics { contentDescription = description }
+          .padding(horizontal = 5.dp, vertical = 1.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text(
+        text = tag.name,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+/** Up to [maxVisible] tag marks followed by a `+N` overflow. */
+@Composable
+fun TagMarksRow(
+  tags: List<Tag>,
+  modifier: Modifier = Modifier,
+  maxVisible: Int = 2,
+) {
+  if (tags.isEmpty()) return
+  Row(
+    modifier = modifier,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    tags.take(maxVisible).forEach { tag -> TagMark(tag) }
+    val overflow = tags.size - maxVisible
+    if (overflow > 0) {
+      Text(
+        text = "+$overflow",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { contentDescription = "$overflow more tags" },
+      )
+    }
+  }
+}
+
+private fun monogram(name: String): String {
+  val initials =
+    name
+      .trim()
+      .split(Regex("\\s+"))
+      .filter { it.isNotEmpty() }
+      .mapNotNull { word -> word.firstOrNull()?.takeIf { it.isLetterOrDigit() } }
+      .take(2)
+      .joinToString("")
+      .uppercase()
+  return initials.ifEmpty { "?" }
+}
