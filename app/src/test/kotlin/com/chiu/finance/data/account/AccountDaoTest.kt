@@ -71,6 +71,21 @@ class AccountDaoTest {
     assertEquals(listOf("Alpha", "Zeta"), dao.observeActive().first().map { it.name })
   }
 
+  @Test
+  fun card_terms_round_trip_through_the_dao() = runTest {
+    val entity =
+      entity(id = "card", name = "Card").copy(
+        statementDayOfMonth = 5,
+        paymentDueDayOfMonth = 20,
+        minimumDuePercent = 5,
+        minimumDueFloorMinorUnits = 50_000,
+      )
+
+    dao.upsert(entity)
+
+    assertEquals(entity, dao.getById("card"))
+  }
+
   private fun entity(id: String, name: String, archived: Boolean = false) =
     AccountEntity(
       id = id,

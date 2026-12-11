@@ -17,6 +17,14 @@ fun AccountEntity.toDomain(): Account =
     creditLimitMinorUnits = creditLimitMinorUnits,
     archived = archived,
     adjustmentMinorUnits = adjustmentMinorUnits,
+    statementDayOfMonth = statementDayOfMonth,
+    paymentDueDayOfMonth = paymentDueDayOfMonth,
+    minimumDuePercent = minimumDuePercent,
+    minimumDueFloorMinorUnits = minimumDueFloorMinorUnits,
+    originalPrincipalMinorUnits = originalPrincipalMinorUnits,
+    emiAmountMinorUnits = emiAmountMinorUnits,
+    tenureMonths = tenureMonths,
+    emiDayOfMonth = emiDayOfMonth,
   )
 
 fun Account.toEntity(): AccountEntity =
@@ -29,4 +37,12 @@ fun Account.toEntity(): AccountEntity =
     creditLimitMinorUnits = creditLimitMinorUnits,
     archived = archived,
     adjustmentMinorUnits = adjustmentMinorUnits,
+    statementDayOfMonth = statementDayOfMonth,
+    paymentDueDayOfMonth = paymentDueDayOfMonth,
+    minimumDuePercent = minimumDuePercent,
+    minimumDueFloorMinorUnits = minimumDueFloorMinorUnits,
+    originalPrincipalMinorUnits = originalPrincipalMinorUnits,
+    emiAmountMinorUnits = emiAmountMinorUnits,
+    tenureMonths = tenureMonths,
+    emiDayOfMonth = emiDayOfMonth,
   )

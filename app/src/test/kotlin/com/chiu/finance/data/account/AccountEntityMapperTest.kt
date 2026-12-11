@@ -47,6 +47,37 @@ class AccountEntityMapperTest {
     assertThrows(IllegalArgumentException::class.java) { entity.toDomain() }
   }
 
+  @Test
+  fun card_and_loan_terms_round_trip() {
+    val card =
+      Account(
+        id = "card",
+        name = "Card",
+        type = AccountType.CREDIT_CARD,
+        currency = Currencies.INR,
+        openingBalanceMinorUnits = 0,
+        statementDayOfMonth = 5,
+        paymentDueDayOfMonth = 20,
+        minimumDuePercent = 5,
+        minimumDueFloorMinorUnits = 500_00,
+      )
+    val loan =
+      Account(
+        id = "loan",
+        name = "Loan",
+        type = AccountType.LOAN,
+        currency = Currencies.INR,
+        openingBalanceMinorUnits = 0,
+        originalPrincipalMinorUnits = 10_00_000,
+        emiAmountMinorUnits = 25_000,
+        tenureMonths = 60,
+        emiDayOfMonth = 15,
+      )
+
+    assertEquals(card, card.toEntity().toDomain())
+    assertEquals(loan, loan.toEntity().toDomain())
+  }
+
   private fun account(
     currency: com.chiu.finance.core.money.Currency = Currencies.INR,
     archived: Boolean = false,

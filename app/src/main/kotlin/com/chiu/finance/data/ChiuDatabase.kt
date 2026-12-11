@@ -32,7 +32,7 @@ import com.chiu.finance.domain.category.Categories
     SavingsGoalEntity::class,
     GoalContributionEntity::class,
   ],
-  version = 10,
+  version = 11,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -252,6 +252,21 @@ abstract class ChiuDatabase : RoomDatabase() {
             "CREATE INDEX IF NOT EXISTS `index_goal_contributions_goalId` " +
               "ON `goal_contributions` (`goalId`)"
           )
+        }
+      }
+
+    /** v10 → v11: optional card billing-cycle and loan terms. */
+    val MIGRATION_10_11 =
+      object : Migration(10, 11) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL("ALTER TABLE accounts ADD COLUMN statementDayOfMonth INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN paymentDueDayOfMonth INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN minimumDuePercent INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN minimumDueFloorMinorUnits INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN originalPrincipalMinorUnits INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN emiAmountMinorUnits INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN tenureMonths INTEGER")
+          db.execSQL("ALTER TABLE accounts ADD COLUMN emiDayOfMonth INTEGER")
         }
       }
 
