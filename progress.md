@@ -503,8 +503,7 @@ scannable, with accessible text equivalents for every chart.
   full design and implementation plan under `docs/superpowers/`.
 - Verified: **284 tests**, debug APK, **lint 0 errors / 24 warnings**; light/dark matrix for
   Home, Budgets, Flow, Calendar, and Settings reviewed at phone width.
-- Branch `emerald-editorial`; local only until the final review and local merge.
-
+- Merged to `main` locally at `8f1bf50`; not pushed.
 ### 2026-12-10 — Phase 7 finance calendar
 
 - Added `domain/calendar` with day spend (P2P/income/transfers excluded) and event counts,
