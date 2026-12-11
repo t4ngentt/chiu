@@ -193,6 +193,19 @@ class BudgetsViewModelTest {
     assertEquals(47_000L, state.monthly.safeToSpendMinorUnits)
   }
 
+  @Test
+  fun card_purchases_are_not_reserved_again() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), card())
+    transactions.transactions.value =
+      listOf(tx("card-spend", 10_000, "food", LocalDate.of(2026, 12, 3), accountId = "card"))
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+
+    advanceUntilIdle()
+    val state = content()
+    assertEquals(0L, state.monthly.upcomingDuesMinorUnits)
+    assertEquals(10_000L, state.monthly.spendingMinorUnits)
+  }
+
   private fun bank() =
     Account(
       id = "bank",
@@ -221,6 +234,18 @@ class BudgetsViewModelTest {
       emiAmountMinorUnits = 25_000,
       tenureMonths = 60,
       emiDayOfMonth = 15,
+    )
+
+  private fun card() =
+    Account(
+      id = "card",
+      name = "Card",
+      type = AccountType.CREDIT_CARD,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+      statementDayOfMonth = 5,
+      paymentDueDayOfMonth = 20,
+      minimumDuePercent = 5,
     )
 
   private fun tx(

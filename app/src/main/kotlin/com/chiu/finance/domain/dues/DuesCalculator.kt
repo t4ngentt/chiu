@@ -73,8 +73,12 @@ object DuesCalculator {
       .sumOf { account ->
         val emi = account.emiAmountMinorUnits ?: return@sumOf 0L
         val day = account.emiDayOfMonth ?: return@sumOf 0L
-        val remaining = BalanceCalculator.balance(account, transactions).owedMinorUnits
-        if (remaining <= 0) 0L else if (day in 1..31) emi else 0L
+        val remaining =
+          BalanceCalculator.balance(
+            account,
+            transactions.filter { !it.date.isAfter(today) },
+          ).owedMinorUnits
+        if (remaining <= 0) 0L else if (day in 1..31) min(emi, remaining) else 0L
       }
   }
 
@@ -84,32 +88,41 @@ object DuesCalculator {
     val rows = transactions.filter { it.accountId == account.id && !it.date.isAfter(today) }
     val close = latestStatementDate(today, statementDay)
     val dueDate = dueDateAfter(close, dueDay)
-    val expenses = rows.filter { it.type == TransactionType.EXPENSE }
+    val charges =
+      rows.filter {
+        it.type == TransactionType.EXPENSE || it.type == TransactionType.TRANSFER_OUT
+      }
     val payments =
       rows.filter {
         it.type == TransactionType.TRANSFER_IN || it.type == TransactionType.INCOME
       }
-    val expensesToClose = expenses.filter { !it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
+    val chargesToClose = charges.filter { !it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
     val paymentsToClose = payments.filter { !it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
     val statementAmount =
-      max(0L, account.openingBalanceMinorUnits + expensesToClose - paymentsToClose)
+      max(
+        0L,
+        account.openingBalanceMinorUnits + chargesToClose - paymentsToClose -
+          account.adjustmentMinorUnits,
+      )
     val paidAfter = payments.filter { it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
     val amountDue = max(0L, statementAmount - paidAfter)
-    val expensesAfter = expenses.filter { it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
+    val chargesAfter = charges.filter { it.date.isAfter(close) }.sumOf { it.amountMinorUnits }
     val excessPayments = max(0L, paidAfter - statementAmount)
-    val unbilled = max(0L, expensesAfter - excessPayments)
+    val unbilled = max(0L, chargesAfter - excessPayments)
     val outstanding =
       max(
         0L,
         account.openingBalanceMinorUnits +
-          expenses.sumOf { it.amountMinorUnits } -
-          payments.sumOf { it.amountMinorUnits },
+          charges.sumOf { it.amountMinorUnits } -
+          payments.sumOf { it.amountMinorUnits } -
+          account.adjustmentMinorUnits,
       )
     val percent = account.minimumDuePercent ?: DEFAULT_MINIMUM_PERCENT
     val floor = account.minimumDueFloorMinorUnits ?: 0L
     val percentDue = ceil(statementAmount * percent / 100.0).toLong()
     val minimumDue =
       if (statementAmount == 0L) 0L else min(statementAmount, max(floor, percentDue))
+    val minimumPaid = statementAmount == 0L || paidAfter >= minimumDue
 
     return CardDue(
       accountId = account.id,
@@ -123,23 +136,27 @@ object DuesCalculator {
       minimumDueMinorUnits = minimumDue,
       unbilledMinorUnits = unbilled,
       outstandingMinorUnits = outstanding,
-      minimumPaid = statementAmount == 0L || paidAfter >= minimumDue,
+      minimumPaid = minimumPaid,
       paidInFull = amountDue == 0L,
-      isOverdue = amountDue > 0 && dueDate.isBefore(today),
+      isOverdue = amountDue > 0 && !minimumPaid && dueDate.isBefore(today),
     )
   }
 
   private fun loanDue(account: Account, today: LocalDate, transactions: List<Transaction>): LoanDue? {
     val emi = account.emiAmountMinorUnits ?: return null
     val emiDay = account.emiDayOfMonth ?: return null
-    val remaining = BalanceCalculator.balance(account, transactions).owedMinorUnits
+    val remaining =
+      BalanceCalculator.balance(
+        account,
+        transactions.filter { !it.date.isAfter(today) },
+      ).owedMinorUnits
     if (remaining <= 0) return null
     return LoanDue(
       accountId = account.id,
       accountName = account.name,
       currency = account.currency,
       dueDate = nextEmiDate(today, emiDay),
-      amountMinorUnits = emi,
+      amountMinorUnits = min(emi, remaining),
       remainingMinorUnits = remaining,
       originalPrincipalMinorUnits = account.originalPrincipalMinorUnits,
       tenureMonths = account.tenureMonths,

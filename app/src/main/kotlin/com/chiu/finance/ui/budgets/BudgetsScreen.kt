@@ -355,6 +355,11 @@ private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditP
             style = MaterialTheme.typography.bodySmall,
           )
         }
+        Text(
+          text = stringResource(R.string.loan_emis_hint),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
       TextButton(onClick = onEditPlan) { Text(stringResource(R.string.edit_plan)) }
     }

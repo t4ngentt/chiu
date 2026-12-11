@@ -37,6 +37,7 @@
     <string name="overdue">Overdue</string>
     <string name="more_dues">+%1$d more</string>
     <string name="loan_emis">Loan EMIs</string>
+    <string name="loan_emis_hint">Loan EMIs are reserved separately. Do not include them in Committed.</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="confirm">Confirm</string>
@@ -211,7 +212,7 @@
     <string name="no_budgets_title">No category budgets yet</string>
     <string name="no_budgets_body">Set a monthly limit for the categories you want to watch.</string>
     <string name="monthly_cap">Monthly cap</string>
-    <string name="committed_recurring_hint">Bills you already know are coming this month.</string>
+    <string name="committed_recurring_hint">Bills you already know are coming this month. Leave loan EMIs out; they are reserved automatically.</string>
     <string name="savings_goals">Savings goals</string>
     <string name="add_goal">Add goal</string>
     <string name="edit_goal">Edit goal</string>

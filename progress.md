@@ -495,7 +495,7 @@ android --sdk=/tmp/android-sdk preview render :app \
 - [x] Home **Upcoming** card: unpaid card dues and loan EMIs, overdue marked, +N more.
 - [x] Safe-to-spend reserves loan EMIs; card dues stay informational because purchases are
       already spending (no double count).
-- [x] 19 new tests; **303 total**. Lint **0 errors / 25 warnings**.
+- [x] 26 new tests; **310 total**. Lint **0 errors / 25 warnings**.
 
 ### Pending
 
@@ -531,7 +531,7 @@ Phase 8.5 (optional onboarding) is next. Design direction for Phases 8.5 and 9 i
 - Account form captures billing cycles and loan terms; blank means “not set”.
 - Home shows an **Upcoming** card of unpaid card dues and loan EMIs; Budgets shows the loan
   reserve. Card dues are not subtracted from safe-to-spend (purchases already are spending).
-- Verified: **303 tests**, debug APK, **lint 0 errors / 25 warnings**; Home/Budgets light and
+- Verified: **310 tests**, debug APK, **lint 0 errors / 25 warnings**; Home/Budgets light and
   dark rendered.
 - Branch `phase-8-credit-loans`; local only until review and merge.
 

@@ -220,6 +220,114 @@ class DuesCalculatorTest {
     assertEquals(1, upcoming.loans.size)
   }
 
+  @Test
+  fun overdue_ignores_a_paid_minimum() {
+    val rows =
+      listOf(
+        tx("spend", 1_00_000, LocalDate.of(2026, 12, 2)),
+        tx("minimum", 50_000, LocalDate.of(2026, 12, 10), TransactionType.TRANSFER_IN),
+      )
+    val due =
+      DuesCalculator.cards(LocalDate.of(2026, 12, 25), Currencies.INR, listOf(card), rows).single()
+
+    assertTrue(due.minimumPaid)
+    assertFalse(due.paidInFull)
+    assertFalse(due.isOverdue)
+  }
+
+  @Test
+  fun reconciliation_adjustment_reduces_the_due() {
+    val due =
+      DuesCalculator.cards(
+          LocalDate.of(2026, 12, 20),
+          Currencies.INR,
+          listOf(card.copy(adjustmentMinorUnits = 20_000)),
+          emptyList(),
+        )
+        .single()
+
+    assertEquals(80_000L, due.amountDueMinorUnits)
+    assertEquals(80_000L, due.outstandingMinorUnits)
+  }
+
+  @Test
+  fun cash_advance_transfer_out_is_a_charge() {
+    val due =
+      DuesCalculator.cards(
+          LocalDate.of(2026, 12, 20),
+          Currencies.INR,
+          listOf(card),
+          listOf(tx("advance", 30_000, LocalDate.of(2026, 12, 2), TransactionType.TRANSFER_OUT)),
+        )
+        .single()
+
+    assertEquals(1_30_000L, due.statementAmountMinorUnits)
+  }
+
+  @Test
+  fun future_loan_transfer_does_not_reduce_remaining_or_reserve() {
+    val future =
+      listOf(
+        tx(
+          "future-emi",
+          25_000,
+          LocalDate.of(2026, 12, 20),
+          TransactionType.TRANSFER_IN,
+          accountId = "loan",
+          transferGroupId = "g1",
+        )
+      )
+    val today = LocalDate.of(2026, 12, 10)
+    val due =
+      DuesCalculator.loans(today, Currencies.INR, listOf(loan), future).single()
+
+    assertEquals(10_00_000L, due.remainingMinorUnits)
+    assertEquals(
+      25_000L,
+      DuesCalculator.loanReserve(
+        YearMonth.of(2026, 12),
+        today,
+        Currencies.INR,
+        listOf(loan),
+        future,
+      ),
+    )
+  }
+
+  @Test
+  fun final_emi_is_capped_at_the_remaining_balance() {
+    val nearlyDone = loan.copy(openingBalanceMinorUnits = 10_000)
+    val due =
+      DuesCalculator.loans(LocalDate.of(2026, 12, 10), Currencies.INR, listOf(nearlyDone), emptyList())
+        .single()
+
+    assertEquals(10_000L, due.amountMinorUnits)
+    assertEquals(
+      10_000L,
+      DuesCalculator.loanReserve(
+        YearMonth.of(2026, 12),
+        LocalDate.of(2026, 12, 10),
+        Currencies.INR,
+        listOf(nearlyDone),
+        emptyList(),
+      ),
+    )
+  }
+
+  @Test
+  fun excess_payment_does_not_make_due_negative() {
+    val rows =
+      listOf(
+        tx("spend", 10_000, LocalDate.of(2026, 12, 2)),
+        tx("pay", 1_50_000, LocalDate.of(2026, 12, 10), TransactionType.TRANSFER_IN),
+      )
+    val due =
+      DuesCalculator.cards(LocalDate.of(2026, 12, 20), Currencies.INR, listOf(card), rows).single()
+
+    assertEquals(0L, due.amountDueMinorUnits)
+    assertTrue(due.paidInFull)
+  }
+
   private fun tx(
     id: String,
     amount: Long,
