@@ -22,6 +22,9 @@ import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.ledger.LedgerViewModel
+import com.chiu.finance.ui.onboarding.OnboardingScreen
+import com.chiu.finance.ui.onboarding.OnboardingUiState
+import com.chiu.finance.ui.onboarding.OnboardingViewModel
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
   private val budgetsViewModel: BudgetsViewModel by viewModels()
   private val calendarViewModel: CalendarViewModel by viewModels()
   private val settingsViewModel: SettingsViewModel by viewModels()
+  private val onboardingViewModel: OnboardingViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -62,28 +66,40 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     setContent {
       val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
+      val onboarding by onboardingViewModel.uiState.collectAsStateWithLifecycle()
       val storedTheme = (settings as? SettingsUiState.Content)?.preferences?.themeMode
       val themeMode = storedTheme ?: initialTheme
-      val darkTheme = themeMode.isDark(isSystemInDarkTheme())
+      val onboardingContent = (onboarding as? OnboardingUiState.Show)?.content
+      val displayTheme = onboardingContent?.themeMode ?: themeMode
+      val darkTheme = displayTheme.isDark(isSystemInDarkTheme())
       SideEffect {
         WindowCompat.getInsetsController(window, window.decorView).apply {
           isAppearanceLightStatusBars = !darkTheme
           isAppearanceLightNavigationBars = !darkTheme
         }
       }
-      ChiuTheme(themeMode = themeMode) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-          MainNavigation(
-            accountsViewModel,
-            addTransactionViewModel,
-            transactionsViewModel,
-            ledgerViewModel,
-            categoryViewModel,
-            dashboardViewModel,
-            budgetsViewModel,
-            calendarViewModel,
-            settingsViewModel,
-          )
+      ChiuTheme(themeMode = displayTheme) {
+        when (onboarding) {
+          OnboardingUiState.Loading ->
+            Surface(
+              modifier = Modifier.fillMaxSize(),
+              color = MaterialTheme.colorScheme.background,
+            ) {}
+          is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
+          OnboardingUiState.App ->
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+              MainNavigation(
+                accountsViewModel,
+                addTransactionViewModel,
+                transactionsViewModel,
+                ledgerViewModel,
+                categoryViewModel,
+                dashboardViewModel,
+                budgetsViewModel,
+                calendarViewModel,
+                settingsViewModel,
+              )
+            }
         }
       }
     }

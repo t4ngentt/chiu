@@ -47,7 +47,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 6 | Budgets & goals | **Done (code)** | Safe-to-spend, category budgets, alerts, goals |
 | 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
-| 8.5 | Optional onboarding | Not started | Skippable first run: appearance, currency, first account |
+| 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 9 | Platform polish | Not started | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
@@ -170,8 +170,8 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Run the physical-device smoke checklist across Phases 1–8 on the GPU machine.
-2. Phase 8.5 is next: optional onboarding.
+1. Run the physical-device smoke checklist across Phases 1–8.5 on the GPU machine.
+2. Phase 9 is next: finish privacy, delete-all, biometrics, widget, and the remaining polish.
 3. ktlint + detekt remain deferred to Phase 10 hardening.
 
 ---
@@ -512,14 +512,56 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 8.5–11 — Next
+## Phase 8.5 — Optional onboarding
 
-Phase 8.5 (optional onboarding) is next. Design direction for Phases 8.5 and 9 is recorded in
-`docs/DESIGN.md`, `docs/DESIGN_RESEARCH.md`, and `docs/superpowers/`.
+**Status: Done (code).** Screen matrix and physical-device smoke pending.
+
+### Done
+
+- [x] Nullable `onboardingCompleted`; new installs stage Light, existing installs with an
+      account backfill System and never see the flow.
+- [x] Four screens: Welcome + appearance, currency/grouping with live sample, first account,
+      Ready.
+- [x] Skip top-right, Back, progress dots; staged choices persist on Skip.
+- [x] First account saves immediately through `AccountRepository`.
+- [x] Atomic `completeOnboarding` writes theme, currency, grouping, and the flag in one edit.
+- [x] App gate in `MainActivity`; staged theme previews live, including system bars.
+- [x] 10 new tests (7 view model, 3 Compose); **320 total**. Lint **0 errors / 25 warnings**.
+
+### Pending
+
+- [ ] Roborazzi screenshot matrix for all four steps in light/dark.
+- [ ] Physical-device smoke run.
+- [ ] Serif onboarding headline and richer motion are deferred to the design polish backlog.
+
+### Commits
+
+- `d722187` — docs: add optional onboarding implementation plan
+- implementation commit — feat: add optional onboarding
+
+---
+
+## Phases 9–11 — Next
+
+Phase 9 remains: privacy mode, delete-all, biometrics, widget, accessibility, motion, and the
+screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARCH.md`, and
+`docs/superpowers/`.
 
 ---
 
 ## Session log
+
+### 2026-12-11 — Phase 8.5 optional onboarding
+
+- Added nullable `onboardingCompleted` and atomic `completeOnboarding`.
+- Existing installs with an account backfill System and never see the flow; new installs
+  stage Light.
+- Built Welcome + appearance, currency/grouping with live sample, first account, and Ready.
+- Skip persists staged choices; the first account saves immediately; the app gates behind
+  onboarding and previews the staged theme live.
+- Verified: **320 tests**, debug APK, **lint 0 errors / 25 warnings**; four steps rendered
+  light and dark.
+- Branch `phase-8-5-onboarding`; local only until review and merge.
 
 ### 2026-12-11 — Phase 8 credit cards & loans
 

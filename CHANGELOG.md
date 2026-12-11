@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Optional four-screen onboarding: Light/System/Dark appearance, currency/grouping with a
+  live sample, first account, and a Ready summary. Skip top-right, one-time only; existing
+  installs with an account are backfilled and never see it.
 - Credit-card statement cycles: statement/due days, amount due, minimum due/paid state,
   overdue detection, and an **Upcoming** card on Home.
 - Loan terms (original principal, EMI, tenure, EMI day) and a loan-EMI reserve in

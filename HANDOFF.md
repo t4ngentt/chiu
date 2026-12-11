@@ -27,12 +27,12 @@ Read in this order:
 | 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
 | 8 — Credit cards & loans | **Done (code)**. Statement cycles, dues, loan EMIs, Home surface. |
-| 8.5 — Optional onboarding | **Next.** Skippable first run: appearance, currency, first account. |
-| 9 — Platform polish | **In progress.** Emerald Editorial shipped locally; privacy, biometrics, widget pending. |
+| 8.5 — Optional onboarding | **Done (code)**. Four-step, skippable first run; Light/System/Dark. |
+| 9 — Platform polish | **Next.** Privacy, delete-all, biometrics, widget, accessibility, motion. |
 | 10 — Hardening & release | Not started. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 310 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 320 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–11 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
@@ -72,22 +72,21 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 8.5 — optional onboarding)
+## What to do next (Phase 9 — finish platform polish)
 
-1. Build the four-screen flow in `docs/Chiu.md`: Welcome + appearance, currency/grouping,
-   first account, Ready.
-2. Reuse the theme preference and Settings appearance now shipped; new installs default to
-   Light, existing installs backfill System.
-3. Keep Skip top-right, one-time only, no resume surface, atomic preference completion.
-4. Use the approved design and plan in `docs/superpowers/`.
-5. After 8.5, finish the remaining Phase 9 items: privacy, delete-all, biometrics, widget.
+1. Privacy mode: blur every `AmountText`, persist, fail closed, one-tap toggle.
+2. Delete-all local data behind confirmation.
+3. Biometric lock with device-credential fallback.
+4. Glance quick-add widget.
+5. Accessibility, motion, and the Roborazzi screenshot matrix.
+6. Then Phase 10 hardening/release.
 
 ### Known gaps / deliberate deferrals
 
-- Roborazzi screenshot matrix (Home/Flow/Budgets/Calendar light/dark/empty) is still pending;
-  emulator screenshots and dark-mode passes were done manually.
+- Roborazzi screenshot matrix is still pending; manual light/dark renders were reviewed.
+- Onboarding’s serif headline and richer motion are deferred; the flow uses the app type.
 - Card statement snapshots, interest, and loan amortization are deferred; dues derive from
-  the ledger, and loans use informational terms.
+  the ledger.
 - Migration 10→11 is exercised by the all-version migration pass in Phase 10.
 - Calendar follows the app's default currency; a calendar currency switcher is deferred.
 - Budget rollover and recurring transactions are deferred; committed recurring spending is

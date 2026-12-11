@@ -1,0 +1,132 @@
+package com.chiu.finance.ui.onboarding
+
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.preferences.ThemeMode
+import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakePreferencesRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class OnboardingViewModelTest {
+
+  private val dispatcher = StandardTestDispatcher()
+  private val accounts = FakeAccountRepository()
+  private val preferences = FakePreferencesRepository()
+  private lateinit var viewModel: OnboardingViewModel
+
+  @Before
+  fun setUp() {
+    Dispatchers.setMain(dispatcher)
+    viewModel = OnboardingViewModel(accounts, preferences)
+  }
+
+  @After
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  @Test
+  fun fresh_install_shows_onboarding_with_light_staged() = runTest(dispatcher) {
+    val state = viewModel.uiState.first { it is OnboardingUiState.Show } as OnboardingUiState.Show
+
+    assertEquals(OnboardingStep.WELCOME, state.content.step)
+    assertEquals(ThemeMode.LIGHT, state.content.themeMode)
+    assertEquals(Currencies.INR, state.content.currency)
+  }
+
+  @Test
+  fun existing_install_backfills_system_and_never_shows_the_flow() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
+
+    advanceUntilIdle()
+
+    assertEquals(OnboardingUiState.App, viewModel.uiState.first { it != OnboardingUiState.Loading })
+    assertEquals(
+      Triple(ThemeMode.SYSTEM, Currencies.INR, null as com.chiu.finance.core.money.Grouping?),
+      preferences.completions.single(),
+    )
+  }
+
+  @Test
+  fun completed_flag_goes_straight_to_the_app() = runTest(dispatcher) {
+    preferences.preferences.value = UserPreferences(onboardingCompleted = true)
+
+    advanceUntilIdle()
+
+    assertEquals(OnboardingUiState.App, viewModel.uiState.first { it != OnboardingUiState.Loading })
+  }
+
+  @Test
+  fun skip_persists_staged_choices() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.selectTheme(ThemeMode.DARK)
+    viewModel.selectCurrency(Currencies.USD)
+    viewModel.skip()
+    advanceUntilIdle()
+
+    assertEquals(
+      Triple(ThemeMode.DARK, Currencies.USD, null as com.chiu.finance.core.money.Grouping?),
+      preferences.completions.single(),
+    )
+    assertEquals(OnboardingUiState.App, viewModel.uiState.first { it != OnboardingUiState.Loading })
+  }
+
+  @Test
+  fun adding_an_account_saves_it_and_reaches_ready() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.onNameChange("HDFC Savings")
+    viewModel.onOpeningChange("1,000")
+    viewModel.addAccount()
+    advanceUntilIdle()
+
+    assertEquals("HDFC Savings", accounts.saved.single().name)
+    val state =
+      viewModel.uiState.first { it is OnboardingUiState.Show && it.content.step == OnboardingStep.READY }
+        as OnboardingUiState.Show
+    assertEquals("HDFC Savings", state.content.createdAccountName)
+  }
+
+  @Test
+  fun empty_account_name_is_rejected() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.addAccount()
+    advanceUntilIdle()
+
+    assertTrue(accounts.saved.isEmpty())
+    val state =
+      viewModel.uiState.first {
+        it is OnboardingUiState.Show && it.content.error == OnboardingError.NameRequired
+      } as OnboardingUiState.Show
+    assertEquals(OnboardingError.NameRequired, state.content.error)
+  }
+
+  @Test
+  fun preference_failure_keeps_the_flow_open() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    preferences.failComplete = true
+    viewModel.skip()
+    advanceUntilIdle()
+
+    val state =
+      viewModel.uiState.first {
+        it is OnboardingUiState.Show && it.content.error == OnboardingError.PreferencesFailed
+      } as OnboardingUiState.Show
+    assertEquals(OnboardingError.PreferencesFailed, state.content.error)
+    assertTrue(preferences.completions.isEmpty())
+  }
+}

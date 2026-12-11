@@ -239,6 +239,31 @@
         <item quantity="other">%1$d transactions selected</item>
     </plurals>
 
+    <string name="onboarding_welcome_title">Your money, in focus.</string>
+    <string name="onboarding_welcome_body">Private by design. Everything stays on this device.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_currency_title">How do you think about money?</string>
+    <string name="onboarding_currency_body">Choose your default currency. You can change it later.</string>
+    <string name="onboarding_grouping_title">Number grouping</string>
+    <string name="onboarding_grouping_auto">Automatic</string>
+    <string name="onboarding_account_title">Add your first account</string>
+    <string name="onboarding_account_body">A bank account, wallet, or cash. You can add more later.</string>
+    <string name="onboarding_opening_balance">Opening balance</string>
+    <string name="onboarding_add_account">Add account</string>
+    <string name="onboarding_skip_for_now">Skip for now</string>
+    <string name="onboarding_ready_title">You’re set.</string>
+    <string name="onboarding_ready_body">Everything is ready. You can change any of this in Settings.</string>
+    <string name="onboarding_start_tracking">Start tracking</string>
+    <string name="onboarding_summary_currency">Currency</string>
+    <string name="onboarding_summary_account">Account</string>
+    <string name="onboarding_no_account">No account yet</string>
+    <string name="onboarding_error_name">Enter an account name first.</string>
+    <string name="onboarding_error_opening">Enter a valid opening balance.</string>
+    <string name="onboarding_error_save">Could not save the account. Try again.</string>
+    <string name="onboarding_error_preferences">Could not save your choices. Try again.</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_hint">Choose how Chiu looks. System follows your phone.</string>
     <string name="theme_light">Light</string>

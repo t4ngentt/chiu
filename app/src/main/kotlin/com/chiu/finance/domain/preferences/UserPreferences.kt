@@ -13,6 +13,7 @@ data class UserPreferences(
   val defaultCurrency: Currency = Currencies.INR,
   val groupingOverride: Grouping? = null,
   val themeMode: ThemeMode? = null,
+  val onboardingCompleted: Boolean? = null,
 )
 
 interface PreferencesRepository {
@@ -23,4 +24,11 @@ interface PreferencesRepository {
   suspend fun setGroupingOverride(grouping: Grouping?)
 
   suspend fun setThemeMode(themeMode: ThemeMode)
+
+  /** Atomically finishes onboarding: theme, currency, grouping, and the one-time flag. */
+  suspend fun completeOnboarding(
+    themeMode: ThemeMode,
+    defaultCurrency: Currency,
+    groupingOverride: Grouping?,
+  )
 }

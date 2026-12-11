@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.ArrowOutward
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.DonutLarge
@@ -58,6 +59,7 @@ object ChiuIcons {
 
   val expense: ImageVector = Icons.Rounded.ArrowOutward
   val income: ImageVector = Icons.Rounded.ArrowDownward
+  val check: ImageVector = Icons.Rounded.Check
   val transfer: ImageVector = Icons.Rounded.SwapHoriz
   val accounts: ImageVector = Icons.Rounded.AccountBalanceWallet
   val home: ImageVector = Icons.Rounded.Home

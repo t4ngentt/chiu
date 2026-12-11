@@ -31,4 +31,23 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
     themeChanges += themeMode
     preferences.value = preferences.value.copy(themeMode = themeMode)
   }
+
+  var failComplete = false
+  val completions = mutableListOf<Triple<ThemeMode, Currency, Grouping?>>()
+
+  override suspend fun completeOnboarding(
+    themeMode: ThemeMode,
+    defaultCurrency: Currency,
+    groupingOverride: Grouping?,
+  ) {
+    if (failComplete) error("preference write failed")
+    completions += Triple(themeMode, defaultCurrency, groupingOverride)
+    preferences.value =
+      preferences.value.copy(
+        themeMode = themeMode,
+        defaultCurrency = defaultCurrency,
+        groupingOverride = groupingOverride,
+        onboardingCompleted = true,
+      )
+  }
 }

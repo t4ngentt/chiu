@@ -1,0 +1,623 @@
+package com.chiu.finance.ui.onboarding
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.effectiveGrouping
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.preferences.ThemeMode
+import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.LocalChiuColors
+
+@Composable
+fun OnboardingScreen(viewModel: OnboardingViewModel, modifier: Modifier = Modifier) {
+  val state by viewModel.uiState.collectAsStateWithLifecycle()
+  when (val current = state) {
+    is OnboardingUiState.Show ->
+      OnboardingLayout(
+        content = current.content,
+        onThemeChange = viewModel::selectTheme,
+        onCurrencyChange = viewModel::selectCurrency,
+        onGroupingChange = viewModel::selectGrouping,
+        onNext = viewModel::next,
+        onBack = viewModel::back,
+        onSkip = viewModel::skip,
+        onNameChange = viewModel::onNameChange,
+        onTypeChange = viewModel::onTypeChange,
+        onOpeningChange = viewModel::onOpeningChange,
+        onAddAccount = viewModel::addAccount,
+        onSkipAccount = viewModel::skipAccount,
+        onFinish = viewModel::finish,
+        modifier = modifier,
+      )
+    OnboardingUiState.Loading, OnboardingUiState.App ->
+      Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+      ) {}
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+internal fun OnboardingLayout(
+  content: OnboardingContent,
+  onThemeChange: (ThemeMode) -> Unit,
+  onCurrencyChange: (Currency) -> Unit,
+  onGroupingChange: (Grouping?) -> Unit,
+  onNext: () -> Unit,
+  onBack: () -> Unit,
+  onSkip: () -> Unit,
+  onNameChange: (String) -> Unit,
+  onTypeChange: (AccountType) -> Unit,
+  onOpeningChange: (String) -> Unit,
+  onAddAccount: () -> Unit,
+  onSkipAccount: () -> Unit,
+  onFinish: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  ChiuTheme(themeMode = content.themeMode) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+      Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          if (content.step == OnboardingStep.WELCOME) {
+            Spacer(Modifier.size(48.dp))
+          } else {
+            IconButton(onClick = onBack) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.onboarding_back),
+              )
+            }
+          }
+          ProgressDots(content.step)
+          Spacer(Modifier.weight(1f))
+          if (content.step != OnboardingStep.READY) {
+            TextButton(onClick = onSkip) { Text(stringResource(R.string.onboarding_skip)) }
+          } else {
+            Spacer(Modifier.size(48.dp))
+          }
+        }
+
+        when (content.step) {
+          OnboardingStep.WELCOME ->
+            WelcomeStep(content.themeMode, onThemeChange, onNext)
+          OnboardingStep.CURRENCY ->
+            CurrencyStep(content, onCurrencyChange, onGroupingChange, onNext)
+          OnboardingStep.ACCOUNT ->
+            AccountStep(
+              content,
+              onNameChange,
+              onTypeChange,
+              onOpeningChange,
+              onAddAccount,
+              onSkipAccount,
+            )
+          OnboardingStep.READY -> ReadyStep(content, onFinish)
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun ProgressDots(step: OnboardingStep) {
+  Row(
+    modifier = Modifier.padding(horizontal = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    OnboardingStep.entries.forEach { entry ->
+      val active = entry == step
+      Box(
+        modifier =
+          Modifier.size(width = if (active) 20.dp else 6.dp, height = 6.dp)
+            .clip(CircleShape)
+            .background(
+              if (active) MaterialTheme.colorScheme.primary
+              else MaterialTheme.colorScheme.outlineVariant
+            )
+      )
+    }
+  }
+}
+
+@Composable
+private fun WelcomeStep(
+  themeMode: ThemeMode,
+  onThemeChange: (ThemeMode) -> Unit,
+  onNext: () -> Unit,
+) {
+  Column {
+    Box(
+      modifier =
+        Modifier.fillMaxWidth()
+          .heightIn(min = 260.dp)
+          .background(LocalChiuColors.current.forest),
+      contentAlignment = Alignment.Center,
+    ) {
+      Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(32.dp),
+      ) {
+        Icon(
+          imageVector = ChiuIcons.accounts,
+          contentDescription = null,
+          modifier = Modifier.size(48.dp),
+          tint = LocalChiuColors.current.onHero,
+        )
+        Text(
+          text = stringResource(R.string.onboarding_welcome_title),
+          style = MaterialTheme.typography.headlineLarge,
+          color = LocalChiuColors.current.onHero,
+          textAlign = TextAlign.Center,
+        )
+        Text(
+          text = stringResource(R.string.onboarding_welcome_body),
+          style = MaterialTheme.typography.bodyMedium,
+          color = LocalChiuColors.current.heroMuted,
+          textAlign = TextAlign.Center,
+        )
+      }
+    }
+    Column(
+      modifier = Modifier.padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { mode ->
+          ThemeCard(
+            mode = mode,
+            selected = themeMode == mode,
+            onClick = { onThemeChange(mode) },
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
+      Spacer(Modifier.height(8.dp))
+      Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.onboarding_get_started))
+      }
+    }
+  }
+}
+
+@Composable
+private fun ThemeCard(
+  mode: ThemeMode,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val label =
+    when (mode) {
+      ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+      ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+      ThemeMode.DARK -> stringResource(R.string.theme_dark)
+    }
+  Surface(
+    onClick = onClick,
+    modifier =
+      modifier.then(
+        if (selected) {
+          Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+        } else {
+          Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+        }
+      ),
+    shape = RoundedCornerShape(16.dp),
+    color =
+      if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelLarge,
+      textAlign = TextAlign.Center,
+      modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 4.dp),
+    )
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CurrencyStep(
+  content: OnboardingContent,
+  onCurrencyChange: (Currency) -> Unit,
+  onGroupingChange: (Grouping?) -> Unit,
+  onNext: () -> Unit,
+) {
+  Column(
+    modifier = Modifier.padding(20.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    StepTitle(
+      stringResource(R.string.onboarding_currency_title),
+      stringResource(R.string.onboarding_currency_body),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Currencies.all.forEach { currency ->
+        Surface(
+          onClick = { onCurrencyChange(currency) },
+          shape = RoundedCornerShape(16.dp),
+          color =
+            if (content.currency == currency) LocalChiuColors.current.sage
+            else MaterialTheme.colorScheme.surface,
+          border =
+            androidx.compose.foundation.BorderStroke(
+              if (content.currency == currency) 1.5.dp else 1.dp,
+              if (content.currency == currency) MaterialTheme.colorScheme.primary
+              else MaterialTheme.colorScheme.outlineVariant,
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(Modifier.padding(14.dp)) {
+            Text(
+              text = "${currency.code} · ${currency.symbol}",
+              style = MaterialTheme.typography.titleMedium,
+            )
+          }
+        }
+      }
+    }
+    Text(stringResource(R.string.onboarding_grouping_title), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      GroupingChoice(
+        label = stringResource(R.string.onboarding_grouping_auto),
+        selected = content.grouping == null,
+        onClick = { onGroupingChange(null) },
+      )
+      GroupingChoice(
+        label = stringResource(R.string.grouping_indian),
+        selected = content.grouping == Grouping.INDIAN,
+        onClick = { onGroupingChange(Grouping.INDIAN) },
+      )
+      GroupingChoice(
+        label = stringResource(R.string.grouping_western),
+        selected = content.grouping == Grouping.WESTERN,
+        onClick = { onGroupingChange(Grouping.WESTERN) },
+      )
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+          text = stringResource(R.string.preview),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val grouping = effectiveGrouping(content.currency, content.grouping)
+        AmountText(
+          amountMinorUnits = 1_00_00_000,
+          currency = content.currency,
+          grouping = grouping,
+          style = MaterialTheme.typography.headlineSmall,
+        )
+      }
+    }
+    Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.onboarding_continue))
+    }
+  }
+}
+
+@Composable
+private fun GroupingChoice(label: String, selected: Boolean, onClick: () -> Unit) {
+  FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccountStep(
+  content: OnboardingContent,
+  onNameChange: (String) -> Unit,
+  onTypeChange: (AccountType) -> Unit,
+  onOpeningChange: (String) -> Unit,
+  onAddAccount: () -> Unit,
+  onSkipAccount: () -> Unit,
+) {
+  Column(
+    modifier = Modifier.padding(20.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    StepTitle(
+      stringResource(R.string.onboarding_account_title),
+      stringResource(R.string.onboarding_account_body),
+    )
+    OutlinedTextField(
+      value = content.name,
+      onValueChange = onNameChange,
+      label = { Text(stringResource(R.string.account_name)) },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      AccountType.entries.forEach { type ->
+        FilterChip(
+          selected = content.type == type,
+          onClick = { onTypeChange(type) },
+          label = { Text(typeLabel(type)) },
+        )
+      }
+    }
+    OutlinedTextField(
+      value = content.openingInput,
+      onValueChange = onOpeningChange,
+      label = { Text(stringResource(R.string.onboarding_opening_balance)) },
+      prefix = { Text(content.currency.symbol) },
+      singleLine = true,
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    content.error?.let {
+      Text(
+        text = onboardingError(it),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+    Button(
+      onClick = onAddAccount,
+      enabled = !content.isSaving,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Text(stringResource(R.string.onboarding_add_account))
+    }
+    TextButton(onClick = onSkipAccount, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.onboarding_skip_for_now))
+    }
+  }
+}
+
+@Composable
+private fun ReadyStep(content: OnboardingContent, onFinish: () -> Unit) {
+  Column(
+    modifier = Modifier.padding(20.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Box(
+      modifier =
+        Modifier.size(72.dp)
+          .clip(CircleShape)
+          .background(LocalChiuColors.current.sage),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = ChiuIcons.check,
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
+        tint = MaterialTheme.colorScheme.primary,
+      )
+    }
+    Text(stringResource(R.string.onboarding_ready_title), style = MaterialTheme.typography.headlineMedium)
+    Text(
+      text = stringResource(R.string.onboarding_ready_body),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SummaryRow(
+          stringResource(R.string.onboarding_summary_currency),
+          "${content.currency.code} · ${content.currency.symbol}",
+        )
+        SummaryRow(
+          stringResource(R.string.onboarding_summary_account),
+          content.createdAccountName ?: stringResource(R.string.onboarding_no_account),
+        )
+      }
+    }
+    content.error?.let {
+      Text(
+        text = onboardingError(it),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+    Button(
+      onClick = onFinish,
+      enabled = !content.isSaving,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Text(stringResource(R.string.onboarding_start_tracking))
+    }
+  }
+}
+
+@Composable
+private fun SummaryRow(label: String, value: String) {
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(value, style = MaterialTheme.typography.titleSmall)
+  }
+}
+
+@Composable
+private fun StepTitle(title: String, body: String) {
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(title, style = MaterialTheme.typography.headlineMedium)
+    Text(
+      text = body,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+@Composable
+private fun typeLabel(type: AccountType): String =
+  stringResource(
+    when (type) {
+      AccountType.BANK -> R.string.type_bank
+      AccountType.CASH -> R.string.type_cash
+      AccountType.WALLET -> R.string.type_wallet
+      AccountType.CREDIT_CARD -> R.string.type_credit_card
+      AccountType.LOAN -> R.string.type_loan
+    }
+  )
+
+@Composable
+private fun onboardingError(error: OnboardingError): String =
+  stringResource(
+    when (error) {
+      OnboardingError.NameRequired -> R.string.onboarding_error_name
+      OnboardingError.InvalidOpening -> R.string.onboarding_error_opening
+      OnboardingError.SaveFailed -> R.string.onboarding_error_save
+      OnboardingError.PreferencesFailed -> R.string.onboarding_error_preferences
+    }
+  )
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun OnboardingWelcomePreview() {
+  OnboardingLayout(
+    content = OnboardingContent(step = OnboardingStep.WELCOME),
+    onThemeChange = {},
+    onCurrencyChange = {},
+    onGroupingChange = {},
+    onNext = {},
+    onBack = {},
+    onSkip = {},
+    onNameChange = {},
+    onTypeChange = {},
+    onOpeningChange = {},
+    onAddAccount = {},
+    onSkipAccount = {},
+    onFinish = {},
+  )
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun OnboardingWelcomeDarkPreview() {
+  OnboardingLayout(
+    content = OnboardingContent(step = OnboardingStep.WELCOME, themeMode = ThemeMode.DARK),
+    onThemeChange = {},
+    onCurrencyChange = {},
+    onGroupingChange = {},
+    onNext = {},
+    onBack = {},
+    onSkip = {},
+    onNameChange = {},
+    onTypeChange = {},
+    onOpeningChange = {},
+    onAddAccount = {},
+    onSkipAccount = {},
+    onFinish = {},
+  )
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun OnboardingCurrencyPreview() {
+  OnboardingLayout(
+    content = OnboardingContent(step = OnboardingStep.CURRENCY),
+    onThemeChange = {},
+    onCurrencyChange = {},
+    onGroupingChange = {},
+    onNext = {},
+    onBack = {},
+    onSkip = {},
+    onNameChange = {},
+    onTypeChange = {},
+    onOpeningChange = {},
+    onAddAccount = {},
+    onSkipAccount = {},
+    onFinish = {},
+  )
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun OnboardingAccountPreview() {
+  OnboardingLayout(
+    content = OnboardingContent(step = OnboardingStep.ACCOUNT),
+    onThemeChange = {},
+    onCurrencyChange = {},
+    onGroupingChange = {},
+    onNext = {},
+    onBack = {},
+    onSkip = {},
+    onNameChange = {},
+    onTypeChange = {},
+    onOpeningChange = {},
+    onAddAccount = {},
+    onSkipAccount = {},
+    onFinish = {},
+  )
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun OnboardingReadyPreview() {
+  OnboardingLayout(
+    content = OnboardingContent(step = OnboardingStep.READY, createdAccountName = "HDFC Savings"),
+    onThemeChange = {},
+    onCurrencyChange = {},
+    onGroupingChange = {},
+    onNext = {},
+    onBack = {},
+    onSkip = {},
+    onNameChange = {},
+    onTypeChange = {},
+    onOpeningChange = {},
+    onAddAccount = {},
+    onSkipAccount = {},
+    onFinish = {},
+  )
+}

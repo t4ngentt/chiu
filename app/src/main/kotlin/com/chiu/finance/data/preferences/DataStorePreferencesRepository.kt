@@ -3,6 +3,7 @@ package com.chiu.finance.data.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.chiu.finance.core.money.Currencies
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
 private val KEY_CURRENCY = stringPreferencesKey("default_currency_code")
 private val KEY_GROUPING = stringPreferencesKey("grouping_override")
 private val KEY_THEME = stringPreferencesKey("theme_mode")
+private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -44,6 +46,23 @@ class DataStorePreferencesRepository @Inject constructor(
   override suspend fun setThemeMode(themeMode: ThemeMode) {
     dataStore.edit { it[KEY_THEME] = themeMode.name }
   }
+
+  override suspend fun completeOnboarding(
+    themeMode: ThemeMode,
+    defaultCurrency: Currency,
+    groupingOverride: Grouping?,
+  ) {
+    dataStore.edit { prefs ->
+      prefs[KEY_THEME] = themeMode.name
+      prefs[KEY_CURRENCY] = defaultCurrency.code
+      if (groupingOverride == null) {
+        prefs.remove(KEY_GROUPING)
+      } else {
+        prefs[KEY_GROUPING] = groupingOverride.name
+      }
+      prefs[KEY_ONBOARDING] = true
+    }
+  }
 }
 
 private fun Preferences.toUserPreferences(): UserPreferences =
@@ -57,4 +76,5 @@ private fun Preferences.toUserPreferences(): UserPreferences =
       this[KEY_THEME]?.let { stored ->
         ThemeMode.entries.firstOrNull { it.name == stored }
       },
+    onboardingCompleted = this[KEY_ONBOARDING],
   )
