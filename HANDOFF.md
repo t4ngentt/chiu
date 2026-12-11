@@ -1,8 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-11**. Branch `main`; **Emerald Editorial and Phase 8 are merged
-locally** at `31eb2b7`. `origin/main` is still `499094c`; neither pass is pushed. One unrelated
-blank-line edit in `docs/adr/0003-extensible-currencies.md` is uncommitted.
+Snapshot taken **2026-12-11**. Branch `main`; **Emerald Editorial, Phase 8, and Phase 8.5
+are merged locally** at `a729b11`. `origin/main` is still `499094c`; none of this work is
+pushed. One unrelated blank-line edit in `docs/adr/0003-extensible-currencies.md` is
+uncommitted.
 
 Read in this order:
 
@@ -147,13 +148,15 @@ progress.md    phase status + session log
 HANDOFF.md     this file
 ```
 
-Latest commits: `a0bc040` (Home dues + loan reserve), `8fca53c` (account terms), `31b6123`
-(Room v11), `ad4c757` (dues math), `1997c29` (Phase 8 design/plan), `8f1bf50` (review fixes /
-large text), `d48f5ac` (Emerald Editorial evidence), `12ab6a4` (dark appearance preview),
-`7fedcfc` (appearance + Phase 8.5), `9917f0a` (secondary surfaces), `9d3c720` (Home hero),
-`d276cc5` (tokens + theme mode), `65fc6f3` (calendar dock/Home wiring), `a002b8b` (calendar
-screen), `4095e64` (calendar view model), `a756341` (calendar math), `30adf57` + `8c0e7b0`
-(calendar design/plan), `899d1b2` (UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
+Latest commits: `a729b11` (onboarding docs), `8146dfb` (onboarding), `d722187` (onboarding
+plan), `31eb2b7` (Phase 8 review fixes), `b5bde52` (Phase 8 docs), `a0bc040` (Home dues +
+loan reserve), `8fca53c` (account terms), `31b6123` (Room v11), `ad4c757` (dues math),
+`1997c29` (Phase 8 design/plan), `8f1bf50` (review fixes / large text), `d48f5ac` (Emerald
+Editorial evidence), `12ab6a4` (dark appearance preview), `7fedcfc` (appearance + Phase 8.5),
+`9917f0a` (secondary surfaces), `9d3c720` (Home hero), `d276cc5` (tokens + theme mode),
+`65fc6f3` (calendar dock/Home wiring), `a002b8b` (calendar screen), `4095e64` (calendar view
+model), `a756341` (calendar math), `30adf57` + `8c0e7b0` (calendar design/plan), `899d1b2`
+(UI audit docs), `996adc8` (launcher icon / splash), `f70dfe7`
 (Flow + empty states), `8c2ca32` (IBM Plex, shapes, icons, screen refinements), `f03a10e`
 (CI activation), `8eb9288` (Phase 6 docs), `9a22e34` (budgets/goals screen), `e38d9d7` (budgets
 VM), `3f649a4` (budget persistence), `34124f7` (budget math), `4575438` (year→month fix),
