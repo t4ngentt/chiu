@@ -1,0 +1,61 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.account.RecordTransfer
+import com.chiu.finance.testing.FakeAccountRepository
+import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.testing.FakeSavedTransactionRepository
+import com.chiu.finance.testing.FakeTagRepository
+import com.chiu.finance.testing.FakeTransactionRepository
+import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w360dp-h640dp")
+class AddTransactionHostTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  @Test
+  fun the_host_saves_a_transaction_without_a_category() {
+    val clock = Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    accounts.accounts.value =
+      listOf(
+        Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0),
+      )
+    val transactions = FakeTransactionRepository()
+    val viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        FakeTagRepository(),
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+      )
+    viewModel.openForAccount("bank")
+    viewModel.onAmountChange("250")
+
+    compose.setContent { ChiuTheme { AddTransactionHost(viewModel) } }
+    compose.onNodeWithText("Save").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { transactions.saved.isNotEmpty() }
+    assertNull(transactions.saved.single().categoryId)
+  }
+}

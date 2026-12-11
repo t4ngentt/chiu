@@ -57,6 +57,7 @@ class CalendarEmptyNavigationTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),

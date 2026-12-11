@@ -1,0 +1,127 @@
+package com.chiu.finance.ui.transactions
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.AccountType
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.LocalDate
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w360dp-h640dp")
+class AddTransactionSheetTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  private val category = Category("food", "Food", CategoryKind.EXPENSE)
+  private val activeTag = Tag("tag-work", "Work", icon = "work")
+  private val archivedTag = Tag("tag-old", "Old", archived = true)
+
+  @Test
+  fun the_no_category_chip_clears_the_selection() {
+    var selected: String? = "food"
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = "food"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = { selected = it },
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("No category").performScrollTo().performClick()
+
+    assertNull(selected)
+  }
+
+  @Test
+  fun the_picker_offers_active_tags_and_hides_archived_ones() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag, archivedTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("Add tag").performScrollTo().performClick()
+
+    compose.onNodeWithText("Work").assertIsDisplayed()
+    compose.onNodeWithText("Old").assertDoesNotExist()
+  }
+
+  private fun account() =
+    Account(
+      id = "bank",
+      name = "Bank",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+    )
+
+  private fun form(categoryId: String?) =
+    AddTransactionForm(
+      amountInput = "250",
+      accountId = "bank",
+      categoryId = categoryId,
+      date = LocalDate.of(2026, 12, 8),
+    )
+}

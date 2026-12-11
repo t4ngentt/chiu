@@ -17,6 +17,7 @@ import com.chiu.finance.domain.account.RecordTransfer
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeSavedTransactionRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
@@ -45,12 +46,14 @@ class DashboardCalendarEntryTest {
       listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
     val transactions = FakeTransactionRepository()
     val categories = FakeCategoryRepository()
+    val tags = FakeTagRepository()
     val dashboard = DashboardViewModel(accounts, transactions, categories, clock)
     val addTransaction =
       AddTransactionViewModel(
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
@@ -88,12 +91,14 @@ class DashboardCalendarEntryTest {
       listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
     val transactions = FakeTransactionRepository()
     val categories = FakeCategoryRepository()
+    val tags = FakeTagRepository()
     val dashboard = DashboardViewModel(accounts, transactions, categories, clock)
     val addTransaction =
       AddTransactionViewModel(
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),

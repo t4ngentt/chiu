@@ -10,10 +10,13 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeSavedTransactionRepository
+import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -40,6 +43,7 @@ class AddTransactionViewModelTest {
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
   private val categories = FakeCategoryRepository()
+  private val tags = FakeTagRepository()
   private val saved = FakeSavedTransactionRepository()
   private val clock =
     Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
@@ -54,6 +58,7 @@ class AddTransactionViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         saved,
@@ -143,6 +148,7 @@ class AddTransactionViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         saved,
@@ -348,6 +354,7 @@ class AddTransactionViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         saved,
@@ -367,6 +374,7 @@ class AddTransactionViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         saved,
@@ -396,6 +404,7 @@ class AddTransactionViewModelTest {
         accounts,
         transactions,
         categories,
+        tags,
         RecordTransfer(transactions, clock),
         clock,
         saved,
@@ -447,6 +456,52 @@ class AddTransactionViewModelTest {
     viewModel.open()
 
     assertNull(viewModel.formState.value?.categoryId)
+  }
+
+  @Test
+  fun editing_a_transaction_keeps_its_category_and_tags() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction().copy(tagIds = listOf("tag-work")))
+
+    val form = viewModel.formState.value!!
+    assertEquals(Categories.Food.id, form.categoryId)
+    assertEquals(listOf("tag-work"), form.tagIds)
+  }
+
+  @Test
+  fun creating_a_tag_saves_it_and_selects_it() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+
+    viewModel.createTag("Work", "work", TagPalette.colors[2])
+    advanceUntilIdle()
+
+    val savedTag = tags.saved.single()
+    assertEquals("Work", savedTag.name)
+    assertEquals("work", savedTag.icon)
+    assertEquals(TagPalette.colors[2], savedTag.color)
+    assertEquals(listOf(savedTag.id), viewModel.formState.value?.tagIds)
+  }
+
+  @Test
+  fun repeating_a_saved_template_copies_category_and_tags() = runTest(dispatcher) {
+    advanceUntilIdle()
+    val template =
+      SavedTransaction(
+        id = "saved",
+        label = "Coffee",
+        accountId = "bank-1",
+        categoryId = null,
+        amountMinorUnits = 4_000,
+        type = TransactionType.EXPENSE,
+        tagIds = listOf("tag-work"),
+      )
+
+    viewModel.useSaved(template)
+
+    val form = viewModel.formState.value!!
+    assertNull(form.categoryId)
+    assertEquals(listOf("tag-work"), form.tagIds)
   }
 
   private fun existingTransaction() =

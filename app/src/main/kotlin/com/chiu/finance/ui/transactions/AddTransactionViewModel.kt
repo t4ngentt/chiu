@@ -20,6 +20,8 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.saved.SavedTransactionRepository
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -39,6 +41,7 @@ constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
   categoryRepository: CategoryRepository,
+  private val tagRepository: TagRepository,
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
   private val savedRepository: SavedTransactionRepository,
@@ -51,6 +54,11 @@ constructor(
 
   val categories: StateFlow<List<Category>> =
     categoryRepository
+      .observeActive()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val tags: StateFlow<List<Tag>> =
+    tagRepository
       .observeActive()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -177,6 +185,26 @@ constructor(
       tagIds = if (tagId in form.tagIds) form.tagIds - tagId else form.tagIds + tagId,
       error = null,
     )
+  }
+
+  fun createTag(name: String, icon: String?, color: String) {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return
+    viewModelScope.launch {
+      try {
+        val tag =
+          Tag(
+            id = UuidV7.generate(),
+            name = trimmed,
+            icon = icon,
+            color = color,
+          )
+        tagRepository.save(tag)
+        update { form -> form.copy(tagIds = (form.tagIds + tag.id).distinct()) }
+      } catch (_: Exception) {
+        setError(AddTransactionError.SaveFailed)
+      }
+    }
   }
 
   fun onSaveAsFavouriteChange(enabled: Boolean) =

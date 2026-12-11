@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -40,6 +43,9 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.saved.SavedTransaction
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.tags.TagPickerSheet
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -52,6 +58,7 @@ fun AddTransactionSheet(
   form: AddTransactionForm,
   accounts: List<Account>,
   categories: List<Category>,
+  tags: List<Tag>,
   merchantSuggestions: List<String>,
   savedTransactions: List<SavedTransaction>,
   onDismiss: () -> Unit,
@@ -62,6 +69,8 @@ fun AddTransactionSheet(
   onAccountChange: (String) -> Unit,
   onDestinationChange: (String) -> Unit,
   onCategoryChange: (String?) -> Unit,
+  onTagToggle: (String) -> Unit,
+  onCreateTag: (name: String, icon: String?, color: String) -> Unit,
   onDateChange: (LocalDate) -> Unit,
   onMerchantChange: (String) -> Unit,
   onNoteChange: (String) -> Unit,
@@ -72,6 +81,7 @@ fun AddTransactionSheet(
   onDelete: () -> Unit,
 ) {
   var showDatePicker by remember { mutableStateOf(false) }
+  var showTagPicker by remember { mutableStateOf(false) }
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
@@ -186,6 +196,11 @@ fun AddTransactionSheet(
       } else {
         Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FilterChip(
+            selected = form.categoryId == null,
+            onClick = { onCategoryChange(null) },
+            label = { Text(stringResource(R.string.no_category)) },
+          )
           visibleCategories.forEach { category ->
             FilterChip(
               selected = form.categoryId == category.id,
@@ -193,6 +208,23 @@ fun AddTransactionSheet(
               label = { Text(categoryLabel(category, categories)) },
             )
           }
+        }
+
+        Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          val selectedTags = form.tagIds.mapNotNull { id -> tags.firstOrNull { it.id == id } }
+          selectedTags.forEach { tag ->
+            AssistChip(
+              onClick = { onTagToggle(tag.id) },
+              label = { Text(tag.name) },
+              leadingIcon = { TagMark(tag = tag, size = 16.dp) },
+            )
+          }
+          AssistChip(
+            onClick = { showTagPicker = true },
+            label = { Text(stringResource(R.string.add_tag)) },
+            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+          )
         }
       }
 
@@ -282,6 +314,16 @@ fun AddTransactionSheet(
         }
       }
     }
+  }
+
+  if (showTagPicker) {
+    TagPickerSheet(
+      tags = tags,
+      selectedIds = form.tagIds,
+      onToggle = onTagToggle,
+      onCreate = onCreateTag,
+      onDismiss = { showTagPicker = false },
+    )
   }
 
   if (showDatePicker) {

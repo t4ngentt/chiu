@@ -131,7 +131,11 @@
     <string name="categories_hint">Add, edit, and archive categories and subcategories.</string>
     <string name="tags_title">Tags</string>
     <string name="tags_hint">Optional cross-cutting labels. Great for work, trips, or reimbursements.</string>
+    <string name="no_category">No category</string>
     <string name="add_tag">Add tag</string>
+    <string name="new_tag">New tag</string>
+    <string name="search_tags">Search tags</string>
+    <string name="done">Done</string>
     <string name="edit_tag">Edit tag</string>
     <string name="tag_name">Tag name</string>
     <string name="used_on">Used on %1$d transactions</string>
