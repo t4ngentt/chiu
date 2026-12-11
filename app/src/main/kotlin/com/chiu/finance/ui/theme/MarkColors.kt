@@ -9,6 +9,9 @@ private fun swatch(hex: String): Color {
   return Color(0xFF000000L or value)
 }
 
+/** The raw swatch as a fill. */
+fun swatchColor(hex: String): Color = swatch(hex)
+
 /** The tinted disc behind a category or tag glyph. */
 fun markDiscColor(hex: String): Color = swatch(hex).copy(alpha = 0.16f)
 

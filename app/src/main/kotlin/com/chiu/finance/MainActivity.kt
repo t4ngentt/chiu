@@ -30,6 +30,7 @@ import com.chiu.finance.ui.onboarding.OnboardingUiState
 import com.chiu.finance.ui.onboarding.OnboardingViewModel
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
+import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
   private val budgetsViewModel: BudgetsViewModel by viewModels()
   private val calendarViewModel: CalendarViewModel by viewModels()
   private val settingsViewModel: SettingsViewModel by viewModels()
+  private val tagViewModel: TagViewModel by viewModels()
   private val onboardingViewModel: OnboardingViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,6 +112,7 @@ class MainActivity : ComponentActivity() {
                   budgetsViewModel,
                   calendarViewModel,
                   settingsViewModel,
+                  tagViewModel,
                 )
               }
           }

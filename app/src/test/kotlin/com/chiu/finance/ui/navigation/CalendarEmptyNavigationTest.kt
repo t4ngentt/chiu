@@ -24,6 +24,7 @@ import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.settings.SettingsViewModel
+import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
@@ -77,6 +78,7 @@ class CalendarEmptyNavigationTest {
     val calendarViewModel =
       CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
     val settingsViewModel = SettingsViewModel(preferences)
+    val tagViewModel = TagViewModel(tags)
 
     compose.setContent {
       ChiuTheme {
@@ -90,6 +92,7 @@ class CalendarEmptyNavigationTest {
           budgetsViewModel = budgetsViewModel,
           calendarViewModel = calendarViewModel,
           settingsViewModel = settingsViewModel,
+          tagViewModel = tagViewModel,
         )
       }
     }

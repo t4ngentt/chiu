@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +36,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,6 +60,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 fun SettingsScreen(
   viewModel: SettingsViewModel,
   onOpenCategories: () -> Unit,
+  onOpenTags: () -> Unit,
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -96,6 +99,7 @@ fun SettingsScreen(
           onGroupingChange = viewModel::setGroupingOverride,
           onThemeChange = viewModel::setThemeMode,
           onOpenCategories = onOpenCategories,
+          onOpenTags = onOpenTags,
           modifier = Modifier.padding(padding),
         )
     }
@@ -109,6 +113,7 @@ private fun SettingsContent(
   onGroupingChange: (Grouping?) -> Unit,
   onThemeChange: (ThemeMode) -> Unit,
   onOpenCategories: () -> Unit,
+  onOpenTags: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -190,32 +195,21 @@ private fun SettingsContent(
       }
     }
 
-    Card(onClick = onOpenCategories) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(
-          imageVector = Icons.Rounded.Category,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(stringResource(R.string.categories_title), style = MaterialTheme.typography.titleSmall)
-          Text(
-            stringResource(R.string.categories_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Icon(
-          imageVector = Icons.Rounded.ChevronRight,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
+    OrganizingCard(
+      icon = Icons.Rounded.Category,
+      title = stringResource(R.string.categories_title),
+      hint = stringResource(R.string.categories_hint),
+      onClick = onOpenCategories,
+      modifier = Modifier.testTag("categories-card"),
+    )
+
+    OrganizingCard(
+      icon = Icons.Rounded.Sell,
+      title = stringResource(R.string.tags_title),
+      hint = stringResource(R.string.tags_hint),
+      onClick = onOpenTags,
+      modifier = Modifier.testTag("tags-card"),
+    )
 
     Card(modifier = Modifier.fillMaxWidth()) {
       Column(
@@ -236,6 +230,42 @@ private fun SettingsContent(
           style = MaterialTheme.typography.displaySmall,
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun OrganizingCard(
+  icon: androidx.compose.ui.graphics.vector.ImageVector,
+  title: String,
+  hint: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Card(onClick = onClick, modifier = modifier) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(Modifier.width(16.dp))
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(
+          hint,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }
@@ -350,6 +380,7 @@ private fun SettingsContentPreview() {
           onGroupingChange = {},
           onThemeChange = {},
           onOpenCategories = {},
+          onOpenTags = {},
           modifier = Modifier.fillMaxSize(),
         )
       }

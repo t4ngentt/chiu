@@ -4,8 +4,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
 import com.chiu.finance.domain.preferences.ThemeMode
@@ -34,6 +36,7 @@ class SettingsScreenTest {
         SettingsScreen(
           viewModel = viewModel,
           onOpenCategories = {},
+          onOpenTags = {},
           onBack = {},
         )
       }
@@ -58,6 +61,7 @@ class SettingsScreenTest {
           SettingsScreen(
             viewModel = viewModel,
             onOpenCategories = {},
+            onOpenTags = {},
             onBack = {},
           )
         }
@@ -66,5 +70,27 @@ class SettingsScreenTest {
 
     compose.onNodeWithContentDescription("Hide amounts").performClick()
     assertTrue(toggled)
+  }
+
+  @Test
+  fun settings_opens_tags() {
+    val viewModel = SettingsViewModel(repository)
+    var opened = false
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = { opened = true },
+          onBack = {},
+        )
+      }
+    }
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Tags").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("tags-card").performScrollTo().performClick()
+    assertTrue(opened)
   }
 }

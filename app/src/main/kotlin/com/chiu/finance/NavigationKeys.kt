@@ -20,3 +20,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class Ledger(val accountId: String) : NavKey
 
 @Serializable data object CategorySettings : NavKey
+
+@Serializable data object TagSettings : NavKey

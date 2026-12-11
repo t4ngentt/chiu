@@ -34,6 +34,8 @@ import com.chiu.finance.ui.navigation.FloatingDock
 import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
+import com.chiu.finance.ui.tags.TagScreen
+import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.transactions.AddTransactionHost
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsScreen
@@ -51,6 +53,7 @@ fun MainNavigation(
   budgetsViewModel: BudgetsViewModel,
   calendarViewModel: CalendarViewModel,
   settingsViewModel: SettingsViewModel,
+  tagViewModel: TagViewModel,
 ) {
   val backStack = rememberNavBackStack(Home)
   val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -141,12 +144,19 @@ fun MainNavigation(
               SettingsScreen(
                 viewModel = settingsViewModel,
                 onOpenCategories = { backStack.add(CategorySettings) },
+                onOpenTags = { backStack.add(TagSettings) },
                 onBack = { backStack.removeLastOrNull() },
               )
             }
             entry<CategorySettings> {
               CategoryScreen(
                 viewModel = categoryViewModel,
+                onBack = { backStack.removeLastOrNull() },
+              )
+            }
+            entry<TagSettings> {
+              TagScreen(
+                viewModel = tagViewModel,
                 onBack = { backStack.removeLastOrNull() },
               )
             }
