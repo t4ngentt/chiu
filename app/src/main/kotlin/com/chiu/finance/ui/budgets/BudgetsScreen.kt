@@ -342,6 +342,20 @@ private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditP
           style = MaterialTheme.typography.bodySmall,
         )
       }
+      if (budget.upcomingDuesMinorUnits > 0) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+            stringResource(R.string.loan_emis),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          AmountText(
+            budget.upcomingDuesMinorUnits,
+            currency,
+            style = MaterialTheme.typography.bodySmall,
+          )
+        }
+      }
       TextButton(onClick = onEditPlan) { Text(stringResource(R.string.edit_plan)) }
     }
   }
@@ -459,6 +473,20 @@ private fun MonthlyPlanCard(budget: MonthlyBudget, currency: Currency, onEdit: (
             currency,
             style = MaterialTheme.typography.titleSmall,
           )
+        }
+        if (budget.upcomingDuesMinorUnits > 0) {
+          Column {
+            Text(
+              stringResource(R.string.loan_emis),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AmountText(
+              budget.upcomingDuesMinorUnits,
+              currency,
+              style = MaterialTheme.typography.titleSmall,
+            )
+          }
         }
       }
     }
@@ -860,11 +888,12 @@ private fun BudgetsContentPreview() {
       spendingMinorUnits = 28_00_000,
       capMinorUnits = 50_00_000,
       committedRecurringMinorUnits = 5_00_000,
-      safeToSpendMinorUnits = 17_00_000,
+      safeToSpendMinorUnits = 16_75_000,
       overallFraction = 0.56f,
       isOver = false,
       alerts = listOf(food.alert!!, rent.alert!!),
       categories = listOf(food, rent),
+      upcomingDuesMinorUnits = 25_000,
     )
   val goal =
     GoalProgress(

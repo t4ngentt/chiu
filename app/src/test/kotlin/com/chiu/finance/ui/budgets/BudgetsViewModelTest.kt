@@ -182,6 +182,17 @@ class BudgetsViewModelTest {
   private suspend fun content(): BudgetsUiState.Content =
     viewModel.uiState.first { it is BudgetsUiState.Content } as BudgetsUiState.Content
 
+  @Test
+  fun loan_emi_reserves_safe_to_spend() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), loan())
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+
+    advanceUntilIdle()
+    val state = content()
+    assertEquals(25_000L, state.monthly.upcomingDuesMinorUnits)
+    assertEquals(47_000L, state.monthly.safeToSpendMinorUnits)
+  }
+
   private fun bank() =
     Account(
       id = "bank",
@@ -198,6 +209,18 @@ class BudgetsViewModelTest {
       type = AccountType.BANK,
       currency = Currencies.USD,
       openingBalanceMinorUnits = 0,
+    )
+
+  private fun loan() =
+    Account(
+      id = "loan",
+      name = "Car loan",
+      type = AccountType.LOAN,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 10_00_000,
+      emiAmountMinorUnits = 25_000,
+      tenureMonths = 60,
+      emiDayOfMonth = 15,
     )
 
   private fun tx(

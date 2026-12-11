@@ -129,6 +129,18 @@ class DashboardViewModelTest {
     assertEquals(DashboardUiState.Empty, viewModel.uiState.first { it !is DashboardUiState.Loading })
   }
 
+  @Test
+  fun dues_are_included_for_the_selected_currency() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), card())
+    transactions.transactions.value =
+      listOf(tx("card-spend", 10_000, TransactionType.EXPENSE, "other", LocalDate.of(2026, 12, 2), "card"))
+    viewModel = DashboardViewModel(accounts, transactions, categories, clock)
+
+    val state = content()
+    assertEquals(1, state.dues?.cards?.size)
+    assertEquals(10_000L, state.dues?.cards?.single()?.amountDueMinorUnits)
+  }
+
   private suspend fun content(): DashboardUiState.Content =
     viewModel.uiState.first { it is DashboardUiState.Content } as DashboardUiState.Content
 
@@ -148,6 +160,18 @@ class DashboardViewModelTest {
       type = AccountType.BANK,
       currency = Currencies.USD,
       openingBalanceMinorUnits = 1_000,
+    )
+
+  private fun card() =
+    Account(
+      id = "card",
+      name = "Card",
+      type = AccountType.CREDIT_CARD,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+      statementDayOfMonth = 5,
+      paymentDueDayOfMonth = 20,
+      minimumDuePercent = 5,
     )
 
   private fun tx(

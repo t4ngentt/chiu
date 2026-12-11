@@ -19,6 +19,7 @@ import com.chiu.finance.domain.budget.GoalRepository
 import com.chiu.finance.domain.budget.SavingsGoal
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.dues.DuesCalculator
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -98,6 +99,15 @@ constructor(
         val currencies = data.accounts.map { it.currency }.distinct().sortedBy { it.code }
         val selected = currencies.firstOrNull { it.code == code } ?: currencies.first()
         val plan = data.plans.firstOrNull { it.currency == selected } ?: BudgetPlan.empty(selected)
+        val today = LocalDate.now(clock)
+        val dues =
+          DuesCalculator.loanReserve(
+            month = month,
+            today = today,
+            currency = selected,
+            accounts = data.accounts,
+            transactions = data.transactions,
+          )
         val monthly =
           BudgetCalculator.month(
             month = month,
@@ -107,8 +117,8 @@ constructor(
             budgets = data.budgets,
             plan = plan,
             categories = data.categories,
+            upcomingDuesMinorUnits = dues,
           )
-        val today = LocalDate.now(clock)
         val goals =
           goalData.goals
             .filter { !it.archived && it.currency == selected }

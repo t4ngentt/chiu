@@ -77,6 +77,9 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountBalance
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.dues.CardDue
+import com.chiu.finance.domain.dues.LoanDue
+import com.chiu.finance.domain.dues.UpcomingDues
 import com.chiu.finance.domain.report.AccountReport
 import com.chiu.finance.domain.report.CategoryTotal
 import com.chiu.finance.domain.report.CurrencyReport
@@ -106,6 +109,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -330,6 +335,12 @@ private fun DashboardContent(
         onTransfer = onTransfer,
         onOpenAccounts = onOpenAccounts,
       )
+    }
+
+    state.dues?.let { dues ->
+      if (!dues.isEmpty) {
+        item(key = "dues") { UpcomingDuesCard(dues) }
+      }
     }
 
     if (accounts.isNotEmpty()) {
@@ -650,6 +661,102 @@ private fun rangeLabel(range: DashboardRange): String =
       DashboardRange.CUSTOM -> R.string.range_custom
     }
   )
+
+@Composable
+private fun UpcomingDuesCard(dues: UpcomingDues) {
+  val rows =
+    buildList {
+        dues.cards.forEach {
+          add(DueRow(it.dueDate, it.accountName, it.amountDueMinorUnits, true, it.isOverdue))
+        }
+        dues.loans.forEach {
+          add(DueRow(it.dueDate, it.accountName, it.amountMinorUnits, false, false))
+        }
+      }
+      .sortedBy { it.date }
+  val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+  val negative = LocalChiuColors.current.negative
+
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    SectionHeading(stringResource(R.string.upcoming))
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        rows.take(3).forEach { row ->
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+              modifier =
+                Modifier.size(40.dp)
+                  .clip(CircleShape)
+                  .background(LocalChiuColors.current.sage),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector =
+                  ChiuIcons.account(
+                    if (row.isCard) AccountType.CREDIT_CARD else AccountType.LOAN
+                  ),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = row.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+              Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (row.overdue) {
+                  Text(
+                    text = stringResource(R.string.overdue),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = negative,
+                  )
+                }
+                Text(
+                  text =
+                    stringResource(
+                      if (row.isCard) R.string.due_on else R.string.emi_on,
+                      row.date.format(formatter),
+                    ),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+            Spacer(Modifier.width(8.dp))
+            AmountText(
+              amountMinorUnits = row.amountMinorUnits,
+              currency = dues.currency,
+              style = MaterialTheme.typography.titleMedium,
+            )
+          }
+        }
+        if (rows.size > 3) {
+          Text(
+            text = stringResource(R.string.more_dues, rows.size - 3),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    }
+  }
+}
+
+private data class DueRow(
+  val date: LocalDate,
+  val name: String,
+  val amountMinorUnits: Long,
+  val isCard: Boolean,
+  val overdue: Boolean,
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1010,7 +1117,48 @@ private fun DashboardContentPreview() {
   ChiuTheme {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
       DashboardContent(
-        state = DashboardUiState.Content(report, selected, flow),
+        state =
+          DashboardUiState.Content(
+            report = report,
+            selected = selected,
+            flow = flow,
+            dues =
+              UpcomingDues(
+                currency = currency,
+                cards =
+                  listOf(
+                    CardDue(
+                      accountId = "card",
+                      accountName = "HDFC Card",
+                      currency = currency,
+                      statementDate = LocalDate.of(2026, 12, 5),
+                      dueDate = LocalDate.of(2026, 12, 20),
+                      statementAmountMinorUnits = 15_00_000,
+                      paidAfterStatementMinorUnits = 0,
+                      amountDueMinorUnits = 15_00_000,
+                      minimumDueMinorUnits = 75_000,
+                      unbilledMinorUnits = 2_00_000,
+                      outstandingMinorUnits = 17_00_000,
+                      minimumPaid = false,
+                      paidInFull = false,
+                      isOverdue = false,
+                    )
+                  ),
+                loans =
+                  listOf(
+                    LoanDue(
+                      accountId = "loan",
+                      accountName = "Car loan",
+                      currency = currency,
+                      dueDate = LocalDate.of(2026, 12, 15),
+                      amountMinorUnits = 25_00_000,
+                      remainingMinorUnits = 9_00_00_000,
+                      originalPrincipalMinorUnits = 20_00_00_000,
+                      tenureMonths = 60,
+                    )
+                  ),
+              ),
+          ),
         range = DashboardRange.MONTH,
         modifier = Modifier,
         onRangeChange = {},

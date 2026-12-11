@@ -145,7 +145,15 @@ class BudgetCalculatorTest {
     assertEquals(0L, progress.remainingMinorUnits)
   }
 
-  private fun month(transactions: List<Transaction>) =
+  @Test
+  fun safe_to_spend_subtracts_the_loan_reserve() {
+    val month = month(emptyList(), upcomingDues = 25_000)
+
+    assertEquals(25_000L, month.upcomingDuesMinorUnits)
+    assertEquals(55_000L, month.safeToSpendMinorUnits)
+  }
+
+  private fun month(transactions: List<Transaction>, upcomingDues: Long = 0) =
     BudgetCalculator.month(
       december,
       Currencies.INR,
@@ -154,6 +162,7 @@ class BudgetCalculatorTest {
       listOf(foodBudget, rentBudget, healthBudget),
       plan,
       Categories.all,
+      upcomingDuesMinorUnits = upcomingDues,
     )
 
   private fun account(id: String, name: String, currency: com.chiu.finance.core.money.Currency) =

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.dues.DuesCalculator
 import com.chiu.finance.domain.report.FlowCalculator
 import com.chiu.finance.domain.report.ReportCalculator
 import com.chiu.finance.domain.report.ReportPeriod
@@ -60,6 +61,13 @@ constructor(
               report = report,
               selected = selected,
               flow = FlowCalculator.build(period, selected.currency, accounts, transactions, categories),
+              dues =
+                DuesCalculator.upcoming(
+                  LocalDate.now(clock),
+                  selected.currency,
+                  accounts,
+                  transactions,
+                ),
             )
           }
         }

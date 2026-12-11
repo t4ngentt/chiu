@@ -31,6 +31,12 @@
     <string name="error_invalid_emi_amount">EMI must be a positive amount.</string>
     <string name="error_invalid_tenure">Tenure must be 1–600 months.</string>
     <string name="error_invalid_emi_day">EMI day must be 1–31.</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="due_on">Due %1$s</string>
+    <string name="emi_on">EMI %1$s</string>
+    <string name="overdue">Overdue</string>
+    <string name="more_dues">+%1$d more</string>
+    <string name="loan_emis">Loan EMIs</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="confirm">Confirm</string>

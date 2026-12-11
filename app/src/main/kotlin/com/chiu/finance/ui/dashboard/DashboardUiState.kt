@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.dashboard
 
+import com.chiu.finance.domain.dues.UpcomingDues
 import com.chiu.finance.domain.report.CurrencyReport
 import com.chiu.finance.domain.report.DashboardReport
 import com.chiu.finance.domain.report.FlowReport
@@ -19,6 +20,7 @@ sealed interface DashboardUiState {
     val report: DashboardReport,
     val selected: CurrencyReport,
     val flow: FlowReport,
+    val dues: UpcomingDues? = null,
   ) : DashboardUiState
 
   data object Error : DashboardUiState
