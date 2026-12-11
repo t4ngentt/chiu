@@ -45,13 +45,13 @@ Status: Design settled — phased implementation plan below. Code principles, TD
 - [x] 3. Edit/delete transactions + full ledger per account
 - [x] 5. Opening balance / reconcile account to actual bank balance
 - [x] 7. Notes & tags on transactions
-- [x] 8. Tags on transactions — **but NOT split categories**. One transaction = exactly one category, plus free-form tags. (Change from earlier option "split across categories".)
+- [x] 8. Tags on transactions — **but NOT split categories**. One transaction = zero or one category, plus optional managed tags. (Change from earlier option "split across categories".)
 - [x] 11. Merchant/payee field with autocomplete from past entries
 - [x] 12. Saved/favourite transactions for quick repeat entry (e.g. daily chai)
 - [x] 13. Bulk edit / bulk categorize
 
 ### Organizing
-- [x] 9. Custom categories & subcategories (with icons/colors)
+- [x] 9. User-managed categories & subcategories plus optional tags, all with icons/colors
 - [x] 10. Search & filter (date, amount, category, account, text)
 
 ### Indian specifics
@@ -133,6 +133,8 @@ All of these are confirmed. The authoritative list is **Decisions (locked)** at 
 | 6 | Budgets & goals | Category budgets, safe-to-spend, goals |
 | 7 | Finance calendar | Debit-event month map |
 | 8 | Credit cards & loans | Cycles, dues, EMI depth |
+| 8.5 | Optional onboarding | Skippable first run |
+| 8.6 | Category & tag catalog | User-owned categories, tags, icons, colors, history marks |
 | 9 | Platform polish | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | 1.0.0 APK |
 | 11 | Deferred backlog | Post-1.0 ideas |
@@ -479,6 +481,51 @@ Exit criteria
 
 - [ ] Phase 8.5 complete
 
+## Phase 8.6 — Category & tag catalog
+
+**Goal:** the user owns the organizing model. Categories are the expected subdivision but are
+optional; tags are optional cross-cutting labels. Both carry a curated icon and colour, and
+both appear as quiet marks in history.
+
+Design: [`docs/superpowers/specs/2026-12-11-category-tag-catalog-design.md`](superpowers/specs/2026-12-11-category-tag-catalog-design.md).
+
+Deliverables
+- Nullable transaction category; “No category” entry; “Uncategorized” report bucket.
+- First-class `tags` table with transaction and saved-template joins; rename/recolour updates
+  history; archive hides from pickers but keeps history; restore supported.
+- Shared 40-icon grid and 10-colour Sure palette for both categories and tags.
+- Five starter categories on fresh installs; existing installs keep every category. No
+  starter tags. Old pipe-delimited tag text migrates into catalog tags (schema v12).
+- Icon/colour editors for Categories and a new Tags screen; live mark preview.
+- Category and tag marks in transaction list, ledger, and calendar day sheet: classification
+  left, money right; up to two tag marks plus `+N`; text/monogram fallbacks.
+- ADR-0007 and DESIGN.md mark rules.
+
+Tests first (TDD)
+- `category_is_optional_on_a_transaction`
+- `starter_categories_seed_five_on_a_fresh_database`
+- `existing_install_keeps_its_categories`
+- `migration_v11_to_v12_converts_csv_tags_to_rows`
+- `migration_v11_to_v12_preserves_saved_template_tags`
+- `renaming_a_tag_updates_every_transaction_row`
+- `archiving_a_tag_hides_it_from_pickers_but_keeps_history`
+- `archived_tags_remain_available_in_history_filters`
+- `tag_filter_uses_tag_ids`
+- `uncategorized_spending_is_its_own_report_bucket`
+- `row_shows_at_most_two_tag_marks_and_an_overflow`
+- `marks_fall_back_to_text_without_an_icon`
+- `privacy_mode_leaves_category_and_tag_marks_visible`
+
+Exit criteria
+- Add a transaction with no category and two new tags, then find it by tag and see the marks
+  in list, ledger, and calendar.
+- Rename and recolour a tag; every historical row updates without touching transactions.
+- A v11 database migrates with all transactions, saved templates, and tags intact.
+- A fresh install starts with five categories and zero tags.
+- Marks remain legible in light, dark, 200% font scale, and privacy mode.
+
+- [ ] Phase 8.6 complete
+
 ## Phase 9 — Platform polish
 
 **Goal:** it stops feeling like a dev build.
@@ -486,10 +533,10 @@ Exit criteria
 Deliverables
 - **Dark mode / themes (#36):** full audit of every screen, not just a toggle.
 - **Privacy mode (#44):** app-wide hide/reveal toggle that blurs every `AmountText`. Persisted; fails closed on launch; one-tap toggle reachable from the main screens. Design detailed below.
-- **Delete all local data** in Settings, behind an explicit confirmation. Export is deferred; deletion is the minimum control users must have.
+- **Delete all local data** in Settings, behind an explicit confirmation. Export is deferred; deletion is the minimum control users must have. It clears categories, tags, joins, and preferences together.
 - **Android biometric lock (#38):** BiometricPrompt, graceful fallback to PIN/device credential.
 - **Home-screen quick-add widget (#39):** Glance widget → opens fast-add.
-- **Design polish audit:** typography scale, spacing, colour, elevation, and motion reviewed on every screen — premium, calm, approachable, scannable. Screenshots in light/dark/privacy.
+- **Design polish audit:** typography scale, spacing, colour, elevation, and motion reviewed on every screen — premium, calm, approachable, scannable. Category/tag marks reviewed on dashboard category rows, Flow, budgets, filters, and empty states. Screenshots in light/dark/privacy.
 - Accessibility pass: touch targets, content descriptions, contrast.
 - Motion/transitions kept minimal and consistent.
 
@@ -569,6 +616,7 @@ Not scheduled. Pull into a phase only when the earlier ones are solid.
 - Cloud sync / shared family access (#43).
 - Home-screen summary widget (#42).
 - Reminders/notifications for dues.
+- Tag merge/reassign, bulk tag edit, and name-based icon suggestions.
 
 ---
 
