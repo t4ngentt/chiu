@@ -175,6 +175,14 @@ fun AccountsScreen(
       onCurrencyChange = viewModel::onCurrencyChange,
       onOpeningBalanceChange = viewModel::onOpeningBalanceChange,
       onCreditLimitChange = viewModel::onCreditLimitChange,
+      onStatementDayChange = viewModel::onStatementDayChange,
+      onDueDayChange = viewModel::onDueDayChange,
+      onMinimumPercentChange = viewModel::onMinimumPercentChange,
+      onMinimumFloorChange = viewModel::onMinimumFloorChange,
+      onOriginalPrincipalChange = viewModel::onOriginalPrincipalChange,
+      onEmiAmountChange = viewModel::onEmiAmountChange,
+      onTenureChange = viewModel::onTenureChange,
+      onEmiDayChange = viewModel::onEmiDayChange,
       onSave = viewModel::save,
       onArchive = viewModel::archive,
       onStartReconcile = viewModel::startReconcile,
@@ -324,6 +332,14 @@ internal fun AccountFormSheet(
   onCurrencyChange: (Currency) -> Unit,
   onOpeningBalanceChange: (String) -> Unit,
   onCreditLimitChange: (String) -> Unit,
+  onStatementDayChange: (String) -> Unit,
+  onDueDayChange: (String) -> Unit,
+  onMinimumPercentChange: (String) -> Unit,
+  onMinimumFloorChange: (String) -> Unit,
+  onOriginalPrincipalChange: (String) -> Unit,
+  onEmiAmountChange: (String) -> Unit,
+  onTenureChange: (String) -> Unit,
+  onEmiDayChange: (String) -> Unit,
   onSave: () -> Unit,
   onArchive: () -> Unit,
   onStartReconcile: () -> Unit,
@@ -393,6 +409,97 @@ internal fun AccountFormSheet(
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           modifier = Modifier.fillMaxWidth(),
+        )
+
+        Text(stringResource(R.string.billing_cycle), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = state.statementDayInput,
+            onValueChange = onStatementDayChange,
+            label = { Text(stringResource(R.string.statement_day)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+          )
+          OutlinedTextField(
+            value = state.dueDayInput,
+            onValueChange = onDueDayChange,
+            label = { Text(stringResource(R.string.payment_due_day)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+          )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = state.minimumPercentInput,
+            onValueChange = onMinimumPercentChange,
+            label = { Text(stringResource(R.string.minimum_due_percent)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+          )
+          OutlinedTextField(
+            value = state.minimumFloorInput,
+            onValueChange = onMinimumFloorChange,
+            label = { Text(stringResource(R.string.minimum_due_floor)) },
+            prefix = { Text(state.currency.symbol) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+          )
+        }
+        Text(
+          text = stringResource(R.string.billing_cycle_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+
+      if (state.type == AccountType.LOAN) {
+        Text(stringResource(R.string.loan_terms), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = state.originalPrincipalInput,
+            onValueChange = onOriginalPrincipalChange,
+            label = { Text(stringResource(R.string.original_principal)) },
+            prefix = { Text(state.currency.symbol) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+          )
+          OutlinedTextField(
+            value = state.emiAmountInput,
+            onValueChange = onEmiAmountChange,
+            label = { Text(stringResource(R.string.emi_amount)) },
+            prefix = { Text(state.currency.symbol) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+          )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = state.tenureInput,
+            onValueChange = onTenureChange,
+            label = { Text(stringResource(R.string.tenure_months)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+          )
+          OutlinedTextField(
+            value = state.emiDayInput,
+            onValueChange = onEmiDayChange,
+            label = { Text(stringResource(R.string.emi_day)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+          )
+        }
+        Text(
+          text = stringResource(R.string.loan_terms_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
 
@@ -499,6 +606,14 @@ private fun errorRes(error: AccountFormError): Int =
     AccountFormError.NameRequired -> R.string.error_name_required
     AccountFormError.InvalidOpeningBalance -> R.string.error_invalid_opening_balance
     AccountFormError.InvalidCreditLimit -> R.string.error_invalid_credit_limit
+    AccountFormError.InvalidStatementDay -> R.string.error_invalid_statement_day
+    AccountFormError.InvalidDueDay -> R.string.error_invalid_due_day
+    AccountFormError.InvalidMinimumPercent -> R.string.error_invalid_minimum_percent
+    AccountFormError.InvalidMinimumFloor -> R.string.error_invalid_minimum_floor
+    AccountFormError.InvalidOriginalPrincipal -> R.string.error_invalid_original_principal
+    AccountFormError.InvalidEmiAmount -> R.string.error_invalid_emi_amount
+    AccountFormError.InvalidTenure -> R.string.error_invalid_tenure
+    AccountFormError.InvalidEmiDay -> R.string.error_invalid_emi_day
     AccountFormError.InvalidReconcileBalance -> R.string.error_invalid_reconcile_balance
     AccountFormError.SaveFailed -> R.string.error_save_failed
     AccountFormError.ArchiveFailed -> R.string.error_archive_failed

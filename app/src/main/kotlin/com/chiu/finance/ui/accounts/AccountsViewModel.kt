@@ -84,6 +84,23 @@ constructor(
           account.creditLimitMinorUnits
             ?.let { MoneyFormatter.forInput(it, account.currency) }
             .orEmpty(),
+        statementDayInput = account.statementDayOfMonth?.toString().orEmpty(),
+        dueDayInput = account.paymentDueDayOfMonth?.toString().orEmpty(),
+        minimumPercentInput = account.minimumDuePercent?.toString().orEmpty(),
+        minimumFloorInput =
+          account.minimumDueFloorMinorUnits
+            ?.let { MoneyFormatter.forInput(it, account.currency) }
+            .orEmpty(),
+        originalPrincipalInput =
+          account.originalPrincipalMinorUnits
+            ?.let { MoneyFormatter.forInput(it, account.currency) }
+            .orEmpty(),
+        emiAmountInput =
+          account.emiAmountMinorUnits
+            ?.let { MoneyFormatter.forInput(it, account.currency) }
+            .orEmpty(),
+        tenureInput = account.tenureMonths?.toString().orEmpty(),
+        emiDayInput = account.emiDayOfMonth?.toString().orEmpty(),
         currentBalanceMinorUnits = balance.netMinorUnits,
         adjustmentMinorUnits = account.adjustmentMinorUnits,
       )
@@ -104,6 +121,27 @@ constructor(
 
   fun onCreditLimitChange(value: String) =
     updateForm { it.copy(creditLimitInput = value, error = null) }
+
+  fun onStatementDayChange(value: String) =
+    updateForm { it.copy(statementDayInput = value, error = null) }
+
+  fun onDueDayChange(value: String) = updateForm { it.copy(dueDayInput = value, error = null) }
+
+  fun onMinimumPercentChange(value: String) =
+    updateForm { it.copy(minimumPercentInput = value, error = null) }
+
+  fun onMinimumFloorChange(value: String) =
+    updateForm { it.copy(minimumFloorInput = value, error = null) }
+
+  fun onOriginalPrincipalChange(value: String) =
+    updateForm { it.copy(originalPrincipalInput = value, error = null) }
+
+  fun onEmiAmountChange(value: String) =
+    updateForm { it.copy(emiAmountInput = value, error = null) }
+
+  fun onTenureChange(value: String) = updateForm { it.copy(tenureInput = value, error = null) }
+
+  fun onEmiDayChange(value: String) = updateForm { it.copy(emiDayInput = value, error = null) }
 
   fun save() {
     val form = _formState.value ?: return
@@ -130,6 +168,81 @@ constructor(
         null
       }
 
+    val statementDay =
+      if (form.type == AccountType.CREDIT_CARD && form.statementDayInput.isNotBlank()) {
+        val day =
+          form.statementDayInput.trim().toIntOrNull()
+            ?: return setError(AccountFormError.InvalidStatementDay)
+        if (day !in 1..31) return setError(AccountFormError.InvalidStatementDay)
+        day
+      } else {
+        null
+      }
+    val dueDay =
+      if (form.type == AccountType.CREDIT_CARD && form.dueDayInput.isNotBlank()) {
+        val day =
+          form.dueDayInput.trim().toIntOrNull()
+            ?: return setError(AccountFormError.InvalidDueDay)
+        if (day !in 1..31) return setError(AccountFormError.InvalidDueDay)
+        day
+      } else {
+        null
+      }
+    val minimumPercent =
+      if (form.type == AccountType.CREDIT_CARD && form.minimumPercentInput.isNotBlank()) {
+        val percent =
+          form.minimumPercentInput.trim().toIntOrNull()
+            ?: return setError(AccountFormError.InvalidMinimumPercent)
+        if (percent !in 0..100) return setError(AccountFormError.InvalidMinimumPercent)
+        percent
+      } else {
+        null
+      }
+    val minimumFloor =
+      if (form.type == AccountType.CREDIT_CARD && form.minimumFloorInput.isNotBlank()) {
+        MoneyParser.parse(form.minimumFloorInput, form.currency)
+          ?: return setError(AccountFormError.InvalidMinimumFloor)
+      } else {
+        null
+      }
+    val originalPrincipal =
+      if (form.type == AccountType.LOAN && form.originalPrincipalInput.isNotBlank()) {
+        MoneyParser.parse(form.originalPrincipalInput, form.currency)
+          ?: return setError(AccountFormError.InvalidOriginalPrincipal)
+      } else {
+        null
+      }
+    val emiAmount =
+      if (form.type == AccountType.LOAN && form.emiAmountInput.isNotBlank()) {
+        val amount =
+          MoneyParser.parse(form.emiAmountInput, form.currency)
+            ?: return setError(AccountFormError.InvalidEmiAmount)
+        if (amount <= 0) return setError(AccountFormError.InvalidEmiAmount)
+        amount
+      } else {
+        null
+      }
+    val tenure =
+      if (form.type == AccountType.LOAN && form.tenureInput.isNotBlank()) {
+        val months =
+          form.tenureInput.trim().toIntOrNull()
+            ?: return setError(AccountFormError.InvalidTenure)
+        if (months !in 1..600) return setError(AccountFormError.InvalidTenure)
+        months
+      } else {
+        null
+      }
+    val emiDay =
+      if (form.type == AccountType.LOAN && form.emiDayInput.isNotBlank()) {
+        val day =
+          form.emiDayInput.trim().toIntOrNull()
+            ?: return setError(AccountFormError.InvalidEmiDay)
+        if (day !in 1..31) return setError(AccountFormError.InvalidEmiDay)
+        day
+      } else {
+        null
+      }
+
     _formState.update { it?.copy(isSaving = true, error = null) }
     viewModelScope.launch {
       try {
@@ -142,6 +255,14 @@ constructor(
             openingBalanceMinorUnits = opening,
             creditLimitMinorUnits = creditLimit,
             adjustmentMinorUnits = form.adjustmentMinorUnits,
+            statementDayOfMonth = statementDay,
+            paymentDueDayOfMonth = dueDay,
+            minimumDuePercent = minimumPercent,
+            minimumDueFloorMinorUnits = minimumFloor,
+            originalPrincipalMinorUnits = originalPrincipal,
+            emiAmountMinorUnits = emiAmount,
+            tenureMonths = tenure,
+            emiDayOfMonth = emiDay,
           )
         )
         _formState.value = null

@@ -289,6 +289,61 @@ class AccountsViewModelTest {
     assertEquals(80_000L, viewModel.formState.value?.currentBalanceMinorUnits)
   }
 
+  @Test
+  fun saving_a_card_persists_its_billing_cycle() = runTest(dispatcher) {
+    viewModel.startAdd()
+    viewModel.onNameChange("Card")
+    viewModel.onTypeChange(AccountType.CREDIT_CARD)
+    viewModel.onOpeningBalanceChange("1000")
+    viewModel.onStatementDayChange("5")
+    viewModel.onDueDayChange("20")
+    viewModel.onMinimumPercentChange("5")
+    viewModel.onMinimumFloorChange("500")
+    viewModel.save()
+    advanceUntilIdle()
+
+    val saved = repository.saved.single()
+    assertEquals(AccountType.CREDIT_CARD, saved.type)
+    assertEquals(5, saved.statementDayOfMonth)
+    assertEquals(20, saved.paymentDueDayOfMonth)
+    assertEquals(5, saved.minimumDuePercent)
+    assertEquals(500_00L, saved.minimumDueFloorMinorUnits)
+  }
+
+  @Test
+  fun saving_a_loan_persists_its_terms() = runTest(dispatcher) {
+    viewModel.startAdd()
+    viewModel.onNameChange("Car loan")
+    viewModel.onTypeChange(AccountType.LOAN)
+    viewModel.onOpeningBalanceChange("10,000")
+    viewModel.onOriginalPrincipalChange("20,000")
+    viewModel.onEmiAmountChange("2,500")
+    viewModel.onTenureChange("60")
+    viewModel.onEmiDayChange("15")
+    viewModel.save()
+    advanceUntilIdle()
+
+    val saved = repository.saved.single()
+    assertEquals(AccountType.LOAN, saved.type)
+    assertEquals(20_00_000L, saved.originalPrincipalMinorUnits)
+    assertEquals(2_50_000L, saved.emiAmountMinorUnits)
+    assertEquals(60, saved.tenureMonths)
+    assertEquals(15, saved.emiDayOfMonth)
+  }
+
+  @Test
+  fun invalid_statement_day_is_rejected_before_saving() = runTest(dispatcher) {
+    viewModel.startAdd()
+    viewModel.onNameChange("Card")
+    viewModel.onTypeChange(AccountType.CREDIT_CARD)
+    viewModel.onStatementDayChange("32")
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(emptyList<Account>(), repository.saved)
+    assertEquals(AccountFormError.InvalidStatementDay, viewModel.formState.value?.error)
+  }
+
   private fun bankAccount() =
     Account(
       id = "bank-1",
