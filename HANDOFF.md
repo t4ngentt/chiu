@@ -29,15 +29,15 @@ Read in this order:
 | 8 — Credit cards & loans | **Done (code)**. Statement cycles, dues, loan EMIs, Home surface. |
 | 8.5 — Optional onboarding | **Done (code)**. Four-step, skippable first run; Light/System/Dark. |
 | 8.6 — Category & tag catalog | **Done (code)**. Optional categories, managed tags, icons/colours, v12 migration, history marks. |
-| 9 — Platform polish | **In progress.** Privacy and delete-all are done; biometrics, widget, accessibility, motion remain. |
+| 9 — Platform polish | **In progress.** Privacy, delete-all, and biometrics are done; widget, accessibility, motion remain. |
 | 10 — Hardening & release | Not started. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 397 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 406 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–12 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
-Codespace with the pinned toolchain; lint reports **0 errors / 25 warnings**. Re-run the
+Codespace with the pinned toolchain; lint reports **0 errors / 27 warnings**. Re-run the
 suite (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---

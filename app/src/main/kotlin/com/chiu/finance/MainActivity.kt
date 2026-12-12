@@ -1,7 +1,6 @@
 package com.chiu.finance
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -10,11 +9,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.preferences.bootstrapPrivacyMode
@@ -28,6 +32,9 @@ import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.onboarding.OnboardingScreen
 import com.chiu.finance.ui.onboarding.OnboardingUiState
 import com.chiu.finance.ui.onboarding.OnboardingViewModel
+import com.chiu.finance.ui.security.AppLockState
+import com.chiu.finance.ui.security.BiometricGate
+import com.chiu.finance.ui.security.LockScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.tags.TagViewModel
@@ -37,13 +44,21 @@ import com.chiu.finance.ui.transactions.TransactionsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
   @Inject lateinit var preferencesRepository: PreferencesRepository
+
+  private val lockState = AppLockState(initialLocked = false)
+  private lateinit var biometricGate: BiometricGate
+  private var biometricEnabled = false
+  private var pendingLock = false
+  private var isAuthenticating by mutableStateOf(false)
+  private var lockError by mutableStateOf<String?>(null)
 
   private val accountsViewModel: AccountsViewModel by viewModels()
   private val addTransactionViewModel: AddTransactionViewModel by viewModels()
@@ -70,11 +85,23 @@ class MainActivity : ComponentActivity() {
       }
     val initialTheme = bootstrap?.themeMode
     val initialPrivacy = bootstrapPrivacyMode(bootstrap?.privacyMode)
+    val initialBiometric = bootstrap?.biometricLock ?: true
+    lockState.lock(initialBiometric)
+    biometricEnabled = initialBiometric
+    biometricGate = BiometricGate(this)
+
+    lifecycleScope.launch {
+      preferencesRepository.preferences.collect { preferences ->
+        biometricEnabled = preferences.biometricLock
+        if (!preferences.biometricLock) lockState.onAuthenticationSucceeded()
+      }
+    }
 
     enableEdgeToEdge()
     setContent {
       val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
       val onboarding by onboardingViewModel.uiState.collectAsStateWithLifecycle()
+      val locked by lockState.locked.collectAsStateWithLifecycle()
       val storedTheme = (settings as? SettingsUiState.Content)?.preferences?.themeMode
       val themeMode = storedTheme ?: initialTheme
       val storedPrivacy = (settings as? SettingsUiState.Content)?.preferences?.privacyMode
@@ -89,35 +116,81 @@ class MainActivity : ComponentActivity() {
         }
       }
       ChiuTheme(themeMode = displayTheme) {
-        CompositionLocalProvider(LocalPrivacy provides privacyMode) {
-          when (onboarding) {
-            OnboardingUiState.Loading ->
-              Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background,
-              ) {}
-            is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
-            OnboardingUiState.App ->
-              Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background,
-              ) {
-                MainNavigation(
-                  accountsViewModel,
-                  addTransactionViewModel,
-                  transactionsViewModel,
-                  ledgerViewModel,
-                  categoryViewModel,
-                  dashboardViewModel,
-                  budgetsViewModel,
-                  calendarViewModel,
-                  settingsViewModel,
-                  tagViewModel,
-                )
-              }
+        if (locked) {
+          LockScreen(
+            isAuthenticating = isAuthenticating,
+            error = lockError,
+            onUnlock = ::authenticate,
+          )
+          LaunchedEffect(locked) {
+            if (locked) authenticate()
+          }
+        } else {
+          CompositionLocalProvider(LocalPrivacy provides privacyMode) {
+            when (onboarding) {
+              OnboardingUiState.Loading ->
+                Surface(
+                  modifier = Modifier.fillMaxSize(),
+                  color = MaterialTheme.colorScheme.background,
+                ) {}
+              is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
+              OnboardingUiState.App ->
+                Surface(
+                  modifier = Modifier.fillMaxSize(),
+                  color = MaterialTheme.colorScheme.background,
+                ) {
+                  MainNavigation(
+                    accountsViewModel,
+                    addTransactionViewModel,
+                    transactionsViewModel,
+                    ledgerViewModel,
+                    categoryViewModel,
+                    dashboardViewModel,
+                    budgetsViewModel,
+                    calendarViewModel,
+                    settingsViewModel,
+                    tagViewModel,
+                  )
+                }
+            }
           }
         }
       }
     }
+  }
+
+  override fun onStart() {
+    super.onStart()
+    if (pendingLock) {
+      pendingLock = false
+      lockState.lock(enabled = biometricEnabled)
+    }
+  }
+
+  override fun onStop() {
+    super.onStop()
+    if (biometricEnabled && !isAuthenticating) pendingLock = true
+  }
+
+  override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+    if (biometricGate.handleActivityResult(requestCode, resultCode)) return
+    super.onActivityResult(requestCode, resultCode, data)
+  }
+
+  private fun authenticate() {
+    if (isAuthenticating || !lockState.locked.value || !biometricEnabled) return
+    isAuthenticating = true
+    lockError = null
+    biometricGate.authenticate(
+      onSuccess = {
+        isAuthenticating = false
+        lockState.onAuthenticationSucceeded()
+      },
+      onFailure = {
+        isAuthenticating = false
+        lockState.onAuthenticationFailed()
+        lockError = getString(R.string.lock_failed)
+      },
+    )
   }
 }

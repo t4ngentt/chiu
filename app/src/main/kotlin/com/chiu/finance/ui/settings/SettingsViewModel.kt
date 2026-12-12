@@ -64,6 +64,10 @@ constructor(
     viewModelScope.launch { repository.setPrivacyMode(enabled) }
   }
 
+  fun setBiometricLock(enabled: Boolean) {
+    viewModelScope.launch { repository.setBiometricLock(enabled) }
+  }
+
   private val _dataResetState = MutableStateFlow(DataResetState.Idle)
   val dataResetState: StateFlow<DataResetState> = _dataResetState.asStateFlow()
 

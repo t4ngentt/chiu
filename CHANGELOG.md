@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Biometric lock: opt-in fingerprint/face/PIN protection that engages on launch and resume,
+  with device-credential fallback and a retry-only lock screen.
 - Delete all local data: a confirmed destructive reset clears accounts, transactions,
   categories, tags, budgets, goals, and preferences, then returns Chiu to onboarding.
 - User-owned category and tag catalog: categories are optional, tags are a managed catalog with

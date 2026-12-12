@@ -54,4 +54,26 @@ class DataStorePreferencesRepositoryTest {
       secondScope.cancel()
     }
   }
+
+  @Test
+  fun biometric_lock_survives_a_restart() = runBlocking {
+    val file = File(tempFolder.root, "biometric.preferences_pb")
+    val firstScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val firstStore =
+        PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
+      DataStorePreferencesRepository(firstStore).setBiometricLock(true)
+    } finally {
+      firstScope.cancel()
+    }
+
+    val secondScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val secondStore =
+        PreferenceDataStoreFactory.create(scope = secondScope, produceFile = { file })
+      assertTrue(DataStorePreferencesRepository(secondStore).preferences.first().biometricLock)
+    } finally {
+      secondScope.cancel()
+    }
+  }
 }

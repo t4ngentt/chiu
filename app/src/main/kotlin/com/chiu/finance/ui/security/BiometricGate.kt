@@ -1,0 +1,114 @@
+package com.chiu.finance.ui.security
+
+import android.app.Activity
+import android.app.KeyguardManager
+import android.os.Build
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import com.chiu.finance.R
+
+/**
+ * Android prompt adapter. API 30+ uses strong biometrics or device credential in one prompt;
+ * older versions use the legacy prompt with the device-credential fallback, and a Keyguard
+ * intent is the last resort when no biometric hardware is present.
+ */
+class BiometricGate(private val activity: FragmentActivity) {
+
+  private var onSuccess: (() -> Unit)? = null
+  private var onFailure: (() -> Unit)? = null
+
+  fun authenticate(onSuccess: () -> Unit, onFailure: () -> Unit) {
+    this.onSuccess = onSuccess
+    this.onFailure = onFailure
+    val builder =
+      BiometricPrompt.PromptInfo.Builder()
+        .setTitle(activity.getString(R.string.lock_title))
+        .setSubtitle(activity.getString(R.string.lock_body))
+    when (biometricPolicy()) {
+      BiometricMode.STRONG_WITH_DEVICE_CREDENTIAL ->
+        builder.setAllowedAuthenticators(
+          BiometricManager.Authenticators.BIOMETRIC_STRONG or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        )
+      BiometricMode.LEGACY_WITH_DEVICE_CREDENTIAL -> {
+        @Suppress("DEPRECATION") builder.setDeviceCredentialAllowed(true)
+      }
+    }
+
+    val prompt =
+      BiometricPrompt(
+        activity,
+        ContextCompat.getMainExecutor(activity),
+        object : BiometricPrompt.AuthenticationCallback() {
+          override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+            succeed()
+          }
+
+          override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            if (
+              errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS ||
+                errorCode == BiometricPrompt.ERROR_HW_NOT_PRESENT
+            ) {
+              deviceCredential()
+            } else {
+              fail()
+            }
+          }
+        },
+      )
+    try {
+      prompt.authenticate(builder.build())
+    } catch (_: Exception) {
+      deviceCredential()
+    }
+  }
+
+  /** Returns true when the result belongs to the device-credential fallback. */
+  fun handleActivityResult(requestCode: Int, resultCode: Int): Boolean {
+    if (requestCode != DEVICE_CREDENTIAL_REQUEST) return false
+    if (resultCode == Activity.RESULT_OK) succeed() else fail()
+    return true
+  }
+
+  private fun deviceCredential() {
+    val keyguard = activity.getSystemService(KeyguardManager::class.java)
+    val intent =
+      keyguard
+        ?.takeIf { it.isDeviceSecure }
+        ?.createConfirmDeviceCredentialIntent(
+          activity.getString(R.string.lock_title),
+          activity.getString(R.string.lock_body),
+        )
+    if (intent == null) {
+      fail()
+    } else {
+      activity.startActivityForResult(intent, DEVICE_CREDENTIAL_REQUEST)
+    }
+  }
+
+  private fun succeed() {
+    val callback = onSuccess
+    clear()
+    callback?.invoke()
+  }
+
+  private fun fail() {
+    val callback = onFailure
+    clear()
+    callback?.invoke()
+  }
+
+  private fun clear() {
+    onSuccess = null
+    onFailure = null
+  }
+
+  private fun biometricPolicy(): BiometricMode =
+    com.chiu.finance.ui.security.biometricPolicy(Build.VERSION.SDK_INT)
+
+  companion object {
+    const val DEVICE_CREDENTIAL_REQUEST = 41_001
+  }
+}

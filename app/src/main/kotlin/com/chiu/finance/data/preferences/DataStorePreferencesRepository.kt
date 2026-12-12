@@ -23,6 +23,7 @@ private val KEY_GROUPING = stringPreferencesKey("grouping_override")
 private val KEY_THEME = stringPreferencesKey("theme_mode")
 private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
 private val KEY_PRIVACY = booleanPreferencesKey("privacy_mode")
+private val KEY_BIOMETRIC = booleanPreferencesKey("biometric_lock")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -50,6 +51,10 @@ class DataStorePreferencesRepository @Inject constructor(
 
   override suspend fun setPrivacyMode(enabled: Boolean) {
     dataStore.edit { it[KEY_PRIVACY] = enabled }
+  }
+
+  override suspend fun setBiometricLock(enabled: Boolean) {
+    dataStore.edit { it[KEY_BIOMETRIC] = enabled }
   }
 
   override suspend fun completeOnboarding(
@@ -83,4 +88,5 @@ private fun Preferences.toUserPreferences(): UserPreferences =
       },
     onboardingCompleted = this[KEY_ONBOARDING],
     privacyMode = this[KEY_PRIVACY] ?: false,
+    biometricLock = this[KEY_BIOMETRIC] ?: false,
   )

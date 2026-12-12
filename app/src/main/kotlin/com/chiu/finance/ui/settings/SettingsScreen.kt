@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.settings
 
 import android.content.res.Configuration
+import android.app.KeyguardManager
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -43,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,6 +77,8 @@ fun SettingsScreen(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val dataResetState by viewModel.dataResetState.collectAsStateWithLifecycle()
   var showDeleteDialog by remember { mutableStateOf(false) }
+  var biometricUnavailable by remember { mutableStateOf(false) }
+  val context = LocalContext.current
 
   Scaffold(
     modifier = modifier,
@@ -110,6 +115,13 @@ fun SettingsScreen(
           onOpenCategories = onOpenCategories,
           onOpenTags = onOpenTags,
           onDeleteAll = { showDeleteDialog = true },
+          onBiometricChange = { enabled ->
+            if (!enabled || hasDeviceCredential(context)) {
+              viewModel.setBiometricLock(enabled)
+            } else {
+              biometricUnavailable = true
+            }
+          },
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
@@ -146,6 +158,19 @@ fun SettingsScreen(
       },
     )
   }
+
+  if (biometricUnavailable) {
+    AlertDialog(
+      onDismissRequest = { biometricUnavailable = false },
+      title = { Text(stringResource(R.string.biometric_unavailable_title)) },
+      text = { Text(stringResource(R.string.biometric_unavailable_body)) },
+      confirmButton = {
+        TextButton(onClick = { biometricUnavailable = false }) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+    )
+  }
 }
 
 @Composable
@@ -157,6 +182,7 @@ private fun SettingsContent(
   onOpenCategories: () -> Unit,
   onOpenTags: () -> Unit,
   onDeleteAll: () -> Unit,
+  onBiometricChange: (Boolean) -> Unit,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
@@ -275,6 +301,35 @@ private fun SettingsContent(
         )
       }
     }
+    SettingsSection(
+      title = stringResource(R.string.security_section),
+      hint = stringResource(R.string.security_section_hint),
+    ) {
+      Card {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(16.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = stringResource(R.string.biometric_lock),
+              style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+              text = stringResource(R.string.biometric_lock_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          Switch(
+            checked = preferences.biometricLock,
+            onCheckedChange = onBiometricChange,
+            modifier = Modifier.testTag("biometric-lock"),
+          )
+        }
+      }
+    }
+
     SettingsSection(
       title = stringResource(R.string.data_section),
       hint = stringResource(R.string.data_section_hint),
@@ -438,6 +493,9 @@ private fun themeSubtitle(mode: ThemeMode): String =
     }
   )
 
+private fun hasDeviceCredential(context: android.content.Context): Boolean =
+  context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+
 @Preview(showBackground = true)
 @Preview(
   name = "Dark",
@@ -462,6 +520,7 @@ private fun SettingsContentPreview() {
           onOpenCategories = {},
           onOpenTags = {},
           onDeleteAll = {},
+          onBiometricChange = {},
           dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),
         )

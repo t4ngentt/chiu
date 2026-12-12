@@ -117,6 +117,16 @@
     <string name="settings">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="data_section">Data</string>
+    <string name="security_section">Security</string>
+    <string name="security_section_hint">Control who can open Chiu.</string>
+    <string name="biometric_lock">Biometric lock</string>
+    <string name="biometric_lock_hint">Require a fingerprint, face, or device PIN when Chiu opens.</string>
+    <string name="biometric_unavailable_title">Set a device PIN first</string>
+    <string name="biometric_unavailable_body">Chiu needs a device PIN, pattern, or password so the lock can always fall back to it. Add one in system settings, then try again.</string>
+    <string name="lock_title">Chiu is locked</string>
+    <string name="lock_body">Unlock with your fingerprint, face, or device PIN.</string>
+    <string name="unlock">Unlock</string>
+    <string name="lock_failed">Could not unlock. Try again.</string>
     <string name="data_section_hint">Everything stays on this device.</string>
     <string name="delete_all_data">Delete all data</string>
     <string name="delete_all_data_hint">Accounts, transactions, categories, tags, budgets, goals, and preferences.</string>

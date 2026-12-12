@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.settings
 
+import android.app.KeyguardManager
+import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
 import com.chiu.finance.domain.preferences.ThemeMode
@@ -72,6 +75,22 @@ class SettingsScreenTest {
 
     compose.onNodeWithContentDescription("Hide amounts").performClick()
     assertTrue(toggled)
+  }
+
+  @Test
+  fun the_biometric_switch_writes_the_preference() {
+    val viewModel = SettingsViewModel(repository, resetter)
+    org.robolectric.Shadows.shadowOf(
+      ApplicationProvider.getApplicationContext<Context>()
+        .getSystemService(KeyguardManager::class.java)
+    ).setIsDeviceSecure(true)
+    compose.setContent {
+      ChiuTheme { SettingsScreen(viewModel = viewModel, onOpenCategories = {}, onOpenTags = {}, onBack = {}) }
+    }
+
+    compose.onNodeWithTag("biometric-lock").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { repository.biometricChanges.contains(true) }
   }
 
   @Test

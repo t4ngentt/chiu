@@ -15,6 +15,7 @@ data class UserPreferences(
   val themeMode: ThemeMode? = null,
   val onboardingCompleted: Boolean? = null,
   val privacyMode: Boolean = false,
+  val biometricLock: Boolean = false,
 )
 
 interface PreferencesRepository {
@@ -27,6 +28,8 @@ interface PreferencesRepository {
   suspend fun setThemeMode(themeMode: ThemeMode)
 
   suspend fun setPrivacyMode(enabled: Boolean)
+
+  suspend fun setBiometricLock(enabled: Boolean)
 
   /** Atomically finishes onboarding: theme, currency, grouping, and the one-time flag. */
   suspend fun completeOnboarding(

@@ -17,6 +17,7 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   val groupingChanges = mutableListOf<Grouping?>()
   val themeChanges = mutableListOf<ThemeMode>()
   val privacyChanges = mutableListOf<Boolean>()
+  val biometricChanges = mutableListOf<Boolean>()
 
   override suspend fun setDefaultCurrency(currency: Currency) {
     currencyChanges += currency
@@ -36,6 +37,11 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   override suspend fun setPrivacyMode(enabled: Boolean) {
     privacyChanges += enabled
     preferences.value = preferences.value.copy(privacyMode = enabled)
+  }
+
+  override suspend fun setBiometricLock(enabled: Boolean) {
+    biometricChanges += enabled
+    preferences.value = preferences.value.copy(biometricLock = enabled)
   }
 
   var failComplete = false
