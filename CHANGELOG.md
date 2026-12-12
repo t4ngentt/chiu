@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- User-owned category and tag catalog: categories are optional, tags are a managed catalog with
+  icons and colours, history updates on rename/recolour, and category/tag marks appear in the
+  list, ledger, and calendar. Room schema v12 migrates old tag text and keeps existing data.
 - Privacy mode: an eye toggle on Home, Accounts, Transactions, and Settings blurs every
   amount app-wide. Persisted; fails closed on launch so balances never flash.
 - Optional four-screen onboarding: Light/System/Dark appearance, currency/grouping with a

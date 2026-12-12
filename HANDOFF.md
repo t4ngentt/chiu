@@ -1,9 +1,8 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-11**. Branch `main`; **Emerald Editorial, Phase 8, and Phase 8.5
-are merged locally** at `a729b11`. `origin/main` is still `499094c`; none of this work is
-pushed. One unrelated blank-line edit in `docs/adr/0003-extensible-currencies.md` is
-uncommitted.
+Snapshot taken **2026-12-12**. Branch `main`; **Phase 8.6 (category & tag catalog) is
+complete locally**. `origin/main` is `2db9099`; the privacy and 8.6 work is not pushed. One
+unrelated blank-line edit in `docs/adr/0003-extensible-currencies.md` is uncommitted.
 
 Read in this order:
 
@@ -29,15 +28,16 @@ Read in this order:
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
 | 8 — Credit cards & loans | **Done (code)**. Statement cycles, dues, loan EMIs, Home surface. |
 | 8.5 — Optional onboarding | **Done (code)**. Four-step, skippable first run; Light/System/Dark. |
-| 9 — Platform polish | **Next.** Privacy, delete-all, biometrics, widget, accessibility, motion. |
+| 8.6 — Category & tag catalog | **Done (code)**. Optional categories, managed tags, icons/colours, v12 migration, history marks. |
+| 9 — Platform polish | **Next.** Privacy is done; delete-all, biometrics, widget, accessibility, motion remain. |
 | 10 — Hardening & release | Not started. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 320 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
-(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–11 committed.
+**Tests:** 384 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–12 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
-Codespace with the pinned toolchain; lint reports **0 errors / 25 warnings**. Re-run the
+Codespace with the pinned toolchain; lint reports **0 errors / 26 warnings**. Re-run the
 suite (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---

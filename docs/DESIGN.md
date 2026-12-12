@@ -165,6 +165,20 @@ Rules:
 - **TransactionRow** — category mark, merchant, time, tabular amount.
 - **SankeyFlow** — monthly income → categories, labelled ends, tap-to-filter, accessible table.
 
+## Category & tag marks
+
+- **Classification left, money right.** The leading 36dp disc is the category; tag marks sit
+  inline after the account · category supporting line. Nothing stacks under the amount.
+- Category disc: 36dp, colour at 16% alpha, 19dp glyph. No icon → a one- or two-letter
+  monogram; no category → a neutral `#737373` disc with a dash.
+- Tag marks: 18dp discs, at most two visible, then `+N`. No icon → a tinted text pill with
+  `onSurface` text.
+- Glyph tone is contrast-adjusted (darker in light, lighter in dark) to clear 3:1 against the
+  disc. Colour is never the only cue: the shape or the entity name carries the meaning.
+- The category mark is decorative next to its name. Tag marks announce “`name` tag”; overflow
+  announces “`N` more tags”.
+- Privacy mode masks money only. Marks stay visible.
+
 ## Motion
 
 - 150–250ms, ease-out, no bounce. Motion explains a change; it never decorates.

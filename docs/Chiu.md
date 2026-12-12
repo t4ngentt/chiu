@@ -524,7 +524,7 @@ Exit criteria
 - A fresh install starts with five categories and zero tags.
 - Marks remain legible in light, dark, 200% font scale, and privacy mode.
 
-- [ ] Phase 8.6 complete
+- [x] Phase 8.6 complete
 
 ## Phase 9 — Platform polish
 

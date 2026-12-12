@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -48,7 +48,8 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 7 | Finance calendar | **Done (code)** | Month heat grid, day sheet, Home + dock entry |
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
-| 9 | Platform polish | **In progress** | Privacy mode done; delete-all, biometrics, widget, polish pending |
+| 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
+| 9 | Platform polish | **In progress** | Privacy done; delete-all, biometrics, widget, polish pending |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
@@ -550,6 +551,18 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-12 — Phase 8.6 category & tag catalog
+
+- Categories are optional; tags are a first-class catalog with `transaction_tags` and
+  `saved_transaction_tags` joins. Rename/recolour updates history; archive hides from pickers
+  and keeps history; restore is supported.
+- Room v12 rebuilds transactions and saved templates without the CSV columns, converts old tag
+  text into catalog rows, and keeps existing categories. Fresh installs seed five categories.
+- Shared 40-icon grid and 10-colour palette; category editor, Tags manager, entry picker, and
+  category/tag marks in list, ledger, and calendar.
+- Verified: **384 tests, 0 failures**; rendered marks in light, dark, and privacy; **lint 0
+  errors / 26 warnings**; debug APK 22 MB at the repo root.
 
 ### 2026-12-11 — Phase 9 privacy mode
 
