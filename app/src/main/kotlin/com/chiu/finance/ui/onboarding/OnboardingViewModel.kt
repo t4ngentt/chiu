@@ -104,6 +104,14 @@ constructor(
             }
           } else if (preferences.onboardingCompleted == true) {
             mode.value = OnboardingUiState.App
+          } else if (preferences.onboardingCompleted == null && accounts.isEmpty()) {
+            content.value =
+              OnboardingContent(
+                themeMode = ThemeMode.LIGHT,
+                currency = preferences.defaultCurrency,
+                grouping = preferences.groupingOverride,
+              )
+            mode.value = OnboardingUiState.Show(content.value)
           }
         }
     }

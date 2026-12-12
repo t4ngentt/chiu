@@ -116,6 +116,15 @@
     <string name="type_loan">Loan</string>
     <string name="settings">Settings</string>
     <string name="settings_title">Settings</string>
+    <string name="data_section">Data</string>
+    <string name="data_section_hint">Everything stays on this device.</string>
+    <string name="delete_all_data">Delete all data</string>
+    <string name="delete_all_data_hint">Accounts, transactions, categories, tags, budgets, goals, and preferences.</string>
+    <string name="delete_all_dialog_title">Delete everything?</string>
+    <string name="delete_all_dialog_body">This permanently removes every account, transaction, category, tag, budget, goal, and preference on this device. Chiu will return to a fresh install. This cannot be undone.</string>
+    <string name="delete_everything">Delete everything</string>
+    <string name="deleting">Deleting…</string>
+    <string name="delete_failed">Could not delete your data. Nothing was removed.</string>
     <string name="default_currency">Default currency</string>
     <string name="default_currency_hint">Used when you create a new account.</string>
     <string name="currency_inr_name">Indian Rupee</string>

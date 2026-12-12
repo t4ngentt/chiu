@@ -72,6 +72,19 @@ class OnboardingViewModelTest {
   }
 
   @Test
+  fun clearing_preferences_returns_a_finished_app_to_onboarding() = runTest(dispatcher) {
+    preferences.preferences.value = UserPreferences(onboardingCompleted = true)
+    advanceUntilIdle()
+    assertEquals(OnboardingUiState.App, viewModel.uiState.first { it != OnboardingUiState.Loading })
+
+    preferences.preferences.value = UserPreferences()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.first { it is OnboardingUiState.Show } as OnboardingUiState.Show
+    assertEquals(ThemeMode.LIGHT, state.content.themeMode)
+  }
+
+  @Test
   fun skip_persists_staged_choices() = runTest(dispatcher) {
     viewModel.uiState.first { it is OnboardingUiState.Show }
     viewModel.selectTheme(ThemeMode.DARK)

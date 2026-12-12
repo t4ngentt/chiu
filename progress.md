@@ -49,7 +49,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
-| 9 | Platform polish | **In progress** | Privacy done; delete-all, biometrics, widget, polish pending |
+| 9 | Platform polish | **In progress** | Privacy and delete-all done; biometrics, widget, polish pending |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
@@ -551,6 +551,14 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-12 — Phase 9 delete-all
+
+- `LocalDataResetter` clears every Room table first, then the DataStore, so onboarding cannot
+  re-open over data that still exists. Preferences and the one-time flag are erased.
+- Settings has a destructive **Data** section with an explicit dialog; failure keeps the data
+  and reports it. Deleting returns the app to the Welcome step.
+- Tests: **397 total, 0 failures**, including resetter and onboarding-return coverage.
 
 ### 2026-12-12 — Phase 8.6 category & tag catalog
 

@@ -4,6 +4,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.testing.FakeLocalDataRepository
 import com.chiu.finance.testing.FakePreferencesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +30,7 @@ class SettingsViewModelTest {
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = SettingsViewModel(repository)
+    viewModel = SettingsViewModel(repository, FakeLocalDataRepository())
   }
 
   @After

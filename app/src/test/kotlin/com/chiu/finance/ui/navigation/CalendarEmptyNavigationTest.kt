@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.chiu.finance.MainNavigation
 import com.chiu.finance.domain.account.RecordTransfer
+import com.chiu.finance.testing.FakeLocalDataRepository
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeBudgetRepository
 import com.chiu.finance.testing.FakeCategoryRepository
@@ -78,7 +79,7 @@ class CalendarEmptyNavigationTest {
       )
     val calendarViewModel =
       CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
-    val settingsViewModel = SettingsViewModel(preferences)
+    val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository())
     val tagViewModel = TagViewModel(tags)
 
     compose.setContent {

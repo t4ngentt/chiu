@@ -5,6 +5,7 @@ import com.chiu.finance.data.budget.RoomBudgetRepository
 import com.chiu.finance.data.budget.RoomGoalRepository
 import com.chiu.finance.data.category.RoomCategoryRepository
 import com.chiu.finance.data.preferences.DataStorePreferencesRepository
+import com.chiu.finance.data.preferences.LocalDataResetter
 import com.chiu.finance.data.saved.RoomSavedTransactionRepository
 import com.chiu.finance.data.tag.RoomTagRepository
 import com.chiu.finance.data.transaction.RoomTransactionRepository
@@ -13,6 +14,7 @@ import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.budget.BudgetRepository
 import com.chiu.finance.domain.budget.GoalRepository
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.preferences.LocalDataRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.saved.SavedTransactionRepository
 import com.chiu.finance.domain.tag.TagRepository
@@ -53,4 +55,8 @@ abstract class RepositoryModule {
   @Binds @Singleton abstract fun bindGoalRepository(impl: RoomGoalRepository): GoalRepository
 
   @Binds @Singleton abstract fun bindTagRepository(impl: RoomTagRepository): TagRepository
+
+  @Binds
+  @Singleton
+  abstract fun bindLocalDataRepository(impl: LocalDataResetter): LocalDataRepository
 }

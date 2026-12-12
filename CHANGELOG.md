@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Delete all local data: a confirmed destructive reset clears accounts, transactions,
+  categories, tags, budgets, goals, and preferences, then returns Chiu to onboarding.
 - User-owned category and tag catalog: categories are optional, tags are a managed catalog with
   icons and colours, history updates on rename/recolour, and category/tag marks appear in the
   list, ledger, and calendar. Room schema v12 migrates old tag text and keeps existing data.

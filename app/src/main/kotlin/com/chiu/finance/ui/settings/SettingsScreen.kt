@@ -20,20 +20,27 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -65,6 +72,8 @@ fun SettingsScreen(
   modifier: Modifier = Modifier,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val dataResetState by viewModel.dataResetState.collectAsStateWithLifecycle()
+  var showDeleteDialog by remember { mutableStateOf(false) }
 
   Scaffold(
     modifier = modifier,
@@ -100,9 +109,42 @@ fun SettingsScreen(
           onThemeChange = viewModel::setThemeMode,
           onOpenCategories = onOpenCategories,
           onOpenTags = onOpenTags,
+          onDeleteAll = { showDeleteDialog = true },
+          dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
     }
+  }
+
+  if (showDeleteDialog) {
+    AlertDialog(
+      onDismissRequest = { if (dataResetState != DataResetState.Deleting) showDeleteDialog = false },
+      title = { Text(stringResource(R.string.delete_all_dialog_title)) },
+      text = { Text(stringResource(R.string.delete_all_dialog_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showDeleteDialog = false
+            viewModel.deleteAllData()
+          },
+          enabled = dataResetState != DataResetState.Deleting,
+          modifier = Modifier.testTag("confirm-delete-all"),
+        ) {
+          Text(
+            text = stringResource(R.string.delete_everything),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = { showDeleteDialog = false },
+          enabled = dataResetState != DataResetState.Deleting,
+        ) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
   }
 }
 
@@ -114,6 +156,8 @@ private fun SettingsContent(
   onThemeChange: (ThemeMode) -> Unit,
   onOpenCategories: () -> Unit,
   onOpenTags: () -> Unit,
+  onDeleteAll: () -> Unit,
+  dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -228,6 +272,42 @@ private fun SettingsContent(
           grouping =
             effectiveGrouping(preferences.defaultCurrency, preferences.groupingOverride),
           style = MaterialTheme.typography.displaySmall,
+        )
+      }
+    }
+    SettingsSection(
+      title = stringResource(R.string.data_section),
+      hint = stringResource(R.string.data_section_hint),
+    ) {
+      Card(
+        onClick = onDeleteAll,
+        modifier = Modifier.testTag("delete-all-data"),
+        colors =
+          CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+      ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text =
+              if (dataResetState == DataResetState.Deleting) {
+                stringResource(R.string.deleting)
+              } else {
+                stringResource(R.string.delete_all_data)
+              },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+          )
+          Text(
+            text = stringResource(R.string.delete_all_data_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+          )
+        }
+      }
+      if (dataResetState == DataResetState.Error) {
+        Text(
+          text = stringResource(R.string.delete_failed),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.error,
         )
       }
     }
@@ -381,6 +461,8 @@ private fun SettingsContentPreview() {
           onThemeChange = {},
           onOpenCategories = {},
           onOpenTags = {},
+          onDeleteAll = {},
+          dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),
         )
       }

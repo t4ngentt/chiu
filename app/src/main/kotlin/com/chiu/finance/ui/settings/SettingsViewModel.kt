@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.preferences.LocalDataRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -24,9 +27,20 @@ sealed interface SettingsUiState {
   data object Error : SettingsUiState
 }
 
+enum class DataResetState {
+  Idle,
+  Deleting,
+  Done,
+  Error,
+}
+
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val repository: PreferencesRepository) :
-  ViewModel() {
+class SettingsViewModel
+@Inject
+constructor(
+  private val repository: PreferencesRepository,
+  private val localDataRepository: LocalDataRepository,
+) : ViewModel() {
 
   val uiState: StateFlow<SettingsUiState> =
     repository.preferences
@@ -48,5 +62,21 @@ class SettingsViewModel @Inject constructor(private val repository: PreferencesR
 
   fun setPrivacyMode(enabled: Boolean) {
     viewModelScope.launch { repository.setPrivacyMode(enabled) }
+  }
+
+  private val _dataResetState = MutableStateFlow(DataResetState.Idle)
+  val dataResetState: StateFlow<DataResetState> = _dataResetState.asStateFlow()
+
+  fun deleteAllData() {
+    if (_dataResetState.value == DataResetState.Deleting) return
+    _dataResetState.value = DataResetState.Deleting
+    viewModelScope.launch {
+      try {
+        localDataRepository.deleteAll()
+        _dataResetState.value = DataResetState.Done
+      } catch (_: Exception) {
+        _dataResetState.value = DataResetState.Error
+      }
+    }
   }
 }

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
 import com.chiu.finance.domain.preferences.ThemeMode
+import com.chiu.finance.testing.FakeLocalDataRepository
 import com.chiu.finance.testing.FakePreferencesRepository
 import com.chiu.finance.ui.theme.ChiuTheme
 import org.junit.Assert.assertTrue
@@ -27,10 +28,11 @@ class SettingsScreenTest {
   @get:Rule val compose = createComposeRule()
 
   private val repository = FakePreferencesRepository()
+  private val resetter = FakeLocalDataRepository()
 
   @Test
   fun choosing_dark_writes_the_theme_preference() {
-    val viewModel = SettingsViewModel(repository)
+    val viewModel = SettingsViewModel(repository, resetter)
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -50,7 +52,7 @@ class SettingsScreenTest {
 
   @Test
   fun the_top_bar_eye_toggles_privacy() {
-    val viewModel = SettingsViewModel(repository)
+    val viewModel = SettingsViewModel(repository, resetter)
     var toggled = false
     compose.setContent {
       ChiuTheme {
@@ -73,8 +75,28 @@ class SettingsScreenTest {
   }
 
   @Test
+  fun deleting_all_data_requires_confirmation_and_calls_the_resetter() {
+    val viewModel = SettingsViewModel(repository, resetter)
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("delete-all-data").performScrollTo().performClick()
+    compose.onNodeWithTag("confirm-delete-all").performClick()
+
+    compose.waitUntil(5_000) { resetter.deleteCalls == 1 }
+  }
+
+  @Test
   fun settings_opens_tags() {
-    val viewModel = SettingsViewModel(repository)
+    val viewModel = SettingsViewModel(repository, resetter)
     var opened = false
     compose.setContent {
       ChiuTheme {
