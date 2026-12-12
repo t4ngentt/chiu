@@ -3,6 +3,9 @@ package com.chiu.finance.core.ui
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,14 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
@@ -49,6 +56,13 @@ fun amountTextContent(
     else -> AmountTextContent("${currency.symbol}••••••", blurred = false)
   }
 }
+
+/**
+ * A fixed 8dp blur is not enough for a 36sp hero amount, especially at 200% font scale.
+ * Scale the radius with the rendered type size, with a floor and a cap.
+ */
+fun amountBlurRadius(fontSizeSp: Float, fontScale: Float): Float =
+  (fontSizeSp * fontScale * 0.4f).coerceIn(8f, 32f)
 
 /**
  * The only component allowed to render money. It delegates formatting to
@@ -85,13 +99,21 @@ fun AmountText(
     }
   // Starts at the target on first composition, so a cold start with privacy on is
   // blurred immediately; only later changes animate.
+  val density = LocalDensity.current
+  val fontSizeSp = if (style.fontSize.isSpecified) style.fontSize.value else 16f
+  val targetRadius = amountBlurRadius(fontSizeSp, density.fontScale)
   val blurRadius by
     animateFloatAsState(
-      targetValue = if (content.blurred) 8f else 0f,
+      targetValue = if (content.blurred) targetRadius else 0f,
       animationSpec = tween(durationMillis = 180),
       label = "amountBlur",
     )
-  val blur = if (blurRadius > 0.01f) Modifier.blur(blurRadius.dp) else Modifier
+  val blur =
+    if (blurRadius > 0.01f) {
+      Modifier.blur(blurRadius.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+    } else {
+      Modifier
+    }
 
   Text(
     text = content.text,
@@ -120,5 +142,44 @@ fun AmountTextHiddenPreview() {
 fun AmountTextUsdPreview() {
   MaterialTheme {
     AmountText(1_23_456_789, Currencies.USD, showMinorUnits = true, hidden = false)
+  }
+}
+
+@Preview(name = "Large blur", widthDp = 400, heightDp = 200, showBackground = true, fontScale = 2f)
+@Composable
+fun AmountTextLargeBlurPreview() {
+  MaterialTheme {
+    AmountText(
+      amountMinorUnits = 1_23_456_78,
+      currency = Currencies.INR,
+      showMinorUnits = true,
+      hidden = true,
+      style = MaterialTheme.typography.displaySmall,
+    )
+  }
+}
+
+@Preview(
+  name = "Blur edges",
+  widthDp = 600,
+  heightDp = 320,
+  showBackground = true,
+  fontScale = 2f,
+)
+@Composable
+fun AmountTextBlurEdgePreview() {
+  MaterialTheme {
+    Box(
+      modifier = Modifier.fillMaxSize().padding(80.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      AmountText(
+        amountMinorUnits = 1_23_456_78,
+        currency = Currencies.INR,
+        showMinorUnits = true,
+        hidden = true,
+        style = MaterialTheme.typography.displaySmall,
+      )
+    }
   }
 }

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Quick-add home-screen widget: one tap opens the transaction sheet. Room-free Glance widget
+  with the new sparrow-C mark.
 - Biometric lock: opt-in fingerprint/face/PIN protection that engages on launch and resume,
   with device-credential fallback and a retry-only lock screen.
 - Delete all local data: a confirmed destructive reset clears accounts, transactions,
@@ -100,6 +102,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Finance calendar: a spending month grid with four-step heat, activity dots, today ring,
   month navigation and Today, plus a read-only day sheet showing every transaction with
   Spent and Net. Reachable from the dock and Home's month pill.
+
+### Fixed
+- Privacy blur now scales with the rendered type size and uses an unbounded edge treatment,
+  so large amounts are fully masked and the blur no longer ends in straight side edges.
 
 ### Changed
 - Emerald Editorial visual pass: forest hero, sage accents, and a Light / System / Dark

@@ -5,8 +5,8 @@
 - Requires a `Currency`; delegates all formatting to `core/money/MoneyFormatter`.
 - `hidden` defaults to `LocalPrivacy.current`; the local itself defaults to `true` so a
   host that has not loaded the stored preference fails closed.
-- When hidden, the value blurs (8dp, 180ms transition) on API 31+ and masks it
-  (`₹••••••` / `$••••••`) on API 26-30.
+- When hidden, the value blurs on API 31+ with a radius scaled to the rendered type size
+  (8–32dp) and an unbounded edge treatment, and masks it (`₹••••••` / `$••••••`) on API 26-30.
 - Hidden amounts are removed from accessibility semantics ("Amount hidden") so TalkBack
   does not read the real value.
 - `LocalPrivacy` carries the app-wide mask state, provided at the activity root from the
