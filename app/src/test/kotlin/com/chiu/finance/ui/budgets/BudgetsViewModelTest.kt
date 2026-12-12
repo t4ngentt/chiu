@@ -137,6 +137,19 @@ class BudgetsViewModelTest {
   }
 
   @Test
+  fun a_category_budget_needs_a_real_category() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startCategoryBudget(categoryId = null)
+    viewModel.onLimitChange("100")
+
+    viewModel.saveSheet()
+
+    val sheet = viewModel.sheet.value as BudgetSheetState.CategoryBudgetForm
+    assertEquals(BudgetFormError.CategoryRequired, sheet.error)
+    assertTrue(budgets.savedBudgets.isEmpty())
+  }
+
+  @Test
   fun an_invalid_limit_is_rejected() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.startCategoryBudget(categoryId = "food")

@@ -48,6 +48,21 @@ class FlowCalculatorTest {
   }
 
   @Test
+  fun uncategorized_expenses_share_one_stable_node() {
+    val report =
+      build(
+        listOf(
+          tx("uncat-1", 10_000, TransactionType.EXPENSE, null),
+          tx("uncat-2", 5_000, TransactionType.EXPENSE, null),
+        )
+      )
+
+    val uncategorized = report.expenseNodes.single { it.label == "Uncategorized" }
+    assertEquals("expense-__uncategorized__", uncategorized.id)
+    assertEquals(15_000L, uncategorized.amountMinorUnits)
+  }
+
+  @Test
   fun sankey_has_an_accessible_data_table() {
     val report = build()
 
@@ -119,7 +134,7 @@ class FlowCalculatorTest {
     id: String,
     amount: Long,
     type: TransactionType,
-    categoryId: String,
+    categoryId: String?,
     spendClass: SpendClass = SpendClass.SPEND,
   ) =
     Transaction(

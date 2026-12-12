@@ -43,6 +43,43 @@ class ReportCalculatorTest {
   }
 
   @Test
+  fun uncategorized_spending_is_its_own_bucket() {
+    val transactions =
+      listOf(
+        tx("uncat-1", 10_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 2), null),
+        tx("uncat-2", 5_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 3), null),
+        tx("food", 20_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 4), "food"),
+      )
+
+    val report = build(transactions).currencies.single()
+    val uncategorized = report.categories.single { it.name == "Uncategorized" }
+
+    assertNull(uncategorized.categoryId)
+    assertEquals(15_000L, uncategorized.amountMinorUnits)
+  }
+
+  @Test
+  fun uncategorized_is_last_on_a_tie() {
+    val transactions =
+      listOf(
+        tx("zebra", 20_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 2), "zebra"),
+        tx("uncat", 20_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 3), null),
+      )
+
+    val report =
+      build(
+        transactions,
+        Categories.all + com.chiu.finance.domain.category.Category(
+          "zebra",
+          "Zebra",
+          com.chiu.finance.domain.category.CategoryKind.EXPENSE,
+        ),
+      ).currencies.single()
+
+    assertEquals(listOf("Zebra", "Uncategorized"), report.categories.map { it.name })
+  }
+
+  @Test
   fun category_breakdown_sums_to_the_total_expense() {
     val transactions =
       listOf(
@@ -226,8 +263,10 @@ class ReportCalculatorTest {
     assertNotNull(accountReport.trend)
   }
 
-  private fun build(transactions: List<Transaction>) =
-    ReportCalculator.build(december, listOf(bank, cash), transactions, Categories.all)
+  private fun build(
+    transactions: List<Transaction>,
+    categories: List<com.chiu.finance.domain.category.Category> = Categories.all,
+  ) = ReportCalculator.build(december, listOf(bank, cash), transactions, categories)
 
   private fun account(id: String, name: String, currency: com.chiu.finance.core.money.Currency) =
     Account(
@@ -243,7 +282,7 @@ class ReportCalculatorTest {
     amount: Long,
     type: TransactionType,
     date: LocalDate,
-    categoryId: String,
+    categoryId: String?,
     spendClass: SpendClass = SpendClass.SPEND,
     accountId: String = "bank",
     merchant: String? = null,
