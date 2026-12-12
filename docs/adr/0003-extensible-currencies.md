@@ -1,5 +1,6 @@
 # ADR-0003: Data-driven currencies, not an enum
 
+
 - **Status:** Accepted
 - **Date:** 2026-12-08
 - **Supersedes:** the `Currency` enum in ADR-0002
