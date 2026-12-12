@@ -108,6 +108,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so large amounts are fully masked and the blur no longer ends in straight side edges.
 
 ### Changed
+- New sparrow-C brand mark: green on paper for the launcher, a paper badge on the emerald
+  splash, and transparent/white-outline variants under `assets/brand/`.
 - Emerald Editorial visual pass: forest hero, sage accents, and a Light / System / Dark
   appearance setting in Settings. Dark mode keeps its existing palette and character.
 - Production UI pass: bundled IBM Plex Sans, 20dp card shape scale, white surfaces on warm

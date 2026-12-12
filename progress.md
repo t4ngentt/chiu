@@ -49,7 +49,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
-| 9 | Platform polish | **In progress** | Privacy, delete-all, biometrics done; widget, polish pending |
+| 9 | Platform polish | **In progress** | Privacy, delete-all, biometrics, widget done; polish pending |
 | 10 | Hardening & release | Not started | |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
@@ -551,6 +551,16 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-12 — Phase 9 widget, logo, and blur polish
+
+- Quick-add Glance widget opens the transaction sheet through a consume-once intent extra;
+  no database access in the widget itself.
+- New sparrow-C brand mark: green `#0E6B5C` on paper, paper adaptive-icon background, green
+  foreground, cream splash badge. Transparent brand asset carries a white rounded outline.
+- Privacy blur now scales from 8–32dp with the rendered type size and uses an unbounded edge
+  treatment; the straight side edges are gone and large hero amounts are fully masked.
+- Tests: **411 total, 0 failures**; blur verified in a 200% font-scale preview.
 
 ### 2026-12-12 — Phase 9 biometric lock
 
