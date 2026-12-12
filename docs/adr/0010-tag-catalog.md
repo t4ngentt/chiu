@@ -1,4 +1,4 @@
-# ADR-0007: Tag catalog and optional categories
+# ADR-0010: Tag catalog and optional categories
 
 - **Status:** Accepted
 - **Date:** 2026-12-12
