@@ -499,7 +499,7 @@ Deliverables
 - Icon/colour editors for Categories and a new Tags screen; live mark preview.
 - Category and tag marks in transaction list, ledger, and calendar day sheet: classification
   left, money right; up to two tag marks plus `+N`; text/monogram fallbacks.
-- ADR-0007 and DESIGN.md mark rules.
+- ADR-0010 and DESIGN.md mark rules.
 
 Tests first (TDD)
 - `category_is_optional_on_a_transaction`

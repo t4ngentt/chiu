@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ fun TagEditorSheet(
   onIconChange: (String?) -> Unit,
   onColorChange: (String) -> Unit,
   onSave: () -> Unit,
+  onArchive: (() -> Unit)? = null,
 ) {
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
@@ -99,6 +101,15 @@ fun TagEditorSheet(
         modifier = Modifier.fillMaxWidth().testTag("tag-save"),
       ) {
         Text(stringResource(R.string.save))
+      }
+
+      if (state.isEditing && onArchive != null) {
+        TextButton(onClick = onArchive, enabled = !state.isSaving) {
+          Text(
+            text = stringResource(R.string.archive_tag),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
       }
     }
   }

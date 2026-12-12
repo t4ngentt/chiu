@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -108,6 +109,15 @@ fun TagScreen(
       onIconChange = viewModel::onIconChange,
       onColorChange = viewModel::onColorChange,
       onSave = viewModel::save,
+      onArchive =
+        if (state.isEditing) {
+          {
+            state.tagId?.let(viewModel::archive)
+            viewModel.dismissForm()
+          }
+        } else {
+          null
+        },
     )
   }
 }
@@ -190,7 +200,7 @@ private fun TagRow(
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(text = row.tag.name, style = MaterialTheme.typography.titleSmall)
       Text(
-        text = stringResource(R.string.used_on, row.usageCount),
+        text = pluralStringResource(R.plurals.used_on, row.usageCount, row.usageCount),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

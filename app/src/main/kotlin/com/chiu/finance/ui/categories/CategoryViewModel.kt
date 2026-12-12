@@ -6,6 +6,7 @@ import com.chiu.finance.core.id.UuidV7
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.tag.TagPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +64,7 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
     _formState.value =
       CategoryFormState(
         kind = kind,
+        color = TagPalette.colorAt(active.count { it.kind == kind }),
         sortOrder = nextSortOrder(kind, parentId = null),
       )
   }
@@ -98,8 +100,10 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
   }
 
   fun onParentChange(parentId: String?) = updateForm {
+    val parent = parentId?.let { id -> active.firstOrNull { it.id == id } }
     it.copy(
       parentId = parentId,
+      color = if (it.categoryId == null && parent != null) parent.color ?: it.color else it.color,
       sortOrder = if (it.categoryId == null) nextSortOrder(it.kind, parentId) else it.sortOrder,
       error = null,
     )
@@ -133,6 +137,11 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
             archived = form.archived,
           )
         )
+        if (form.categoryId != null && form.parentId == null) {
+          active
+            .filter { it.parentId == form.categoryId && it.color != form.color }
+            .forEach { child -> repository.save(child.copy(color = form.color)) }
+        }
         _formState.value = null
       } catch (_: Exception) {
         _formState.update { it?.copy(isSaving = false, error = CategoryFormError.SaveFailed) }

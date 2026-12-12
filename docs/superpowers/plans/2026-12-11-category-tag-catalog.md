@@ -762,7 +762,7 @@ git commit -m "feat(reports): bucket uncategorized spending"
 ### Task 8: Documentation, full verification, and APK
 
 **Files:**
-- Create: `docs/adr/0007-tag-catalog.md`
+- Create: `docs/adr/0010-tag-catalog.md`
 - Modify: `docs/adr/README.md`
 - Modify: `docs/DESIGN.md`
 - Modify: `docs/Chiu.md`
@@ -772,7 +772,7 @@ git commit -m "feat(reports): bucket uncategorized spending"
 - Modify: category/tag/data READMEs as needed
 - Verify: `app/src/test/kotlin` and the debug APK
 
-- [ ] **Step 1: Write ADR-0007**
+- [ ] **Step 1: Write ADR-0010**
 
 Record why tags move from the CSV to tables, why the category id is nullable, the v12 migration,
 and that this supersedes ADR-0006’s tag decision. Mark it Accepted.

@@ -2,6 +2,7 @@ package com.chiu.finance.ui.categories
 
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.tag.TagPalette
 
 data class CategoryGroupUi(val kind: CategoryKind, val categories: List<CategoryNodeUi>)
 
@@ -32,7 +33,7 @@ data class CategoryFormState(
   val kind: CategoryKind = CategoryKind.EXPENSE,
   val parentId: String? = null,
   val icon: String? = null,
-  val color: String = "#5B616B",
+  val color: String = TagPalette.colors.first(),
   val sortOrder: Int = 0,
   val archived: Boolean = false,
   val isSaving: Boolean = false,

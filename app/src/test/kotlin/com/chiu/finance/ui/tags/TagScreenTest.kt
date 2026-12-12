@@ -40,6 +40,19 @@ class TagScreenTest {
   }
 
   @Test
+  fun a_tag_can_be_archived_from_the_editor() {
+    repository.tags.value = listOf(Tag("tag-work", "Work"))
+    val viewModel = TagViewModel(repository)
+    compose.setContent { ChiuTheme { TagScreen(viewModel = viewModel, onBack = {}) } }
+
+    compose.onNodeWithText("Work").performClick()
+    compose.onNodeWithText("Archive tag").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { repository.archived.isNotEmpty() }
+    assertTrue(repository.archived.contains("tag-work"))
+  }
+
+  @Test
   fun an_archived_tag_can_be_restored() {
     repository.tags.value = listOf(Tag("tag-old", "Old", archived = true))
     val viewModel = TagViewModel(repository)

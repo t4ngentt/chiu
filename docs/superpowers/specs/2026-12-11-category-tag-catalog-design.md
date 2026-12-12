@@ -341,7 +341,7 @@ UI:
 - A fresh install starts with five categories and zero tags.
 - Marks remain legible in light, dark, 200% font scale, and privacy mode.
 - No screen forces a category; no screen prints `#tag` strings as the only tag display.
-- ADR-0007 records the promotion of tags to tables and supersedes ADR-0006’s tag decision.
+- ADR-0010 records the promotion of tags to tables and supersedes ADR-0006’s tag decision.
 - `docs/DESIGN.md` gains the mark placement, size, colour, and fallback rules.
 
 ## Phase integration

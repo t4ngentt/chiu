@@ -125,6 +125,40 @@ class CategoryViewModelTest {
   }
 
   @Test
+  fun a_new_category_uses_a_palette_colour() {
+    viewModel.startAdd(CategoryKind.EXPENSE)
+
+    assertTrue(TagPalette.colors.contains(viewModel.formState.value?.color))
+  }
+
+  @Test
+  fun a_subcategory_inherits_its_parent_colour() = runTest(dispatcher) {
+    repository.categories.value = listOf(Categories.Food)
+    advanceUntilIdle()
+    viewModel.startAdd(CategoryKind.EXPENSE)
+
+    viewModel.onParentChange(Categories.Food.id)
+
+    assertEquals(Categories.Food.color, viewModel.formState.value?.color)
+  }
+
+  @Test
+  fun changing_a_parent_colour_updates_its_children() = runTest(dispatcher) {
+    val parent = Categories.Food.copy(color = TagPalette.colors[0])
+    val child = Category("dining", "Dining", CategoryKind.EXPENSE, parentId = parent.id)
+    repository.categories.value = listOf(parent, child)
+    advanceUntilIdle()
+    viewModel.startEdit(parent)
+
+    viewModel.onColorChange(TagPalette.colors[1])
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(TagPalette.colors[1], repository.saved.first { it.id == parent.id }.color)
+    assertEquals(TagPalette.colors[1], repository.saved.first { it.id == child.id }.color)
+  }
+
+  @Test
   fun editing_a_category_saves_its_icon() = runTest(dispatcher) {
     repository.categories.value = listOf(Categories.Food)
     advanceUntilIdle()

@@ -2,33 +2,42 @@ package com.chiu.finance.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.chiu.finance.R
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.isDarkMarkBackground
 import com.chiu.finance.ui.theme.markDiscColor
 import com.chiu.finance.ui.theme.markGlyphColor
+import androidx.compose.ui.res.stringResource
 
 /**
  * Category identity at the leading edge of a row. Decorative when the category name is
@@ -40,7 +49,7 @@ fun CategoryMark(
   modifier: Modifier = Modifier,
   size: Dp = 36.dp,
 ) {
-  val dark = isSystemInDarkTheme()
+  val dark = isDarkMarkBackground(MaterialTheme.colorScheme.background)
   val hex = category?.color ?: "#737373"
   val glyph = markGlyphColor(hex, dark)
   Box(
@@ -56,14 +65,13 @@ fun CategoryMark(
           tint = glyph,
         )
       category != null ->
-        Text(
+        MarkText(
           text = monogram(category.name),
           style = MaterialTheme.typography.labelLarge,
           color = glyph,
-          maxLines = 1,
         )
       else ->
-        Text(
+        MarkText(
           text = "–",
           style = MaterialTheme.typography.labelLarge,
           color = glyph,
@@ -79,7 +87,7 @@ fun TagMark(
   modifier: Modifier = Modifier,
   size: Dp = 18.dp,
 ) {
-  val dark = isSystemInDarkTheme()
+  val dark = isDarkMarkBackground(MaterialTheme.colorScheme.background)
   val glyph = markGlyphColor(tag.color, dark)
   val description = "${tag.name} tag"
   if (tag.icon != null) {
@@ -108,15 +116,14 @@ fun TagMark(
           .background(markDiscColor(tag.color))
           .border(1.dp, glyph.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
           .semantics { contentDescription = description }
+          .widthIn(max = 96.dp)
           .padding(horizontal = 5.dp, vertical = 1.dp),
       contentAlignment = Alignment.Center,
     ) {
-      Text(
+      MarkText(
         text = tag.name,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
       )
     }
   }
@@ -130,8 +137,10 @@ fun TagMarksRow(
   maxVisible: Int = 2,
 ) {
   if (tags.isEmpty()) return
+  val description =
+    stringResource(R.string.tags_accessibility, tags.joinToString(", ") { it.name })
   Row(
-    modifier = modifier,
+    modifier = modifier.clearAndSetSemantics { contentDescription = description },
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -142,9 +151,22 @@ fun TagMarksRow(
         text = "+$overflow",
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.semantics { contentDescription = "$overflow more tags" },
       )
     }
+  }
+}
+
+@Composable
+private fun MarkText(text: String, style: TextStyle, color: Color) {
+  val density = LocalDensity.current
+  CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+    Text(
+      text = text,
+      style = style,
+      color = color,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 

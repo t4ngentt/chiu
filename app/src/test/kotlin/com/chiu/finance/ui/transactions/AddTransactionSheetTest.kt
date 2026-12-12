@@ -70,6 +70,42 @@ class AddTransactionSheetTest {
   }
 
   @Test
+  fun an_archived_selected_tag_still_renders() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(tagIds = listOf("tag-old")),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag, archivedTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("Old").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
   fun the_picker_offers_active_tags_and_hides_archived_ones() {
     compose.setContent {
       ChiuTheme {

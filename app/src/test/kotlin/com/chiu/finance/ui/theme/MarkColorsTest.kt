@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.chiu.finance.domain.tag.TagPalette
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,6 +12,12 @@ class MarkColorsTest {
 
   private val lightBackground = Color(0xFFFAF9F6)
   private val darkBackground = Color(0xFF101512)
+
+  @Test
+  fun theme_darkness_comes_from_the_surface_not_the_system() {
+    assertFalse(isDarkMarkBackground(Color(0xFFFAF9F6)))
+    assertTrue(isDarkMarkBackground(Color(0xFF101512)))
+  }
 
   @Test
   fun every_palette_glyph_clears_three_to_one_in_light_and_dark() {

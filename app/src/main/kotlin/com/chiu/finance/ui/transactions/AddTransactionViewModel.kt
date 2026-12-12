@@ -59,7 +59,7 @@ constructor(
 
   val tags: StateFlow<List<Tag>> =
     tagRepository
-      .observeActive()
+      .observeAll()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val recentMerchants: StateFlow<List<String>> =
@@ -190,6 +190,11 @@ constructor(
   fun createTag(name: String, icon: String?, color: String) {
     val trimmed = name.trim()
     if (trimmed.isEmpty()) return
+    val existing = tags.value.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+    if (existing != null) {
+      update { form -> form.copy(tagIds = (form.tagIds + existing.id).distinct()) }
+      return
+    }
     viewModelScope.launch {
       try {
         val tag =

@@ -33,11 +33,11 @@ Read in this order:
 | 10 — Hardening & release | Not started. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 384 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 392 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–12 committed.
 
 **Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
-Codespace with the pinned toolchain; lint reports **0 errors / 26 warnings**. Re-run the
+Codespace with the pinned toolchain; lint reports **0 errors / 25 warnings**. Re-run the
 suite (and ktlint/detekt once Phase 10 adds them) before a release.
 
 ---

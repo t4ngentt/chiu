@@ -138,8 +138,13 @@
     <string name="done">Done</string>
     <string name="edit_tag">Edit tag</string>
     <string name="tag_name">Tag name</string>
-    <string name="used_on">Used on %1$d transactions</string>
+    <plurals name="used_on">
+        <item quantity="one">Used on %1$d transaction</item>
+        <item quantity="other">Used on %1$d transactions</item>
+    </plurals>
+    <string name="archive_tag">Archive tag</string>
     <string name="show_archived">Show archived</string>
+    <string name="tags_accessibility">Tags: %1$s</string>
     <string name="hide_archived">Hide archived</string>
     <string name="restore">Restore</string>
     <string name="tags_empty_title">No tags yet</string>
@@ -207,7 +212,7 @@
     <string name="error_category_archive_failed">Could not archive category</string>
     <string name="clear_selection">Clear</string>
     <string name="categorize">Categorize</string>
-    <string name="tags_optional">Tags (comma separated)</string>
+    <string name="tags_optional">Tags (optional)</string>
     <string name="all_tags">All</string>
     <string name="saved_entries">Saved</string>
     <string name="save_as_favourite">Save as favourite</string>

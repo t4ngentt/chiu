@@ -24,6 +24,7 @@ data class TagFormState(
   val name: String = "",
   val icon: String? = null,
   val color: String = TagPalette.colors.first(),
+  val archived: Boolean = false,
   val isSaving: Boolean = false,
   val error: TagFormError? = null,
 ) {

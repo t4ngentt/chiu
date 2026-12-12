@@ -60,10 +60,7 @@ class MarksTest {
       )
     compose.setContent { ChiuTheme { TagMarksRow(tags) } }
 
-    compose.onNodeWithText("one").assertIsDisplayed()
-    compose.onNodeWithText("two").assertIsDisplayed()
-    compose.onNodeWithText("three").assertDoesNotExist()
-    compose.onNodeWithText("+2").assertIsDisplayed()
+    compose.onNodeWithContentDescription("Tags: one, two, three, four").assertIsDisplayed()
   }
 
   @Test

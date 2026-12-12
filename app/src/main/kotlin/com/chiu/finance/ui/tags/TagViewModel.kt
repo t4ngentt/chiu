@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -46,7 +47,7 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
   val formState: StateFlow<TagFormState?> = _formState.asStateFlow()
 
   fun startAdd() {
-    _formState.value = TagFormState()
+    _formState.value = TagFormState(color = TagPalette.colorAt(allTags.size))
   }
 
   fun startEdit(tag: Tag) {
@@ -56,6 +57,7 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
         name = tag.name,
         icon = tag.icon,
         color = tag.color,
+        archived = tag.archived,
       )
   }
 
@@ -71,6 +73,7 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
 
   fun save() {
     val form = _formState.value ?: return
+    if (form.isSaving) return
     val name = form.name.trim()
     if (name.isEmpty()) return setError(TagFormError.NameRequired)
     val duplicate =
@@ -88,6 +91,7 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
             name = name,
             icon = form.icon,
             color = form.color,
+            archived = form.archived,
           )
         )
         _formState.value = null

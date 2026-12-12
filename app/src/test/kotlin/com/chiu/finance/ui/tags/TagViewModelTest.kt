@@ -104,6 +104,19 @@ class TagViewModelTest {
   }
 
   @Test
+  fun editing_an_archived_tag_keeps_it_archived() = runTest(dispatcher) {
+    repository.tags.value = listOf(Tag("tag-old", "Old", archived = true))
+    advanceUntilIdle()
+    viewModel.startEdit(repository.tags.value.single())
+    viewModel.onNameChange("Older")
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertTrue(repository.saved.single().archived)
+  }
+
+  @Test
   fun usage_counts_reach_the_rows() = runTest(dispatcher) {
     repository.tags.value = listOf(Tag("tag-work", "Work"), Tag("tag-old", "Old", archived = true))
     repository.counts.value = mapOf("tag-work" to 4, "tag-old" to 2)

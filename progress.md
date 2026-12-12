@@ -561,8 +561,8 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
   text into catalog rows, and keeps existing categories. Fresh installs seed five categories.
 - Shared 40-icon grid and 10-colour palette; category editor, Tags manager, entry picker, and
   category/tag marks in list, ledger, and calendar.
-- Verified: **384 tests, 0 failures**; rendered marks in light, dark, and privacy; **lint 0
-  errors / 26 warnings**; debug APK 22 MB at the repo root.
+- Verified: **392 tests, 0 failures**; rendered marks in light, dark, and privacy; **lint 0
+  errors / 25 warnings**; debug APK 22 MB at the repo root.
 
 ### 2026-12-11 — Phase 9 privacy mode
 

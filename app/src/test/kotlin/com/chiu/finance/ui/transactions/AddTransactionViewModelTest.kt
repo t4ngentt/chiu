@@ -484,6 +484,19 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun creating_a_duplicate_selects_the_existing_tag() = runTest(dispatcher) {
+    tags.tags.value = listOf(Tag("tag-work", "Work", archived = true))
+    advanceUntilIdle()
+    viewModel.open()
+
+    viewModel.createTag("work", "work", TagPalette.colors[2])
+    advanceUntilIdle()
+
+    assertTrue(tags.saved.isEmpty())
+    assertEquals(listOf("tag-work"), viewModel.formState.value?.tagIds)
+  }
+
+  @Test
   fun repeating_a_saved_template_copies_category_and_tags() = runTest(dispatcher) {
     advanceUntilIdle()
     val template =
