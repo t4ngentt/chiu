@@ -70,6 +70,7 @@ dependencies {
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.fragment.ktx)
+  implementation(libs.androidx.glance.appwidget)
 
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)

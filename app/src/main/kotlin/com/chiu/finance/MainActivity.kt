@@ -41,6 +41,7 @@ import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
+import com.chiu.finance.widget.QuickAdd
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -157,6 +158,16 @@ class MainActivity : FragmentActivity() {
         }
       }
     }
+
+    if (QuickAdd.consume(intent)) {
+      window.decorView.post { addTransactionViewModel.open() }
+    }
+  }
+
+  override fun onNewIntent(intent: android.content.Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    if (QuickAdd.consume(intent)) addTransactionViewModel.open()
   }
 
   override fun onStart() {
