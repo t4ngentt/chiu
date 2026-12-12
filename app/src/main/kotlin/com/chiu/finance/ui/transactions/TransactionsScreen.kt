@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import android.content.res.Configuration
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -40,10 +41,12 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,7 +65,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
+import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.SpendClass
@@ -201,6 +209,7 @@ fun TransactionsScreen(
                 viewModel.onTagFilterChange(if (tagFilter == tag.id) null else tag.id)
               },
               label = { Text(tag.name) },
+              leadingIcon = { TagMark(tag = tag, size = 16.dp) },
             )
           }
         }
@@ -381,20 +390,7 @@ private fun TransactionRow(
       Checkbox(checked = selected, onCheckedChange = { onClick() })
       Spacer(Modifier.width(4.dp))
     }
-    Box(
-      modifier =
-        Modifier.size(36.dp)
-          .clip(CircleShape)
-          .background(LocalChiuColors.current.sage),
-      contentAlignment = Alignment.Center,
-    ) {
-      Icon(
-        imageVector = ChiuIcons.category(row.category?.icon),
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-        tint = MaterialTheme.colorScheme.primary,
-      )
-    }
+    CategoryMark(category = row.category)
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
       Text(
@@ -405,34 +401,37 @@ private fun TransactionRow(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-      Text(
-        text =
-          if (isTransfer) {
-            "${row.account.name} · " +
-              stringResource(
-                if (row.transaction.type == TransactionType.TRANSFER_OUT) R.string.transfer_out
-                else R.string.transfer_in
-              )
-          } else {
-            buildString {
-              append(row.account.name)
-              append(" · ")
-              append(categoryName)
-              if (row.tags.isNotEmpty()) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text =
+            if (isTransfer) {
+              "${row.account.name} · " +
+                stringResource(
+                  if (row.transaction.type == TransactionType.TRANSFER_OUT) R.string.transfer_out
+                  else R.string.transfer_in
+                )
+            } else {
+              buildString {
+                append(row.account.name)
                 append(" · ")
-                append(row.tags.joinToString(" ") { "#${it.name}" })
+                append(categoryName)
+                if (row.transaction.spendClass == SpendClass.P2P) {
+                  append(" · ")
+                  append(stringResource(R.string.p2p_short))
+                }
               }
-              if (row.transaction.spendClass == SpendClass.P2P) {
-                append(" · ")
-                append(stringResource(R.string.p2p_short))
-              }
-            }
-          },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+            },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f, fill = false),
+        )
+        if (!isTransfer && row.tags.isNotEmpty()) {
+          Spacer(Modifier.width(4.dp))
+          TagMarksRow(tags = row.tags)
+        }
+      }
     }
     Spacer(Modifier.width(8.dp))
     AmountText(
@@ -474,5 +473,114 @@ private fun TransactionRowPreview() {
       row = TransactionRowUi(transaction, account, transaction.categoryId?.let(Categories::byId)),
       onClick = {},
     )
+  }
+}
+
+@Preview(name = "Marks light", widthDp = 400, showBackground = true)
+@Preview(
+  name = "Marks dark",
+  widthDp = 400,
+  showBackground = true,
+  uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun TransactionRowMarksPreview() {
+  val account =
+    Account(
+      id = "bank",
+      name = "HDFC Savings",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+    )
+  val tags =
+    listOf(
+      Tag("tag-work", "Work", icon = "work", color = "#6471EB"),
+      Tag("tag-trip", "Trip", icon = "travel", color = "#61C9EA"),
+      Tag("tag-gift", "Gift", icon = null, color = "#DF4E92"),
+    )
+  val transaction =
+    Transaction(
+      id = "tx",
+      accountId = "bank",
+      categoryId = Categories.Food.id,
+      amountMinorUnits = 25_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+      merchant = "Cafe Coffee Day",
+      tagIds = tags.map { it.id },
+    )
+  ChiuTheme {
+    CompositionLocalProvider(LocalPrivacy provides false) {
+      Surface(color = MaterialTheme.colorScheme.background) {
+        Column {
+          TransactionRow(
+            row =
+              TransactionRowUi(
+                transaction,
+                account,
+                transaction.categoryId?.let(Categories::byId),
+                tags,
+              ),
+            onClick = {},
+          )
+          TransactionRow(
+            row =
+              TransactionRowUi(
+                transaction.copy(id = "tx-2", tagIds = emptyList()),
+                account,
+                transaction.categoryId?.let(Categories::byId),
+                emptyList(),
+              ),
+            onClick = {},
+          )
+        }
+      }
+    }
+  }
+}
+
+@Preview(name = "Marks privacy", widthDp = 400, showBackground = true)
+@Composable
+private fun TransactionRowMarksPrivacyPreview() {
+  val account =
+    Account(
+      id = "bank",
+      name = "HDFC Savings",
+      type = AccountType.BANK,
+      currency = Currencies.INR,
+      openingBalanceMinorUnits = 0,
+    )
+  val tags =
+    listOf(
+      Tag("tag-work", "Work", icon = "work", color = "#6471EB"),
+      Tag("tag-trip", "Trip", icon = "travel", color = "#61C9EA"),
+    )
+  val transaction =
+    Transaction(
+      id = "tx",
+      accountId = "bank",
+      categoryId = Categories.Food.id,
+      amountMinorUnits = 25_000,
+      type = TransactionType.EXPENSE,
+      date = LocalDate.of(2026, 12, 8),
+      merchant = "Cafe Coffee Day",
+      tagIds = tags.map { it.id },
+    )
+  ChiuTheme {
+    CompositionLocalProvider(LocalPrivacy provides true) {
+      Surface(color = MaterialTheme.colorScheme.background) {
+        TransactionRow(
+          row =
+            TransactionRowUi(
+              transaction,
+              account,
+              transaction.categoryId?.let(Categories::byId),
+              tags,
+            ),
+          onClick = {},
+        )
+      }
+    }
   }
 }

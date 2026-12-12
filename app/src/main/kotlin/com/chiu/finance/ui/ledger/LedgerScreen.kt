@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountBalance
 import com.chiu.finance.domain.account.AccountType
@@ -245,6 +247,8 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
         .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    CategoryMark(category = row.category)
+    Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
       Text(
         text = title,
@@ -252,13 +256,20 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-      Text(
-        text = subtitle,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f, fill = false),
+        )
+        if (!transaction.isTransferLeg && row.tags.isNotEmpty()) {
+          Spacer(Modifier.width(4.dp))
+          TagMarksRow(tags = row.tags)
+        }
+      }
     }
     Spacer(Modifier.width(12.dp))
     Column(horizontalAlignment = Alignment.End) {

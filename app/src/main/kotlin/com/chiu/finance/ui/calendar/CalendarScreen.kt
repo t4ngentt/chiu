@@ -64,6 +64,8 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.Account
@@ -506,21 +508,7 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Box(
-      modifier =
-        Modifier.size(36.dp)
-          .clip(CircleShape)
-          .background(LocalChiuColors.current.sage),
-      contentAlignment = Alignment.Center,
-    ) {
-      Icon(
-        imageVector =
-          ChiuIcons.category(row.category?.icon ?: if (isTransfer) "transfer" else null),
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-        tint = MaterialTheme.colorScheme.primary,
-      )
-    }
+    CategoryMark(category = row.category)
     Spacer(Modifier.width(12.dp))
     Column(modifier = Modifier.weight(1f)) {
       Text(
@@ -529,13 +517,20 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-      Text(
-        text = supporting,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = supporting,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f, fill = false),
+        )
+        if (!isTransfer && row.tags.isNotEmpty()) {
+          Spacer(Modifier.width(4.dp))
+          TagMarksRow(tags = row.tags)
+        }
+      }
     }
     Spacer(Modifier.width(8.dp))
     AmountText(
