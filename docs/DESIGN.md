@@ -72,10 +72,11 @@ Premium comes from hierarchy, spacing, and restraint — not decoration.
 
 ## Brand mark
 
-The launcher mark is a **single open ledger stroke** (a quiet "C") in white on emerald
-`#0E6B5C`; it ships as an adaptive icon with a monochrome layer for themed icons. The splash
-uses the same background. Keep the mark one stroke: no letterforms, no gradients, no detail
-that disappears at 48dp.
+The launcher mark is a **sparrow-shaped “C”** in signature green `#0E6B5C` on paper
+`#F6F3EC`; it ships as an adaptive icon with a monochrome layer for themed icons. Android 12+
+places the green mark on a paper badge over the emerald splash. The brand asset also ships as a
+transparent rounded square with a 3px white outline. Keep the silhouette one shape: no
+letterforms, gradients, or detail that disappears at 48dp.
 
 ## Layout & spacing
 
