@@ -2,6 +2,7 @@ package com.chiu.finance.ui.settings
 
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.testing.FakeLocalDataRepository
@@ -82,5 +83,19 @@ class SettingsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(listOf(true, false), repository.privacyChanges)
+  }
+
+  @Test
+  fun security_settings_delegate_to_the_repository() = runTest(dispatcher) {
+    viewModel.setScreenProtection(true)
+    viewModel.setHideInRecents(false)
+    viewModel.setLockTimeout(LockTimeout.ONE_MINUTE)
+    viewModel.setRequireAuthForSensitiveActions(false)
+    advanceUntilIdle()
+
+    assertEquals(listOf(true), repository.screenProtectionChanges)
+    assertEquals(listOf(false), repository.hideInRecentsChanges)
+    assertEquals(listOf(LockTimeout.ONE_MINUTE), repository.lockTimeoutChanges)
+    assertEquals(listOf(false), repository.requireAuthChanges)
   }
 }

@@ -10,6 +10,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import javax.inject.Inject
@@ -24,6 +25,10 @@ private val KEY_THEME = stringPreferencesKey("theme_mode")
 private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
 private val KEY_PRIVACY = booleanPreferencesKey("privacy_mode")
 private val KEY_BIOMETRIC = booleanPreferencesKey("biometric_lock")
+private val KEY_SCREEN_PROTECTION = booleanPreferencesKey("screen_protection")
+private val KEY_HIDE_IN_RECENTS = booleanPreferencesKey("hide_in_recents")
+private val KEY_LOCK_TIMEOUT = stringPreferencesKey("lock_timeout")
+private val KEY_REQUIRE_AUTH_SENSITIVE = booleanPreferencesKey("require_auth_sensitive")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -55,6 +60,22 @@ class DataStorePreferencesRepository @Inject constructor(
 
   override suspend fun setBiometricLock(enabled: Boolean) {
     dataStore.edit { it[KEY_BIOMETRIC] = enabled }
+  }
+
+  override suspend fun setScreenProtection(enabled: Boolean) {
+    dataStore.edit { it[KEY_SCREEN_PROTECTION] = enabled }
+  }
+
+  override suspend fun setHideInRecents(enabled: Boolean) {
+    dataStore.edit { it[KEY_HIDE_IN_RECENTS] = enabled }
+  }
+
+  override suspend fun setLockTimeout(timeout: LockTimeout) {
+    dataStore.edit { it[KEY_LOCK_TIMEOUT] = timeout.name }
+  }
+
+  override suspend fun setRequireAuthForSensitiveActions(enabled: Boolean) {
+    dataStore.edit { it[KEY_REQUIRE_AUTH_SENSITIVE] = enabled }
   }
 
   override suspend fun completeOnboarding(
@@ -89,4 +110,11 @@ private fun Preferences.toUserPreferences(): UserPreferences =
     onboardingCompleted = this[KEY_ONBOARDING],
     privacyMode = this[KEY_PRIVACY] ?: false,
     biometricLock = this[KEY_BIOMETRIC] ?: false,
+    screenProtection = this[KEY_SCREEN_PROTECTION] ?: false,
+    hideInRecents = this[KEY_HIDE_IN_RECENTS] ?: true,
+    lockTimeout =
+      this[KEY_LOCK_TIMEOUT]?.let { stored ->
+        LockTimeout.entries.firstOrNull { it.name == stored }
+      } ?: LockTimeout.IMMEDIATE,
+    requireAuthForSensitiveActions = this[KEY_REQUIRE_AUTH_SENSITIVE] ?: true,
   )

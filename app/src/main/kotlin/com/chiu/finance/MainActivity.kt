@@ -1,6 +1,9 @@
 package com.chiu.finance
 
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -20,7 +23,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.domain.preferences.LockTimeout
+import com.chiu.finance.domain.preferences.LockTimeoutPolicy
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.SensitiveActionPolicy
+import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.domain.preferences.bootstrapPrivacyMode
 import com.chiu.finance.domain.preferences.isDark
 import com.chiu.finance.ui.accounts.AccountsViewModel
@@ -57,7 +64,9 @@ class MainActivity : FragmentActivity() {
   private val lockState = AppLockState(initialLocked = false)
   private lateinit var biometricGate: BiometricGate
   private var biometricEnabled = false
-  private var pendingLock = false
+  private var lockTimeout = LockTimeout.IMMEDIATE
+  private var requireSensitiveAuth = true
+  private var backgroundedAtElapsed: Long? = null
   private var isAuthenticating by mutableStateOf(false)
   private var lockError by mutableStateOf<String?>(null)
 
@@ -89,11 +98,17 @@ class MainActivity : FragmentActivity() {
     val initialBiometric = bootstrap?.biometricLock ?: true
     lockState.lock(initialBiometric)
     biometricEnabled = initialBiometric
+    lockTimeout = bootstrap?.lockTimeout ?: LockTimeout.IMMEDIATE
+    requireSensitiveAuth = bootstrap?.requireAuthForSensitiveActions ?: true
+    bootstrap?.let(::applyWindowPrivacy)
     biometricGate = BiometricGate(this)
 
     lifecycleScope.launch {
       preferencesRepository.preferences.collect { preferences ->
         biometricEnabled = preferences.biometricLock
+        lockTimeout = preferences.lockTimeout
+        requireSensitiveAuth = preferences.requireAuthForSensitiveActions
+        applyWindowPrivacy(preferences)
         if (!preferences.biometricLock) lockState.onAuthenticationSucceeded()
       }
     }
@@ -151,6 +166,7 @@ class MainActivity : FragmentActivity() {
                     calendarViewModel,
                     settingsViewModel,
                     tagViewModel,
+                    onSensitiveAction = ::requestSensitiveAction,
                   )
                 }
             }
@@ -172,15 +188,20 @@ class MainActivity : FragmentActivity() {
 
   override fun onStart() {
     super.onStart()
-    if (pendingLock) {
-      pendingLock = false
-      lockState.lock(enabled = biometricEnabled)
+    val backgroundedAt = backgroundedAtElapsed
+    if (biometricEnabled && backgroundedAt != null) {
+      if (LockTimeoutPolicy.shouldLock(lockTimeout, backgroundedAt, SystemClock.elapsedRealtime())) {
+        lockState.lock(enabled = true)
+      }
+      backgroundedAtElapsed = null
     }
   }
 
   override fun onStop() {
     super.onStop()
-    if (biometricEnabled && !isAuthenticating) pendingLock = true
+    if (biometricEnabled && !isAuthenticating) {
+      backgroundedAtElapsed = SystemClock.elapsedRealtime()
+    }
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
@@ -203,5 +224,32 @@ class MainActivity : FragmentActivity() {
         lockError = getString(R.string.lock_failed)
       },
     )
+  }
+
+  private fun requestSensitiveAction(onAuthorized: () -> Unit) {
+    if (!SensitiveActionPolicy.shouldAuthenticate(biometricEnabled, requireSensitiveAuth)) {
+      onAuthorized()
+      return
+    }
+    if (isAuthenticating) return
+    isAuthenticating = true
+    biometricGate.authenticate(
+      onSuccess = {
+        isAuthenticating = false
+        onAuthorized()
+      },
+      onFailure = { isAuthenticating = false },
+    )
+  }
+
+  private fun applyWindowPrivacy(preferences: UserPreferences) {
+    if (preferences.screenProtection) {
+      window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    } else {
+      window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      setRecentsScreenshotEnabled(!preferences.hideInRecents)
+    }
   }
 }

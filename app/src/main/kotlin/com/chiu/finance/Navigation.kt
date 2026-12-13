@@ -54,6 +54,7 @@ fun MainNavigation(
   calendarViewModel: CalendarViewModel,
   settingsViewModel: SettingsViewModel,
   tagViewModel: TagViewModel,
+  onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
 ) {
   val backStack = rememberNavBackStack(Home)
   val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -146,6 +147,7 @@ fun MainNavigation(
                 onOpenCategories = { backStack.add(CategorySettings) },
                 onOpenTags = { backStack.add(TagSettings) },
                 onBack = { backStack.removeLastOrNull() },
+                onSensitiveAction = onSensitiveAction,
               )
             }
             entry<CategorySettings> {

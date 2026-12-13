@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.LocalDataRepository
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
@@ -66,6 +67,22 @@ constructor(
 
   fun setBiometricLock(enabled: Boolean) {
     viewModelScope.launch { repository.setBiometricLock(enabled) }
+  }
+
+  fun setScreenProtection(enabled: Boolean) {
+    viewModelScope.launch { repository.setScreenProtection(enabled) }
+  }
+
+  fun setHideInRecents(enabled: Boolean) {
+    viewModelScope.launch { repository.setHideInRecents(enabled) }
+  }
+
+  fun setLockTimeout(timeout: LockTimeout) {
+    viewModelScope.launch { repository.setLockTimeout(timeout) }
+  }
+
+  fun setRequireAuthForSensitiveActions(enabled: Boolean) {
+    viewModelScope.launch { repository.setRequireAuthForSensitiveActions(enabled) }
   }
 
   private val _dataResetState = MutableStateFlow(DataResetState.Idle)

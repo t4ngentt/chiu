@@ -60,6 +60,7 @@ import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.effectiveGrouping
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.ui.components.SectionHeading
@@ -72,6 +73,7 @@ fun SettingsScreen(
   onOpenCategories: () -> Unit,
   onOpenTags: () -> Unit,
   onBack: () -> Unit,
+  onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
   modifier: Modifier = Modifier,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +124,10 @@ fun SettingsScreen(
               biometricUnavailable = true
             }
           },
+          onScreenProtectionChange = viewModel::setScreenProtection,
+          onHideInRecentsChange = viewModel::setHideInRecents,
+          onLockTimeoutChange = viewModel::setLockTimeout,
+          onRequireAuthChange = viewModel::setRequireAuthForSensitiveActions,
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
@@ -137,7 +143,7 @@ fun SettingsScreen(
         TextButton(
           onClick = {
             showDeleteDialog = false
-            viewModel.deleteAllData()
+            onSensitiveAction { viewModel.deleteAllData() }
           },
           enabled = dataResetState != DataResetState.Deleting,
           modifier = Modifier.testTag("confirm-delete-all"),
@@ -183,6 +189,10 @@ private fun SettingsContent(
   onOpenTags: () -> Unit,
   onDeleteAll: () -> Unit,
   onBiometricChange: (Boolean) -> Unit,
+  onScreenProtectionChange: (Boolean) -> Unit,
+  onHideInRecentsChange: (Boolean) -> Unit,
+  onLockTimeoutChange: (LockTimeout) -> Unit,
+  onRequireAuthChange: (Boolean) -> Unit,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
@@ -306,26 +316,75 @@ private fun SettingsContent(
       hint = stringResource(R.string.security_section_hint),
     ) {
       Card {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-              text = stringResource(R.string.biometric_lock),
-              style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-              text = stringResource(R.string.biometric_lock_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Switch(
+        Column {
+          ToggleRow(
+            title = stringResource(R.string.biometric_lock),
+            hint = stringResource(R.string.biometric_lock_hint),
             checked = preferences.biometricLock,
             onCheckedChange = onBiometricChange,
             modifier = Modifier.testTag("biometric-lock"),
           )
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+          )
+          ToggleRow(
+            title = stringResource(R.string.screen_protection),
+            hint = stringResource(R.string.screen_protection_hint),
+            checked = preferences.screenProtection,
+            onCheckedChange = onScreenProtectionChange,
+            modifier = Modifier.testTag("screen-protection"),
+          )
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+          )
+          ToggleRow(
+            title = stringResource(R.string.hide_in_recents),
+            hint = stringResource(R.string.hide_in_recents_hint),
+            checked = preferences.hideInRecents,
+            onCheckedChange = onHideInRecentsChange,
+            modifier = Modifier.testTag("hide-in-recents"),
+          )
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+          )
+          ToggleRow(
+            title = stringResource(R.string.require_auth_sensitive),
+            hint = stringResource(R.string.require_auth_sensitive_hint),
+            checked = preferences.requireAuthForSensitiveActions,
+            onCheckedChange = onRequireAuthChange,
+            modifier = Modifier.testTag("sensitive-auth"),
+          )
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+          )
+          Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+              text = stringResource(R.string.lock_after),
+              style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+              text = stringResource(R.string.lock_after_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          LockTimeout.entries.forEachIndexed { index, timeout ->
+            ChoiceRow(
+              title = lockTimeoutTitle(timeout),
+              selected = preferences.lockTimeout == timeout,
+              onClick = { onLockTimeoutChange(timeout) },
+            )
+            if (index < LockTimeout.entries.lastIndex) {
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+              )
+            }
+          }
         }
       }
     }
@@ -423,7 +482,7 @@ private fun SettingsSection(title: String, hint: String, content: @Composable ()
 @Composable
 private fun ChoiceRow(
   title: String,
-  subtitle: String,
+  subtitle: String? = null,
   selected: Boolean,
   onClick: () -> Unit,
 ) {
@@ -438,14 +497,56 @@ private fun ChoiceRow(
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(text = title, style = MaterialTheme.typography.titleSmall)
+      if (subtitle != null) {
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun ToggleRow(
+  title: String,
+  hint: String,
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(text = title, style = MaterialTheme.typography.titleSmall)
       Text(
-        text = subtitle,
+        text = hint,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    Switch(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      modifier = modifier,
+    )
   }
 }
+
+@Composable
+private fun lockTimeoutTitle(timeout: LockTimeout): String =
+  stringResource(
+    when (timeout) {
+      LockTimeout.IMMEDIATE -> R.string.lock_immediate
+      LockTimeout.FIFTEEN_SECONDS -> R.string.lock_15_seconds
+      LockTimeout.THIRTY_SECONDS -> R.string.lock_30_seconds
+      LockTimeout.ONE_MINUTE -> R.string.lock_1_minute
+      LockTimeout.FIVE_MINUTES -> R.string.lock_5_minutes
+    }
+  )
 
 @Composable
 private fun currencyName(currency: Currency): String =
@@ -521,6 +622,10 @@ private fun SettingsContentPreview() {
           onOpenTags = {},
           onDeleteAll = {},
           onBiometricChange = {},
+          onScreenProtectionChange = {},
+          onHideInRecentsChange = {},
+          onLockTimeoutChange = {},
+          onRequireAuthChange = {},
           dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),
         )

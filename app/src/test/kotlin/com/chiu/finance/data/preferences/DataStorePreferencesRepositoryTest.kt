@@ -1,6 +1,7 @@
 package com.chiu.finance.data.preferences
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,37 @@ class DataStorePreferencesRepositoryTest {
       val secondStore =
         PreferenceDataStoreFactory.create(scope = secondScope, produceFile = { file })
       assertTrue(DataStorePreferencesRepository(secondStore).preferences.first().biometricLock)
+    } finally {
+      secondScope.cancel()
+    }
+  }
+
+  @Test
+  fun privacy_and_lock_settings_survive_a_restart() = runBlocking {
+    val file = File(tempFolder.root, "security.preferences_pb")
+    val firstScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val firstStore =
+        PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
+      DataStorePreferencesRepository(firstStore).apply {
+        setScreenProtection(true)
+        setHideInRecents(false)
+        setLockTimeout(LockTimeout.ONE_MINUTE)
+        setRequireAuthForSensitiveActions(false)
+      }
+    } finally {
+      firstScope.cancel()
+    }
+
+    val secondScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val secondStore =
+        PreferenceDataStoreFactory.create(scope = secondScope, produceFile = { file })
+      val preferences = DataStorePreferencesRepository(secondStore).preferences.first()
+      assertTrue(preferences.screenProtection)
+      assertTrue(!preferences.hideInRecents)
+      assertEquals(LockTimeout.ONE_MINUTE, preferences.lockTimeout)
+      assertTrue(!preferences.requireAuthForSensitiveActions)
     } finally {
       secondScope.cancel()
     }

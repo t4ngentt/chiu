@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.testing.FakeLocalDataRepository
 import com.chiu.finance.testing.FakePreferencesRepository
@@ -111,6 +112,29 @@ class SettingsScreenTest {
     compose.onNodeWithTag("confirm-delete-all").performClick()
 
     compose.waitUntil(5_000) { resetter.deleteCalls == 1 }
+  }
+
+  @Test
+  fun security_toggles_write_their_preferences() {
+    val viewModel = SettingsViewModel(repository, resetter)
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("screen-protection").performScrollTo().performClick()
+    compose.onNodeWithTag("hide-in-recents").performScrollTo().performClick()
+    compose.onNodeWithText("1 minute").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { repository.screenProtectionChanges.contains(true) }
+    compose.waitUntil(5_000) { repository.hideInRecentsChanges.contains(false) }
+    compose.waitUntil(5_000) { repository.lockTimeoutChanges.contains(LockTimeout.ONE_MINUTE) }
   }
 
   @Test

@@ -3,6 +3,7 @@ package com.chiu.finance.testing
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,10 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   val themeChanges = mutableListOf<ThemeMode>()
   val privacyChanges = mutableListOf<Boolean>()
   val biometricChanges = mutableListOf<Boolean>()
+  val screenProtectionChanges = mutableListOf<Boolean>()
+  val hideInRecentsChanges = mutableListOf<Boolean>()
+  val lockTimeoutChanges = mutableListOf<LockTimeout>()
+  val requireAuthChanges = mutableListOf<Boolean>()
 
   override suspend fun setDefaultCurrency(currency: Currency) {
     currencyChanges += currency
@@ -42,6 +47,26 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   override suspend fun setBiometricLock(enabled: Boolean) {
     biometricChanges += enabled
     preferences.value = preferences.value.copy(biometricLock = enabled)
+  }
+
+  override suspend fun setScreenProtection(enabled: Boolean) {
+    screenProtectionChanges += enabled
+    preferences.value = preferences.value.copy(screenProtection = enabled)
+  }
+
+  override suspend fun setHideInRecents(enabled: Boolean) {
+    hideInRecentsChanges += enabled
+    preferences.value = preferences.value.copy(hideInRecents = enabled)
+  }
+
+  override suspend fun setLockTimeout(timeout: LockTimeout) {
+    lockTimeoutChanges += timeout
+    preferences.value = preferences.value.copy(lockTimeout = timeout)
+  }
+
+  override suspend fun setRequireAuthForSensitiveActions(enabled: Boolean) {
+    requireAuthChanges += enabled
+    preferences.value = preferences.value.copy(requireAuthForSensitiveActions = enabled)
   }
 
   var failComplete = false

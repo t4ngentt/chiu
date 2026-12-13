@@ -16,6 +16,10 @@ data class UserPreferences(
   val onboardingCompleted: Boolean? = null,
   val privacyMode: Boolean = false,
   val biometricLock: Boolean = false,
+  val screenProtection: Boolean = false,
+  val hideInRecents: Boolean = true,
+  val lockTimeout: LockTimeout = LockTimeout.IMMEDIATE,
+  val requireAuthForSensitiveActions: Boolean = true,
 )
 
 interface PreferencesRepository {
@@ -30,6 +34,14 @@ interface PreferencesRepository {
   suspend fun setPrivacyMode(enabled: Boolean)
 
   suspend fun setBiometricLock(enabled: Boolean)
+
+  suspend fun setScreenProtection(enabled: Boolean)
+
+  suspend fun setHideInRecents(enabled: Boolean)
+
+  suspend fun setLockTimeout(timeout: LockTimeout)
+
+  suspend fun setRequireAuthForSensitiveActions(enabled: Boolean)
 
   /** Atomically finishes onboarding: theme, currency, grouping, and the one-time flag. */
   suspend fun completeOnboarding(
