@@ -26,12 +26,13 @@ class SettingsViewModelTest {
 
   private val dispatcher = StandardTestDispatcher()
   private val repository = FakePreferencesRepository()
+  private val exporter = com.chiu.finance.testing.FakeDataExporter()
   private lateinit var viewModel: SettingsViewModel
 
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = SettingsViewModel(repository, FakeLocalDataRepository())
+    viewModel = SettingsViewModel(repository, FakeLocalDataRepository(), exporter)
   }
 
   @After
@@ -97,5 +98,23 @@ class SettingsViewModelTest {
     assertEquals(listOf(false), repository.hideInRecentsChanges)
     assertEquals(listOf(LockTimeout.ONE_MINUTE), repository.lockTimeoutChanges)
     assertEquals(listOf(false), repository.requireAuthChanges)
+  }
+
+  @Test
+  fun export_delegates_to_the_exporter_and_reports_done() = runTest(dispatcher) {
+    viewModel.export("content://test/export.zip")
+    advanceUntilIdle()
+
+    assertEquals(listOf("content://test/export.zip"), exporter.exportedUris)
+    assertEquals(ExportState.Done, viewModel.exportState.value)
+  }
+
+  @Test
+  fun export_failure_is_reported_without_crashing() = runTest(dispatcher) {
+    exporter.fail = true
+    viewModel.export("content://test/export.zip")
+    advanceUntilIdle()
+
+    assertEquals(ExportState.Error, viewModel.exportState.value)
   }
 }

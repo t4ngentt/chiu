@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
+import com.chiu.finance.domain.export.DataExporter
 import com.chiu.finance.domain.preferences.LocalDataRepository
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.PreferencesRepository
@@ -35,12 +36,20 @@ enum class DataResetState {
   Error,
 }
 
+enum class ExportState {
+  Idle,
+  Exporting,
+  Done,
+  Error,
+}
+
 @HiltViewModel
 class SettingsViewModel
 @Inject
 constructor(
   private val repository: PreferencesRepository,
   private val localDataRepository: LocalDataRepository,
+  private val exporter: DataExporter,
 ) : ViewModel() {
 
   val uiState: StateFlow<SettingsUiState> =
@@ -87,6 +96,26 @@ constructor(
 
   private val _dataResetState = MutableStateFlow(DataResetState.Idle)
   val dataResetState: StateFlow<DataResetState> = _dataResetState.asStateFlow()
+
+  private val _exportState = MutableStateFlow(ExportState.Idle)
+  val exportState: StateFlow<ExportState> = _exportState.asStateFlow()
+
+  fun export(uri: String) {
+    if (_exportState.value == ExportState.Exporting) return
+    _exportState.value = ExportState.Exporting
+    viewModelScope.launch {
+      try {
+        exporter.exportCsv(uri)
+        _exportState.value = ExportState.Done
+      } catch (_: Exception) {
+        _exportState.value = ExportState.Error
+      }
+    }
+  }
+
+  fun resetExportState() {
+    _exportState.value = ExportState.Idle
+  }
 
   fun deleteAllData() {
     if (_dataResetState.value == DataResetState.Deleting) return

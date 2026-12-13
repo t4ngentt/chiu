@@ -32,7 +32,7 @@ class DeleteAllDataViewModelTest {
 
   @Test
   fun deleting_everything_delegates_to_the_reset_boundary() = runTest(dispatcher) {
-    val viewModel = SettingsViewModel(FakePreferencesRepository(), resetter)
+    val viewModel = SettingsViewModel(FakePreferencesRepository(), resetter, com.chiu.finance.testing.FakeDataExporter())
 
     viewModel.deleteAllData()
     advanceUntilIdle()
@@ -44,7 +44,7 @@ class DeleteAllDataViewModelTest {
   @Test
   fun a_failed_delete_reports_an_error() = runTest(dispatcher) {
     resetter.fail = true
-    val viewModel = SettingsViewModel(FakePreferencesRepository(), resetter)
+    val viewModel = SettingsViewModel(FakePreferencesRepository(), resetter, com.chiu.finance.testing.FakeDataExporter())
 
     viewModel.deleteAllData()
     advanceUntilIdle()

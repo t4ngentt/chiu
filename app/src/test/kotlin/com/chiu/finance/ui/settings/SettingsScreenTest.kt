@@ -36,7 +36,7 @@ class SettingsScreenTest {
 
   @Test
   fun choosing_dark_writes_the_theme_preference() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -56,7 +56,7 @@ class SettingsScreenTest {
 
   @Test
   fun the_top_bar_eye_toggles_privacy() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     var toggled = false
     compose.setContent {
       ChiuTheme {
@@ -80,7 +80,7 @@ class SettingsScreenTest {
 
   @Test
   fun the_biometric_switch_writes_the_preference() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     org.robolectric.Shadows.shadowOf(
       ApplicationProvider.getApplicationContext<Context>()
         .getSystemService(KeyguardManager::class.java)
@@ -96,7 +96,7 @@ class SettingsScreenTest {
 
   @Test
   fun deleting_all_data_requires_confirmation_and_calls_the_resetter() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -116,7 +116,7 @@ class SettingsScreenTest {
 
   @Test
   fun security_toggles_write_their_preferences() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -139,7 +139,7 @@ class SettingsScreenTest {
 
   @Test
   fun settings_opens_tags() {
-    val viewModel = SettingsViewModel(repository, resetter)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
     var opened = false
     compose.setContent {
       ChiuTheme {

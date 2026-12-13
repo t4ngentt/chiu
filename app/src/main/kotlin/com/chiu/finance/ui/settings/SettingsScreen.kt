@@ -3,6 +3,8 @@ package com.chiu.finance.ui.settings
 import android.content.res.Configuration
 import android.app.KeyguardManager
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +67,7 @@ import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,9 +81,15 @@ fun SettingsScreen(
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val dataResetState by viewModel.dataResetState.collectAsStateWithLifecycle()
+  val exportState by viewModel.exportState.collectAsStateWithLifecycle()
   var showDeleteDialog by remember { mutableStateOf(false) }
   var biometricUnavailable by remember { mutableStateOf(false) }
   val context = LocalContext.current
+  val exportLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
+      uri ->
+      if (uri != null) viewModel.export(uri.toString())
+    }
 
   Scaffold(
     modifier = modifier,
@@ -128,6 +137,12 @@ fun SettingsScreen(
           onHideInRecentsChange = viewModel::setHideInRecents,
           onLockTimeoutChange = viewModel::setLockTimeout,
           onRequireAuthChange = viewModel::setRequireAuthForSensitiveActions,
+          onExportCsv = {
+            onSensitiveAction {
+              exportLauncher.launch("chiu-export-${LocalDate.now()}.zip")
+            }
+          },
+          exportState = exportState,
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
@@ -193,6 +208,8 @@ private fun SettingsContent(
   onHideInRecentsChange: (Boolean) -> Unit,
   onLockTimeoutChange: (LockTimeout) -> Unit,
   onRequireAuthChange: (Boolean) -> Unit,
+  onExportCsv: () -> Unit,
+  exportState: ExportState,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
@@ -393,6 +410,28 @@ private fun SettingsContent(
       title = stringResource(R.string.data_section),
       hint = stringResource(R.string.data_section_hint),
     ) {
+      Card(
+        onClick = onExportCsv,
+        modifier = Modifier.testTag("export-csv"),
+      ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text =
+              when (exportState) {
+                ExportState.Exporting -> stringResource(R.string.exporting)
+                ExportState.Done -> stringResource(R.string.export_done)
+                ExportState.Error -> stringResource(R.string.export_failed)
+                ExportState.Idle -> stringResource(R.string.export_csv)
+              },
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Text(
+            text = stringResource(R.string.export_csv_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
       Card(
         onClick = onDeleteAll,
         modifier = Modifier.testTag("delete-all-data"),
@@ -626,6 +665,8 @@ private fun SettingsContentPreview() {
           onHideInRecentsChange = {},
           onLockTimeoutChange = {},
           onRequireAuthChange = {},
+          onExportCsv = {},
+          exportState = ExportState.Idle,
           dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),
         )
