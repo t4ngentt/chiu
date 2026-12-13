@@ -1,6 +1,8 @@
 package com.chiu.finance.data.recurring
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +23,9 @@ interface RecurringBillDao {
 
   @Upsert suspend fun upsertBill(entity: RecurringBillEntity)
 
-  @Upsert suspend fun upsertOccurrences(entities: List<RecurringOccurrenceEntity>)
+  /** Paid history is kept; a regenerated occurrence must never overwrite it. */
+  @Insert(onConflict = OnConflictStrategy.IGNORE)
+  suspend fun insertOccurrences(entities: List<RecurringOccurrenceEntity>)
 
   @Query("DELETE FROM recurring_bills WHERE id = :id")
   suspend fun deleteBill(id: String)

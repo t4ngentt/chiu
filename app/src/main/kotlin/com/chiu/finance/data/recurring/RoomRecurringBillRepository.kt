@@ -44,7 +44,7 @@ constructor(
           )
         }
       if (occurrences.isNotEmpty()) {
-        dao.upsertOccurrences(occurrences.map(RecurringOccurrence::toEntity))
+        dao.insertOccurrences(occurrences.map(RecurringOccurrence::toEntity))
       }
     }
   }

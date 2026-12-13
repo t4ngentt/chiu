@@ -26,15 +26,18 @@ class FakeRecurringBillRepository : RecurringBillRepository {
     saved += bill
     bills.value = bills.value.filterNot { it.id == bill.id } + bill
     val existingPaid = occurrences.value.filter { it.billId == bill.id && it.status == RecurringOccurrenceStatus.PAID }
+    val paidIds = existingPaid.map { it.id }.toSet()
     val generated =
-      RecurringSchedule.generate(bill).map { dueDate ->
-        RecurringOccurrence(
-          id = "${bill.id}-${dueDate.toEpochDay()}",
-          billId = bill.id,
-          dueDate = dueDate,
-          amountMinorUnits = bill.amountMinorUnits,
-        )
-      }
+      RecurringSchedule.generate(bill)
+        .map { dueDate ->
+          RecurringOccurrence(
+            id = "${bill.id}-${dueDate.toEpochDay()}",
+            billId = bill.id,
+            dueDate = dueDate,
+            amountMinorUnits = bill.amountMinorUnits,
+          )
+        }
+        .filterNot { it.id in paidIds }
     occurrences.value =
       occurrences.value.filterNot { it.billId == bill.id } + existingPaid + generated
   }
