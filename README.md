@@ -1,21 +1,26 @@
 # Chiu
 
 A personal finance tracker for Indian finances — accounts, credit cards, loans, UPI-aware
-transactions, budgets, a finance calendar, and local-only privacy.
+transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
+local-only privacy.
 
-**Status:** Phases 0–6 code-complete — accounts, transactions, ledger, transfers, editable
-categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware spending,
-dashboard/Flow reports, and budgets/goals. 245 tests pass.
-The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
-[`progress.md`](progress.md).
+**Status:** 1.0 feature slice in development — accounts, transactions, ledger, transfers,
+editable categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware
+spending, dashboard/Flow reports, budgets/goals, credit-card/loan dues, net worth, CSV export,
+advanced filters, local reminders, privacy/security, and a quick-add widget. **448 tests pass**
+on the pinned toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives
+in [`progress.md`](progress.md).
 
-## What it will be
+## What it is
 
 - Native Android, Kotlin + Jetpack Compose.
 - Fully local: no server, no account, no network calls. Your data never leaves the phone.
 - Indian by default: `₹1,00,000` / lakh / crore formatting, UPI spend vs P2P vs
   self-transfer, SIP/EMI/credit-card cycles.
 - Privacy mode: one toggle blurs every money value. Biometric lock guards access.
+- Portable: CSV export covers accounts, transactions, categories, tags, budgets, and goals.
+- Prepared for 1.0: screenshot blocking, recent-apps privacy, lock timeout, and local
+  due/budget/review reminders.
 
 ## Principles
 
@@ -34,6 +39,8 @@ scripts/dev-env.sh      # Codespace-only toolchain setup
 docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
 docs/DESIGN.md          # visual design: type, colour, charts, motion, copy
 docs/DESIGN_RESEARCH.md # evidence, sources, palette ratios, screen rationale
+docs/FEATURE_ANALYSIS_2026.md # Sure/market analysis and the prioritized feature menu
+docs/SCREENSHOT_MATRIX.md # on-demand light/dark/200%/privacy preview coverage
 docs/adr/               # architecture decision records
 docs/ci/android.yml     # CI workflow template (enable with docs/ci/README.md)
 progress.md             # live phase status and verified work

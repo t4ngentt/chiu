@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CSV export: accounts, transactions, categories, tags, budgets, goals, and contributions
+  as a zip of UTF-8 CSV files with a schema manifest.
+- Net worth: a Home card and detail screen with assets, liabilities, 12-month history, and
+  per-account breakdown.
+- Advanced transaction filters: account, category, tag, date range, and amount range,
+  combined with search and the existing type filter.
+- Local reminders: due-date, budget, monthly-review, and backup notifications via
+  WorkManager; no network and no telemetry.
+- Security controls: optional screenshot blocking, recent-apps privacy, configurable lock
+  timeout, and biometric re-auth before export or delete.
 - Quick-add home-screen widget: one tap opens the transaction sheet. Room-free Glance widget
   with the new sparrow-C mark.
 - Biometric lock: opt-in fingerprint/face/PIN protection that engages on launch and resume,

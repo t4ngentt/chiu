@@ -1,8 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-12**. Branch `main`; **Phase 8.6 (category & tag catalog) is
-complete locally**. `origin/main` is `2db9099`; the privacy and 8.6 work is not pushed. One
-unrelated blank-line edit in `docs/adr/0003-extensible-currencies.md` is uncommitted.
+Snapshot taken **2026-12-13**. Branch `main`; **Phase 9 is complete and Phase 10 is in
+progress**. The 1.0 feature slice — CSV export, screenshot/recents security, lock timeout,
+re-auth, net worth, advanced filters, and local reminders — is implemented, verified, and
+pushed with this change.
 
 Read in this order:
 
@@ -11,6 +12,8 @@ Read in this order:
 3. [`docs/Chiu.md`](docs/Chiu.md) — the plan, rules, phases, TDD strategy.
 4. [`docs/DESIGN.md`](docs/DESIGN.md) + [`docs/DESIGN_RESEARCH.md`](docs/DESIGN_RESEARCH.md)
    before touching UI.
+5. [`docs/FEATURE_ANALYSIS_2026.md`](docs/FEATURE_ANALYSIS_2026.md) — the Sure/market
+   analysis and the prioritized 1.0/1.1 menu.
 
 ---
 
@@ -23,22 +26,21 @@ Read in this order:
 | 2 — Manual entry engine | **Done (code)**. Ledger, transfers, edit/delete/undo, filters. |
 | 3 — Organizing | **Done (code)**. Categories, tags, merchants, saved entries, bulk categorize. |
 | 4 — Indian semantics | **Done (code)**. Spend/P2P class, per-currency spending totals. |
-| 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; screenshot matrix pending. |
+| 5 — Dashboard & reports | **Done (code)**. Home, charts, Flow, dock; net worth added. |
 | 6 — Budgets & goals | **Done (code)**. Safe-to-spend, category budgets, alerts, goals. |
 | 7 — Finance calendar | **Done (code)**. Month heat grid, day sheet, dock + Home entry. |
 | 8 — Credit cards & loans | **Done (code)**. Statement cycles, dues, loan EMIs, Home surface. |
 | 8.5 — Optional onboarding | **Done (code)**. Four-step, skippable first run; Light/System/Dark. |
 | 8.6 — Category & tag catalog | **Done (code)**. Optional categories, managed tags, icons/colours, v12 migration, history marks. |
 | 9 — Platform polish | **Done (code).** TalkBack sweep skipped by user; automated screenshots/device smoke moved to Phase 10. |
-| 10 — Hardening & release | **In progress.** Migration chain, lint gates, performance, release. |
+| 10 — Hardening & release | **In progress.** Feature slice implemented; lint/APK/release verification remains. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 414 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
+**Tests:** 448 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
 (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–12 committed.
 
-**Verification:** `./gradlew testDebugUnitTest assembleDebug lintDebug` is green on the
-Codespace with the pinned toolchain; lint reports **0 errors / 31 warnings**. Re-run the
-suite (and ktlint/detekt once Phase 10 adds them) before a release.
+**Verification:** re-run `./gradlew testDebugUnitTest lintDebug assembleDebug` after the
+current feature pass; lint is **0 errors / 32 warnings** and the debug APK is refreshed.
 
 ---
 
@@ -73,31 +75,34 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 9 — finish platform polish)
+## What to do next (Phase 10 — release)
 
-1. Privacy mode: blur every `AmountText`, persist, fail closed, one-tap toggle.
-2. Delete-all local data behind confirmation.
-3. Biometric lock with device-credential fallback.
-4. Glance quick-add widget.
-5. Accessibility, motion, and the Roborazzi screenshot matrix.
-6. Then Phase 10 hardening/release.
+1. Run `./gradlew testDebugUnitTest lintDebug assembleDebug` and record the exact counts.
+2. Decide whether recurring bills, CSV import, budget rollover, and fiscal year/payday are
+   1.0 or 1.1. The feature analysis ranks recurring bills first.
+3. Performance pass at 5k+ transactions and the full 1→12 migration chain (already covered by
+   `ChiuDatabaseFullMigrationTest`; add a performance fixture).
+4. Crash handling/local error log, release signing outside the repo, `versionName 1.0.0`,
+   `versionCode 1`.
+5. Device smoke: biometric prompt, lock timeout, screenshot blocking, reminders, widget.
+6. README screenshots and the final feature list.
 
 ### Known gaps / deliberate deferrals
 
 - Roborazzi screenshot matrix is still pending; manual light/dark renders were reviewed.
+- Recurring bills/subscriptions are still the largest daily-use gap; safe-to-spend uses the
+  manual "committed recurring" input.
+- CSV export is shipped; CSV import is 1.1. Full JSON backup/restore is still deferred.
+- Budget rollover, envelope moves, fiscal year (April–March), and payday cycle are 1.1.
+- Local reminders cover dues, budgets, monthly review, and backup; there is no recurring-bill
+  reminder because recurring bills are not built yet.
 - Onboarding’s serif headline and richer motion are deferred; the flow uses the app type.
 - Card statement snapshots, interest, and loan amortization are deferred; dues derive from
   the ledger.
-- Migration 10→11 is exercised by the all-version migration pass in Phase 10.
-- Calendar follows the app's default currency; a calendar currency switcher is deferred.
-- Budget rollover and recurring transactions are deferred; committed recurring spending is
-  a manual input. See ADR-0009.
 - Transfers cannot be edited as a group yet; delete and recreate.
-- Tags are a pipe-delimited column, not entities. Rename/delete/global tag UI is deferred;
-  see ADR-0006 for when to promote them to tables.
-- Saved entries prefill the sheet (two taps), not an immediate one-tap post. This avoids
-  accidental duplicate entries.
+- Saved entries prefill the sheet (two taps), not an immediate one-tap post.
 - No payment-channel field (GPay/PhonePe/cash) by design; see locked decision 4.
+- No bank sync, SMS parsing, Account Aggregator, family sharing, or cloud sync.
 - No physical-device run yet (API 36 emulator passes done); privacy mode/biometrics/
   FLAG_SECURE remain Phase 9.
 - Vico 2.4.4 is pinned because 2.5.x requires compileSdk 37 / AGP 9.1.

@@ -589,6 +589,19 @@ Deliverables
 - Release APK built, documented install steps.
 - README updated with screenshots and feature list.
 
+### 1.0 feature slice (approved 2026-12-13)
+
+- [x] CSV export (accounts, ledger, categories, tags, budgets, goals; zip + manifest)
+- [x] Screenshot protection, recent-apps privacy, configurable lock timeout, re-auth before
+      export/delete
+- [x] Net worth (assets − liabilities, 12-month history, Home card, detail screen)
+- [x] Advanced transaction filters (account, category, tag, date, amount)
+- [x] Local reminders (dues, budgets, monthly review, backup) via WorkManager, with
+      `POST_NOTIFICATIONS` requested only when enabled
+- [ ] Recurring bills (still deferred; the largest remaining daily-use gap)
+- [ ] CSV import (deferred to 1.1)
+- [ ] Budget rollover, fiscal year/payday cycle (deferred to 1.1)
+
 Tests first (TDD)
 - `migration_from_every_prior_schema_preserves_data`
 - `app_handles_5000_transactions_within_the_budget` (performance test)
@@ -610,17 +623,16 @@ Not scheduled. Pull into a phase only when the earlier ones are solid.
 
 - Bank SMS parsing (#40) — the big India win, APK-only.
 - CSV / PDF statement import (#41).
-- Net worth tracker (#25).
-- Export CSV/PDF (#28).
-- Backup & restore (#37) — dropped from v1 by user decision; adds data-loss risk until built.
+- Backup & restore (#37) — full JSON restore remains deferred; CSV export covers portability.
 - Budget rollover (#31), envelope/zero-based budgeting (#32).
 - Debt payoff planner (#34).
 - Multi-currency with FX (#21).
 - Receipt photos (#6), GST/business tagging (#20), RuPay credit card (#19).
 - Cloud sync / shared family access (#43).
 - Home-screen summary widget (#42).
-- Reminders/notifications for dues.
 - Tag merge/reassign, bulk tag edit, and name-based icon suggestions.
+- Recurring bills/subscriptions (the next daily-use feature; see the 2026 feature analysis).
+- Fiscal year/payday cycle and CSV import (1.1 candidates).
 
 ---
 

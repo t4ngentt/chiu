@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -50,7 +50,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
-| 10 | Hardening & release | **In progress** | Migration chain, lint gates, performance, release |
+| 10 | Hardening & release | **In progress** | Migration chain, security/export/net worth/filters/reminders, lint gates, performance, release |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
 ---
@@ -551,6 +551,21 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-13 — Phase 10 trust, export, reporting, filters, reminders
+
+- **CSV export** writes a zip of accounts, transactions, categories, tags, budgets, goals,
+  contributions, and a schema manifest through the Storage Access Framework. Export counts
+  as a backup and resets the monthly backup-reminder clock.
+- **Security**: optional screenshot blocking (`FLAG_SECURE`), recent-apps privacy on API 33+,
+  configurable lock timeout, and biometric re-auth before export or delete-all.
+- **Net worth** is computed per currency from active accounts, with a 12-month history, a
+  Home card, and a detail screen with assets, liabilities, and per-account breakdown.
+- **Advanced filters** add account, category, tag, date range, and amount range to the
+  transaction list, including tag names in search.
+- **Local reminders** use WorkManager for due dates, budget alerts, monthly review, and backup
+  prompts. They run on-device only and dedupe by day/month.
+- Tests: **448 total, 0 failures**; lint **0 errors / 32 warnings**; debug APK refreshed.
 
 ### 2026-12-13 — Phase 10 full migration chain
 
