@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Flow : NavKey
 
+@Serializable data object NetWorth : NavKey
+
 @Serializable data class Ledger(val accountId: String) : NavKey
 
 @Serializable data object CategorySettings : NavKey

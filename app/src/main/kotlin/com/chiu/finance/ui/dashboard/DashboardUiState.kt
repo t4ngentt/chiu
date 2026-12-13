@@ -4,6 +4,7 @@ import com.chiu.finance.domain.dues.UpcomingDues
 import com.chiu.finance.domain.report.CurrencyReport
 import com.chiu.finance.domain.report.DashboardReport
 import com.chiu.finance.domain.report.FlowReport
+import com.chiu.finance.domain.report.NetWorthReport
 
 enum class DashboardRange {
   MONTH,
@@ -21,6 +22,7 @@ sealed interface DashboardUiState {
     val selected: CurrencyReport,
     val flow: FlowReport,
     val dues: UpcomingDues? = null,
+    val netWorth: NetWorthReport,
   ) : DashboardUiState
 
   data object Error : DashboardUiState

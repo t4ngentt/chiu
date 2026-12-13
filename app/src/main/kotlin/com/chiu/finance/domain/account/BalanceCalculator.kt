@@ -1,5 +1,7 @@
 package com.chiu.finance.domain.account
 
+import java.time.LocalDate
+
 /**
  * Computes an [AccountBalance] from an account and its transactions.
  *
@@ -9,9 +11,20 @@ package com.chiu.finance.domain.account
  */
 object BalanceCalculator {
 
-  fun balance(account: Account, transactions: List<Transaction>): AccountBalance {
-    val relevant = transactions.filter { it.accountId == account.id }
-    val signed = relevant.sumOf(::signedAssetDelta) + account.adjustmentMinorUnits
+  fun balance(account: Account, transactions: List<Transaction>): AccountBalance =
+    balanceAsOf(account, transactions, LocalDate.MAX, includeAdjustment = true)
+
+  fun balanceAsOf(
+    account: Account,
+    transactions: List<Transaction>,
+    date: LocalDate,
+    includeAdjustment: Boolean = true,
+  ): AccountBalance {
+    val relevant =
+      transactions.filter { it.accountId == account.id && !it.date.isAfter(date) }
+    val signed =
+      relevant.sumOf(::signedAssetDelta) +
+        if (includeAdjustment) account.adjustmentMinorUnits else 0
     return if (account.type.isLiability) {
       val owed = account.openingBalanceMinorUnits - signed
       AccountBalance(netMinorUnits = -owed, owedMinorUnits = owed)

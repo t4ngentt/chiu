@@ -162,10 +162,14 @@ fun TrendChart(
   points: List<TrendPoint>,
   summary: String,
   modifier: Modifier = Modifier,
+  startAtZero: Boolean = true,
 ) {
   val producer = androidx.compose.runtime.remember { CartesianChartModelProducer() }
   val hidden = LocalPrivacy.current
   val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
+  val minY =
+    if (startAtZero) 0.0
+    else points.minOfOrNull { it.amountMinorUnits.toDouble() } ?: 0.0
   androidx.compose.runtime.LaunchedEffect(points) {
     producer.runTransaction {
       lineSeries { series(points.map { it.amountMinorUnits }) }
@@ -175,7 +179,7 @@ fun TrendChart(
     chart =
       rememberCartesianChart(
         rememberLineCartesianLayer(
-          rangeProvider = CartesianLayerRangeProvider.fixed(minY = 0.0)
+          rangeProvider = CartesianLayerRangeProvider.fixed(minY = minY)
         )
       ),
     modelProducer = producer,

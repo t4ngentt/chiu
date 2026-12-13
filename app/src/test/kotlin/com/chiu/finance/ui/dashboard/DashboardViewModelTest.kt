@@ -141,6 +141,20 @@ class DashboardViewModelTest {
     assertEquals(10_000L, state.dues?.cards?.single()?.amountDueMinorUnits)
   }
 
+  @Test
+  fun net_worth_is_included_for_every_currency() = runTest(dispatcher) {
+    val state = content()
+
+    val inr = state.netWorth.snapshot(Currencies.INR)!!
+    assertEquals(1_40_000L, inr.assetsMinorUnits)
+    assertEquals(0L, inr.liabilitiesMinorUnits)
+    assertEquals(1_40_000L, inr.netMinorUnits)
+
+    val usd = state.netWorth.snapshot(Currencies.USD)!!
+    assertEquals(-1_000L, usd.netMinorUnits)
+    assertEquals(12, state.netWorth.history(Currencies.INR).size)
+  }
+
   private suspend fun content(): DashboardUiState.Content =
     viewModel.uiState.first { it is DashboardUiState.Content } as DashboardUiState.Content
 

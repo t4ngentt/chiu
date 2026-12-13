@@ -29,6 +29,7 @@ import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.flow.FlowScreen
 import com.chiu.finance.ui.ledger.LedgerScreen
 import com.chiu.finance.ui.ledger.LedgerViewModel
+import com.chiu.finance.ui.networth.NetWorthScreen
 import com.chiu.finance.ui.navigation.DockDestination
 import com.chiu.finance.ui.navigation.FloatingDock
 import com.chiu.finance.ui.settings.SettingsScreen
@@ -90,6 +91,7 @@ fun MainNavigation(
                 },
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenFlow = { backStack.add(Flow) },
+                onOpenNetWorth = { backStack.add(NetWorth) },
                 onOpenCalendar = { yearMonth ->
                   calendarViewModel.openMonth(yearMonth)
                   backStack.add(Calendar(yearMonth.year, yearMonth.monthValue))
@@ -124,6 +126,12 @@ fun MainNavigation(
             }
             entry<Flow> {
               FlowScreen(
+                viewModel = dashboardViewModel,
+                onBack = { backStack.removeLastOrNull() },
+              )
+            }
+            entry<NetWorth> {
+              NetWorthScreen(
                 viewModel = dashboardViewModel,
                 onBack = { backStack.removeLastOrNull() },
               )

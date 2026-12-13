@@ -7,6 +7,7 @@ import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.dues.DuesCalculator
 import com.chiu.finance.domain.report.FlowCalculator
+import com.chiu.finance.domain.report.NetWorthCalculator
 import com.chiu.finance.domain.report.ReportCalculator
 import com.chiu.finance.domain.report.ReportPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -67,6 +68,12 @@ constructor(
                   selected.currency,
                   accounts,
                   transactions,
+                ),
+              netWorth =
+                NetWorthCalculator.build(
+                  accounts = accounts,
+                  transactions = transactions,
+                  asOf = LocalDate.now(clock),
                 ),
             )
           }

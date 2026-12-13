@@ -91,6 +91,7 @@ import com.chiu.finance.domain.report.FlowNode
 import com.chiu.finance.domain.report.FlowReport
 import com.chiu.finance.domain.report.FlowRow
 import com.chiu.finance.domain.report.MerchantTotal
+import com.chiu.finance.domain.report.NetWorthSnapshot
 import com.chiu.finance.domain.report.ReportPeriod
 import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.charts.CategoryBarRow
@@ -123,6 +124,7 @@ fun DashboardScreen(
   onAddAccount: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
+  onOpenNetWorth: () -> Unit,
   onOpenCalendar: (YearMonth) -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
@@ -170,6 +172,7 @@ fun DashboardScreen(
           onOpenAccounts = onOpenAccounts,
           onOpenLedger = onOpenLedger,
           onOpenFlow = onOpenFlow,
+          onOpenNetWorth = onOpenNetWorth,
           onOpenCalendar = onOpenCalendar,
           onAddExpense = addTransactionViewModel::open,
           onAddIncome = {
@@ -240,6 +243,7 @@ private fun DashboardContent(
   onOpenAccounts: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
+  onOpenNetWorth: () -> Unit,
   onOpenCalendar: (YearMonth) -> Unit,
   onAddExpense: () -> Unit,
   onAddIncome: () -> Unit,
@@ -338,6 +342,16 @@ private fun DashboardContent(
         onTransfer = onTransfer,
         onOpenAccounts = onOpenAccounts,
       )
+    }
+
+    state.netWorth.snapshot(selected.currency)?.let { snapshot ->
+      item(key = "net-worth") {
+        NetWorthCard(
+          snapshot = snapshot,
+          history = state.netWorth.history(selected.currency),
+          onClick = onOpenNetWorth,
+        )
+      }
     }
 
     state.dues?.let { dues ->
@@ -456,6 +470,73 @@ private fun DashboardContent(
           }
           Icon(Icons.Rounded.ChevronRight, contentDescription = null)
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun NetWorthCard(
+  snapshot: NetWorthSnapshot,
+  history: List<TrendPoint>,
+  onClick: () -> Unit,
+) {
+  val hidden = LocalPrivacy.current
+  Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(stringResource(R.string.net_worth), style = MaterialTheme.typography.titleMedium)
+          Text(
+            text = stringResource(R.string.net_worth_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+      }
+      AmountText(
+        amountMinorUnits = snapshot.netMinorUnits,
+        currency = snapshot.currency,
+        style = MaterialTheme.typography.headlineSmall,
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.net_worth_assets),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          AmountText(
+            amountMinorUnits = snapshot.assetsMinorUnits,
+            currency = snapshot.currency,
+            style = MaterialTheme.typography.titleSmall,
+          )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.net_worth_liabilities),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          AmountText(
+            amountMinorUnits = snapshot.liabilitiesMinorUnits,
+            currency = snapshot.currency,
+            style = MaterialTheme.typography.titleSmall,
+          )
+        }
+      }
+      if (history.size > 1) {
+        Sparkline(
+          points = history,
+          summary =
+            if (hidden) stringResource(R.string.amounts_hidden)
+            else stringResource(R.string.net_worth_trend),
+          modifier = Modifier.fillMaxWidth().height(52.dp),
+        )
       }
     }
   }
@@ -1162,6 +1243,19 @@ private fun DashboardContentPreview() {
                     )
                   ),
               ),
+            netWorth =
+              com.chiu.finance.domain.report.NetWorthReport(
+                asOf = LocalDate.of(2026, 12, 9),
+                snapshots =
+                  listOf(
+                    com.chiu.finance.domain.report.NetWorthSnapshot(
+                      currency = currency,
+                      assetsMinorUnits = 50_00_000,
+                      liabilitiesMinorUnits = 15_00_000,
+                    )
+                  ),
+                history = mapOf(currency.code to selected.trend),
+              ),
           ),
         range = DashboardRange.MONTH,
         modifier = Modifier,
@@ -1173,6 +1267,7 @@ private fun DashboardContentPreview() {
         onOpenAccounts = {},
         onOpenLedger = {},
         onOpenFlow = {},
+        onOpenNetWorth = {},
         onOpenCalendar = {},
         onAddExpense = {},
         onAddIncome = {},

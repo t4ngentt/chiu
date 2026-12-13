@@ -69,6 +69,7 @@ class DashboardCalendarEntryTest {
           onAddAccount = {},
           onOpenLedger = {},
           onOpenFlow = {},
+          onOpenNetWorth = {},
           onOpenCalendar = { opened = it },
           onOpenSettings = {},
         )
@@ -115,6 +116,7 @@ class DashboardCalendarEntryTest {
             onAddAccount = {},
             onOpenLedger = {},
             onOpenFlow = {},
+            onOpenNetWorth = {},
             onOpenCalendar = {},
             onOpenSettings = {},
           )

@@ -289,6 +289,14 @@
     <string name="home_greeting">Your money</string>
     <string name="home_subtitle">A clear view of this month.</string>
     <string name="net_cash_flow">Net cash flow</string>
+    <string name="net_worth">Net worth</string>
+    <string name="net_worth_hint">What you own minus what you owe.</string>
+    <string name="net_worth_assets">Assets</string>
+    <string name="net_worth_liabilities">Liabilities</string>
+    <string name="net_worth_empty_title">No net worth yet</string>
+    <string name="net_worth_empty_body">Add an account to see your net worth.</string>
+    <string name="net_worth_breakdown">Breakdown</string>
+    <string name="net_worth_trend">Last 12 months</string>
     <string name="spent_label">Spent</string>
     <string name="delta_up">↑</string>
     <string name="delta_down">↓</string>
