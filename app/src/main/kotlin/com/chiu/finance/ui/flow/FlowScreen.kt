@@ -51,6 +51,8 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.maskedAmountLabel
 import com.chiu.finance.domain.report.FlowLink
 import com.chiu.finance.domain.report.FlowNode
 import com.chiu.finance.domain.report.FlowReport
@@ -112,6 +114,7 @@ fun FlowScreen(
 
 @Composable
 private fun FlowContent(report: FlowReport, periodLabel: String, modifier: Modifier) {
+  val hidden = LocalPrivacy.current
   Column(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -133,7 +136,7 @@ private fun FlowContent(report: FlowReport, periodLabel: String, modifier: Modif
           )
         }
         Text(
-          text = report.summary,
+          text = if (hidden) stringResource(R.string.amounts_hidden) else report.summary,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -211,11 +214,13 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
   val palette = LocalChiuColors.current.chartPalette
   val typeface = ResourcesCompat.getFont(LocalContext.current, R.font.ibm_plex_sans_medium)
   val total = report.totalMinorUnits.coerceAtLeast(1)
+  val hidden = LocalPrivacy.current
+  val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else report.summary
 
   Canvas(
     modifier =
       modifier.semantics {
-        contentDescription = report.summary
+        contentDescription = chartDescription
       }
   ) {
     val nodeWidth = 10.dp.toPx()
@@ -293,7 +298,8 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
         paint,
       )
       drawContext.canvas.nativeCanvas.drawText(
-        MoneyFormatter.format(node.amountMinorUnits, report.currency),
+        if (hidden) maskedAmountLabel(report.currency)
+        else MoneyFormatter.format(node.amountMinorUnits, report.currency),
         nodeWidth + labelGap,
         baseline + labelSpacing,
         amountPaint,
@@ -319,7 +325,9 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
         baseline,
         paint,
       )
-      val amount = MoneyFormatter.format(node.amountMinorUnits, report.currency)
+      val amount =
+        if (hidden) maskedAmountLabel(report.currency)
+        else MoneyFormatter.format(node.amountMinorUnits, report.currency)
       val amountWidth = amountPaint.measureText(amount)
       drawContext.canvas.nativeCanvas.drawText(
         amount,

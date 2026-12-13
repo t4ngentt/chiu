@@ -127,6 +127,7 @@
     <string name="lock_body">Unlock with your fingerprint, face, or device PIN.</string>
     <string name="unlock">Unlock</string>
     <string name="lock_failed">Could not unlock. Try again.</string>
+    <string name="amounts_hidden">Amounts hidden</string>
     <string name="widget_name">Chiu</string>
     <string name="widget_description">Quickly add an expense.</string>
     <string name="widget_quick_expense">Quick expense</string>

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
@@ -163,6 +164,8 @@ fun TrendChart(
   modifier: Modifier = Modifier,
 ) {
   val producer = androidx.compose.runtime.remember { CartesianChartModelProducer() }
+  val hidden = LocalPrivacy.current
+  val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
   androidx.compose.runtime.LaunchedEffect(points) {
     producer.runTransaction {
       lineSeries { series(points.map { it.amountMinorUnits }) }
@@ -177,7 +180,7 @@ fun TrendChart(
       ),
     modelProducer = producer,
     modifier = modifier.fillMaxWidth().height(150.dp).semantics {
-      contentDescription = summary
+      contentDescription = chartDescription
     },
   )
 }

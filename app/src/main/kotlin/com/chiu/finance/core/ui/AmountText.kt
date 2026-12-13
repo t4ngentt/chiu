@@ -64,6 +64,9 @@ fun amountTextContent(
 fun amountBlurRadius(fontSizeSp: Float, fontScale: Float): Float =
   (fontSizeSp * fontScale * 0.4f).coerceIn(8f, 32f)
 
+/** Canvas-only money cannot be blurred; privacy mode replaces it with this mask. */
+fun maskedAmountLabel(currency: Currency): String = "${currency.symbol}••••"
+
 /**
  * The only component allowed to render money. It delegates formatting to
  * [MoneyFormatter] and hides the value in privacy mode.

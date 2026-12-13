@@ -560,7 +560,9 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
   foreground, cream splash badge. Transparent brand asset carries a white rounded outline.
 - Privacy blur now scales from 8–32dp with the rendered type size and uses an unbounded edge
   treatment; the straight side edges are gone and large hero amounts are fully masked.
-- Tests: **411 total, 0 failures**; blur verified in a 200% font-scale preview.
+- Privacy audit closed the remaining leaks: Flow canvas labels, chart takeaways and
+  accessibility summaries, and calendar day descriptions now mask amounts.
+- Tests: **412 total, 0 failures**; blur verified in a 200% font-scale preview.
 
 ### 2026-12-12 — Phase 9 biometric lock
 

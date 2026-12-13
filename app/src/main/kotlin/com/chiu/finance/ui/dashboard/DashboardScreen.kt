@@ -73,6 +73,7 @@ import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountBalance
@@ -395,9 +396,10 @@ private fun DashboardContent(
     }
 
     item(key = "trend") {
+      val hidden = LocalPrivacy.current
       ChartCard(
         title = stringResource(R.string.spending_trend),
-        takeaway = selected.summary,
+        takeaway = if (hidden) stringResource(R.string.amounts_hidden) else selected.summary,
       ) {
         if (selected.trend.all { it.amountMinorUnits == 0L }) {
           EmptyChart(

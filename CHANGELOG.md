@@ -106,6 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Privacy blur now scales with the rendered type size and uses an unbounded edge treatment,
   so large amounts are fully masked and the blur no longer ends in straight side edges.
+- Flow canvas labels, dashboard chart takeaways, chart accessibility summaries, and calendar
+  day descriptions now respect privacy mode instead of leaking formatted amounts.
 
 ### Changed
 - New sparrow-C brand mark: green on paper for the launcher, a paper badge on the emerald

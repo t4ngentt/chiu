@@ -64,6 +64,8 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.maskedAmountLabel
 import com.chiu.finance.ui.components.CategoryMark
 import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.core.ui.LocalGrouping
@@ -363,7 +365,8 @@ private fun RowScope.DayCell(
   val grouping = effectiveGrouping(currency, LocalGrouping.current)
   val dateLabel = day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale))
   val spendLabel =
-    MoneyFormatter.format(day.spendMinorUnits, currency, grouping = grouping)
+    if (LocalPrivacy.current) maskedAmountLabel(currency)
+    else MoneyFormatter.format(day.spendMinorUnits, currency, grouping = grouping)
   val description =
     buildString {
       append(
