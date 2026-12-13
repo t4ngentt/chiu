@@ -49,8 +49,8 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8 | Credit cards & loans | **Done (code)** | Statement cycles, dues, loan EMIs, Home surface, safe-to-spend reserve |
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
-| 9 | Platform polish | **In progress** | Privacy, delete-all, biometrics, widget done; polish pending |
-| 10 | Hardening & release | Not started | |
+| 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
+| 10 | Hardening & release | **In progress** | Migration chain, lint gates, performance, release |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
 ---
@@ -551,6 +551,13 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-13 — Phase 10 full migration chain
+
+- Phase 9 closed with the TalkBack traversal explicitly skipped by the user; the preview matrix
+  and device smoke carry into Phase 10.
+- Added a full migration test that creates schemas 1–11 and validates each path to v12, plus a
+  v1 account that survives the whole chain. **414 total tests, 0 failures.**
 
 ### 2026-12-12 — Phase 9 widget, logo, and blur polish
 

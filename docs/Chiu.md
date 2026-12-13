@@ -569,7 +569,11 @@ Exit criteria
 - Toggling privacy mode blurs every money value on every screen, including charts' labels and the calendar.
 - The state survives relaunch with no flash of real numbers on cold start.
 
-- [ ] Phase 9 complete
+- [x] Phase 9 complete
+
+TalkBack traversal was explicitly skipped by the user on 2026-12-13. Automated Roborazzi
+goldens and device smoke for biometrics/widget move into Phase 10; the on-demand preview matrix
+lives in [`SCREENSHOT_MATRIX.md`](SCREENSHOT_MATRIX.md).
 
 ## Phase 10 — Hardening & release
 
