@@ -6,6 +6,9 @@ import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Shared in-memory preferences fake for ViewModel and integration tests. */
@@ -23,6 +26,7 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   val hideInRecentsChanges = mutableListOf<Boolean>()
   val lockTimeoutChanges = mutableListOf<LockTimeout>()
   val requireAuthChanges = mutableListOf<Boolean>()
+  val notificationChanges = mutableListOf<Boolean>()
 
   override suspend fun setDefaultCurrency(currency: Currency) {
     currencyChanges += currency
@@ -67,6 +71,31 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   override suspend fun setRequireAuthForSensitiveActions(enabled: Boolean) {
     requireAuthChanges += enabled
     preferences.value = preferences.value.copy(requireAuthForSensitiveActions = enabled)
+  }
+
+  override suspend fun setNotificationsEnabled(enabled: Boolean) {
+    notificationChanges += enabled
+    preferences.value = preferences.value.copy(notificationsEnabled = enabled)
+  }
+
+  override suspend fun markDueReminder(date: LocalDate) {
+    preferences.value = preferences.value.copy(lastDueReminderEpochDay = date.toEpochDay())
+  }
+
+  override suspend fun markBudgetReminder(month: YearMonth) {
+    preferences.value = preferences.value.copy(lastBudgetReminderMonth = month.toString())
+  }
+
+  override suspend fun markMonthlyReview(month: YearMonth) {
+    preferences.value = preferences.value.copy(lastMonthlyReviewMonth = month.toString())
+  }
+
+  override suspend fun markBackupReminder(month: YearMonth) {
+    preferences.value = preferences.value.copy(lastBackupReminderMonth = month.toString())
+  }
+
+  override suspend fun markBackupExported(instant: Instant) {
+    preferences.value = preferences.value.copy(lastBackupAtEpochMillis = instant.toEpochMilli())
   }
 
   var failComplete = false

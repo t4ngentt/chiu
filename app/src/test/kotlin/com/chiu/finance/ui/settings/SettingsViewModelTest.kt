@@ -27,12 +27,13 @@ class SettingsViewModelTest {
   private val dispatcher = StandardTestDispatcher()
   private val repository = FakePreferencesRepository()
   private val exporter = com.chiu.finance.testing.FakeDataExporter()
+  private val scheduler = com.chiu.finance.testing.FakeReminderScheduler()
   private lateinit var viewModel: SettingsViewModel
 
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = SettingsViewModel(repository, FakeLocalDataRepository(), exporter)
+    viewModel = SettingsViewModel(repository, FakeLocalDataRepository(), exporter, scheduler)
   }
 
   @After
@@ -116,5 +117,18 @@ class SettingsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(ExportState.Error, viewModel.exportState.value)
+  }
+
+  @Test
+  fun enabling_reminders_schedules_and_disabling_cancels() = runTest(dispatcher) {
+    viewModel.setNotificationsEnabled(true)
+    advanceUntilIdle()
+    assertEquals(listOf(true), repository.notificationChanges)
+    assertEquals(1, scheduler.schedules)
+
+    viewModel.setNotificationsEnabled(false)
+    advanceUntilIdle()
+    assertEquals(listOf(true, false), repository.notificationChanges)
+    assertEquals(1, scheduler.cancels)
   }
 }

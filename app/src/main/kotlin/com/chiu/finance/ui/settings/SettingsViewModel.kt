@@ -8,6 +8,7 @@ import com.chiu.finance.domain.export.DataExporter
 import com.chiu.finance.domain.preferences.LocalDataRepository
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.reminders.ReminderScheduler
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,6 +51,7 @@ constructor(
   private val repository: PreferencesRepository,
   private val localDataRepository: LocalDataRepository,
   private val exporter: DataExporter,
+  private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
 
   val uiState: StateFlow<SettingsUiState> =
@@ -92,6 +94,13 @@ constructor(
 
   fun setRequireAuthForSensitiveActions(enabled: Boolean) {
     viewModelScope.launch { repository.setRequireAuthForSensitiveActions(enabled) }
+  }
+
+  fun setNotificationsEnabled(enabled: Boolean) {
+    viewModelScope.launch {
+      repository.setNotificationsEnabled(enabled)
+      if (enabled) reminderScheduler.schedule() else reminderScheduler.cancel()
+    }
   }
 
   private val _dataResetState = MutableStateFlow(DataResetState.Idle)

@@ -1,10 +1,14 @@
 package com.chiu.finance.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.app.KeyguardManager
+import android.os.Build
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,7 +88,12 @@ fun SettingsScreen(
   val exportState by viewModel.exportState.collectAsStateWithLifecycle()
   var showDeleteDialog by remember { mutableStateOf(false) }
   var biometricUnavailable by remember { mutableStateOf(false) }
+  var notificationsDenied by remember { mutableStateOf(false) }
   val context = LocalContext.current
+  val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      if (granted) viewModel.setNotificationsEnabled(true) else notificationsDenied = true
+    }
   val exportLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
       uri ->
@@ -137,6 +146,21 @@ fun SettingsScreen(
           onHideInRecentsChange = viewModel::setHideInRecents,
           onLockTimeoutChange = viewModel::setLockTimeout,
           onRequireAuthChange = viewModel::setRequireAuthForSensitiveActions,
+          onNotificationsChange = { enabled ->
+            if (!enabled) {
+              viewModel.setNotificationsEnabled(false)
+            } else if (
+              Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                  context,
+                  Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+              viewModel.setNotificationsEnabled(true)
+            } else {
+              notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+          },
           onExportCsv = {
             onSensitiveAction {
               exportLauncher.launch("chiu-export-${LocalDate.now()}.zip")
@@ -192,6 +216,19 @@ fun SettingsScreen(
       },
     )
   }
+
+  if (notificationsDenied) {
+    AlertDialog(
+      onDismissRequest = { notificationsDenied = false },
+      title = { Text(stringResource(R.string.notifications_denied_title)) },
+      text = { Text(stringResource(R.string.notifications_denied_body)) },
+      confirmButton = {
+        TextButton(onClick = { notificationsDenied = false }) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+    )
+  }
 }
 
 @Composable
@@ -208,6 +245,7 @@ private fun SettingsContent(
   onHideInRecentsChange: (Boolean) -> Unit,
   onLockTimeoutChange: (LockTimeout) -> Unit,
   onRequireAuthChange: (Boolean) -> Unit,
+  onNotificationsChange: (Boolean) -> Unit,
   onExportCsv: () -> Unit,
   exportState: ExportState,
   dataResetState: DataResetState,
@@ -403,6 +441,21 @@ private fun SettingsContent(
             }
           }
         }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.reminders_section),
+      hint = stringResource(R.string.reminders_hint),
+    ) {
+      Card {
+        ToggleRow(
+          title = stringResource(R.string.reminders_toggle),
+          hint = stringResource(R.string.reminders_toggle_hint),
+          checked = preferences.notificationsEnabled,
+          onCheckedChange = onNotificationsChange,
+          modifier = Modifier.testTag("notifications"),
+        )
       }
     }
 
@@ -665,6 +718,7 @@ private fun SettingsContentPreview() {
           onHideInRecentsChange = {},
           onLockTimeoutChange = {},
           onRequireAuthChange = {},
+          onNotificationsChange = {},
           onExportCsv = {},
           exportState = ExportState.Idle,
           dataResetState = DataResetState.Idle,

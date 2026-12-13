@@ -79,7 +79,7 @@ class CalendarEmptyNavigationTest {
       )
     val calendarViewModel =
       CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
-    val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository())
+    val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     val tagViewModel = TagViewModel(tags)
 
     compose.setContent {

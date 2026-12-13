@@ -7,7 +7,6 @@ import com.chiu.finance.domain.account.SpendingCalculator
 import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
-import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.domain.tag.TagRepository

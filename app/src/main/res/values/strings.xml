@@ -134,6 +134,12 @@
     <string name="lock_5_minutes">5 minutes</string>
     <string name="require_auth_sensitive">Ask before export or delete</string>
     <string name="require_auth_sensitive_hint">Use the same biometric or device PIN before sensitive data actions.</string>
+    <string name="reminders_section">Reminders</string>
+    <string name="reminders_hint">Local notifications for due dates, budgets, and a monthly review.</string>
+    <string name="reminders_toggle">Enable reminders</string>
+    <string name="reminders_toggle_hint">Chiu checks on-device once a day. Nothing is sent anywhere.</string>
+    <string name="notifications_denied_title">Notifications are off</string>
+    <string name="notifications_denied_body">Allow notifications in system settings, then turn reminders on again.</string>
     <string name="export_csv">Export CSV</string>
     <string name="export_csv_hint">Save accounts, transactions, categories, tags, budgets, and goals as a zip of CSV files.</string>
     <string name="exporting">Exporting…</string>

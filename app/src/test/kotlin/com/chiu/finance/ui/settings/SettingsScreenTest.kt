@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.settings
 
 import android.app.KeyguardManager
+import android.Manifest
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -36,7 +37,7 @@ class SettingsScreenTest {
 
   @Test
   fun choosing_dark_writes_the_theme_preference() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -56,7 +57,7 @@ class SettingsScreenTest {
 
   @Test
   fun the_top_bar_eye_toggles_privacy() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     var toggled = false
     compose.setContent {
       ChiuTheme {
@@ -80,7 +81,7 @@ class SettingsScreenTest {
 
   @Test
   fun the_biometric_switch_writes_the_preference() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     org.robolectric.Shadows.shadowOf(
       ApplicationProvider.getApplicationContext<Context>()
         .getSystemService(KeyguardManager::class.java)
@@ -96,7 +97,7 @@ class SettingsScreenTest {
 
   @Test
   fun deleting_all_data_requires_confirmation_and_calls_the_resetter() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -116,7 +117,7 @@ class SettingsScreenTest {
 
   @Test
   fun security_toggles_write_their_preferences() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     compose.setContent {
       ChiuTheme {
         SettingsScreen(
@@ -138,8 +139,30 @@ class SettingsScreenTest {
   }
 
   @Test
+  fun the_reminders_switch_writes_the_preference_when_permission_is_granted() {
+    org.robolectric.Shadows.shadowOf(
+      ApplicationProvider.getApplicationContext<android.app.Application>()
+    ).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("notifications").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { repository.notificationChanges.contains(true) }
+  }
+
+  @Test
   fun settings_opens_tags() {
-    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter())
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     var opened = false
     compose.setContent {
       ChiuTheme {

@@ -23,7 +23,7 @@ class BiometricSettingViewModelTest {
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = SettingsViewModel(preferences, com.chiu.finance.testing.FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter())
+    viewModel = SettingsViewModel(preferences, com.chiu.finance.testing.FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
   }
 
   @After

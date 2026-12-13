@@ -3,11 +3,15 @@ package com.chiu.finance.data.preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -42,6 +46,7 @@ class DataStorePreferencesRepositoryTest {
       val firstStore =
         PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
       DataStorePreferencesRepository(firstStore).setPrivacyMode(true)
+      delay(200)
     } finally {
       firstScope.cancel()
     }
@@ -64,6 +69,7 @@ class DataStorePreferencesRepositoryTest {
       val firstStore =
         PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
       DataStorePreferencesRepository(firstStore).setBiometricLock(true)
+      delay(200)
     } finally {
       firstScope.cancel()
     }
@@ -91,6 +97,7 @@ class DataStorePreferencesRepositoryTest {
         setLockTimeout(LockTimeout.ONE_MINUTE)
         setRequireAuthForSensitiveActions(false)
       }
+      delay(100)
     } finally {
       firstScope.cancel()
     }
@@ -104,6 +111,45 @@ class DataStorePreferencesRepositoryTest {
       assertTrue(!preferences.hideInRecents)
       assertEquals(LockTimeout.ONE_MINUTE, preferences.lockTimeout)
       assertTrue(!preferences.requireAuthForSensitiveActions)
+    } finally {
+      secondScope.cancel()
+    }
+  }
+
+  @Test
+  fun reminder_settings_and_dedupe_marks_survive_a_restart() = runBlocking {
+    val file = File(tempFolder.root, "reminders.preferences_pb")
+    val firstScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val firstStore =
+        PreferenceDataStoreFactory.create(scope = firstScope, produceFile = { file })
+      DataStorePreferencesRepository(firstStore).apply {
+        setNotificationsEnabled(true)
+        markDueReminder(LocalDate.of(2026, 12, 13))
+        markBudgetReminder(YearMonth.of(2026, 12))
+        markMonthlyReview(YearMonth.of(2026, 12))
+        markBackupReminder(YearMonth.of(2026, 12))
+        markBackupExported(Instant.parse("2026-12-13T10:00:00Z"))
+      }
+      delay(100)
+    } finally {
+      firstScope.cancel()
+    }
+
+    val secondScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    try {
+      val secondStore =
+        PreferenceDataStoreFactory.create(scope = secondScope, produceFile = { file })
+      val preferences = DataStorePreferencesRepository(secondStore).preferences.first()
+      assertTrue(preferences.notificationsEnabled)
+      assertEquals(LocalDate.of(2026, 12, 13).toEpochDay(), preferences.lastDueReminderEpochDay)
+      assertEquals("2026-12", preferences.lastBudgetReminderMonth)
+      assertEquals("2026-12", preferences.lastMonthlyReviewMonth)
+      assertEquals("2026-12", preferences.lastBackupReminderMonth)
+      assertEquals(
+        Instant.parse("2026-12-13T10:00:00Z").toEpochMilli(),
+        preferences.lastBackupAtEpochMillis,
+      )
     } finally {
       secondScope.cancel()
     }

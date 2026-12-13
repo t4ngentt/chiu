@@ -1,5 +1,6 @@
 package com.chiu.finance.data.export
 
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.Transaction
@@ -101,7 +102,7 @@ object ChiuCsvExporter {
             tx.accountId,
             account?.name,
             tx.type.name,
-            amount(tx.amountMinorUnits, account?.currency ?: Currency("INR", "₹")),
+            amount(tx.amountMinorUnits, account?.currency ?: Currencies.INR),
             account?.currency?.code,
             tx.categoryId,
             tx.categoryId?.let(categoriesById::get)?.name,

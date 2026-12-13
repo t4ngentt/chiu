@@ -30,6 +30,7 @@ import com.chiu.finance.domain.preferences.SensitiveActionPolicy
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.domain.preferences.bootstrapPrivacyMode
 import com.chiu.finance.domain.preferences.isDark
+import com.chiu.finance.domain.reminders.ReminderScheduler
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.calendar.CalendarViewModel
@@ -60,6 +61,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class MainActivity : FragmentActivity() {
 
   @Inject lateinit var preferencesRepository: PreferencesRepository
+  @Inject lateinit var reminderScheduler: ReminderScheduler
 
   private val lockState = AppLockState(initialLocked = false)
   private lateinit var biometricGate: BiometricGate
@@ -101,6 +103,7 @@ class MainActivity : FragmentActivity() {
     lockTimeout = bootstrap?.lockTimeout ?: LockTimeout.IMMEDIATE
     requireSensitiveAuth = bootstrap?.requireAuthForSensitiveActions ?: true
     bootstrap?.let(::applyWindowPrivacy)
+    if (bootstrap?.notificationsEnabled == true) reminderScheduler.schedule()
     biometricGate = BiometricGate(this)
 
     lifecycleScope.launch {

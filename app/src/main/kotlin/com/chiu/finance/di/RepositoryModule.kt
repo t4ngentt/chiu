@@ -6,6 +6,7 @@ import com.chiu.finance.data.budget.RoomGoalRepository
 import com.chiu.finance.data.category.RoomCategoryRepository
 import com.chiu.finance.data.export.AndroidCsvDataExporter
 import com.chiu.finance.data.preferences.DataStorePreferencesRepository
+import com.chiu.finance.data.reminders.AndroidReminderScheduler
 import com.chiu.finance.data.preferences.LocalDataResetter
 import com.chiu.finance.data.saved.RoomSavedTransactionRepository
 import com.chiu.finance.data.tag.RoomTagRepository
@@ -18,6 +19,7 @@ import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.export.DataExporter
 import com.chiu.finance.domain.preferences.LocalDataRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.reminders.ReminderScheduler
 import com.chiu.finance.domain.saved.SavedTransactionRepository
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.Binds
@@ -59,6 +61,8 @@ abstract class RepositoryModule {
   @Binds @Singleton abstract fun bindTagRepository(impl: RoomTagRepository): TagRepository
 
   @Binds @Singleton abstract fun bindDataExporter(impl: AndroidCsvDataExporter): DataExporter
+
+  @Binds @Singleton abstract fun bindReminderScheduler(impl: AndroidReminderScheduler): ReminderScheduler
 
   @Binds
   @Singleton

@@ -199,8 +199,10 @@ private fun NetWorthContent(
       )
     }
 
-    items(accounts.filter { it.account.currency == snapshot.currency }, key = { it.account.id }) {
-      accountReport ->
+    items(
+      accounts.filter { it.account.currency == snapshot.currency && !it.account.archived },
+      key = { it.account.id },
+    ) { accountReport ->
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
@@ -29,6 +30,12 @@ private val KEY_SCREEN_PROTECTION = booleanPreferencesKey("screen_protection")
 private val KEY_HIDE_IN_RECENTS = booleanPreferencesKey("hide_in_recents")
 private val KEY_LOCK_TIMEOUT = stringPreferencesKey("lock_timeout")
 private val KEY_REQUIRE_AUTH_SENSITIVE = booleanPreferencesKey("require_auth_sensitive")
+private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
+private val KEY_LAST_DUE_REMINDER = longPreferencesKey("last_due_reminder_epoch_day")
+private val KEY_LAST_BUDGET_REMINDER = stringPreferencesKey("last_budget_reminder_month")
+private val KEY_LAST_MONTHLY_REVIEW = stringPreferencesKey("last_monthly_review_month")
+private val KEY_LAST_BACKUP_REMINDER = stringPreferencesKey("last_backup_reminder_month")
+private val KEY_LAST_BACKUP_AT = longPreferencesKey("last_backup_at_epoch_millis")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -78,6 +85,30 @@ class DataStorePreferencesRepository @Inject constructor(
     dataStore.edit { it[KEY_REQUIRE_AUTH_SENSITIVE] = enabled }
   }
 
+  override suspend fun setNotificationsEnabled(enabled: Boolean) {
+    dataStore.edit { it[KEY_NOTIFICATIONS] = enabled }
+  }
+
+  override suspend fun markDueReminder(date: java.time.LocalDate) {
+    dataStore.edit { it[KEY_LAST_DUE_REMINDER] = date.toEpochDay() }
+  }
+
+  override suspend fun markBudgetReminder(month: java.time.YearMonth) {
+    dataStore.edit { it[KEY_LAST_BUDGET_REMINDER] = month.toString() }
+  }
+
+  override suspend fun markMonthlyReview(month: java.time.YearMonth) {
+    dataStore.edit { it[KEY_LAST_MONTHLY_REVIEW] = month.toString() }
+  }
+
+  override suspend fun markBackupReminder(month: java.time.YearMonth) {
+    dataStore.edit { it[KEY_LAST_BACKUP_REMINDER] = month.toString() }
+  }
+
+  override suspend fun markBackupExported(instant: java.time.Instant) {
+    dataStore.edit { it[KEY_LAST_BACKUP_AT] = instant.toEpochMilli() }
+  }
+
   override suspend fun completeOnboarding(
     themeMode: ThemeMode,
     defaultCurrency: Currency,
@@ -117,4 +148,10 @@ private fun Preferences.toUserPreferences(): UserPreferences =
         LockTimeout.entries.firstOrNull { it.name == stored }
       } ?: LockTimeout.IMMEDIATE,
     requireAuthForSensitiveActions = this[KEY_REQUIRE_AUTH_SENSITIVE] ?: true,
+    notificationsEnabled = this[KEY_NOTIFICATIONS] ?: false,
+    lastDueReminderEpochDay = this[KEY_LAST_DUE_REMINDER],
+    lastBudgetReminderMonth = this[KEY_LAST_BUDGET_REMINDER],
+    lastMonthlyReviewMonth = this[KEY_LAST_MONTHLY_REVIEW],
+    lastBackupReminderMonth = this[KEY_LAST_BACKUP_REMINDER],
+    lastBackupAtEpochMillis = this[KEY_LAST_BACKUP_AT],
   )

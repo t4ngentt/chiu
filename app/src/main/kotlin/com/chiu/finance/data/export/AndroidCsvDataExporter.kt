@@ -28,6 +28,7 @@ constructor(
   private val tagRepository: TagRepository,
   private val budgetRepository: BudgetRepository,
   private val goalRepository: GoalRepository,
+  private val preferencesRepository: com.chiu.finance.domain.preferences.PreferencesRepository,
   private val clock: Clock,
 ) : DataExporter {
 
@@ -59,6 +60,7 @@ constructor(
         context.contentResolver.openOutputStream(Uri.parse(uri))
           ?: error("Could not open the selected export file")
       output.use { ChiuCsvExporter.zip(export, it) }
+      preferencesRepository.markBackupExported(clock.instant())
     }
   }
 }
