@@ -32,6 +32,7 @@ import com.chiu.finance.domain.preferences.bootstrapPrivacyMode
 import com.chiu.finance.domain.preferences.isDark
 import com.chiu.finance.domain.reminders.ReminderScheduler
 import com.chiu.finance.ui.accounts.AccountsViewModel
+import com.chiu.finance.ui.bills.BillsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
@@ -79,6 +80,7 @@ class MainActivity : FragmentActivity() {
   private val categoryViewModel: CategoryViewModel by viewModels()
   private val dashboardViewModel: DashboardViewModel by viewModels()
   private val budgetsViewModel: BudgetsViewModel by viewModels()
+  private val billsViewModel: BillsViewModel by viewModels()
   private val calendarViewModel: CalendarViewModel by viewModels()
   private val settingsViewModel: SettingsViewModel by viewModels()
   private val tagViewModel: TagViewModel by viewModels()
@@ -169,6 +171,7 @@ class MainActivity : FragmentActivity() {
                     calendarViewModel,
                     settingsViewModel,
                     tagViewModel,
+                    billsViewModel,
                     onSensitiveAction = ::requestSensitiveAction,
                   )
                 }

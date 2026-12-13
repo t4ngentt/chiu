@@ -33,14 +33,15 @@ class ChiuDatabaseFullMigrationTest {
       ChiuDatabase.MIGRATION_9_10,
       ChiuDatabase.MIGRATION_10_11,
       ChiuDatabase.MIGRATION_11_12,
+      ChiuDatabase.MIGRATION_12_13,
     )
 
   @Test
-  fun every_prior_schema_reaches_twelve() {
-    for (version in 1..11) {
+  fun every_prior_schema_reaches_thirteen() {
+    for (version in 1..12) {
       val name = "full-migration-$version"
       helper.createDatabase(name, version).close()
-      val migrated = helper.runMigrationsAndValidate(name, 12, true, *migrations)
+      val migrated = helper.runMigrationsAndValidate(name, 13, true, *migrations)
       migrated.close()
     }
   }
@@ -60,7 +61,7 @@ class ChiuDatabaseFullMigrationTest {
         close()
       }
 
-    val migrated = helper.runMigrationsAndValidate(name, 12, true, *migrations)
+    val migrated = helper.runMigrationsAndValidate(name, 13, true, *migrations)
     migrated.query("SELECT name, openingBalanceMinorUnits FROM accounts WHERE id = 'bank'").use {
       it.moveToFirst()
       assertEquals("HDFC Savings", it.getString(0))

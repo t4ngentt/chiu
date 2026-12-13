@@ -27,6 +27,7 @@ object BudgetCalculator {
     plan: BudgetPlan,
     categories: List<Category>,
     upcomingDuesMinorUnits: Long = 0,
+    upcomingBillsMinorUnits: Long = 0,
   ): MonthlyBudget {
     val accountIds = accounts.filter { it.currency == currency }.map { it.id }.toSet()
     val inMonth =
@@ -92,12 +93,13 @@ object BudgetCalculator {
       committedRecurringMinorUnits = plan.committedRecurringMinorUnits,
       safeToSpendMinorUnits =
         plan.monthlyCapMinorUnits - spending - plan.committedRecurringMinorUnits -
-          upcomingDuesMinorUnits,
+          upcomingDuesMinorUnits - upcomingBillsMinorUnits,
       overallFraction = overallFraction,
       isOver = isOver,
       alerts = listOfNotNull(overallAlert) + categoryProgress.mapNotNull { it.alert },
       categories = categoryProgress,
       upcomingDuesMinorUnits = upcomingDuesMinorUnits,
+      upcomingBillsMinorUnits = upcomingBillsMinorUnits,
     )
   }
 

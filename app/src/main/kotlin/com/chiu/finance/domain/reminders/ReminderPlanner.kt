@@ -8,6 +8,8 @@ import com.chiu.finance.domain.budget.CategoryBudget
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.dues.DuesCalculator
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -32,6 +34,8 @@ object ReminderPlanner {
     plans: List<BudgetPlan>,
     categories: List<Category>,
     preferences: UserPreferences,
+    recurringBills: List<RecurringBill> = emptyList(),
+    recurringOccurrences: List<RecurringOccurrence> = emptyList(),
   ): List<Reminder> {
     if (!preferences.notificationsEnabled) return emptyList()
 
@@ -44,13 +48,21 @@ object ReminderPlanner {
 
     if (preferences.lastDueReminderEpochDay != today.toEpochDay()) {
       val due = currencies.any { currency -> hasDueSoon(today, currency, active, transactions) }
-      if (due) {
+      val billsById = recurringBills.associateBy { it.id }
+      val recurringDue =
+        recurringOccurrences.any { occurrence ->
+          val bill = billsById[occurrence.billId] ?: return@any false
+          bill.active &&
+            occurrence.isOpen &&
+            !occurrence.effectiveDueDate.isAfter(today.plusDays(bill.leadDays.toLong()))
+        }
+      if (due || recurringDue) {
         reminders +=
           Reminder(
             id = "dues-${today}",
             channel = ReminderChannel.DUES,
             title = "A payment is due soon",
-            body = "Open Chiu to see the card or loan due date.",
+            body = "Open Chiu to see the card, loan, or bill due date.",
           )
       }
     }

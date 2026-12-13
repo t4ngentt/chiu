@@ -1,0 +1,773 @@
+package com.chiu.finance.ui.bills
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.PrivacyToggleButton
+import com.chiu.finance.domain.account.Account
+import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringCadence
+import com.chiu.finance.domain.recurring.RecurringOccurrenceStatus
+import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.SectionHeading
+import com.chiu.finance.ui.icons.ChiuIcons
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BillsScreen(
+  viewModel: BillsViewModel,
+  onBack: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+  var pendingDelete by remember { mutableStateOf<RecurringBill?>(null) }
+
+  Scaffold(
+    modifier = modifier,
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(R.string.bills_title)) },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.back),
+            )
+          }
+        },
+        actions = {
+          PrivacyToggleButton()
+          IconButton(onClick = viewModel::startAdd) {
+            Icon(
+              imageVector = Icons.Default.Add,
+              contentDescription = stringResource(R.string.bills_add),
+            )
+          }
+        },
+      )
+    },
+  ) { padding ->
+    when (val current = state) {
+      BillsUiState.Loading ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      BillsUiState.Error ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          Text(stringResource(R.string.error_load_failed))
+        }
+      BillsUiState.Empty ->
+        ChiuEmptyState(
+          icon = ChiuIcons.budgets,
+          title = stringResource(R.string.bills_empty_title),
+          body = stringResource(R.string.bills_empty_body),
+          modifier = Modifier.padding(padding).fillMaxSize(),
+        )
+      is BillsUiState.Content ->
+        BillsContent(
+          content = current,
+          onMarkPaid = viewModel::markPaid,
+          onSkip = viewModel::skip,
+          onSnooze = viewModel::snooze,
+          onEdit = viewModel::startEdit,
+          onToggleActive = viewModel::toggleActive,
+          onDelete = { pendingDelete = it },
+          onAdd = viewModel::startAdd,
+          modifier = Modifier.padding(padding),
+        )
+    }
+  }
+
+  (sheet as? BillSheetState.Form)?.let { form ->
+    val content = state as? BillsUiState.Content
+    if (content != null) {
+      BillEditorSheet(
+        form = form,
+        accounts = content.accounts,
+        categories = content.categories,
+        onDismiss = viewModel::dismissSheet,
+        onNameChange = viewModel::onNameChange,
+        onAmountChange = viewModel::onAmountChange,
+        onTypeChange = viewModel::onTypeChange,
+        onAccountChange = viewModel::onAccountChange,
+        onCategoryChange = viewModel::onCategoryChange,
+        onCadenceChange = viewModel::onCadenceChange,
+        onDayOfMonthChange = viewModel::onDayOfMonthChange,
+        onDayOfWeekChange = viewModel::onDayOfWeekChange,
+        onMonthOfYearChange = viewModel::onMonthOfYearChange,
+        onStartDateChange = viewModel::onStartDateChange,
+        onEndDateChange = viewModel::onEndDateChange,
+        onLeadDaysChange = viewModel::onLeadDaysChange,
+        onNoteChange = viewModel::onNoteChange,
+        onSave = viewModel::save,
+        onDelete = {
+          content.bills.firstOrNull { it.id == form.billId }?.let { pendingDelete = it }
+          viewModel.dismissSheet()
+        },
+      )
+    }
+  }
+
+  pendingDelete?.let { bill ->
+    AlertDialog(
+      onDismissRequest = { pendingDelete = null },
+      title = { Text(stringResource(R.string.bills_delete)) },
+      text = { Text(stringResource(R.string.bills_delete_confirm)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            viewModel.delete(bill)
+            pendingDelete = null
+          }
+        ) {
+          Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { pendingDelete = null }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
+  }
+}
+
+@Composable
+fun BillsSummaryCard(
+  rows: List<BillOccurrenceUi>,
+  onOpen: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+  Card(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(R.string.bills_upcoming),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f),
+        )
+      }
+      rows.forEach { row ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(row.bill.name, style = MaterialTheme.typography.bodyMedium)
+            Text(
+              text = row.occurrence.effectiveDueDate.format(formatter),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          AmountText(
+            amountMinorUnits = row.occurrence.amountMinorUnits,
+            currency = row.account.currency,
+            style = MaterialTheme.typography.bodyMedium,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun BillsContent(
+  content: BillsUiState.Content,
+  onMarkPaid: (BillOccurrenceUi) -> Unit,
+  onSkip: (BillOccurrenceUi) -> Unit,
+  onSnooze: (BillOccurrenceUi) -> Unit,
+  onEdit: (RecurringBill) -> Unit,
+  onToggleActive: (RecurringBill) -> Unit,
+  onDelete: (RecurringBill) -> Unit,
+  onAdd: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val today = LocalDate.now()
+  val open = content.occurrences.filter { it.occurrence.isOpen && it.bill.active }
+  val overdue = open.filter { it.occurrence.effectiveDueDate.isBefore(today) }
+  val dueSoon =
+    open.filter {
+      !it.occurrence.effectiveDueDate.isBefore(today) &&
+        !it.occurrence.effectiveDueDate.isAfter(today.plusDays(7))
+    }
+  val later = open.filter { it.occurrence.effectiveDueDate.isAfter(today.plusDays(7)) }
+  val paid =
+    content.occurrences
+      .filter { it.occurrence.status == RecurringOccurrenceStatus.PAID }
+      .sortedByDescending { it.occurrence.effectiveDueDate }
+      .take(10)
+  val paused = content.bills.filterNot { it.active }
+
+  if (content.bills.isEmpty()) {
+    ChiuEmptyState(
+      icon = ChiuIcons.budgets,
+      title = stringResource(R.string.bills_empty_title),
+      body = stringResource(R.string.bills_empty_body),
+      actionLabel = stringResource(R.string.bills_add),
+      onAction = onAdd,
+      modifier = modifier.fillMaxSize(),
+    )
+    return
+  }
+
+  LazyColumn(
+    modifier = modifier.fillMaxSize(),
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (overdue.isNotEmpty()) {
+      item(key = "overdue-header") {
+        SectionHeading(stringResource(R.string.bills_overdue))
+      }
+      items(overdue, key = { it.occurrence.id }) { row ->
+        BillOccurrenceRow(
+          row = row,
+          onMarkPaid = { onMarkPaid(row) },
+          onSkip = { onSkip(row) },
+          onSnooze = { onSnooze(row) },
+          onEdit = { onEdit(row.bill) },
+          onToggleActive = { onToggleActive(row.bill) },
+          onDelete = { onDelete(row.bill) },
+        )
+      }
+    }
+
+    if (dueSoon.isNotEmpty()) {
+      item(key = "due-header") { SectionHeading(stringResource(R.string.bills_due_soon)) }
+      items(dueSoon, key = { it.occurrence.id }) { row ->
+        BillOccurrenceRow(
+          row = row,
+          onMarkPaid = { onMarkPaid(row) },
+          onSkip = { onSkip(row) },
+          onSnooze = { onSnooze(row) },
+          onEdit = { onEdit(row.bill) },
+          onToggleActive = { onToggleActive(row.bill) },
+          onDelete = { onDelete(row.bill) },
+        )
+      }
+    }
+
+    if (later.isNotEmpty()) {
+      item(key = "later-header") { SectionHeading(stringResource(R.string.bills_later)) }
+      items(later, key = { it.occurrence.id }) { row ->
+        BillOccurrenceRow(
+          row = row,
+          onMarkPaid = { onMarkPaid(row) },
+          onSkip = { onSkip(row) },
+          onSnooze = { onSnooze(row) },
+          onEdit = { onEdit(row.bill) },
+          onToggleActive = { onToggleActive(row.bill) },
+          onDelete = { onDelete(row.bill) },
+        )
+      }
+    }
+
+    if (paid.isNotEmpty()) {
+      item(key = "paid-header") { SectionHeading(stringResource(R.string.bills_paid)) }
+      items(paid, key = { it.occurrence.id }) { row ->
+        BillOccurrenceRow(
+          row = row,
+          onMarkPaid = {},
+          onSkip = {},
+          onSnooze = {},
+          onEdit = { onEdit(row.bill) },
+          onToggleActive = { onToggleActive(row.bill) },
+          onDelete = { onDelete(row.bill) },
+        )
+      }
+    }
+
+    if (paused.isNotEmpty()) {
+      item(key = "paused-header") { SectionHeading(stringResource(R.string.bills_paused)) }
+      items(paused, key = { it.id }) { bill ->
+        PausedBillRow(
+          bill = bill,
+          onResume = { onToggleActive(bill) },
+          onEdit = { onEdit(bill) },
+          onDelete = { onDelete(bill) },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun BillOccurrenceRow(
+  row: BillOccurrenceUi,
+  onMarkPaid: () -> Unit,
+  onSkip: () -> Unit,
+  onSnooze: () -> Unit,
+  onEdit: () -> Unit,
+  onToggleActive: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  var menu by remember { mutableStateOf(false) }
+  val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+  Card(Modifier.fillMaxWidth()) {
+    Row(
+      modifier = Modifier.padding(14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+          text = row.bill.name,
+          style = MaterialTheme.typography.titleMedium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text =
+            if (row.occurrence.status == RecurringOccurrenceStatus.PAID) {
+              stringResource(R.string.bills_paid_label)
+            } else {
+              stringResource(
+                R.string.bills_due_on,
+                row.occurrence.effectiveDueDate.format(formatter),
+              )
+            },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = row.account.name,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        AmountText(
+          amountMinorUnits = row.occurrence.amountMinorUnits,
+          currency = row.account.currency,
+          style = MaterialTheme.typography.titleMedium,
+        )
+        if (row.occurrence.isOpen) {
+          TextButton(onClick = onMarkPaid) {
+            Text(stringResource(R.string.bills_mark_paid))
+          }
+        }
+      }
+      Box {
+        IconButton(onClick = { menu = true }) {
+          Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.bills_series))
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+          if (row.occurrence.isOpen) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.bills_mark_paid)) },
+              onClick = {
+                menu = false
+                onMarkPaid()
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.bills_skip)) },
+              onClick = {
+                menu = false
+                onSkip()
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.bills_snooze)) },
+              onClick = {
+                menu = false
+                onSnooze()
+              },
+            )
+          }
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.bills_edit)) },
+            onClick = {
+              menu = false
+              onEdit()
+            },
+          )
+          DropdownMenuItem(
+            text = {
+              Text(
+                stringResource(
+                  if (row.bill.active) R.string.bills_pause else R.string.bills_resume
+                )
+              )
+            },
+            onClick = {
+              menu = false
+              onToggleActive()
+            },
+          )
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.bills_delete)) },
+            onClick = {
+              menu = false
+              onDelete()
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PausedBillRow(
+  bill: RecurringBill,
+  onResume: () -> Unit,
+  onEdit: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  Card(Modifier.fillMaxWidth()) {
+    Row(
+      modifier = Modifier.padding(14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(bill.name, style = MaterialTheme.typography.titleMedium)
+        Text(
+          text = stringResource(R.string.bills_series),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      TextButton(onClick = onResume) { Text(stringResource(R.string.bills_resume)) }
+      TextButton(onClick = onEdit) { Text(stringResource(R.string.bills_edit)) }
+      TextButton(onClick = onDelete) {
+        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun BillEditorSheet(
+  form: BillSheetState.Form,
+  accounts: List<Account>,
+  categories: List<Category>,
+  onDismiss: () -> Unit,
+  onNameChange: (String) -> Unit,
+  onAmountChange: (String) -> Unit,
+  onTypeChange: (TransactionType) -> Unit,
+  onAccountChange: (String) -> Unit,
+  onCategoryChange: (String?) -> Unit,
+  onCadenceChange: (RecurringCadence) -> Unit,
+  onDayOfMonthChange: (String) -> Unit,
+  onDayOfWeekChange: (DayOfWeek) -> Unit,
+  onMonthOfYearChange: (String) -> Unit,
+  onStartDateChange: (LocalDate) -> Unit,
+  onEndDateChange: (LocalDate?) -> Unit,
+  onLeadDaysChange: (String) -> Unit,
+  onNoteChange: (String) -> Unit,
+  onSave: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
+  val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
+  val visibleCategories = categories.filter { it.kind == kind }
+
+  ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp)
+          .padding(bottom = 32.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      Text(
+        text = stringResource(if (form.isEditing) R.string.bills_edit else R.string.bills_add),
+        style = MaterialTheme.typography.headlineSmall,
+      )
+      OutlinedTextField(
+        value = form.name,
+        onValueChange = onNameChange,
+        label = { Text(stringResource(R.string.bills_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      OutlinedTextField(
+        value = form.amountInput,
+        onValueChange = onAmountChange,
+        label = { Text(stringResource(R.string.bills_amount)) },
+        prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      Text(stringResource(R.string.bills_type), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+          selected = form.type == TransactionType.EXPENSE,
+          onClick = { onTypeChange(TransactionType.EXPENSE) },
+          label = { Text(stringResource(R.string.expense)) },
+        )
+        FilterChip(
+          selected = form.type == TransactionType.INCOME,
+          onClick = { onTypeChange(TransactionType.INCOME) },
+          label = { Text(stringResource(R.string.income)) },
+        )
+      }
+      Text(stringResource(R.string.account), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        accounts.forEach { account ->
+          FilterChip(
+            selected = form.accountId == account.id,
+            onClick = { onAccountChange(account.id) },
+            label = { Text(account.name) },
+          )
+        }
+      }
+      Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+          selected = form.categoryId == null,
+          onClick = { onCategoryChange(null) },
+          label = { Text(stringResource(R.string.no_category)) },
+        )
+        visibleCategories.forEach { category ->
+          FilterChip(
+            selected = form.categoryId == category.id,
+            onClick = { onCategoryChange(category.id) },
+            label = { Text(category.name) },
+          )
+        }
+      }
+      Text(stringResource(R.string.bills_cadence), style = MaterialTheme.typography.labelLarge)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RecurringCadence.entries.forEach { cadence ->
+          FilterChip(
+            selected = form.cadence == cadence,
+            onClick = { onCadenceChange(cadence) },
+            label = { Text(cadenceLabel(cadence)) },
+          )
+        }
+      }
+      when (form.cadence) {
+        RecurringCadence.MONTHLY ->
+          OutlinedTextField(
+            value = form.dayOfMonthInput,
+            onValueChange = onDayOfMonthChange,
+            label = { Text(stringResource(R.string.bills_day_of_month)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        RecurringCadence.WEEKLY -> {
+          Text(stringResource(R.string.bills_day_of_week), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayOfWeek.entries.forEach { day ->
+              FilterChip(
+                selected = form.dayOfWeek == day,
+                onClick = { onDayOfWeekChange(day) },
+                label = { Text(day.name.take(3)) },
+              )
+            }
+          }
+        }
+        RecurringCadence.YEARLY -> {
+          OutlinedTextField(
+            value = form.monthOfYearInput,
+            onValueChange = onMonthOfYearChange,
+            label = { Text(stringResource(R.string.bills_month_of_year)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
+          OutlinedTextField(
+            value = form.dayOfMonthInput,
+            onValueChange = onDayOfMonthChange,
+            label = { Text(stringResource(R.string.bills_day_of_month)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BillDateField(
+          label = stringResource(R.string.bills_start_date),
+          date = form.startDate,
+          onDate = { date -> date?.let(onStartDateChange) },
+          modifier = Modifier.weight(1f),
+        )
+        BillDateField(
+          label = stringResource(R.string.bills_end_date),
+          date = form.endDate,
+          onDate = onEndDateChange,
+          modifier = Modifier.weight(1f),
+        )
+      }
+      if (form.endDate != null) {
+        TextButton(onClick = { onEndDateChange(null) }) {
+          Text(stringResource(R.string.bills_clear_end_date))
+        }
+      }
+      OutlinedTextField(
+        value = form.leadDaysInput,
+        onValueChange = onLeadDaysChange,
+        label = { Text(stringResource(R.string.bills_lead_days)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      OutlinedTextField(
+        value = form.note,
+        onValueChange = onNoteChange,
+        label = { Text(stringResource(R.string.bills_note)) },
+        modifier = Modifier.fillMaxWidth(),
+      )
+      form.error?.let { error ->
+        Text(
+          text = billErrorText(error),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.error,
+        )
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (form.isEditing) {
+          TextButton(onClick = onDelete) {
+            Text(stringResource(R.string.bills_delete), color = MaterialTheme.colorScheme.error)
+          }
+        }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onSave, enabled = !form.isSaving) {
+          Text(stringResource(R.string.bills_save))
+        }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BillDateField(
+  label: String,
+  date: LocalDate?,
+  onDate: (LocalDate?) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var showPicker by remember { mutableStateOf(false) }
+  OutlinedButton(onClick = { showPicker = true }, modifier = modifier) {
+    Text(
+      text = if (date == null) label else date.format(DateTimeFormatter.ofPattern("d MMM yy")),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+  if (showPicker) {
+    val state =
+      rememberDatePickerState(
+        initialSelectedDateMillis =
+          date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showPicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            state.selectedDateMillis?.let {
+              onDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+            }
+            showPicker = false
+          }
+        ) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showPicker = false }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    ) {
+      DatePicker(state = state)
+    }
+  }
+}
+
+@Composable
+private fun cadenceLabel(cadence: RecurringCadence): String =
+  stringResource(
+    when (cadence) {
+      RecurringCadence.MONTHLY -> R.string.bills_monthly
+      RecurringCadence.WEEKLY -> R.string.bills_weekly
+      RecurringCadence.YEARLY -> R.string.bills_yearly
+    }
+  )
+
+@Composable
+private fun billErrorText(error: BillFormError): String =
+  stringResource(
+    when (error) {
+      BillFormError.NameRequired -> R.string.bills_error_name
+      BillFormError.InvalidAmount -> R.string.bills_error_amount
+      BillFormError.AccountRequired -> R.string.bills_error_account
+      BillFormError.InvalidDay -> R.string.bills_error_day
+      BillFormError.SaveFailed -> R.string.bills_error_save
+    }
+  )

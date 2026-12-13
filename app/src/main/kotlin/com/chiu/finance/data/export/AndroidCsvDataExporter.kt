@@ -8,6 +8,7 @@ import com.chiu.finance.domain.budget.BudgetRepository
 import com.chiu.finance.domain.budget.GoalRepository
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.export.DataExporter
+import com.chiu.finance.domain.recurring.RecurringBillRepository
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
@@ -28,6 +29,7 @@ constructor(
   private val tagRepository: TagRepository,
   private val budgetRepository: BudgetRepository,
   private val goalRepository: GoalRepository,
+  private val recurringBillRepository: RecurringBillRepository,
   private val preferencesRepository: com.chiu.finance.domain.preferences.PreferencesRepository,
   private val clock: Clock,
 ) : DataExporter {
@@ -42,6 +44,8 @@ constructor(
       val plans = budgetRepository.observePlans().first()
       val goals = goalRepository.observeGoals().first()
       val contributions = goalRepository.observeContributions().first()
+      val recurringBills = recurringBillRepository.observeBills().first()
+      val recurringOccurrences = recurringBillRepository.observeOccurrences().first()
 
       val export =
         ChiuCsvExporter.build(
@@ -54,6 +58,8 @@ constructor(
           goals = goals,
           contributions = contributions,
           exportedAt = clock.instant(),
+          recurringBills = recurringBills,
+          recurringOccurrences = recurringOccurrences,
         )
 
       val output =

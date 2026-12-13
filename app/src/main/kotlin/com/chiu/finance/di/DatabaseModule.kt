@@ -7,6 +7,7 @@ import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.budget.BudgetDao
 import com.chiu.finance.data.budget.GoalDao
 import com.chiu.finance.data.category.CategoryDao
+import com.chiu.finance.data.recurring.RecurringBillDao
 import com.chiu.finance.data.saved.SavedTransactionDao
 import com.chiu.finance.data.tag.SavedTransactionTagDao
 import com.chiu.finance.data.tag.TagDao
@@ -39,6 +40,7 @@ object DatabaseModule {
         ChiuDatabase.MIGRATION_9_10,
         ChiuDatabase.MIGRATION_10_11,
         ChiuDatabase.MIGRATION_11_12,
+        ChiuDatabase.MIGRATION_12_13,
       )
       .addCallback(ChiuDatabase.SEED_CALLBACK)
       .build()
@@ -49,6 +51,10 @@ object DatabaseModule {
   fun provideTransactionDao(database: ChiuDatabase): TransactionDao = database.transactionDao()
 
   @Provides fun provideCategoryDao(database: ChiuDatabase): CategoryDao = database.categoryDao()
+
+  @Provides
+  fun provideRecurringBillDao(database: ChiuDatabase): RecurringBillDao =
+    database.recurringBillDao()
 
   @Provides
   fun provideSavedTransactionDao(database: ChiuDatabase): SavedTransactionDao =

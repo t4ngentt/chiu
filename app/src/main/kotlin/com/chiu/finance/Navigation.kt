@@ -18,6 +18,8 @@ import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
 import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
+import com.chiu.finance.ui.bills.BillsScreen
+import com.chiu.finance.ui.bills.BillsViewModel
 import com.chiu.finance.ui.budgets.BudgetsScreen
 import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.calendar.CalendarScreen
@@ -55,6 +57,7 @@ fun MainNavigation(
   calendarViewModel: CalendarViewModel,
   settingsViewModel: SettingsViewModel,
   tagViewModel: TagViewModel,
+  billsViewModel: BillsViewModel,
   onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
 ) {
   val backStack = rememberNavBackStack(Home)
@@ -63,6 +66,7 @@ fun MainNavigation(
     (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
   val current = backStack.lastOrNull()
   val privacy = LocalPrivacy.current
+  val billsState by billsViewModel.uiState.collectAsStateWithLifecycle()
 
   fun switchTab(destination: NavKey) {
     while (backStack.size > 1) backStack.removeLastOrNull()
@@ -92,6 +96,8 @@ fun MainNavigation(
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenFlow = { backStack.add(Flow) },
                 onOpenNetWorth = { backStack.add(NetWorth) },
+                onOpenBills = { backStack.add(Bills) },
+                billsState = billsState,
                 onOpenCalendar = { yearMonth ->
                   calendarViewModel.openMonth(yearMonth)
                   backStack.add(Calendar(yearMonth.year, yearMonth.monthValue))
@@ -133,6 +139,12 @@ fun MainNavigation(
             entry<NetWorth> {
               NetWorthScreen(
                 viewModel = dashboardViewModel,
+                onBack = { backStack.removeLastOrNull() },
+              )
+            }
+            entry<Bills> {
+              BillsScreen(
+                viewModel = billsViewModel,
                 onBack = { backStack.removeLastOrNull() },
               )
             }

@@ -65,7 +65,7 @@ class BudgetsViewModelTest {
     budgets.plans.value =
       listOf(BudgetPlan(Currencies.INR, monthlyCapMinorUnits = 1_00_000, committedRecurringMinorUnits = 20_000))
     goals.goals.value = listOf(goal(target = 10_000))
-    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, com.chiu.finance.testing.FakeRecurringBillRepository(), preferences, clock)
   }
 
   @After
@@ -198,7 +198,7 @@ class BudgetsViewModelTest {
   @Test
   fun loan_emi_reserves_safe_to_spend() = runTest(dispatcher) {
     accounts.accounts.value = listOf(bank(), loan())
-    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, com.chiu.finance.testing.FakeRecurringBillRepository(), preferences, clock)
 
     advanceUntilIdle()
     val state = content()
@@ -211,7 +211,7 @@ class BudgetsViewModelTest {
     accounts.accounts.value = listOf(bank(), card())
     transactions.transactions.value =
       listOf(tx("card-spend", 10_000, "food", LocalDate.of(2026, 12, 3), accountId = "card"))
-    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, preferences, clock)
+    viewModel = BudgetsViewModel(accounts, transactions, categories, budgets, goals, com.chiu.finance.testing.FakeRecurringBillRepository(), preferences, clock)
 
     advanceUntilIdle()
     val state = content()

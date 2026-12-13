@@ -103,11 +103,13 @@ class ChiuCsvExporterTest {
         "budget_plans.csv",
         "savings_goals.csv",
         "goal_contributions.csv",
+        "recurring_bills.csv",
+        "recurring_occurrences.csv",
         "manifest.txt",
       ),
       entries.keys,
     )
-    assertTrue(entries.getValue("manifest.txt").contains("schema=12"))
+    assertTrue(entries.getValue("manifest.txt").contains("schema=13"))
     assertTrue(entries.getValue("accounts.csv").contains("HDFC, Savings"))
   }
 

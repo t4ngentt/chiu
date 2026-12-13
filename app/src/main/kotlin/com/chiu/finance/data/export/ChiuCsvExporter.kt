@@ -9,6 +9,8 @@ import com.chiu.finance.domain.budget.CategoryBudget
 import com.chiu.finance.domain.budget.GoalContribution
 import com.chiu.finance.domain.budget.SavingsGoal
 import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import com.chiu.finance.domain.tag.Tag
 import java.io.OutputStream
 import java.math.BigDecimal
@@ -25,7 +27,7 @@ data class ChiuExport(val files: Map<String, String>)
  */
 object ChiuCsvExporter {
 
-  const val SCHEMA_VERSION = 12
+  const val SCHEMA_VERSION = 13
 
   fun build(
     accounts: List<Account>,
@@ -37,6 +39,8 @@ object ChiuCsvExporter {
     goals: List<SavingsGoal>,
     contributions: List<GoalContribution>,
     exportedAt: Instant = Instant.now(),
+    recurringBills: List<RecurringBill> = emptyList(),
+    recurringOccurrences: List<RecurringOccurrence> = emptyList(),
   ): ChiuExport {
     val accountsById = accounts.associateBy { it.id }
     val categoriesById = categories.associateBy { it.id }
@@ -53,6 +57,8 @@ object ChiuCsvExporter {
           "budget_plans.csv" to budgetPlansCsv(plans),
           "savings_goals.csv" to goalsCsv(goals),
           "goal_contributions.csv" to contributionsCsv(contributions),
+          "recurring_bills.csv" to recurringBillsCsv(accountsById, recurringBills),
+          "recurring_occurrences.csv" to recurringOccurrencesCsv(recurringOccurrences),
           "manifest.txt" to manifest(exportedAt),
         )
     )
@@ -272,6 +278,87 @@ object ChiuCsvExporter {
             BigDecimal.valueOf(contribution.amountMinorUnits).movePointLeft(2).toPlainString(),
             contribution.date.toString(),
             contribution.note,
+          )
+        )
+      }
+    }
+
+  private fun recurringBillsCsv(
+    accountsById: Map<String, Account>,
+    bills: List<RecurringBill>,
+  ): String =
+    buildString {
+      append(
+        CsvWriter.row(
+          "id",
+          "name",
+          "account_id",
+          "account_name",
+          "category_id",
+          "amount",
+          "currency",
+          "type",
+          "cadence",
+          "day_of_month",
+          "day_of_week",
+          "month_of_year",
+          "start_date",
+          "end_date",
+          "lead_days",
+          "active",
+          "note",
+        )
+      )
+      bills.sortedBy { it.id }.forEach { bill ->
+        val account = accountsById[bill.accountId]
+        append(
+          CsvWriter.row(
+            bill.id,
+            bill.name,
+            bill.accountId,
+            account?.name,
+            bill.categoryId,
+            account?.let { amount(bill.amountMinorUnits, it.currency) },
+            account?.currency?.code,
+            bill.type.name,
+            bill.cadence.name,
+            bill.dayOfMonth?.toString(),
+            bill.dayOfWeek?.name,
+            bill.monthOfYear?.toString(),
+            bill.startDate.toString(),
+            bill.endDate?.toString(),
+            bill.leadDays.toString(),
+            bill.active.toString(),
+            bill.note,
+          )
+        )
+      }
+    }
+
+  private fun recurringOccurrencesCsv(occurrences: List<RecurringOccurrence>): String =
+    buildString {
+      append(
+        CsvWriter.row(
+          "id",
+          "bill_id",
+          "due_date",
+          "amount",
+          "status",
+          "paid_transaction_id",
+          "snoozed_until",
+        )
+      )
+      occurrences.sortedWith(compareBy<RecurringOccurrence> { it.dueDate }.thenBy { it.id }).forEach {
+        occurrence ->
+        append(
+          CsvWriter.row(
+            occurrence.id,
+            occurrence.billId,
+            occurrence.dueDate.toString(),
+            BigDecimal.valueOf(occurrence.amountMinorUnits).movePointLeft(2).toPlainString(),
+            occurrence.status.name,
+            occurrence.paidTransactionId,
+            occurrence.snoozedUntil?.toString(),
           )
         )
       }

@@ -8,6 +8,7 @@ import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.budget.BudgetRepository
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.recurring.RecurringBillRepository
 import com.chiu.finance.domain.reminders.ReminderChannel
 import com.chiu.finance.domain.reminders.ReminderPlanner
 import dagger.hilt.EntryPoint
@@ -31,6 +32,8 @@ interface ReminderEntryPoint {
   fun budgets(): BudgetRepository
 
   fun categories(): CategoryRepository
+
+  fun recurringBills(): RecurringBillRepository
 }
 
 class ReminderWorker(
@@ -56,6 +59,8 @@ class ReminderWorker(
           plans = entry.budgets().observePlans().first(),
           categories = entry.categories().observeAll().first(),
           preferences = preferences,
+          recurringBills = entry.recurringBills().observeBills().first(),
+          recurringOccurrences = entry.recurringBills().observeOccurrences().first(),
         )
 
       val posted = reminders.filter { ReminderNotifications.post(applicationContext, it) }

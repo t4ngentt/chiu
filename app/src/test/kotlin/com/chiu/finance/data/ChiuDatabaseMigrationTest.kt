@@ -107,6 +107,42 @@ class ChiuDatabaseMigrationTest {
   }
 
   @Test
+  fun migration_v12_to_v13_creates_recurring_tables() {
+    val databaseName = "migration-v12-v13"
+    helper.createDatabase(databaseName, 12).close()
+
+    val db = helper.runMigrationsAndValidate(databaseName, 13, true, ChiuDatabase.MIGRATION_12_13)
+
+    assertTrue(tableHasColumn(db, "recurring_bills", "cadence"))
+    assertTrue(tableHasColumn(db, "recurring_occurrences", "paidTransactionId"))
+    db.execSQL(
+      "INSERT INTO recurring_bills " +
+        "(id, name, accountId, categoryId, amountMinorUnits, type, cadence, dayOfMonth, " +
+        "dayOfWeek, monthOfYear, startEpochDay, endEpochDay, leadDays, active, note) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      arrayOf<Any?>(
+        "bill",
+        "Rent",
+        "bank",
+        null,
+        1_00_000L,
+        "EXPENSE",
+        "MONTHLY",
+        1,
+        null,
+        null,
+        20_000L,
+        null,
+        3,
+        1,
+        null,
+      ),
+    )
+    assertEquals(1, count(db, "SELECT COUNT(*) FROM recurring_bills"))
+    db.close()
+  }
+
+  @Test
   fun fresh_database_seeds_five_starter_categories() = runBlocking {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val db =

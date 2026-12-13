@@ -77,6 +77,7 @@ class BudgetsScreenTest {
         FakeCategoryRepository(),
         budgets,
         goals,
+        com.chiu.finance.testing.FakeRecurringBillRepository(),
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.INR)),
         clock,
       )

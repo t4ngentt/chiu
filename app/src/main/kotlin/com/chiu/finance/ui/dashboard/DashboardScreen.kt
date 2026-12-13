@@ -94,6 +94,8 @@ import com.chiu.finance.domain.report.MerchantTotal
 import com.chiu.finance.domain.report.NetWorthSnapshot
 import com.chiu.finance.domain.report.ReportPeriod
 import com.chiu.finance.domain.report.TrendPoint
+import com.chiu.finance.ui.bills.BillsSummaryCard
+import com.chiu.finance.ui.bills.BillsUiState
 import com.chiu.finance.ui.charts.CategoryBarRow
 import com.chiu.finance.ui.charts.ChartCard
 import com.chiu.finance.ui.charts.DataTable
@@ -128,6 +130,8 @@ fun DashboardScreen(
   onOpenCalendar: (YearMonth) -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
+  onOpenBills: () -> Unit = {},
+  billsState: BillsUiState = BillsUiState.Empty,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val range by viewModel.selectedRange.collectAsStateWithLifecycle()
@@ -173,6 +177,8 @@ fun DashboardScreen(
           onOpenLedger = onOpenLedger,
           onOpenFlow = onOpenFlow,
           onOpenNetWorth = onOpenNetWorth,
+          onOpenBills = onOpenBills,
+          billsState = billsState,
           onOpenCalendar = onOpenCalendar,
           onAddExpense = addTransactionViewModel::open,
           onAddIncome = {
@@ -244,6 +250,8 @@ private fun DashboardContent(
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
   onOpenNetWorth: () -> Unit,
+  onOpenBills: () -> Unit,
+  billsState: BillsUiState,
   onOpenCalendar: (YearMonth) -> Unit,
   onAddExpense: () -> Unit,
   onAddIncome: () -> Unit,
@@ -357,6 +365,18 @@ private fun DashboardContent(
     state.dues?.let { dues ->
       if (!dues.isEmpty) {
         item(key = "dues") { UpcomingDuesCard(dues) }
+      }
+    }
+
+    val billRows =
+      (billsState as? BillsUiState.Content)
+        ?.occurrences
+        ?.filter { it.occurrence.isOpen && it.bill.active }
+        ?.take(3)
+        .orEmpty()
+    if (billRows.isNotEmpty()) {
+      item(key = "bills") {
+        BillsSummaryCard(rows = billRows, onOpen = onOpenBills)
       }
     }
 
@@ -1268,6 +1288,8 @@ private fun DashboardContentPreview() {
         onOpenLedger = {},
         onOpenFlow = {},
         onOpenNetWorth = {},
+        onOpenBills = {},
+        billsState = BillsUiState.Empty,
         onOpenCalendar = {},
         onAddExpense = {},
         onAddIncome = {},

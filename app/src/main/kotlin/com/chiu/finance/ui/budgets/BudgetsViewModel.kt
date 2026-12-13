@@ -21,6 +21,9 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.dues.DuesCalculator
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringBillRepository
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -45,6 +48,7 @@ constructor(
   categoryRepository: CategoryRepository,
   private val budgetRepository: BudgetRepository,
   private val goalRepository: GoalRepository,
+  private val recurringBillRepository: RecurringBillRepository,
   preferencesRepository: PreferencesRepository,
   private val clock: Clock,
 ) : ViewModel() {
@@ -73,6 +77,19 @@ constructor(
     val contributions: List<GoalContribution>,
   )
 
+  private data class RecurringData(
+    val bills: List<RecurringBill>,
+    val occurrences: List<RecurringOccurrence>,
+  )
+
+  private val recurringData =
+    combine(
+      recurringBillRepository.observeBills(),
+      recurringBillRepository.observeOccurrences(),
+    ) { bills, occurrences ->
+      RecurringData(bills, occurrences)
+    }
+
   private val data =
     combine(
       accountRepository.observeAllAccounts(),
@@ -92,7 +109,7 @@ constructor(
     }
 
   val uiState: StateFlow<BudgetsUiState> =
-    combine(data, goalData, month, currencyCode) { data, goalData, month, code ->
+    combine(data, recurringData, goalData, month, currencyCode) { data, recurring, goalData, month, code ->
       if (data.accounts.isEmpty()) {
         BudgetsUiState.Empty
       } else {
@@ -108,6 +125,20 @@ constructor(
             accounts = data.accounts,
             transactions = data.transactions,
           )
+        val accountIds = data.accounts.filter { it.currency == selected }.map { it.id }.toSet()
+        val billsById = recurring.bills.associateBy { it.id }
+        val upcomingBills =
+          recurring.occurrences
+            .filter { occurrence ->
+              val bill = billsById[occurrence.billId]
+              bill != null &&
+                bill.active &&
+                bill.type == com.chiu.finance.domain.account.TransactionType.EXPENSE &&
+                occurrence.isOpen &&
+                bill.accountId in accountIds &&
+                YearMonth.from(occurrence.effectiveDueDate) == month
+            }
+            .sumOf { it.amountMinorUnits }
         val monthly =
           BudgetCalculator.month(
             month = month,
@@ -118,6 +149,7 @@ constructor(
             plan = plan,
             categories = data.categories,
             upcomingDuesMinorUnits = dues,
+            upcomingBillsMinorUnits = upcomingBills,
           )
         val goals =
           goalData.goals

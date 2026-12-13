@@ -68,6 +68,7 @@ data class MonthlyBudget(
   val alerts: List<BudgetAlert>,
   val categories: List<CategoryBudgetProgress>,
   val upcomingDuesMinorUnits: Long = 0,
+  val upcomingBillsMinorUnits: Long = 0,
 )
 
 data class SavingsGoal(

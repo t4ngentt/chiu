@@ -20,6 +20,7 @@ import com.chiu.finance.testing.FakeSavedTransactionRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
+import com.chiu.finance.ui.bills.BillsViewModel
 import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
@@ -74,12 +75,20 @@ class CalendarEmptyNavigationTest {
         categories,
         FakeBudgetRepository(),
         FakeGoalRepository(),
+        com.chiu.finance.testing.FakeRecurringBillRepository(),
         preferences,
         clock,
       )
     val calendarViewModel =
       CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
     val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    val billsViewModel =
+      BillsViewModel(
+        accounts,
+        categories,
+        com.chiu.finance.testing.FakeRecurringBillRepository(),
+        clock,
+      )
     val tagViewModel = TagViewModel(tags)
 
     compose.setContent {
@@ -95,6 +104,7 @@ class CalendarEmptyNavigationTest {
           calendarViewModel = calendarViewModel,
           settingsViewModel = settingsViewModel,
           tagViewModel = tagViewModel,
+          billsViewModel = billsViewModel,
         )
       }
     }

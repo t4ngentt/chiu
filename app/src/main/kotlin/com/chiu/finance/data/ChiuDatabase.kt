@@ -16,6 +16,9 @@ import com.chiu.finance.data.budget.GoalDao
 import com.chiu.finance.data.budget.SavingsGoalEntity
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.category.CategoryEntity
+import com.chiu.finance.data.recurring.RecurringBillDao
+import com.chiu.finance.data.recurring.RecurringBillEntity
+import com.chiu.finance.data.recurring.RecurringOccurrenceEntity
 import com.chiu.finance.data.saved.SavedTransactionDao
 import com.chiu.finance.data.saved.SavedTransactionEntity
 import com.chiu.finance.data.tag.SavedTransactionTagDao
@@ -45,8 +48,10 @@ import java.util.Locale
     TagEntity::class,
     TransactionTagEntity::class,
     SavedTransactionTagEntity::class,
+    RecurringBillEntity::class,
+    RecurringOccurrenceEntity::class,
   ],
-  version = 12,
+  version = 13,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
@@ -67,6 +72,8 @@ abstract class ChiuDatabase : RoomDatabase() {
   abstract fun transactionTagDao(): TransactionTagDao
 
   abstract fun savedTransactionTagDao(): SavedTransactionTagDao
+
+  abstract fun recurringBillDao(): RecurringBillDao
 
   companion object {
     /** v1 → v2: reconciliation adjustments are stored separately from the opening balance. */
@@ -370,6 +377,68 @@ abstract class ChiuDatabase : RoomDatabase() {
               tagIdByName,
             )
           }
+        }
+      }
+
+    /** v12 → v13: manual recurring bills and their materialised occurrences. */
+    val MIGRATION_12_13 =
+      object : Migration(12, 13) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `recurring_bills` (
+              `id` TEXT NOT NULL,
+              `name` TEXT NOT NULL,
+              `accountId` TEXT NOT NULL,
+              `categoryId` TEXT,
+              `amountMinorUnits` INTEGER NOT NULL,
+              `type` TEXT NOT NULL,
+              `cadence` TEXT NOT NULL,
+              `dayOfMonth` INTEGER,
+              `dayOfWeek` TEXT,
+              `monthOfYear` INTEGER,
+              `startEpochDay` INTEGER NOT NULL,
+              `endEpochDay` INTEGER,
+              `leadDays` INTEGER NOT NULL,
+              `active` INTEGER NOT NULL,
+              `note` TEXT,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_recurring_bills_active` " +
+              "ON `recurring_bills` (`active`)"
+          )
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `recurring_occurrences` (
+              `id` TEXT NOT NULL,
+              `billId` TEXT NOT NULL,
+              `dueEpochDay` INTEGER NOT NULL,
+              `amountMinorUnits` INTEGER NOT NULL,
+              `status` TEXT NOT NULL,
+              `paidTransactionId` TEXT,
+              `snoozedUntilEpochDay` INTEGER,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_recurring_occurrences_billId` " +
+              "ON `recurring_occurrences` (`billId`)"
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_recurring_occurrences_dueEpochDay` " +
+              "ON `recurring_occurrences` (`dueEpochDay`)"
+          )
+          db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS " +
+              "`index_recurring_occurrences_billId_dueEpochDay` " +
+              "ON `recurring_occurrences` (`billId`, `dueEpochDay`)"
+          )
         }
       }
 

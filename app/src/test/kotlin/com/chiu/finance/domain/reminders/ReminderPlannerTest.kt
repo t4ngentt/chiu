@@ -129,6 +129,44 @@ class ReminderPlannerTest {
   }
 
   @Test
+  fun a_recurring_bill_due_within_its_lead_time_produces_a_due_reminder() {
+    val bill =
+      com.chiu.finance.domain.recurring.RecurringBill(
+        id = "rent",
+        name = "Rent",
+        accountId = "bank",
+        amountMinorUnits = 1_00_000,
+        type = TransactionType.EXPENSE,
+        cadence = com.chiu.finance.domain.recurring.RecurringCadence.MONTHLY,
+        dayOfMonth = 20,
+        startDate = LocalDate.of(2026, 12, 1),
+        leadDays = 3,
+      )
+    val occurrence =
+      com.chiu.finance.domain.recurring.RecurringOccurrence(
+        id = "rent-20",
+        billId = "rent",
+        dueDate = LocalDate.of(2026, 12, 20),
+        amountMinorUnits = 1_00_000,
+      )
+
+    val reminders =
+      ReminderPlanner.plan(
+        today = today,
+        accounts = listOf(bank()),
+        transactions = emptyList(),
+        budgets = emptyList(),
+        plans = emptyList(),
+        categories = Categories.all,
+        preferences = enabled,
+        recurringBills = listOf(bill),
+        recurringOccurrences = listOf(occurrence),
+      )
+
+    assertTrue(reminders.any { it.channel == ReminderChannel.DUES })
+  }
+
+  @Test
   fun dedupe_fields_suppress_the_same_reminder_twice() {
     val preferences =
       enabled.copy(
