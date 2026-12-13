@@ -16,6 +16,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 @EntryPoint
@@ -71,7 +72,8 @@ class ReminderWorker(
         entry.preferences().markBackupReminder(month)
       }
       Result.success()
-    } catch (_: Exception) {
+    } catch (error: Exception) {
+      if (error is CancellationException) throw error
       Result.retry()
     }
   }

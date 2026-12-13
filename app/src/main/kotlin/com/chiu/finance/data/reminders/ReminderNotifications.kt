@@ -1,6 +1,7 @@
 package com.chiu.finance.data.reminders
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -11,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.chiu.finance.MainActivity
 import com.chiu.finance.R
 import com.chiu.finance.domain.reminders.Reminder
@@ -24,7 +26,6 @@ object ReminderNotifications {
   const val CHANNEL_BACKUP = "chiu_backup"
 
   fun createChannels(context: Context) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = context.getSystemService(NotificationManager::class.java) ?: return
     manager.createNotificationChannel(
       NotificationChannel(CHANNEL_DUES, "Due dates", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -47,6 +48,7 @@ object ReminderNotifications {
   }
 
   /** Returns true when the notification was actually posted. */
+  @SuppressLint("MissingPermission") // canNotify checks POST_NOTIFICATIONS and the channel state.
   fun post(context: Context, reminder: Reminder): Boolean {
     if (!canNotify(context)) return false
     createChannels(context)

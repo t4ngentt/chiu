@@ -235,7 +235,6 @@
     <string name="filter_max">Max</string>
     <string name="filter_clear_all">Clear all</string>
     <string name="filter_apply">Apply</string>
-    <string name="filter_active">%1$d active</string>
     <string name="no_transactions_title">No transactions yet</string>
     <string name="no_transactions_body">Add your first expense or income to see it here.</string>
     <string name="uncategorized">Uncategorized</string>

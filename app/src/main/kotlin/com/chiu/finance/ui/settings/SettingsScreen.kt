@@ -80,8 +80,8 @@ fun SettingsScreen(
   onOpenCategories: () -> Unit,
   onOpenTags: () -> Unit,
   onBack: () -> Unit,
-  onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
   modifier: Modifier = Modifier,
+  onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val dataResetState by viewModel.dataResetState.collectAsStateWithLifecycle()
