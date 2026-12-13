@@ -19,19 +19,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -45,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -57,10 +69,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
@@ -77,13 +91,17 @@ import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
+import com.chiu.finance.domain.category.Category
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,8 +117,12 @@ fun TransactionsScreen(
   val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
   val availableTags by viewModel.availableTags.collectAsStateWithLifecycle()
   val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
+  val filters by viewModel.filters.collectAsStateWithLifecycle()
+  val availableAccounts by viewModel.availableAccounts.collectAsStateWithLifecycle()
+  val availableCategories by viewModel.availableCategories.collectAsStateWithLifecycle()
   val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
   var showCategorizeDialog by remember { mutableStateOf(false) }
+  var showFilters by remember { mutableStateOf(false) }
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
   val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -144,17 +166,37 @@ fun TransactionsScreen(
     },
   ) { padding ->
     Column(Modifier.padding(padding).fillMaxSize()) {
-      OutlinedTextField(
-        value = query,
-        onValueChange = viewModel::onQueryChange,
-        placeholder = { Text(stringResource(R.string.search_transactions)) },
-        leadingIcon = {
-          Icon(imageVector = Icons.Default.Search, contentDescription = null)
-        },
-        singleLine = true,
-        shape = CircleShape,
+      Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-      )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        OutlinedTextField(
+          value = query,
+          onValueChange = viewModel::onQueryChange,
+          placeholder = { Text(stringResource(R.string.search_transactions)) },
+          leadingIcon = {
+            Icon(imageVector = Icons.Default.Search, contentDescription = null)
+          },
+          singleLine = true,
+          shape = CircleShape,
+          modifier = Modifier.weight(1f),
+        )
+        BadgedBox(
+          badge = {
+            if (filters.activeCount > 0) {
+              Badge { Text(filters.activeCount.toString()) }
+            }
+          }
+        ) {
+          IconButton(onClick = { showFilters = true }) {
+            Icon(
+              imageVector = Icons.Default.FilterList,
+              contentDescription = stringResource(R.string.filters),
+            )
+          }
+        }
+      }
 
       SingleChoiceSegmentedButtonRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
@@ -298,7 +340,219 @@ fun TransactionsScreen(
     )
   }
 
+  if (showFilters) {
+    TransactionFilterSheet(
+      initial = filters,
+      accounts = availableAccounts,
+      categories = availableCategories,
+      tags = availableTags,
+      onDismiss = { showFilters = false },
+      onApply = {
+        viewModel.onFiltersChange(it)
+        showFilters = false
+      },
+    )
+  }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TransactionFilterSheet(
+  initial: TransactionFilters,
+  accounts: List<Account>,
+  categories: List<Category>,
+  tags: List<Tag>,
+  onDismiss: () -> Unit,
+  onApply: (TransactionFilters) -> Unit,
+) {
+  var draft by remember { mutableStateOf(initial) }
+  var minInput by remember { mutableStateOf(majorString(initial.minAmountMinorUnits)) }
+  var maxInput by remember { mutableStateOf(majorString(initial.maxAmountMinorUnits)) }
+
+  ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 20.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge)
+      FilterDropdown(
+        label = stringResource(R.string.filter_account),
+        allLabel = stringResource(R.string.filter_all_accounts),
+        selectedId = draft.accountId,
+        options = accounts.map { it.name to it.id },
+        onSelect = { draft = draft.copy(accountId = it) },
+      )
+      FilterDropdown(
+        label = stringResource(R.string.filter_category),
+        allLabel = stringResource(R.string.filter_all_categories),
+        selectedId = draft.categoryId,
+        options = categories.map { it.name to it.id },
+        onSelect = { draft = draft.copy(categoryId = it) },
+      )
+      FilterDropdown(
+        label = stringResource(R.string.filter_tag),
+        allLabel = stringResource(R.string.filter_all_tags),
+        selectedId = draft.tagId,
+        options = tags.map { it.name to it.id },
+        onSelect = { draft = draft.copy(tagId = it) },
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DateFilterField(
+          label = stringResource(R.string.filter_from),
+          date = draft.startDate,
+          onDate = { draft = draft.copy(startDate = it) },
+          modifier = Modifier.weight(1f),
+        )
+        DateFilterField(
+          label = stringResource(R.string.filter_to),
+          date = draft.endDate,
+          onDate = { draft = draft.copy(endDate = it) },
+          modifier = Modifier.weight(1f),
+        )
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+          value = minInput,
+          onValueChange = { minInput = it },
+          label = { Text(stringResource(R.string.filter_min)) },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          singleLine = true,
+          modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+          value = maxInput,
+          onValueChange = { maxInput = it },
+          label = { Text(stringResource(R.string.filter_max)) },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          singleLine = true,
+          modifier = Modifier.weight(1f),
+        )
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        TextButton(
+          onClick = {
+            draft = TransactionFilters()
+            minInput = ""
+            maxInput = ""
+          }
+        ) {
+          Text(stringResource(R.string.filter_clear_all))
+        }
+        Spacer(Modifier.weight(1f))
+        Button(
+          onClick = {
+            onApply(
+              draft.copy(
+                minAmountMinorUnits = parseMinor(minInput),
+                maxAmountMinorUnits = parseMinor(maxInput),
+              )
+            )
+          }
+        ) {
+          Text(stringResource(R.string.filter_apply))
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun FilterDropdown(
+  label: String,
+  allLabel: String,
+  selectedId: String?,
+  options: List<Pair<String, String>>,
+  onSelect: (String?) -> Unit,
+) {
+  var expanded by remember { mutableStateOf(false) }
+  val selectedLabel = options.firstOrNull { it.second == selectedId }?.first ?: allLabel
+  Box(Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+      Text("$label: $selectedLabel", maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      DropdownMenuItem(
+        text = { Text(allLabel) },
+        onClick = {
+          onSelect(null)
+          expanded = false
+        },
+      )
+      options.forEach { (name, id) ->
+        DropdownMenuItem(
+          text = { Text(name) },
+          onClick = {
+            onSelect(id)
+            expanded = false
+          },
+        )
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateFilterField(
+  label: String,
+  date: LocalDate?,
+  onDate: (LocalDate?) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var showPicker by remember { mutableStateOf(false) }
+  OutlinedButton(onClick = { showPicker = true }, modifier = modifier) {
+    Text(
+      text =
+        if (date == null) label
+        else "$label · ${date.format(DateTimeFormatter.ofPattern("d MMM"))}",
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+  if (showPicker) {
+    val state =
+      rememberDatePickerState(
+        initialSelectedDateMillis =
+          date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showPicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            state.selectedDateMillis?.let {
+              onDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+            }
+            showPicker = false
+          }
+        ) {
+          Text(stringResource(R.string.confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showPicker = false }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    ) {
+      DatePicker(state = state)
+    }
+  }
+}
+
+private fun parseMinor(value: String): Long? =
+  value.trim().takeIf { it.isNotEmpty() }?.toBigDecimalOrNull()?.movePointRight(2)?.toLong()
+
+private fun majorString(minorUnits: Long?): String =
+  minorUnits
+    ?.let { BigDecimal.valueOf(it).movePointLeft(2).stripTrailingZeros().toPlainString() }
+    .orEmpty()
 
 @Composable
 private fun filterLabel(filter: TransactionFilter): String =

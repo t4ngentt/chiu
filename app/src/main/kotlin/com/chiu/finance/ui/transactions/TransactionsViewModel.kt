@@ -7,11 +7,13 @@ import com.chiu.finance.domain.account.SpendingCalculator
 import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +47,15 @@ constructor(
   private val _tagFilter = MutableStateFlow<String?>(null)
   val tagFilter: StateFlow<String?> = _tagFilter.asStateFlow()
 
+  private val _filters = MutableStateFlow(TransactionFilters())
+  val filters: StateFlow<TransactionFilters> = _filters.asStateFlow()
+
+  val availableAccounts =
+    accountRepository.observeAllAccounts().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val availableCategories =
+    categoryRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
   /** True spending for the current month; P2P, income, and transfers are excluded. */
   val spendingThisMonth: StateFlow<List<SpendingTotal>> =
     combine(
@@ -77,11 +88,11 @@ constructor(
   private data class Criteria(
     val query: String,
     val filter: TransactionFilter,
-    val tag: String?,
+    val filters: TransactionFilters,
   )
 
   private val criteria =
-    combine(_query, _filter, _tagFilter) { query, filter, tag -> Criteria(query, filter, tag) }
+    combine(_query, _filter, _filters) { query, filter, filters -> Criteria(query, filter, filters) }
 
   val uiState: StateFlow<TransactionsUiState> =
     combine(
@@ -139,6 +150,19 @@ constructor(
 
   fun onTagFilterChange(tag: String?) {
     _tagFilter.value = tag
+    _filters.update { it.copy(tagId = tag) }
+    _selectedIds.value = emptySet()
+  }
+
+  fun onFiltersChange(filters: TransactionFilters) {
+    _filters.value = filters
+    _tagFilter.value = filters.tagId
+    _selectedIds.value = emptySet()
+  }
+
+  fun clearFilters() {
+    _filters.value = TransactionFilters()
+    _tagFilter.value = null
     _selectedIds.value = emptySet()
   }
 
@@ -180,7 +204,18 @@ constructor(
         TransactionFilter.INCOME -> transaction.type == TransactionType.INCOME
       }
     if (!typeMatches) return false
-    if (criteria.tag != null && criteria.tag !in transaction.tagIds) return false
+    val filters = criteria.filters
+    if (filters.accountId != null && transaction.accountId != filters.accountId) return false
+    if (filters.categoryId != null && transaction.categoryId != filters.categoryId) return false
+    if (filters.tagId != null && filters.tagId !in transaction.tagIds) return false
+    if (filters.startDate != null && transaction.date.isBefore(filters.startDate)) return false
+    if (filters.endDate != null && transaction.date.isAfter(filters.endDate)) return false
+    if (filters.minAmountMinorUnits != null && transaction.amountMinorUnits < filters.minAmountMinorUnits) {
+      return false
+    }
+    if (filters.maxAmountMinorUnits != null && transaction.amountMinorUnits > filters.maxAmountMinorUnits) {
+      return false
+    }
 
     val term = criteria.query.trim()
     if (term.isEmpty()) return true
@@ -191,6 +226,7 @@ constructor(
           transaction.note,
           category?.name,
           account.name,
+          tags.joinToString(" ") { it.name },
         )
         .joinToString(" ")
     return haystack.contains(term, ignoreCase = true)

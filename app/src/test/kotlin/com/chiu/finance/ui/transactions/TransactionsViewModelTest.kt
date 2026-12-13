@@ -159,6 +159,69 @@ class TransactionsViewModelTest {
   }
 
   @Test
+  fun account_and_category_filters_select_only_matching_rows() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), bank("bank2"))
+    transactions.transactions.value =
+      listOf(expense(), expense().copy(id = "other", accountId = "bank2", categoryId = "transport"))
+    advanceUntilIdle()
+
+    viewModel.onFiltersChange(TransactionFilters(accountId = "bank2"))
+    advanceUntilIdle()
+    assertEquals(listOf("other"), content().days.flatMap { it.rows }.map { it.transaction.id })
+
+    viewModel.onFiltersChange(TransactionFilters(categoryId = "food"))
+    advanceUntilIdle()
+    assertEquals(listOf("expense"), content().days.flatMap { it.rows }.map { it.transaction.id })
+  }
+
+  @Test
+  fun date_and_amount_filters_are_inclusive() = runTest(dispatcher) {
+    advanceUntilIdle()
+
+    viewModel.onFiltersChange(
+      TransactionFilters(
+        startDate = LocalDate.of(2026, 12, 8),
+        endDate = LocalDate.of(2026, 12, 8),
+      )
+    )
+    advanceUntilIdle()
+    assertEquals(
+      setOf("expense", "transport"),
+      content().days.flatMap { it.rows }.map { it.transaction.id }.toSet(),
+    )
+
+    viewModel.onFiltersChange(TransactionFilters(minAmountMinorUnits = 25_000))
+    advanceUntilIdle()
+    assertEquals(
+      setOf("expense", "income"),
+      content().days.flatMap { it.rows }.map { it.transaction.id }.toSet(),
+    )
+
+    viewModel.onFiltersChange(TransactionFilters(maxAmountMinorUnits = 5_000))
+    advanceUntilIdle()
+    assertEquals(listOf("transport"), content().days.flatMap { it.rows }.map { it.transaction.id })
+  }
+
+  @Test
+  fun search_matches_tag_names_and_clearing_filters_restores_rows() = runTest(dispatcher) {
+    transactions.transactions.value = listOf(expense().copy(tagIds = listOf("tag-work")))
+    advanceUntilIdle()
+
+    viewModel.onQueryChange("work")
+    advanceUntilIdle()
+    assertEquals(listOf("expense"), content().days.flatMap { it.rows }.map { it.transaction.id })
+
+    viewModel.onQueryChange("")
+    viewModel.onFiltersChange(TransactionFilters(categoryId = "salary"))
+    advanceUntilIdle()
+    assertEquals(TransactionsUiState.Empty, viewModel.uiState.first { it !is TransactionsUiState.Loading })
+
+    viewModel.clearFilters()
+    advanceUntilIdle()
+    assertEquals(1, content().days.sumOf { it.rows.size })
+  }
+
+  @Test
   fun available_tags_are_only_the_ones_used_by_the_ledger() = runTest(dispatcher) {
     transactions.transactions.value =
       listOf(
@@ -241,9 +304,9 @@ class TransactionsViewModelTest {
   private suspend fun content(): TransactionsUiState.Content =
     viewModel.uiState.first { it is TransactionsUiState.Content } as TransactionsUiState.Content
 
-  private fun bank(archived: Boolean = false) =
+  private fun bank(id: String = "bank", archived: Boolean = false) =
     Account(
-      id = "bank",
+      id = id,
       name = "Bank",
       type = AccountType.BANK,
       currency = Currencies.INR,
