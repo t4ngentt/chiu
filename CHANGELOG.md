@@ -110,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   day descriptions now respect privacy mode instead of leaking formatted amounts.
 
 ### Changed
+- Dock active destination now expands and collapses with a short fade/size transition.
 - New sparrow-C brand mark: green on paper for the launcher, a paper badge on the emerald
   splash, and transparent/white-outline variants under `assets/brand/`.
 - Emerald Editorial visual pass: forest hero, sage accents, and a Light / System / Dark

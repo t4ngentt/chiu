@@ -1,6 +1,13 @@
 package com.chiu.finance.ui.navigation
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -67,7 +74,9 @@ fun FloatingDock(
         val active = destination == selected
         if (active) {
           Surface(
-            modifier = Modifier.weight(1f, fill = false),
+            modifier =
+              Modifier.weight(1f, fill = false)
+                .animateContentSize(tween(durationMillis = 180)),
             shape = CircleShape,
             color = accents.dockActive,
             contentColor = accents.onDockActive,
@@ -79,7 +88,7 @@ fun FloatingDock(
                   vertical = 14.dp,
                 ),
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              horizontalArrangement = Arrangement.Start,
             ) {
               Icon(
                 destination.icon,
@@ -87,13 +96,24 @@ fun FloatingDock(
                   if (largeText) stringResource(destination.labelRes) else null,
                 modifier = Modifier.size(20.dp),
               )
-              if (!largeText) {
-                Text(
-                  text = stringResource(destination.labelRes),
-                  style = MaterialTheme.typography.labelLarge,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
+              AnimatedVisibility(
+                visible = !largeText,
+                enter =
+                  fadeIn(tween(durationMillis = 160)) +
+                    expandHorizontally(tween(durationMillis = 180)),
+                exit =
+                  fadeOut(tween(durationMillis = 100)) +
+                    shrinkHorizontally(tween(durationMillis = 140)),
+              ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Spacer(Modifier.width(8.dp))
+                  Text(
+                    text = stringResource(destination.labelRes),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
               }
             }
           }

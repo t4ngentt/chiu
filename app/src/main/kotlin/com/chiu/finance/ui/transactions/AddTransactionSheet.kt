@@ -217,7 +217,7 @@ fun AddTransactionSheet(
             AssistChip(
               onClick = { onTagToggle(tag.id) },
               label = { Text(tag.name) },
-              leadingIcon = { TagMark(tag = tag, size = 16.dp) },
+              leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
             )
           }
           AssistChip(

@@ -96,7 +96,7 @@ fun TagPickerSheet(
                   .padding(vertical = 8.dp),
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              TagMark(tag = tag, size = 24.dp)
+              TagMark(tag = tag, size = 24.dp, announce = false)
               Spacer(Modifier.width(12.dp))
               Text(
                 text = tag.name,

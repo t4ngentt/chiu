@@ -57,6 +57,7 @@ fun TagEditorSheet(
 
       Row(verticalAlignment = Alignment.CenterVertically) {
         TagMark(
+          announce = false,
           tag =
             Tag(
               id = state.tagId ?: "preview",

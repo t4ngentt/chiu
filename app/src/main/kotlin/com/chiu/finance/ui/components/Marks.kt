@@ -86,10 +86,13 @@ fun TagMark(
   tag: Tag,
   modifier: Modifier = Modifier,
   size: Dp = 18.dp,
+  announce: Boolean = true,
 ) {
   val dark = isDarkMarkBackground(MaterialTheme.colorScheme.background)
   val glyph = markGlyphColor(tag.color, dark)
-  val description = "${tag.name} tag"
+  val description = stringResource(R.string.tag_mark_description, tag.name)
+  val semantics =
+    if (announce) Modifier.semantics { contentDescription = description } else Modifier
   if (tag.icon != null) {
     Box(
       modifier =
@@ -97,7 +100,7 @@ fun TagMark(
           .size(size)
           .clip(CircleShape)
           .background(markDiscColor(tag.color))
-          .semantics { contentDescription = description },
+          .then(semantics),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
@@ -115,7 +118,7 @@ fun TagMark(
           .clip(RoundedCornerShape(4.dp))
           .background(markDiscColor(tag.color))
           .border(1.dp, glyph.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
-          .semantics { contentDescription = description }
+          .then(semantics)
           .widthIn(max = 96.dp)
           .padding(horizontal = 5.dp, vertical = 1.dp),
       contentAlignment = Alignment.Center,
@@ -144,7 +147,7 @@ fun TagMarksRow(
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    tags.take(maxVisible).forEach { tag -> TagMark(tag) }
+    tags.take(maxVisible).forEach { tag -> TagMark(tag, announce = false) }
     val overflow = tags.size - maxVisible
     if (overflow > 0) {
       Text(

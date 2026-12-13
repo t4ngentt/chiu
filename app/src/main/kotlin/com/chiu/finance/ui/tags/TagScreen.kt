@@ -195,7 +195,7 @@ private fun TagRow(
         .padding(horizontal = 4.dp, vertical = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    TagMark(tag = row.tag, size = 28.dp)
+    TagMark(tag = row.tag, size = 28.dp, announce = false)
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(text = row.tag.name, style = MaterialTheme.typography.titleSmall)

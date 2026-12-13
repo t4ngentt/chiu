@@ -562,6 +562,9 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
   treatment; the straight side edges are gone and large hero amounts are fully masked.
 - Privacy audit closed the remaining leaks: Flow canvas labels, chart takeaways and
   accessibility summaries, and calendar day descriptions now mask amounts.
+- Rendered a 19-image light/dark/200%/privacy preview matrix and documented the coverage and
+  gaps in `docs/SCREENSHOT_MATRIX.md`; dock active pill now animates; duplicate tag
+  announcements were removed from pickers and rows.
 - Tests: **412 total, 0 failures**; blur verified in a 200% font-scale preview.
 
 ### 2026-12-12 — Phase 9 biometric lock
