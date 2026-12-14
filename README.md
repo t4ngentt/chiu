@@ -7,8 +7,9 @@ local-only privacy.
 **Status:** 1.0.2 usability/security/performance release — live grouping in money inputs,
 progressive transaction entry, explicit selection, widget hardening, SQLCipher, and the
 performance pass. **495 tests pass**, lint is **0 errors**, and the signed APK/AAB are built
-(`chiu-release.apk` 24.97 MB, `chiu-release.aab` 20.57 MB). Device smoke for the encrypted
-build is still pending.
+(`chiu-release.apk` 24.97 MB, `chiu-release.aab` 20.57 MB) and published on the
+[`v1.0.2` release](https://github.com/t4ngentt/chiu/releases/tag/v1.0.2). Device smoke for
+the encrypted build is still pending.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local

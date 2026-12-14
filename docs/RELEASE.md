@@ -87,6 +87,7 @@ Check `versionName=1.0.2` and `versionCode=3`.
 - [x] `lintDebug` 0 errors / 32 warnings
 - [x] signed APK/AAB built and verified
 - [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [x] Tag `v1.0.2` and GitHub release published with the signed APK/AAB
 - [ ] live grouping checked in Indian and Western modes, including middle-of-number edit
 - [ ] progressive disclosure / select / filter chip / first-bill row smoke
 - [ ] widget quick-add token and large-text widget smoke

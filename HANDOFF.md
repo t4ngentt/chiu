@@ -87,7 +87,8 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ## What to do next (1.0.2)
 
-1. Finish the signed 1.0.2 APK/AAB build, verify signatures, and publish the release.
+1. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
 2. Device smoke: upgrade from 1.0.1 with real data, cold start, live grouping in Indian and
    Western modes, widget quick add with biometric on/off, large-text widget, and TalkBack.
 3. Back up the keystore and its four signing values outside this Codespace.

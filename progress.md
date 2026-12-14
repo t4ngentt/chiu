@@ -569,7 +569,8 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 - Tests: **495 total, 0 failures**; lint **0 errors / 32 warnings**. Signed
   **24,971,665-byte APK** and **20,568,973-byte AAB**; `apksigner verify` and
   `jarsigner -verify` pass; SQLCipher libs present for all four ABIs.
-- Version `1.0.2` (`versionCode` 3).
+- Version `1.0.2` (`versionCode` 3). Tag `v1.0.2` and the GitHub release are published:
+  https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
 
 ### 2026-12-14 — Live grouping separators in money inputs
 
