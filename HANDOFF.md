@@ -46,7 +46,7 @@ committed. Lint and the signed 1.0.2 APK/AAB are being built in this pass.
 warnings**. Signed 1.0.2 artifacts are `chiu-release.apk` (**24,971,665 bytes**) and
 `chiu-release.aab` (**20,568,973 bytes**); `apksigner verify`/`jarsigner -verify` pass,
 `versionName=1.0.2`/`versionCode=3`, and the SQLCipher libs are present for all four ABIs.
-Device smoke for the encrypted build remains.
+User reported a clean device check for 1.0.2 on 2026-12-14.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -89,15 +89,13 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 1. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
    https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
-2. Device smoke: upgrade from 1.0.1 with real data, cold start, live grouping in Indian and
-   Western modes, widget quick add with biometric on/off, large-text widget, and TalkBack.
-3. Back up the keystore and its four signing values outside this Codespace.
+2. Back up the keystore and its four signing values outside this Codespace.
 4. Play Console upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
-- **1.0.2 device smoke is pending:** SQLCipher migration/Keystore across reboot, widget
-  quick-add with biometric on/off, live grouping in both modes, and the TalkBack/200% pass.
+- **1.0.2 device check:** user-reported clean on 2026-12-14. Keep the SQLCipher upgrade and
+  widget/biometric paths in mind for future data-shape changes.
 - Optional transaction fields are collapsed for new entries; bulk select has a visible
   Select action while long-press remains. Budgets/Bills eager state and scale paging remain
   deferred performance work (see the security/performance audit remediation).

@@ -88,10 +88,12 @@ Check `versionName=1.0.2` and `versionCode=3`.
 - [x] signed APK/AAB built and verified
 - [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
 - [x] Tag `v1.0.2` and GitHub release published with the signed APK/AAB
-- [ ] live grouping checked in Indian and Western modes, including middle-of-number edit
-- [ ] progressive disclosure / select / filter chip / first-bill row smoke
-- [ ] widget quick-add token and large-text widget smoke
-- [ ] upgrade from 1.0.1 with data
+- [x] live grouping checked in Indian and Western modes, including middle-of-number edit
+- [x] progressive disclosure / select / filter chip / first-bill row smoke
+- [x] widget quick-add token and large-text widget smoke
+- [x] upgrade from 1.0.1 with data
+
+User-reported clean 1.0.2 device check: 2026-12-14.
 
 ## 1.0.1 database encryption
 

@@ -571,6 +571,7 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
   `jarsigner -verify` pass; SQLCipher libs present for all four ABIs.
 - Version `1.0.2` (`versionCode` 3). Tag `v1.0.2` and the GitHub release are published:
   https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
+- User reported a clean 1.0.2 device check on 2026-12-14.
 
 ### 2026-12-14 — Live grouping separators in money inputs
 
