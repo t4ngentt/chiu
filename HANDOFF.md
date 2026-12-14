@@ -86,7 +86,7 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 1. Upload `chiu-release.aab` to Play Console with the same signing key.
 2. Back up the keystore and its four signing values outside this Codespace.
-3. Attach the signed APK/AAB to the `v1.0.0` GitHub release.
+3. The `v1.0.0` GitHub release is published with the signed APK/AAB attached.
 4. Post-1.0: CSV import, budget rollover, fiscal year/payday, recurring-bill auto-detection,
    subscription audit, local insights, summary widget.
 
