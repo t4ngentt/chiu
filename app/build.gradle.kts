@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
@@ -14,13 +16,43 @@ android {
     minSdk = 26
     targetSdk = 36
     versionCode = 1
-    versionName = "0.1.0"
+    versionName = "1.0.0"
+  }
+
+  val signingProperties =
+    Properties().apply {
+      val file = rootProject.file("keystore.properties")
+      if (file.exists()) file.inputStream().use(::load)
+    }
+  fun signingValue(name: String, env: String): String? =
+    signingProperties.getProperty(name) ?: System.getenv(env)
+
+  val releaseStorePath = signingValue("storeFile", "CHIU_KEYSTORE_PATH")
+  val releaseStorePassword = signingValue("storePassword", "CHIU_KEYSTORE_PASSWORD")
+  val releaseKeyAlias = signingValue("keyAlias", "CHIU_KEY_ALIAS")
+  val releaseKeyPassword = signingValue("keyPassword", "CHIU_KEY_PASSWORD")
+  val hasReleaseSigning =
+    !releaseStorePath.isNullOrBlank() &&
+      !releaseStorePassword.isNullOrBlank() &&
+      !releaseKeyAlias.isNullOrBlank() &&
+      !releaseKeyPassword.isNullOrBlank()
+
+  signingConfigs {
+    if (hasReleaseSigning) {
+      create("release") {
+        storeFile = rootProject.file(releaseStorePath!!)
+        storePassword = releaseStorePassword
+        keyAlias = releaseKeyAlias
+        keyPassword = releaseKeyPassword
+      }
+    }
   }
 
   buildTypes {
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
     }
   }
   compileOptions {

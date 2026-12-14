@@ -26,6 +26,9 @@ signing.properties
 *.dex
 *.class
 output.json
+!chiu-debug.apk
+!chiu-release.apk
+!chiu-release.aab
 
 # OS noise
 .DS_Store

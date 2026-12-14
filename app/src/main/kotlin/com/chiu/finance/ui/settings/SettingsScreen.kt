@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.settings
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.app.KeyguardManager
@@ -59,6 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.logging.CrashLogger
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
@@ -90,6 +92,7 @@ fun SettingsScreen(
   var biometricUnavailable by remember { mutableStateOf(false) }
   var notificationsDenied by remember { mutableStateOf(false) }
   val context = LocalContext.current
+  val crashLog = remember { CrashLogger.read(context) }
   val notificationPermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       if (granted) viewModel.setNotificationsEnabled(true) else notificationsDenied = true
@@ -166,6 +169,8 @@ fun SettingsScreen(
               exportLauncher.launch("chiu-export-${LocalDate.now()}.zip")
             }
           },
+          crashLog = crashLog,
+          onShareCrashLog = { crashLog?.let { shareText(context, it) } },
           exportState = exportState,
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
@@ -247,6 +252,8 @@ private fun SettingsContent(
   onRequireAuthChange: (Boolean) -> Unit,
   onNotificationsChange: (Boolean) -> Unit,
   onExportCsv: () -> Unit,
+  crashLog: String?,
+  onShareCrashLog: () -> Unit,
   exportState: ExportState,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
@@ -463,6 +470,24 @@ private fun SettingsContent(
       title = stringResource(R.string.data_section),
       hint = stringResource(R.string.data_section_hint),
     ) {
+      if (crashLog != null) {
+        Card(
+          onClick = onShareCrashLog,
+          modifier = Modifier.testTag("share-crash-log"),
+        ) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = stringResource(R.string.crash_log),
+              style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+              text = stringResource(R.string.crash_log_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
       Card(
         onClick = onExportCsv,
         modifier = Modifier.testTag("export-csv"),
@@ -689,6 +714,15 @@ private fun themeSubtitle(mode: ThemeMode): String =
 private fun hasDeviceCredential(context: android.content.Context): Boolean =
   context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
+private fun shareText(context: android.content.Context, text: String) {
+  val intent =
+    Intent(Intent.ACTION_SEND).apply {
+      type = "text/plain"
+      putExtra(Intent.EXTRA_TEXT, text)
+    }
+  context.startActivity(Intent.createChooser(intent, null))
+}
+
 @Preview(showBackground = true)
 @Preview(
   name = "Dark",
@@ -720,6 +754,8 @@ private fun SettingsContentPreview() {
           onRequireAuthChange = {},
           onNotificationsChange = {},
           onExportCsv = {},
+          crashLog = null,
+          onShareCrashLog = {},
           exportState = ExportState.Idle,
           dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),

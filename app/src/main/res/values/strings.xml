@@ -146,6 +146,8 @@
     <string name="exporting">Exporting…</string>
     <string name="export_done">Export saved.</string>
     <string name="export_failed">Could not export. Nothing was written.</string>
+    <string name="crash_log">Share last crash log</string>
+    <string name="crash_log_hint">A local diagnostic from the last crash. Nothing is uploaded automatically.</string>
     <string name="biometric_unavailable_title">Set a device PIN first</string>
     <string name="biometric_unavailable_body">Chiu needs a device PIN, pattern, or password so the lock can always fall back to it. Add one in system settings, then try again.</string>
     <string name="lock_title">Chiu is locked</string>
