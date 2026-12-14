@@ -48,10 +48,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,7 +55,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -124,30 +119,9 @@ fun TransactionsScreen(
   var showCategorizeDialog by remember { mutableStateOf(false) }
   var showFilters by remember { mutableStateOf(false) }
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
-  val lastDeleted by addTransactionViewModel.lastDeleted.collectAsStateWithLifecycle()
-  val snackbarHostState = remember { SnackbarHostState() }
-  val deletedMessage = stringResource(R.string.transaction_deleted)
-  val undoLabel = stringResource(R.string.undo)
-
-  LaunchedEffect(lastDeleted) {
-    val deleted = lastDeleted
-    if (deleted != null) {
-      val result =
-        snackbarHostState.showSnackbar(
-          message = deletedMessage,
-          actionLabel = undoLabel,
-          duration = SnackbarDuration.Long,
-        )
-      if (result == SnackbarResult.ActionPerformed) {
-        addTransactionViewModel.undoDelete()
-      }
-      addTransactionViewModel.clearLastDeleted()
-    }
-  }
 
   Scaffold(
     modifier = modifier,
-    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.transactions_title)) },
@@ -634,6 +608,8 @@ private fun TransactionRow(
       Modifier.fillMaxWidth()
         .combinedClickable(
           enabled = !isTransfer,
+          onClickLabel = stringResource(R.string.edit_transaction),
+          onLongClickLabel = stringResource(R.string.select_transaction),
           onClick = onClick,
           onLongClick = onLongClick,
         )

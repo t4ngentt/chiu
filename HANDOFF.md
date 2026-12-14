@@ -1,9 +1,11 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-14**. Branch `main`; **Phase 9 is complete and Phase 10 is in
-progress**. The 1.0 feature slice — CSV export, screenshot/recents security, lock timeout,
-re-auth, net worth, advanced filters, local reminders, and recurring bills v1 — is implemented,
-verified, and pushed with this change.
+Snapshot taken **2026-12-14**. Branch `main`; **Phase 10 is complete and 1.0.0 is
+released**. A **1.0.1 polish/security pass is in progress on the working tree**: SQLCipher
+database encryption, widget quick-add without a biometric prompt, the widget theme option,
+biometric confirmation for setting changes, and the accessibility/tap-effort fixes from
+`docs/UI_AUDIT.md`. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); status evidence is in
+[`progress.md`](progress.md).
 
 Read in this order:
 
@@ -36,14 +38,16 @@ Read in this order:
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 464 JVM/Compose tests. **Build:** debug APK green on
+**Tests:** **479 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
 the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
-committed.
+committed. Lint and the signed 1.0.1 APK/AAB are being rebuilt in this pass.
 
-**Verification:** re-run `./gradlew testDebugUnitTest lintDebug assembleDebug` after the
-current feature pass; lint is **0 errors / 32 warnings**. Signed release artifacts:
-`chiu-release.apk` (**17,131,362 bytes**) and `chiu-release.aab` (**16,521,115 bytes**).
-`apksigner verify` passes; APK reports `versionName=1.0.0`, `versionCode=1`.
+**Verification:** `testDebugUnitTest` is green (479 tests) and `lintDebug` is **0 errors /
+32 warnings**. Signed 1.0.1 artifacts are `chiu-release.apk` (**24,933,301 bytes**) and
+`chiu-release.aab` (**20,536,619 bytes**); `apksigner verify` passes and `jarsigner -verify`
+reports “jar verified” with the same Chiu certificate. The APK/AAB report
+`versionName=1.0.1`, `versionCode=2`, and contain `libsqlcipher.so` for arm64-v8a,
+armeabi-v7a, x86, and x86_64. Device smoke for the encrypted build remains.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -82,16 +86,22 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (Phase 10 — release)
+## What to do next (1.0.1)
 
-1. Upload `chiu-release.aab` to Play Console with the same signing key.
-2. Back up the keystore and its four signing values outside this Codespace.
-3. The `v1.0.0` GitHub release is published with the signed APK/AAB attached.
-4. Post-1.0: CSV import, budget rollover, fiscal year/payday, recurring-bill auto-detection,
-   subscription audit, local insights, summary widget.
+1. Finish `lintDebug`, then `assembleRelease bundleRelease` with the existing signing env.
+2. Verify `versionName=1.0.1`, `versionCode=2`, `apksigner verify`, and
+   `unzip -l chiu-release.apk | grep libsqlcipher`.
+3. Device smoke the encrypted build: upgrade from 1.0.0 with real data, cold start, widget
+   quick add with biometric on, widget theme toggle, and a TalkBack pass.
+4. Commit/push the 1.0.1 pass. Play Console upload remains out of scope for now.
+5. Back up the keystore and its four signing values outside this Codespace.
 
 ### Known gaps / deliberate deferrals
 
+- **1.0.1 device smoke is pending:** SQLCipher migration/Keystore across reboot, widget
+  quick-add with biometric on/off, and the TalkBack/200% pass on real hardware.
+- The add sheet still shows optional fields by default; progressive disclosure is
+  recommended in `docs/UI_AUDIT.md`. Bulk select remains long-press only.
 - Roborazzi screenshot matrix is still pending; manual light/dark renders were reviewed.
 - Recurring bills v1 supports manual monthly/weekly/yearly series; auto-detection,
   transfers, subscription audit, and ICS export are not built.

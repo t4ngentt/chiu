@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+### Added
+- SQLCipher database encryption with a random passphrase wrapped by an Android Keystore
+  key; a one-time migration converts an existing plaintext `chiu.db` in place (ADR-0011).
+- Widget appearance option: signature green or the app's light/dark theme colors.
+- Widget quick-add-only surface: no biometric prompt, no app unlock, closes after saving.
+- Optional biometric-enable step at the end of onboarding.
+- Save confirmation snackbar and a global delete/undo snackbar.
+- Calendar day-sheet transactions open the edit sheet.
+- Bills entry point in Settings so the first recurring bill is reachable.
+
+### Changed
+- Enabling **or disabling** the biometric lock now asks for confirmation at that moment.
+- The add-transaction Save/Delete actions are pinned above the keyboard instead of sitting
+  below the scrolling form.
+- Home category bars open Transactions filtered by category and the report period;
+  uncategorized bars are not clickable.
+- The lock button keeps its “Unlock” label while authenticating.
+- Amount auto-focus in the add sheet is skipped when TalkBack touch exploration is on.
+- `versionName` 1.0.1, `versionCode` 2.
+
+### Accessibility
+- Onboarding step transitions and animated progress dots.
+- Transaction rows expose “Edit transaction” and “Select transaction” click labels.
+- Calendar month changes slide/fade; chart and dock animations follow the system animation
+  scale.
+- Add sheet and onboarding are covered at 200% font scale.
+
+### Security
+- CSV export is explicitly documented as unencrypted and user-managed.
+
+### Release
+- Signed 1.0.1 APK (24,933,301 bytes) and AAB (20,536,619 bytes); both pass signature
+  verification and contain the SQLCipher native libraries for all four packaged ABIs.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

@@ -130,6 +130,7 @@ class DataStorePreferencesRepositoryTest {
         markMonthlyReview(YearMonth.of(2026, 12))
         markBackupReminder(YearMonth.of(2026, 12))
         markBackupExported(Instant.parse("2026-12-13T10:00:00Z"))
+        setWidgetUseThemeColors(true)
       }
       delay(100)
     } finally {
@@ -150,6 +151,7 @@ class DataStorePreferencesRepositoryTest {
         Instant.parse("2026-12-13T10:00:00Z").toEpochMilli(),
         preferences.lastBackupAtEpochMillis,
       )
+      assertTrue(preferences.widgetUseThemeColors)
     } finally {
       secondScope.cancel()
     }

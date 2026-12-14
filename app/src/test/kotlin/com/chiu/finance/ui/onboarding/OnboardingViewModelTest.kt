@@ -50,6 +50,17 @@ class OnboardingViewModelTest {
   }
 
   @Test
+  fun finishing_with_biometric_enabled_writes_the_lock_preference() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.setBiometricEnabled(true)
+    viewModel.finish()
+    advanceUntilIdle()
+
+    assertTrue(preferences.biometricChanges.contains(true))
+    assertEquals(OnboardingUiState.App, viewModel.uiState.value)
+  }
+
+  @Test
   fun existing_install_backfills_system_and_never_shows_the_flow() = runTest(dispatcher) {
     accounts.accounts.value = listOf(Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0))
 

@@ -2,12 +2,20 @@ package com.chiu.finance
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -41,6 +49,8 @@ import com.chiu.finance.ui.tags.TagScreen
 import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.transactions.AddTransactionHost
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransactionFilter
+import com.chiu.finance.ui.transactions.TransactionFilters
 import com.chiu.finance.ui.transactions.TransactionsScreen
 import com.chiu.finance.ui.transactions.TransactionsViewModel
 import java.time.YearMonth
@@ -59,6 +69,7 @@ fun MainNavigation(
   tagViewModel: TagViewModel,
   billsViewModel: BillsViewModel,
   onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
+  onBiometricAuth: (() -> Unit) -> Unit = { action -> action() },
 ) {
   val backStack = rememberNavBackStack(Home)
   val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -67,6 +78,28 @@ fun MainNavigation(
   val current = backStack.lastOrNull()
   val privacy = LocalPrivacy.current
   val billsState by billsViewModel.uiState.collectAsStateWithLifecycle()
+  val snackbarHostState = remember { SnackbarHostState() }
+  val savedMessage = stringResource(R.string.transaction_saved)
+  val deletedMessage = stringResource(R.string.transaction_deleted)
+  val undoLabel = stringResource(R.string.undo)
+
+  LaunchedEffect(addTransactionViewModel, savedMessage) {
+    addTransactionViewModel.saved.collect { snackbarHostState.showSnackbar(savedMessage) }
+  }
+  LaunchedEffect(addTransactionViewModel, deletedMessage, undoLabel) {
+    addTransactionViewModel.lastDeleted.collect { deleted ->
+      if (deleted != null) {
+        val result =
+          snackbarHostState.showSnackbar(
+            message = deletedMessage,
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Long,
+          )
+        if (result == SnackbarResult.ActionPerformed) addTransactionViewModel.undoDelete()
+        addTransactionViewModel.clearLastDeleted()
+      }
+    }
+  }
 
   fun switchTab(destination: NavKey) {
     while (backStack.size > 1) backStack.removeLastOrNull()
@@ -103,6 +136,18 @@ fun MainNavigation(
                   backStack.add(Calendar(yearMonth.year, yearMonth.monthValue))
                 },
                 onOpenSettings = { backStack.add(Settings) },
+                onOpenCategory = { category, start, end ->
+                  transactionsViewModel.onQueryChange("")
+                  transactionsViewModel.onFilterChange(TransactionFilter.ALL)
+                  transactionsViewModel.onFiltersChange(
+                    TransactionFilters(
+                      categoryId = category.categoryId,
+                      startDate = start,
+                      endDate = end,
+                    )
+                  )
+                  switchTab(Transactions)
+                },
               )
             }
             entry<Accounts> {
@@ -159,6 +204,9 @@ fun MainNavigation(
                     null
                   },
                 onOpenAccounts = { backStack.add(Accounts) },
+                onEditTransaction = { transaction ->
+                  addTransactionViewModel.openEdit(transaction)
+                },
               )
             }
             entry<Settings> {
@@ -166,8 +214,10 @@ fun MainNavigation(
                 viewModel = settingsViewModel,
                 onOpenCategories = { backStack.add(CategorySettings) },
                 onOpenTags = { backStack.add(TagSettings) },
+                onOpenBills = { backStack.add(Bills) },
                 onBack = { backStack.removeLastOrNull() },
                 onSensitiveAction = onSensitiveAction,
+                onBiometricAuth = onBiometricAuth,
               )
             }
             entry<CategorySettings> {
@@ -213,6 +263,12 @@ fun MainNavigation(
           modifier = Modifier.align(Alignment.BottomCenter),
         )
       }
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier =
+          Modifier.align(Alignment.BottomCenter)
+            .padding(bottom = if (dockDestination != null) 96.dp else 16.dp),
+      )
     }
   }
 }

@@ -1,10 +1,13 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -142,6 +145,45 @@ class AddTransactionSheetTest {
 
     compose.onNodeWithText("Work").assertIsDisplayed()
     compose.onNodeWithText("Old").assertDoesNotExist()
+  }
+
+  @Test
+  fun save_stays_on_screen_at_200_percent_font_scale() {
+    compose.setContent {
+      val base = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
+        ChiuTheme {
+          AddTransactionSheet(
+            form = form(categoryId = null),
+            accounts = listOf(account()),
+            categories = listOf(category),
+            tags = listOf(activeTag),
+            merchantSuggestions = emptyList(),
+            savedTransactions = emptyList(),
+            onDismiss = {},
+            onAmountChange = {},
+            onTypeChange = {},
+            onTransferChange = {},
+            onSpendClassChange = {},
+            onAccountChange = {},
+            onDestinationChange = {},
+            onCategoryChange = {},
+            onTagToggle = {},
+            onCreateTag = { _, _, _ -> },
+            onDateChange = {},
+            onMerchantChange = {},
+            onNoteChange = {},
+            onSaveAsFavouriteChange = {},
+            onFavouriteLabelChange = {},
+            onUseSaved = {},
+            onSave = {},
+            onDelete = {},
+          )
+        }
+      }
+    }
+
+    compose.onNodeWithText("Save").assertIsDisplayed()
   }
 
   private fun account() =

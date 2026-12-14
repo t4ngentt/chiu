@@ -92,6 +92,7 @@
     <string name="loan_emis">Loan EMIs</string>
     <string name="loan_emis_hint">Loan EMIs are reserved separately. Do not include them in Committed.</string>
     <string name="save">Save</string>
+    <string name="transaction_saved">Transaction saved</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="confirm">Confirm</string>
@@ -122,6 +123,10 @@
     <string name="security_section_hint">Control who can open Chiu.</string>
     <string name="biometric_lock">Biometric lock</string>
     <string name="biometric_lock_hint">Require a fingerprint, face, or device PIN when Chiu opens.</string>
+    <string name="widget_section">Quick-add widget</string>
+    <string name="widget_section_hint">Appearance of the home-screen widget.</string>
+    <string name="widget_theme_toggle">Use app theme colors</string>
+    <string name="widget_theme_hint">Follow light/dark colors instead of the signature green card.</string>
     <string name="screen_protection">Block screenshots</string>
     <string name="screen_protection_hint">Prevent screenshots and screen recording of Chiu.</string>
     <string name="hide_in_recents">Hide in recent apps</string>
@@ -142,7 +147,7 @@
     <string name="notifications_denied_title">Notifications are off</string>
     <string name="notifications_denied_body">Allow notifications in system settings, then turn reminders on again.</string>
     <string name="export_csv">Export CSV</string>
-    <string name="export_csv_hint">Save accounts, transactions, categories, tags, budgets, and goals as a zip of CSV files.</string>
+    <string name="export_csv_hint">Save accounts, transactions, categories, tags, budgets, and goals as a zip of CSV files. The export is unencrypted — store or share it yourself.</string>
     <string name="exporting">Exporting…</string>
     <string name="export_done">Export saved.</string>
     <string name="export_failed">Could not export. Nothing was written.</string>
@@ -243,6 +248,7 @@
     <string name="uncategorized">Uncategorized</string>
     <string name="more">More</string>
     <string name="edit_transaction">Edit transaction</string>
+    <string name="select_transaction">Select transaction</string>
     <string name="delete_transaction">Delete transaction</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="undo">Undo</string>
@@ -306,6 +312,7 @@
     <string name="net_worth_breakdown">Breakdown</string>
     <string name="net_worth_trend">Last 12 months</string>
     <string name="bills_title">Bills</string>
+    <string name="bills_settings_hint">Recurring monthly, weekly, and yearly bills.</string>
     <string name="bills_upcoming">Upcoming bills</string>
     <string name="bills_add">Add bill</string>
     <string name="bills_empty_title">No recurring bills yet</string>
@@ -378,8 +385,6 @@
     <string name="range_month">Month</string>
     <string name="range_year">Year</string>
     <string name="range_custom">Custom</string>
-    <string name="category_total_body">Category total for this period. The same total appears in the breakdown.</string>
-    <string name="close">Close</string>
     <string name="dashboard_empty_title">Nothing to chart yet</string>
     <string name="dashboard_empty_body">Add an account, then log a transaction to see your month take shape.</string>
     <string name="flow_title">Flow</string>
@@ -436,6 +441,7 @@
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_back">Back</string>
+    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_currency_title">How do you think about money?</string>
     <string name="onboarding_currency_body">Choose your default currency. You can change it later.</string>
@@ -448,6 +454,9 @@
     <string name="onboarding_skip_for_now">Skip for now</string>
     <string name="onboarding_ready_title">You’re set.</string>
     <string name="onboarding_ready_body">Everything is ready. You can change any of this in Settings.</string>
+    <string name="onboarding_biometric_title">Protect Chiu with biometrics</string>
+    <string name="onboarding_biometric_body">Ask for your fingerprint, face, or device PIN when Chiu opens. You can change this later.</string>
+    <string name="onboarding_biometric_error">Biometric confirmation failed. You can enable it later in Settings.</string>
     <string name="onboarding_start_tracking">Start tracking</string>
     <string name="onboarding_summary_currency">Currency</string>
     <string name="onboarding_summary_account">Account</string>

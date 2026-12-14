@@ -48,9 +48,11 @@ import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.tags.TagViewModel
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.transactions.AddTransactionHost
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
 import com.chiu.finance.widget.QuickAdd
+import com.chiu.finance.widget.WidgetRefresh
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -72,6 +74,7 @@ class MainActivity : FragmentActivity() {
   private var backgroundedAtElapsed: Long? = null
   private var isAuthenticating by mutableStateOf(false)
   private var lockError by mutableStateOf<String?>(null)
+  private var quickAddOnly by mutableStateOf(false)
 
   private val accountsViewModel: AccountsViewModel by viewModels()
   private val addTransactionViewModel: AddTransactionViewModel by viewModels()
@@ -89,17 +92,24 @@ class MainActivity : FragmentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    // One tiny blocking read so the first Compose frame already has the chosen theme and
-    // privacy state. DataStore is local and the flow emits immediately; the timeout prevents
-    // an ANR if the store is unexpectedly slow, falling back to the system theme and
-    // fail-closed privacy (amounts masked).
+    // The widget path skips the blocking preference read so the quick-add sheet can appear
+    // immediately; theme and privacy catch up from the DataStore collector a frame later.
+    val widgetQuickAdd = QuickAdd.consume(intent)
     val bootstrap =
-      runBlocking {
-        withTimeoutOrNull(750) { preferencesRepository.preferences.first() }
+      if (widgetQuickAdd) {
+        null
+      } else {
+        runBlocking {
+          withTimeoutOrNull(750) { preferencesRepository.preferences.first() }
+        }
       }
     val initialTheme = bootstrap?.themeMode
     val initialPrivacy = bootstrapPrivacyMode(bootstrap?.privacyMode)
     val initialBiometric = bootstrap?.biometricLock ?: true
+    quickAddOnly =
+      widgetQuickAdd || (savedInstanceState?.getBoolean(KEY_QUICK_ADD_ONLY) == true)
+    // The widget never unlocks the app. It renders only the quick-add sheet and closes after
+    // saving, so a widget tap can never expose balances or navigation without authentication.
     lockState.lock(initialBiometric)
     biometricEnabled = initialBiometric
     lockTimeout = bootstrap?.lockTimeout ?: LockTimeout.IMMEDIATE
@@ -137,7 +147,18 @@ class MainActivity : FragmentActivity() {
         }
       }
       ChiuTheme(themeMode = displayTheme) {
-        if (locked) {
+        if (quickAddOnly) {
+          Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+          ) {
+            AddTransactionHost(
+              viewModel = addTransactionViewModel,
+              quickAddOnly = true,
+              onQuickAddFinished = { finish() },
+            )
+          }
+        } else if (locked) {
           LockScreen(
             isAuthenticating = isAuthenticating,
             error = lockError,
@@ -154,7 +175,11 @@ class MainActivity : FragmentActivity() {
                   modifier = Modifier.fillMaxSize(),
                   color = MaterialTheme.colorScheme.background,
                 ) {}
-              is OnboardingUiState.Show -> OnboardingScreen(onboardingViewModel)
+              is OnboardingUiState.Show ->
+                OnboardingScreen(
+                  viewModel = onboardingViewModel,
+                  onRequestBiometric = ::requestBiometricChange,
+                )
               OnboardingUiState.App ->
                 Surface(
                   modifier = Modifier.fillMaxSize(),
@@ -173,6 +198,7 @@ class MainActivity : FragmentActivity() {
                     tagViewModel,
                     billsViewModel,
                     onSensitiveAction = ::requestSensitiveAction,
+                    onBiometricAuth = { action -> requestBiometricChange(action) },
                   )
                 }
             }
@@ -181,15 +207,28 @@ class MainActivity : FragmentActivity() {
       }
     }
 
-    if (QuickAdd.consume(intent)) {
+    if (quickAddOnly && addTransactionViewModel.formState.value == null) {
       window.decorView.post { addTransactionViewModel.open() }
+    } else if (!quickAddOnly) {
+      window.decorView.post {
+        lifecycleScope.launch { WidgetRefresh.refresh(this@MainActivity) }
+      }
     }
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    if (QuickAdd.consume(intent)) addTransactionViewModel.open()
+    if (QuickAdd.consume(intent)) {
+      // Keep the lock state untouched: a widget tap gets the one sheet it asked for.
+      if (lockState.locked.value) quickAddOnly = true
+      addTransactionViewModel.open()
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    outState.putBoolean(KEY_QUICK_ADD_ONLY, quickAddOnly)
+    super.onSaveInstanceState(outState)
   }
 
   override fun onStart() {
@@ -248,6 +287,22 @@ class MainActivity : FragmentActivity() {
     )
   }
 
+  /** Always confirms the person before enabling or disabling the biometric preference. */
+  private fun requestBiometricChange(onAuthorized: () -> Unit, onFailure: () -> Unit = {}) {
+    if (isAuthenticating) return
+    isAuthenticating = true
+    biometricGate.authenticate(
+      onSuccess = {
+        isAuthenticating = false
+        onAuthorized()
+      },
+      onFailure = {
+        isAuthenticating = false
+        onFailure()
+      },
+    )
+  }
+
   private fun applyWindowPrivacy(preferences: UserPreferences) {
     if (preferences.screenProtection) {
       window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -257,5 +312,9 @@ class MainActivity : FragmentActivity() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       setRecentsScreenshotEnabled(!preferences.hideInRecents)
     }
+  }
+
+  private companion object {
+    const val KEY_QUICK_ADD_ONLY = "quick_add_only"
   }
 }

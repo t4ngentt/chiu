@@ -8,6 +8,8 @@ import com.chiu.finance.data.budget.BudgetDao
 import com.chiu.finance.data.budget.GoalDao
 import com.chiu.finance.data.category.CategoryDao
 import com.chiu.finance.data.recurring.RecurringBillDao
+import com.chiu.finance.data.security.DatabaseEncryptionMigrator
+import com.chiu.finance.data.security.DatabaseKeyManager
 import com.chiu.finance.data.saved.SavedTransactionDao
 import com.chiu.finance.data.tag.SavedTransactionTagDao
 import com.chiu.finance.data.tag.TagDao
@@ -19,6 +21,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,8 +29,20 @@ object DatabaseModule {
 
   @Provides
   @Singleton
-  fun provideDatabase(@ApplicationContext context: Context): ChiuDatabase =
-    Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db")
+  fun provideDatabase(
+    @ApplicationContext context: Context,
+    keyManager: DatabaseKeyManager,
+    migrator: DatabaseEncryptionMigrator,
+  ): ChiuDatabase {
+    System.loadLibrary("sqlcipher")
+    val passphrase = keyManager.passphrase()
+    // One-time plaintext-to-SQLCipher conversion can touch every page; keep the disk work
+    // off the main thread even though Hilt providers are synchronous.
+    kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+      migrator.migrateIfNeeded(context, passphrase)
+    }
+    return Room.databaseBuilder(context, ChiuDatabase::class.java, "chiu.db")
+      .openHelperFactory(SupportOpenHelperFactory(passphrase))
       .addMigrations(
         ChiuDatabase.MIGRATION_1_2,
         ChiuDatabase.MIGRATION_2_3,
@@ -44,6 +59,7 @@ object DatabaseModule {
       )
       .addCallback(ChiuDatabase.SEED_CALLBACK)
       .build()
+  }
 
   @Provides fun provideAccountDao(database: ChiuDatabase): AccountDao = database.accountDao()
 

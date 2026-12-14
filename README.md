@@ -4,11 +4,15 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.0.0 release — signed APK and AAB built; user reported a clean device smoke run.
+**Status:** 1.0.1 security and polish release — SQLCipher database encryption, widget
+quick-add without a biometric prompt, and biometric confirmation when the lock setting
+changes. **479 tests pass** and lint is **0 errors**; the signed APK/AAB are built
+(`chiu-release.apk` 24.9 MB, `chiu-release.aab` 20.5 MB). Device smoke for the encrypted
+build is still pending.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local
-reminders, privacy/security, and a quick-add widget. **464 tests pass** on the pinned
+reminders, privacy/security, and a quick-add widget. **479 tests pass** on the pinned
 toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md); release steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
 
@@ -16,6 +20,8 @@ toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status liv
 
 - Native Android, Kotlin + Jetpack Compose.
 - Fully local: no server, no account, no network calls. Your data never leaves the phone.
+- The Room database is encrypted at rest with SQLCipher; the random passphrase is wrapped by
+  an Android Keystore key. CSV exports are plaintext and remain the user's responsibility.
 - Indian by default: `₹1,00,000` / lakh / crore formatting, UPI spend vs P2P vs
   self-transfer, SIP/EMI/credit-card cycles.
 - Privacy mode: one toggle blurs every money value. Biometric lock guards access.

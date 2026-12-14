@@ -18,6 +18,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -27,15 +28,21 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import com.chiu.finance.R
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.SpendClass
@@ -82,235 +89,256 @@ fun AddTransactionSheet(
 ) {
   var showDatePicker by remember { mutableStateOf(false) }
   var showTagPicker by remember { mutableStateOf(false) }
+  val amountFocus = remember { FocusRequester() }
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
+  val context = LocalContext.current
+  val touchExploration =
+    remember(context) {
+      (context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE)
+          as? android.view.accessibility.AccessibilityManager)
+        ?.isTouchExplorationEnabled == true
+    }
 
-  ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .imePadding()
-          .padding(horizontal = 24.dp)
-          .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      Text(
-        text =
-          stringResource(
-            if (form.isEditing) R.string.edit_transaction else R.string.add_transaction
-          ),
-        style = MaterialTheme.typography.headlineSmall,
-      )
+  LaunchedEffect(form.isEditing, touchExploration) {
+    if (!form.isEditing && !touchExploration) {
+      delay(300)
+      runCatching { amountFocus.requestFocus() }
+    }
+  }
 
-      if (!form.isEditing && !form.isTransfer && savedTransactions.isNotEmpty()) {
-        Text(stringResource(R.string.saved_entries), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          savedTransactions.forEach { saved ->
-            AssistChip(
-              onClick = { onUseSaved(saved) },
-              label = { Text(saved.label) },
-            )
-          }
-        }
-      }
-
-      OutlinedTextField(
-        value = form.amountInput,
-        onValueChange = onAmountChange,
-        label = { Text(stringResource(R.string.amount)) },
-        prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
-        textStyle = MaterialTheme.typography.headlineMedium,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
-      )
-
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
-          selected = !form.isTransfer && form.type == TransactionType.EXPENSE,
-          onClick = { onTypeChange(TransactionType.EXPENSE) },
-          label = { Text(stringResource(R.string.expense)) },
-        )
-        FilterChip(
-          selected = !form.isTransfer && form.type == TransactionType.INCOME,
-          onClick = { onTypeChange(TransactionType.INCOME) },
-          label = { Text(stringResource(R.string.income)) },
-        )
-        FilterChip(
-          selected = form.isTransfer,
-          onClick = onTransferChange,
-          label = { Text(stringResource(R.string.transfer)) },
-        )
-      }
-
-      if (!form.isTransfer && form.type == TransactionType.EXPENSE) {
-        Text(stringResource(R.string.classification), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          FilterChip(
-            selected = form.spendClass == SpendClass.SPEND,
-            onClick = { onSpendClassChange(SpendClass.SPEND) },
-            label = { Text(stringResource(R.string.spending)) },
-          )
-          FilterChip(
-            selected = form.spendClass == SpendClass.P2P,
-            onClick = { onSpendClassChange(SpendClass.P2P) },
-            label = { Text(stringResource(R.string.p2p_transfer)) },
-          )
-        }
-        if (form.spendClass == SpendClass.P2P) {
-          Text(
-            text = stringResource(R.string.p2p_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-
-      Text(
-        stringResource(if (form.isTransfer) R.string.from_account else R.string.account),
-        style = MaterialTheme.typography.labelLarge,
-      )
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        accounts.forEach { account ->
-          FilterChip(
-            selected = form.accountId == account.id,
-            onClick = { onAccountChange(account.id) },
-            label = { Text(account.name) },
-          )
-        }
-      }
-
-      if (form.isTransfer) {
-        Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          accounts.filter { it.id != form.accountId }.forEach { account ->
-            FilterChip(
-              selected = form.destinationAccountId == account.id,
-              onClick = { onDestinationChange(account.id) },
-              label = { Text(account.name) },
-            )
-          }
-        }
-      } else {
-        Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          FilterChip(
-            selected = form.categoryId == null,
-            onClick = { onCategoryChange(null) },
-            label = { Text(stringResource(R.string.no_category)) },
-          )
-          visibleCategories.forEach { category ->
-            FilterChip(
-              selected = form.categoryId == category.id,
-              onClick = { onCategoryChange(category.id) },
-              label = { Text(categoryLabel(category, categories)) },
-            )
-          }
-        }
-
-        Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          val selectedTags = form.tagIds.mapNotNull { id -> tags.firstOrNull { it.id == id } }
-          selectedTags.forEach { tag ->
-            AssistChip(
-              onClick = { onTagToggle(tag.id) },
-              label = { Text(tag.name) },
-              leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
-            )
-          }
-          AssistChip(
-            onClick = { showTagPicker = true },
-            label = { Text(stringResource(R.string.add_tag)) },
-            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
-          )
-        }
-      }
-
-      OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
         Text(
           text =
-            "${stringResource(R.string.transaction_date)} · " +
-              form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            stringResource(
+              if (form.isEditing) R.string.edit_transaction else R.string.add_transaction
+            ),
+          style = MaterialTheme.typography.headlineSmall,
         )
-      }
 
-      if (!form.isTransfer) {
-        OutlinedTextField(
-          value = form.merchant,
-          onValueChange = onMerchantChange,
-          label = { Text(stringResource(R.string.merchant_optional)) },
-          singleLine = true,
-          modifier = Modifier.fillMaxWidth(),
-        )
-        val suggestions =
-          merchantSuggestions
-            .filter {
-              form.merchant.isNotBlank() &&
-                it.contains(form.merchant.trim(), ignoreCase = true) &&
-                !it.equals(form.merchant.trim(), ignoreCase = true)
-            }
-            .take(6)
-        if (suggestions.isNotEmpty()) {
+        if (!form.isEditing && !form.isTransfer && savedTransactions.isNotEmpty()) {
+          Text(stringResource(R.string.saved_entries), style = MaterialTheme.typography.labelLarge)
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            suggestions.forEach { suggestion ->
-              SuggestionChip(
-                onClick = { onMerchantChange(suggestion) },
-                label = { Text(suggestion) },
+            savedTransactions.forEach { saved ->
+              AssistChip(
+                onClick = { onUseSaved(saved) },
+                label = { Text(saved.label) },
               )
             }
           }
         }
-      }
 
-      OutlinedTextField(
-        value = form.note,
-        onValueChange = onNoteChange,
-        label = { Text(stringResource(R.string.note_optional)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-
-      if (!form.isEditing && !form.isTransfer) {
-        FilterChip(
-          selected = form.saveAsFavourite,
-          onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
-          label = { Text(stringResource(R.string.save_as_favourite)) },
+        OutlinedTextField(
+          value = form.amountInput,
+          onValueChange = onAmountChange,
+          label = { Text(stringResource(R.string.amount)) },
+          prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
+          textStyle = MaterialTheme.typography.headlineMedium,
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
         )
-        if (form.saveAsFavourite) {
+
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FilterChip(
+            selected = !form.isTransfer && form.type == TransactionType.EXPENSE,
+            onClick = { onTypeChange(TransactionType.EXPENSE) },
+            label = { Text(stringResource(R.string.expense)) },
+          )
+          FilterChip(
+            selected = !form.isTransfer && form.type == TransactionType.INCOME,
+            onClick = { onTypeChange(TransactionType.INCOME) },
+            label = { Text(stringResource(R.string.income)) },
+          )
+          FilterChip(
+            selected = form.isTransfer,
+            onClick = onTransferChange,
+            label = { Text(stringResource(R.string.transfer)) },
+          )
+        }
+
+        if (!form.isTransfer && form.type == TransactionType.EXPENSE) {
+          Text(stringResource(R.string.classification), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+              selected = form.spendClass == SpendClass.SPEND,
+              onClick = { onSpendClassChange(SpendClass.SPEND) },
+              label = { Text(stringResource(R.string.spending)) },
+            )
+            FilterChip(
+              selected = form.spendClass == SpendClass.P2P,
+              onClick = { onSpendClassChange(SpendClass.P2P) },
+              label = { Text(stringResource(R.string.p2p_transfer)) },
+            )
+          }
+          if (form.spendClass == SpendClass.P2P) {
+            Text(
+              text = stringResource(R.string.p2p_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+
+        Text(
+          stringResource(if (form.isTransfer) R.string.from_account else R.string.account),
+          style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          accounts.forEach { account ->
+            FilterChip(
+              selected = form.accountId == account.id,
+              onClick = { onAccountChange(account.id) },
+              label = { Text(account.name) },
+            )
+          }
+        }
+
+        if (form.isTransfer) {
+          Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            accounts.filter { it.id != form.accountId }.forEach { account ->
+              FilterChip(
+                selected = form.destinationAccountId == account.id,
+                onClick = { onDestinationChange(account.id) },
+                label = { Text(account.name) },
+              )
+            }
+          }
+        } else {
+          Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+              selected = form.categoryId == null,
+              onClick = { onCategoryChange(null) },
+              label = { Text(stringResource(R.string.no_category)) },
+            )
+            visibleCategories.forEach { category ->
+              FilterChip(
+                selected = form.categoryId == category.id,
+                onClick = { onCategoryChange(category.id) },
+                label = { Text(categoryLabel(category, categories)) },
+              )
+            }
+          }
+
+          Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val selectedTags = form.tagIds.mapNotNull { id -> tags.firstOrNull { it.id == id } }
+            selectedTags.forEach { tag ->
+              AssistChip(
+                onClick = { onTagToggle(tag.id) },
+                label = { Text(tag.name) },
+                leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
+              )
+            }
+            AssistChip(
+              onClick = { showTagPicker = true },
+              label = { Text(stringResource(R.string.add_tag)) },
+              leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+            )
+          }
+        }
+
+        OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
+          Text(
+            text =
+              "${stringResource(R.string.transaction_date)} · " +
+                form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+          )
+        }
+
+        if (!form.isTransfer) {
           OutlinedTextField(
-            value = form.favouriteLabel,
-            onValueChange = onFavouriteLabelChange,
-            label = { Text(stringResource(R.string.favourite_name_optional)) },
+            value = form.merchant,
+            onValueChange = onMerchantChange,
+            label = { Text(stringResource(R.string.merchant_optional)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )
+          val suggestions =
+            merchantSuggestions
+              .filter {
+                form.merchant.isNotBlank() &&
+                  it.contains(form.merchant.trim(), ignoreCase = true) &&
+                  !it.equals(form.merchant.trim(), ignoreCase = true)
+              }
+              .take(6)
+          if (suggestions.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              suggestions.forEach { suggestion ->
+                SuggestionChip(
+                  onClick = { onMerchantChange(suggestion) },
+                  label = { Text(suggestion) },
+                )
+              }
+            }
+          }
+        }
+
+        OutlinedTextField(
+          value = form.note,
+          onValueChange = onNoteChange,
+          label = { Text(stringResource(R.string.note_optional)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+
+        if (!form.isEditing && !form.isTransfer) {
+          FilterChip(
+            selected = form.saveAsFavourite,
+            onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
+            label = { Text(stringResource(R.string.save_as_favourite)) },
+          )
+          if (form.saveAsFavourite) {
+            OutlinedTextField(
+              value = form.favouriteLabel,
+              onValueChange = onFavouriteLabelChange,
+              label = { Text(stringResource(R.string.favourite_name_optional)) },
+              singleLine = true,
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
         }
       }
 
-      form.error?.let { error ->
-        Text(
-          text = stringResource(transactionErrorRes(error)),
-          color = MaterialTheme.colorScheme.error,
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
-
-      Button(
-        onClick = onSave,
-        enabled = !form.isSaving,
-        modifier = Modifier.fillMaxWidth(),
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text(stringResource(R.string.save))
-      }
-
-      if (form.isEditing) {
-        TextButton(onClick = onDelete, enabled = !form.isSaving) {
+        form.error?.let { error ->
           Text(
-            text = stringResource(R.string.delete_transaction),
+            text = stringResource(transactionErrorRes(error)),
             color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
           )
+        }
+        if (form.isEditing) {
+          TextButton(onClick = onDelete, enabled = !form.isSaving) {
+            Text(
+              text = stringResource(R.string.delete_transaction),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
+        }
+        Button(
+          onClick = onSave,
+          enabled = !form.isSaving,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(stringResource(R.string.save))
         }
       }
     }

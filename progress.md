@@ -552,6 +552,32 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — 1.0.1 encrypted database, widget express lane, effort pass
+
+- **Database encryption:** SQLCipher 4.21.0 behind Room via `SupportOpenHelperFactory`.
+  A random 32-byte passphrase is wrapped by a non-exportable Android Keystore AES-GCM key
+  in `noBackupFilesDir`. The one-time plaintext→encrypted migration checkpoints WAL, exports
+  into a temp DB, validates it, moves the original aside, and restores it on failure. ADR-0011.
+  CSV exports stay plaintext and are labelled as user-managed.
+- **Widget:** tapping the widget now opens a **quick-add-only** surface; it never unlocks the
+  app and never prompts for biometrics, and it closes after save/dismiss. The sheet skips the
+  blocking preference read for a faster first frame. Added an optional “Use app theme colors”
+  setting (signature green remains the default) with live widget refresh.
+- **Biometrics:** enabling **or disabling** the lock in Settings asks for confirmation at that
+  moment. Onboarding has an optional biometric-enable card on the Ready step, using the same
+  confirmation path.
+- **Effort/accessibility pass:** sticky Save/Delete footer above the keyboard and a fully
+  expanded add sheet (200% font-scale regression test); calendar day rows open the editor;
+  Home category bars open filtered transactions; global save confirmation and delete/undo
+  snackbars; lock button keeps its label while authenticating; TalkBack labels on transaction
+  rows, row-level switch targets, and “Step X of Y” onboarding dots; 48dp category-bar targets;
+  calendar month slide/fade; Bills entry in Settings when none exist.
+- Tests: **479 total, 0 failures** (`testDebugUnitTest`, 2026-12-14). Version `1.0.1`
+  (`versionCode` 2).
+- Lint: **0 errors / 32 warnings** (`lintDebug`). Signed **24,933,301-byte APK** and
+  **20,536,619-byte AAB**; `apksigner verify` and `jarsigner -verify` pass. The APK/AAB
+  contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64.
+
 ### 2026-12-14 — Phase 10 release hardening
 
 - `versionName` is **1.0.0**, `versionCode` **1**; release signing reads four `CHIU_*`
@@ -985,6 +1011,7 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ## Known constraints
 
 - No emulator on this box (2 vCPU, ~4 GB free RAM). Use `android preview` / Roborazzi.
-- APKs and previews are **not** committed; build output is gitignored.
+- The root `chiu-debug.apk`, `chiu-release.apk`, and `chiu-release.aab` are tracked release
+  artifacts (explicit `.gitignore` exceptions); `app/build/` output and previews are not.
 - `/tmp` caches are disposable. Reinstall steps are above.
 - Public repo: never commit real financial data, screenshots with real amounts, or secrets.

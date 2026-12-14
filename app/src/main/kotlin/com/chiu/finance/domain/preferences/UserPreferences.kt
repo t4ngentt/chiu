@@ -29,6 +29,7 @@ data class UserPreferences(
   val lastMonthlyReviewMonth: String? = null,
   val lastBackupReminderMonth: String? = null,
   val lastBackupAtEpochMillis: Long? = null,
+  val widgetUseThemeColors: Boolean = false,
 )
 
 interface PreferencesRepository {
@@ -63,6 +64,8 @@ interface PreferencesRepository {
   suspend fun markBackupReminder(month: YearMonth)
 
   suspend fun markBackupExported(instant: Instant)
+
+  suspend fun setWidgetUseThemeColors(enabled: Boolean)
 
   /** Atomically finishes onboarding: theme, currency, grouping, and the one-time flag. */
   suspend fun completeOnboarding(

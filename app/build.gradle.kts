@@ -15,8 +15,8 @@ android {
     applicationId = "com.chiu.finance"
     minSdk = 26
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = 2
+    versionName = "1.0.1"
   }
 
   val signingProperties =
@@ -72,6 +72,11 @@ android {
     }
   }
 
+  lint {
+    // Lint the shipped sources; unit/UI tests are compiled and executed separately.
+    checkTestSources = false
+  }
+
   testOptions {
     unitTests.isIncludeAndroidResources = true
   }
@@ -104,6 +109,8 @@ dependencies {
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.androidx.sqlite)
+  implementation(libs.sqlcipher.android)
 
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)

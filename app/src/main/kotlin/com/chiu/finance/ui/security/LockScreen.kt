@@ -2,6 +2,7 @@ package com.chiu.finance.ui.security
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -75,9 +76,9 @@ fun LockScreen(
             strokeWidth = 2.dp,
             color = MaterialTheme.colorScheme.onPrimary,
           )
-        } else {
-          Text(stringResource(R.string.unlock))
+          Spacer(Modifier.size(8.dp))
         }
+        Text(stringResource(R.string.unlock))
       }
     }
   }

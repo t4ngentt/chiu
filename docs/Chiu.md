@@ -605,6 +605,24 @@ Deliverables
 - [ ] CSV import (deferred to 1.1)
 - [ ] Budget rollover, fiscal year/payday cycle (deferred to 1.1)
 
+### 1.0.1 polish (2026-12-14)
+
+- [x] SQLCipher database encryption, Keystore-wrapped random passphrase, one-time plaintext
+      migration (ADR-0011); CSV exports documented as plaintext/user-managed.
+- [x] Onboarding step transitions and animated progress dots; optional biometric-enable step.
+- [x] Biometric enable **and** disable require confirmation; onboarding uses the same gate.
+- [x] Widget quick-add skips biometrics by opening a quick-add-only surface, then closes to
+      the launcher; the whole app is never unlocked by a widget tap.
+- [x] Widget appearance option: signature green (default) or app light/dark theme colors.
+- [x] Sticky add-transaction Save/Delete footer above the keyboard; 200% font-scale test.
+- [x] Home category bars open filtered transactions; uncategorized rows are not clickable.
+- [x] Calendar day rows open the edit sheet; global save confirmation and delete undo snackbars.
+- [x] Bills entry point in Settings when no bills exist; lock button label retained while
+      authenticating; transaction row click labels for screen readers.
+- [x] Version bumped to `1.0.1` (`versionCode` 2).
+- [ ] Device smoke: SQLCipher migration/cold start, Keystore across reboot, widget quick add
+      with biometric on/off, TalkBack pass, 320dp/200% forms.
+
 Tests first (TDD)
 - `migration_from_every_prior_schema_preserves_data`
 - `app_handles_5000_transactions_within_the_budget` (performance test)
@@ -669,7 +687,9 @@ These apply to every line, at every phase, not just at review time.
 - No analytics, tracking, or third-party SDKs that phone home.
 - Secrets never in the repo: keystore, `local.properties`, signing configs stay out and are git-ignored.
 - Validate and bound all input at the boundary; never trust amounts, dates, or IDs blindly.
-- Database opened only by the app; biometric lock (#38) guards access. Full DB encryption is evaluated in Phase 9, not assumed.
+- Database opened only by the app; the Room database is encrypted with SQLCipher and its
+  random passphrase is wrapped by an Android Keystore key (post-1.0; see ADR-0011). The
+  biometric lock (#38) remains the UI gate.
 - Privacy mode is a display mask, not encryption — never document it as security.
 - Dependencies pinned in the version catalog; new dependencies require a reason and a check of maintenance/footprint.
 
@@ -861,8 +881,11 @@ expensive — not busy.
 - No analytics, crash reporting, or tracking SDKs.
 - `android:allowBackup="false"` and `dataExtractionRules` configured so the database is never cloud- or adb-backed up.
 - `FLAG_SECURE` on money screens prevents screenshots and hides the recents thumbnail.
-- Biometric lock protects access; if the DB is encrypted, use `BiometricPrompt` with a `CryptoObject` and authenticate before decrypting the key.
-- If the DB is not encrypted, say so in an ADR — do not imply it is.
+- Biometric lock protects access. The Room database is encrypted with SQLCipher; its random
+  passphrase is wrapped by a non-exportable Android Keystore AES-GCM key stored in
+  `noBackupFilesDir` (ADR-0011). The wrapping key is not auth-bound so background reminders
+  can still open the database.
+- CSV exports are plaintext by design and are the user's responsibility once saved or shared.
 - Every component declares `android:exported` explicitly; only the launcher is exported.
 - Android 12+ `PendingIntent`s use `FLAG_IMMUTABLE`.
 - No `WebView`, no dynamic code loading, no reflection outside vetted libraries.
@@ -876,7 +899,9 @@ expensive — not busy.
 - Screenshots / recents thumbnail → `FLAG_SECURE`.
 - Cloud or adb backup leaking the DB → `allowBackup=false`.
 - Logs leaking finances → never log amounts, merchant names, or account numbers; log IDs and error types only.
-- Rooted device or a malicious app reading app-private storage → **out of scope**, documented in an ADR; real mitigation would be DB encryption.
+- Rooted device or a malicious app reading app-private storage → mitigated at rest by
+  SQLCipher + Keystore-wrapped passphrase (ADR-0011); a process actively running as Chiu on
+  an unlocked device is still out of scope.
 
 ## Anti-patterns — never do these
 
@@ -947,6 +972,7 @@ A phase is done only when all of these are true:
 12. **IDs:** client-generated UUID v7.
 13. **Dates:** `java.time`; `LocalDate` for accounting, instants for audit.
 14. **Data safety defaults:** `allowBackup=false`, `FLAG_SECURE` on money screens.
-15. **DB encryption:** not in v1; plain Room, guarded by biometric lock. Revisit via ADR if the threat model changes.
+15. **DB encryption:** SQLCipher with a Keystore-wrapped random passphrase (post-1.0,
+    ADR-0011). The 1.0.0 build was plaintext; the first launch of this build migrates it.
 16. **Visual direction:** visualization-first and premium/refined/scannable, governed by `docs/DESIGN.md` and ADR-0004. Charts are first-class, not decoration.
 16. **Design:** visualization-first, premium and scannable. Charts are product, not decoration; every chart has a takeaway and an accessible text equivalent. See "Design system & visualization".

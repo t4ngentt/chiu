@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.testing.FakeLocalDataRepository
 import com.chiu.finance.testing.FakePreferencesRepository
 import com.chiu.finance.ui.theme.ChiuTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -80,6 +82,30 @@ class SettingsScreenTest {
   }
 
   @Test
+  fun the_bills_card_opens_recurring_bills() {
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    var opened = false
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onOpenBills = { opened = true },
+          onBack = {},
+        )
+      }
+    }
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithTag("bills-card").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("bills-card").performScrollTo().performClick()
+
+    compose.waitUntil(5_000) { opened }
+  }
+
+  @Test
   fun the_biometric_switch_writes_the_preference() {
     val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     org.robolectric.Shadows.shadowOf(
@@ -90,8 +116,83 @@ class SettingsScreenTest {
       ChiuTheme { SettingsScreen(viewModel = viewModel, onOpenCategories = {}, onOpenTags = {}, onBack = {}) }
     }
 
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithTag("biometric-lock").fetchSemanticsNodes().isNotEmpty()
+    }
     compose.onNodeWithTag("biometric-lock").performScrollTo().performClick()
 
+    compose.waitUntil(5_000) { repository.biometricChanges.contains(true) }
+  }
+
+  @Test
+  fun disabling_biometrics_also_waits_for_confirmation() {
+    repository.preferences.value =
+      repository.preferences.value.copy(biometricLock = true)
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    org.robolectric.Shadows.shadowOf(
+      ApplicationProvider.getApplicationContext<Context>()
+        .getSystemService(KeyguardManager::class.java)
+    ).setIsDeviceSecure(true)
+    var requests = 0
+    var pending: (() -> Unit)? = null
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+          onBiometricAuth = {
+            requests += 1
+            pending = it
+          },
+        )
+      }
+    }
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithTag("biometric-lock").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("biometric-lock").performScrollTo().performClick()
+    assertEquals(1, requests)
+    assertTrue(repository.biometricChanges.isEmpty())
+
+    pending!!.invoke()
+    compose.waitUntil(5_000) { repository.biometricChanges.contains(false) }
+  }
+
+  @Test
+  fun biometric_changes_wait_for_confirmation() {
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    org.robolectric.Shadows.shadowOf(
+      ApplicationProvider.getApplicationContext<Context>()
+        .getSystemService(KeyguardManager::class.java)
+    ).setIsDeviceSecure(true)
+    var requests = 0
+    var pending: (() -> Unit)? = null
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+          onBiometricAuth = {
+            requests += 1
+            pending = it
+          },
+        )
+      }
+    }
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithTag("biometric-lock").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("biometric-lock").performScrollTo().performClick()
+    assertEquals(1, requests)
+    assertTrue(repository.biometricChanges.isEmpty())
+
+    pending!!.invoke()
     compose.waitUntil(5_000) { repository.biometricChanges.contains(true) }
   }
 

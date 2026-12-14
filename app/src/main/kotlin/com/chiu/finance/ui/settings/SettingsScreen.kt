@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,6 +48,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +76,7 @@ import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.widget.WidgetRefresh
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +88,8 @@ fun SettingsScreen(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
   onSensitiveAction: (() -> Unit) -> Unit = { action -> action() },
+  onBiometricAuth: (() -> Unit) -> Unit = { action -> action() },
+  onOpenBills: () -> Unit = {},
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val dataResetState by viewModel.dataResetState.collectAsStateWithLifecycle()
@@ -102,6 +108,11 @@ fun SettingsScreen(
       uri ->
       if (uri != null) viewModel.export(uri.toString())
     }
+  val widgetUseTheme = (state as? SettingsUiState.Content)?.preferences?.widgetUseThemeColors
+  val themeMode = (state as? SettingsUiState.Content)?.preferences?.themeMode
+  LaunchedEffect(widgetUseTheme, themeMode) {
+    if (widgetUseTheme != null) WidgetRefresh.refresh(context)
+  }
 
   Scaffold(
     modifier = modifier,
@@ -135,14 +146,16 @@ fun SettingsScreen(
           onCurrencyChange = viewModel::setDefaultCurrency,
           onGroupingChange = viewModel::setGroupingOverride,
           onThemeChange = viewModel::setThemeMode,
+          onWidgetThemeChange = viewModel::setWidgetUseThemeColors,
           onOpenCategories = onOpenCategories,
           onOpenTags = onOpenTags,
+          onOpenBills = onOpenBills,
           onDeleteAll = { showDeleteDialog = true },
           onBiometricChange = { enabled ->
-            if (!enabled || hasDeviceCredential(context)) {
-              viewModel.setBiometricLock(enabled)
-            } else {
+            if (!hasDeviceCredential(context)) {
               biometricUnavailable = true
+            } else {
+              onBiometricAuth { viewModel.setBiometricLock(enabled) }
             }
           },
           onScreenProtectionChange = viewModel::setScreenProtection,
@@ -242,8 +255,10 @@ private fun SettingsContent(
   onCurrencyChange: (Currency) -> Unit,
   onGroupingChange: (Grouping?) -> Unit,
   onThemeChange: (ThemeMode) -> Unit,
+  onWidgetThemeChange: (Boolean) -> Unit,
   onOpenCategories: () -> Unit,
   onOpenTags: () -> Unit,
+  onOpenBills: () -> Unit,
   onDeleteAll: () -> Unit,
   onBiometricChange: (Boolean) -> Unit,
   onScreenProtectionChange: (Boolean) -> Unit,
@@ -284,6 +299,21 @@ private fun SettingsContent(
             }
           }
         }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.widget_section),
+      hint = stringResource(R.string.widget_section_hint),
+    ) {
+      Card {
+        ToggleRow(
+          title = stringResource(R.string.widget_theme_toggle),
+          hint = stringResource(R.string.widget_theme_hint),
+          checked = preferences.widgetUseThemeColors,
+          onCheckedChange = onWidgetThemeChange,
+          modifier = Modifier.testTag("widget-theme"),
+        )
       }
     }
 
@@ -351,6 +381,14 @@ private fun SettingsContent(
       hint = stringResource(R.string.tags_hint),
       onClick = onOpenTags,
       modifier = Modifier.testTag("tags-card"),
+    )
+
+    OrganizingCard(
+      icon = Icons.Rounded.EventRepeat,
+      title = stringResource(R.string.bills_title),
+      hint = stringResource(R.string.bills_settings_hint),
+      onClick = onOpenBills,
+      modifier = Modifier.testTag("bills-card"),
     )
 
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -634,7 +672,11 @@ private fun ToggleRow(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = Modifier.fillMaxWidth().padding(16.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+        .then(modifier)
+        .padding(16.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -647,8 +689,7 @@ private fun ToggleRow(
     }
     Switch(
       checked = checked,
-      onCheckedChange = onCheckedChange,
-      modifier = modifier,
+      onCheckedChange = null,
     )
   }
 }
@@ -744,8 +785,10 @@ private fun SettingsContentPreview() {
           onCurrencyChange = {},
           onGroupingChange = {},
           onThemeChange = {},
+          onWidgetThemeChange = {},
           onOpenCategories = {},
           onOpenTags = {},
+          onOpenBills = {},
           onDeleteAll = {},
           onBiometricChange = {},
           onScreenProtectionChange = {},

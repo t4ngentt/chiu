@@ -1,5 +1,13 @@
 package com.chiu.finance.ui.onboarding
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,7 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,7 +74,12 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 
 @Composable
-fun OnboardingScreen(viewModel: OnboardingViewModel, modifier: Modifier = Modifier) {
+fun OnboardingScreen(
+  viewModel: OnboardingViewModel,
+  modifier: Modifier = Modifier,
+  onRequestBiometric: (onSuccess: () -> Unit, onFailure: () -> Unit) -> Unit =
+    { success, _ -> success() },
+) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   when (val current = state) {
     is OnboardingUiState.Show ->
@@ -78,6 +97,16 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, modifier: Modifier = Modifi
         onAddAccount = viewModel::addAccount,
         onSkipAccount = viewModel::skipAccount,
         onFinish = viewModel::finish,
+        onBiometricChange = { enabled ->
+          if (enabled) {
+            onRequestBiometric(
+              { viewModel.setBiometricEnabled(true) },
+              { viewModel.onBiometricFailed() },
+            )
+          } else {
+            viewModel.setBiometricEnabled(false)
+          }
+        },
         modifier = modifier,
       )
     OnboardingUiState.Loading, OnboardingUiState.App ->
@@ -104,6 +133,7 @@ internal fun OnboardingLayout(
   onAddAccount: () -> Unit,
   onSkipAccount: () -> Unit,
   onFinish: () -> Unit,
+  onBiometricChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   ChiuTheme(themeMode = content.themeMode) {
@@ -132,21 +162,34 @@ internal fun OnboardingLayout(
           }
         }
 
-        when (content.step) {
-          OnboardingStep.WELCOME ->
-            WelcomeStep(content.themeMode, onThemeChange, onNext)
-          OnboardingStep.CURRENCY ->
-            CurrencyStep(content, onCurrencyChange, onGroupingChange, onNext)
-          OnboardingStep.ACCOUNT ->
-            AccountStep(
-              content,
-              onNameChange,
-              onTypeChange,
-              onOpeningChange,
-              onAddAccount,
-              onSkipAccount,
-            )
-          OnboardingStep.READY -> ReadyStep(content, onFinish)
+        AnimatedContent(
+          targetState = content.step,
+          transitionSpec = {
+            val forward = targetState.ordinal > initialState.ordinal
+            (slideInHorizontally(tween(260)) { width -> if (forward) width / 4 else -width / 4 } +
+              fadeIn(tween(200))) togetherWith
+              (slideOutHorizontally(tween(200)) { width -> if (forward) -width / 4 else width / 4 } +
+                fadeOut(tween(140)))
+          },
+          label = "onboarding-step",
+          modifier = Modifier.fillMaxWidth(),
+        ) { step ->
+          when (step) {
+            OnboardingStep.WELCOME ->
+              WelcomeStep(content.themeMode, onThemeChange, onNext)
+            OnboardingStep.CURRENCY ->
+              CurrencyStep(content, onCurrencyChange, onGroupingChange, onNext)
+            OnboardingStep.ACCOUNT ->
+              AccountStep(
+                content,
+                onNameChange,
+                onTypeChange,
+                onOpeningChange,
+                onAddAccount,
+                onSkipAccount,
+              )
+            OnboardingStep.READY -> ReadyStep(content, onFinish, onBiometricChange)
+          }
         }
       }
     }
@@ -155,16 +198,29 @@ internal fun OnboardingLayout(
 
 @Composable
 private fun ProgressDots(step: OnboardingStep) {
+  val label =
+    stringResource(
+      R.string.onboarding_step_progress,
+      step.ordinal + 1,
+      OnboardingStep.entries.size,
+    )
   Row(
-    modifier = Modifier.padding(horizontal = 12.dp),
+    modifier =
+      Modifier.padding(horizontal = 12.dp)
+        .semantics(mergeDescendants = true) { contentDescription = label },
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     OnboardingStep.entries.forEach { entry ->
       val active = entry == step
+      val width by animateDpAsState(
+        targetValue = if (active) 20.dp else 6.dp,
+        animationSpec = tween(220),
+        label = "onboarding-dot",
+      )
       Box(
         modifier =
-          Modifier.size(width = if (active) 20.dp else 6.dp, height = 6.dp)
+          Modifier.size(width = width, height = 6.dp)
             .clip(CircleShape)
             .background(
               if (active) MaterialTheme.colorScheme.primary
@@ -423,7 +479,11 @@ private fun AccountStep(
 }
 
 @Composable
-private fun ReadyStep(content: OnboardingContent, onFinish: () -> Unit) {
+private fun ReadyStep(
+  content: OnboardingContent,
+  onFinish: () -> Unit,
+  onBiometricChange: (Boolean) -> Unit,
+) {
   Column(
     modifier = Modifier.padding(20.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
@@ -461,6 +521,44 @@ private fun ReadyStep(content: OnboardingContent, onFinish: () -> Unit) {
           content.createdAccountName ?: stringResource(R.string.onboarding_no_account),
         )
       }
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .toggleable(
+              value = content.biometricEnabled,
+              role = Role.Switch,
+              onValueChange = onBiometricChange,
+            )
+            .testTag("onboarding-biometric")
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.onboarding_biometric_title),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Text(
+            text = stringResource(R.string.onboarding_biometric_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(
+          checked = content.biometricEnabled,
+          onCheckedChange = null,
+        )
+      }
+    }
+    if (content.biometricError) {
+      Text(
+        text = stringResource(R.string.onboarding_biometric_error),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+      )
     }
     content.error?.let {
       Text(
@@ -539,6 +637,7 @@ private fun OnboardingWelcomePreview() {
     onAddAccount = {},
     onSkipAccount = {},
     onFinish = {},
+    onBiometricChange = {},
   )
 }
 
@@ -559,6 +658,7 @@ private fun OnboardingWelcomeDarkPreview() {
     onAddAccount = {},
     onSkipAccount = {},
     onFinish = {},
+    onBiometricChange = {},
   )
 }
 
@@ -579,6 +679,7 @@ private fun OnboardingCurrencyPreview() {
     onAddAccount = {},
     onSkipAccount = {},
     onFinish = {},
+    onBiometricChange = {},
   )
 }
 
@@ -599,6 +700,7 @@ private fun OnboardingAccountPreview() {
     onAddAccount = {},
     onSkipAccount = {},
     onFinish = {},
+    onBiometricChange = {},
   )
 }
 
@@ -619,5 +721,6 @@ private fun OnboardingReadyPreview() {
     onAddAccount = {},
     onSkipAccount = {},
     onFinish = {},
+    onBiometricChange = {},
   )
 }

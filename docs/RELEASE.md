@@ -4,13 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.0.0` |
-| `versionCode` | `1` |
+| `versionName` | `1.0.1` |
+| `versionCode` | `2` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
-| Minify | Off for 1.0; Android lint is the gate |
+| Minify | Off for 1.0.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **17,131,362 bytes**; AAB **16,521,115 bytes**; `apksigner verify` passes |
+| Last signed build | APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `apksigner verify` and `jarsigner -verify` pass |
+| Previous release | `1.0.0` (versionCode `1`), APK **17,131,362 bytes**; AAB **16,521,115 bytes** |
 
 ## Signing
 
@@ -78,7 +79,27 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.0.0` and `versionCode=1`.
+Check `versionName=1.0.1` and `versionCode=2`.
+
+## 1.0.1 database encryption
+
+The 1.0.1 build encrypts the Room database with SQLCipher (ADR-0011).
+
+- On the first launch over an existing 1.0.0 install, `chiu.db` is converted in place. The
+  plaintext file is moved aside only after the encrypted copy is written and non-empty; the
+  plaintext backup is removed only after the encrypted file is in place, and is restored if
+  the final rename fails.
+- The database passphrase lives in `noBackupFilesDir/chiu_db_key.bin`, wrapped by an Android
+  Keystore key. Do not clear app data or restore the database without the key.
+- **Do not downgrade to 1.0.0 after opening 1.0.1**; 1.0.0 cannot read the encrypted file.
+- Verify the upgrade on a real device with real 1.0.0 data: row counts match, the app opens
+  after a cold start, and `chiu.db` no longer starts with `SQLite format 3`.
+- CSV exports remain unencrypted. The export hint says so; treat the zip as sensitive.
+- Verify the APK contains `libsqlcipher.so` for each packaged ABI:
+
+```bash
+unzip -l chiu-release.apk | grep libsqlcipher
+```
 
 ## Install / upgrade smoke
 
@@ -92,7 +113,17 @@ On a real device:
 5. Enable screenshot blocking and recents privacy; verify both.
 6. Enable biometric lock, background the app past the timeout, unlock.
 7. Restart the phone and confirm the widget, reminders, and data survive.
-8. Upgrade from the previous release build; confirm schema 12→13 data survives.
+8. Upgrade from the 1.0.0 release build with real data; confirm schema 13 data and row
+   counts survive the encryption migration.
+9. With biometric lock on, tap the widget: the quick-add sheet must open without a
+   biometric prompt, save in two taps, and return to the launcher; reopening the app must
+   still prompt.
+10. Toggle **Quick-add widget → Use app theme colors** and confirm the live widget switches
+    between the green card and the light/dark app palette.
+11. With the keyboard open in the add sheet, confirm Save and Delete stay visible above it,
+    including at 200% font scale.
+12. In Calendar, open a day and tap a transaction; the edit sheet must open and saving must
+    show the confirmation snackbar.
 
 ## Release checklist
 
@@ -107,6 +138,20 @@ On a real device:
 - [x] APK/AAB pushed and tagged `v1.0.0`
 - [ ] keystore backed up separately
 - [ ] Play Console upload
+
+### 1.0.1 checklist
+
+- [x] `versionName` 1.0.1 / `versionCode` 2
+- [x] SQLCipher dependency and Keystore-wrapped passphrase (ADR-0011)
+- [x] `testDebugUnitTest` — 479 tests, 0 failures
+- [x] `lintDebug` — 0 errors / 32 warnings
+- [x] `assembleRelease` + `bundleRelease` green
+- [x] APK contains `libsqlcipher.so` for each ABI
+- [ ] upgrade smoke from 1.0.0 with real data; encrypted file verified
+- [ ] widget quick add with biometric on/off; widget theme toggle
+- [ ] TalkBack + 200% font pass on device
+- [ ] keystore backed up separately
+- [ ] Play Console upload (out of scope for now)
 
 ## Lint and static analysis
 

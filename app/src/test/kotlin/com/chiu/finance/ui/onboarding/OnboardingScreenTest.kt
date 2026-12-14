@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -56,6 +58,7 @@ class OnboardingScreenTest {
           onAddAccount = {},
           onSkipAccount = {},
           onFinish = {},
+          onBiometricChange = {},
         )
       }
     }
@@ -82,6 +85,7 @@ class OnboardingScreenTest {
         onAddAccount = {},
         onSkipAccount = {},
         onFinish = {},
+        onBiometricChange = {},
       )
     }
 
@@ -90,7 +94,32 @@ class OnboardingScreenTest {
     assertEquals(ThemeMode.DARK, content.themeMode)
   }
 
-  private fun setLayout(content: OnboardingContent, onSkip: () -> Unit) {
+  @Test
+  fun the_progress_dots_announce_the_current_step() {
+    setLayout(OnboardingContent(step = OnboardingStep.CURRENCY), onSkip = {})
+
+    compose.onNodeWithContentDescription("Step 2 of 4").assertExists()
+  }
+
+  @Test
+  fun the_ready_step_exposes_an_optional_biometric_switch() {
+    var biometric: Boolean? = null
+    setLayout(
+      OnboardingContent(step = OnboardingStep.READY),
+      onSkip = {},
+      onBiometricChange = { biometric = it },
+    )
+
+    compose.onNodeWithTag("onboarding-biometric").performScrollTo().performClick()
+
+    assertEquals(true, biometric)
+  }
+
+  private fun setLayout(
+    content: OnboardingContent,
+    onSkip: () -> Unit,
+    onBiometricChange: (Boolean) -> Unit = {},
+  ) {
     compose.setContent {
       OnboardingLayout(
         content = content,
@@ -106,6 +135,7 @@ class OnboardingScreenTest {
         onAddAccount = {},
         onSkipAccount = {},
         onFinish = {},
+        onBiometricChange = onBiometricChange,
       )
     }
   }

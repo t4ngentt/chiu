@@ -96,6 +96,10 @@ constructor(
     viewModelScope.launch { repository.setRequireAuthForSensitiveActions(enabled) }
   }
 
+  fun setWidgetUseThemeColors(enabled: Boolean) {
+    viewModelScope.launch { repository.setWidgetUseThemeColors(enabled) }
+  }
+
   fun setNotificationsEnabled(enabled: Boolean) {
     viewModelScope.launch {
       repository.setNotificationsEnabled(enabled)

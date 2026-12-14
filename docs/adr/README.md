@@ -14,6 +14,7 @@ Append-only. Supersede an old record; never rewrite one.
 | [0008](0008-reporting-charts-dock.md) | Report periods/calculators, Vico charts, Home dock, Quiet Ledger tokens |
 | [0009](0009-budgets-goals.md) | Per-currency recurring budgets, safe-to-spend, and goal contributions |
 | [0010](0010-tag-catalog.md) | Tag catalog with joins, optional categories, and mark rules |
+| [0011](0011-database-encryption.md) | SQLCipher at rest with a Keystore-wrapped random passphrase |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

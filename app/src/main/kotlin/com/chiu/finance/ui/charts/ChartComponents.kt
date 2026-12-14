@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -202,13 +203,18 @@ fun CategoryBarRow(
 ) {
   val animated by
     animateFloatAsState(targetValue = fraction.coerceIn(0f, 1f), animationSpec = tween(200))
+  val interactive = onClick != null
   Column(
     modifier =
       modifier.fillMaxWidth().then(
+        if (interactive) Modifier.heightIn(min = 48.dp) else Modifier
+      ).then(
         if (onClick == null) Modifier
         else Modifier.clickable(onClick = onClick)
       ),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement =
+      if (interactive) Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+      else Arrangement.spacedBy(4.dp),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(

@@ -27,6 +27,7 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
   val lockTimeoutChanges = mutableListOf<LockTimeout>()
   val requireAuthChanges = mutableListOf<Boolean>()
   val notificationChanges = mutableListOf<Boolean>()
+  val widgetThemeChanges = mutableListOf<Boolean>()
 
   override suspend fun setDefaultCurrency(currency: Currency) {
     currencyChanges += currency
@@ -96,6 +97,11 @@ class FakePreferencesRepository(initial: UserPreferences = UserPreferences()) :
 
   override suspend fun markBackupExported(instant: Instant) {
     preferences.value = preferences.value.copy(lastBackupAtEpochMillis = instant.toEpochMilli())
+  }
+
+  override suspend fun setWidgetUseThemeColors(enabled: Boolean) {
+    widgetThemeChanges += enabled
+    preferences.value = preferences.value.copy(widgetUseThemeColors = enabled)
   }
 
   var failComplete = false

@@ -26,9 +26,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -90,6 +92,9 @@ constructor(
 
   private val _lastDeleted = MutableStateFlow<Transaction?>(null)
   val lastDeleted: StateFlow<Transaction?> = _lastDeleted.asStateFlow()
+
+  private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  val saved = _saved.asSharedFlow()
 
   fun open() {
     openForAccount(accounts.value.firstOrNull()?.id)
@@ -303,6 +308,7 @@ constructor(
           )
         }
         _formState.value = null
+        _saved.tryEmit(Unit)
       } catch (_: Exception) {
         _formState.update { it?.copy(isSaving = false, error = AddTransactionError.SaveFailed) }
       }
@@ -333,7 +339,10 @@ constructor(
           note = form.note,
         )
       when (outcome) {
-        TransferOutcome.Success -> _formState.value = null
+        TransferOutcome.Success -> {
+          _formState.value = null
+          _saved.tryEmit(Unit)
+        }
         is TransferOutcome.Failure ->
           _formState.update {
             it?.copy(isSaving = false, error = outcome.error.toUiError())

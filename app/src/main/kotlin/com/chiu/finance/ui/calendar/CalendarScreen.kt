@@ -1,6 +1,13 @@
 package com.chiu.finance.ui.calendar
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -100,6 +107,7 @@ fun CalendarScreen(
   onOpenAccounts: () -> Unit,
   modifier: Modifier = Modifier,
   initialMonth: YearMonth? = null,
+  onEditTransaction: (Transaction) -> Unit = {},
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -141,6 +149,7 @@ fun CalendarScreen(
           onPrevious = viewModel::previous,
           onNext = viewModel::next,
           onToday = viewModel::today,
+          onEditTransaction = onEditTransaction,
           modifier = Modifier.padding(padding),
         )
     }
@@ -155,6 +164,7 @@ private fun CalendarContent(
   onNext: () -> Unit,
   onToday: () -> Unit,
   modifier: Modifier = Modifier,
+  onEditTransaction: (Transaction) -> Unit = {},
 ) {
   var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
   val locale = LocalConfiguration.current.locales[0]
@@ -174,12 +184,26 @@ private fun CalendarContent(
       MonthSummary(state, monthLabel, onToday)
     }
     Spacer(Modifier.height(16.dp))
-    MonthCard(
-      state = state,
-      locale = locale,
-      onDayClick = { selectedDay = it },
-      modifier = Modifier.padding(horizontal = 8.dp),
-    )
+    AnimatedContent(
+      targetState = state.month,
+      contentKey = { it.yearMonth },
+      transitionSpec = {
+        val forward = targetState.yearMonth > initialState.yearMonth
+        (slideInHorizontally(tween(220)) { width -> if (forward) width / 6 else -width / 6 } +
+          fadeIn(tween(160))) togetherWith
+          (slideOutHorizontally(tween(160)) { width -> if (forward) -width / 6 else width / 6 } +
+            fadeOut(tween(120)))
+      },
+      label = "calendar-month",
+    ) { month ->
+      MonthCard(
+        month = month,
+        today = state.today,
+        locale = locale,
+        onDayClick = { selectedDay = it },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+    }
     Spacer(Modifier.height(120.dp))
   }
 
@@ -192,6 +216,10 @@ private fun CalendarContent(
         day = selected,
         rows = state.rowsByDay[selected.date].orEmpty(),
         currency = state.month.currency,
+        onOpen = { row ->
+          selectedDay = null
+          onEditTransaction(row.transaction)
+        },
       )
     }
   }
@@ -298,18 +326,19 @@ private fun MonthSummary(
 
 @Composable
 private fun MonthCard(
-  state: CalendarUiState.Content,
+  month: CalendarMonth,
+  today: LocalDate,
   locale: Locale,
   onDayClick: (LocalDate) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val weekStart = WeekFields.of(locale).firstDayOfWeek
   val weekdays = (0..6).map { weekStart.plus(it.toLong()) }
-  val offset = CalendarCalculator.leadingBlanks(state.month.yearMonth, weekStart)
+  val offset = CalendarCalculator.leadingBlanks(month.yearMonth, weekStart)
   val cells =
     buildList {
       repeat(offset) { add(null) }
-      addAll(state.month.days)
+      addAll(month.days)
       while (size % 7 != 0) add(null)
     }
 
@@ -337,9 +366,9 @@ private fun MonthCard(
             } else {
               DayCell(
                 day = day,
-                maxDaySpendMinorUnits = state.month.maxDaySpendMinorUnits,
-                currency = state.month.currency,
-                isToday = day.date == state.today,
+                maxDaySpendMinorUnits = month.maxDaySpendMinorUnits,
+                currency = month.currency,
+                isToday = day.date == today,
                 onClick = { onDayClick(day.date) },
               )
             }
@@ -431,6 +460,7 @@ internal fun DaySheetContent(
   rows: List<CalendarRow>,
   currency: Currency,
   modifier: Modifier = Modifier,
+  onOpen: (CalendarRow) -> Unit = {},
 ) {
   val locale = LocalConfiguration.current.locales[0]
   val net = rows.sumOf { signedMinorUnits(it.transaction) }
@@ -460,7 +490,7 @@ internal fun DaySheetContent(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     } else {
-      rows.forEach { row -> DayTransactionRow(row, currency) }
+      rows.forEach { row -> DayTransactionRow(row, currency, onClick = { onOpen(row) }) }
     }
   }
 }
@@ -482,7 +512,7 @@ private fun DayStat(label: String, amountMinorUnits: Long, currency: Currency) {
 }
 
 @Composable
-private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
+private fun DayTransactionRow(row: CalendarRow, currency: Currency, onClick: () -> Unit = {}) {
   val isTransfer = row.transaction.isTransferLeg
   val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
   val title =
@@ -509,7 +539,10 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency) {
     }
 
   Row(
-    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(if (isTransfer) Modifier else Modifier.clickable(onClick = onClick))
+        .padding(vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     CategoryMark(

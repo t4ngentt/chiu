@@ -120,6 +120,14 @@ class SettingsViewModelTest {
   }
 
   @Test
+  fun widget_theme_choice_delegates_to_the_repository() = runTest(dispatcher) {
+    viewModel.setWidgetUseThemeColors(true)
+    advanceUntilIdle()
+
+    assertEquals(listOf(true), repository.widgetThemeChanges)
+  }
+
+  @Test
   fun enabling_reminders_schedules_and_disabling_cancels() = runTest(dispatcher) {
     viewModel.setNotificationsEnabled(true)
     advanceUntilIdle()

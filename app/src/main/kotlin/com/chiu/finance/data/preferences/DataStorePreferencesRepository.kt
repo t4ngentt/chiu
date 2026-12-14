@@ -36,6 +36,7 @@ private val KEY_LAST_BUDGET_REMINDER = stringPreferencesKey("last_budget_reminde
 private val KEY_LAST_MONTHLY_REVIEW = stringPreferencesKey("last_monthly_review_month")
 private val KEY_LAST_BACKUP_REMINDER = stringPreferencesKey("last_backup_reminder_month")
 private val KEY_LAST_BACKUP_AT = longPreferencesKey("last_backup_at_epoch_millis")
+private val KEY_WIDGET_THEME = booleanPreferencesKey("widget_use_theme_colors")
 
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(
@@ -109,6 +110,10 @@ class DataStorePreferencesRepository @Inject constructor(
     dataStore.edit { it[KEY_LAST_BACKUP_AT] = instant.toEpochMilli() }
   }
 
+  override suspend fun setWidgetUseThemeColors(enabled: Boolean) {
+    dataStore.edit { it[KEY_WIDGET_THEME] = enabled }
+  }
+
   override suspend fun completeOnboarding(
     themeMode: ThemeMode,
     defaultCurrency: Currency,
@@ -127,7 +132,7 @@ class DataStorePreferencesRepository @Inject constructor(
   }
 }
 
-private fun Preferences.toUserPreferences(): UserPreferences =
+internal fun Preferences.toUserPreferences(): UserPreferences =
   UserPreferences(
     defaultCurrency = this[KEY_CURRENCY]?.let(Currencies::byCode) ?: Currencies.INR,
     groupingOverride =
@@ -154,4 +159,5 @@ private fun Preferences.toUserPreferences(): UserPreferences =
     lastMonthlyReviewMonth = this[KEY_LAST_MONTHLY_REVIEW],
     lastBackupReminderMonth = this[KEY_LAST_BACKUP_REMINDER],
     lastBackupAtEpochMillis = this[KEY_LAST_BACKUP_AT],
+    widgetUseThemeColors = this[KEY_WIDGET_THEME] ?: false,
   )

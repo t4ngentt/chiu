@@ -25,10 +25,12 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -93,6 +95,24 @@ class AddTransactionViewModelTest {
     viewModel.onTypeChange(TransactionType.INCOME)
 
     assertNull(viewModel.formState.value?.categoryId)
+  }
+
+  @Test
+  fun a_successful_save_emits_exactly_one_completion_event() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    val events = mutableListOf<Unit>()
+    val job =
+      launch(UnconfinedTestDispatcher(testScheduler)) {
+        viewModel.saved.collect { events += it }
+      }
+
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(1, events.size)
+    job.cancel()
   }
 
   @Test

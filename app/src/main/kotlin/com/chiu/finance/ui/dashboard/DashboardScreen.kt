@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -132,12 +131,12 @@ fun DashboardScreen(
   modifier: Modifier = Modifier,
   onOpenBills: () -> Unit = {},
   billsState: BillsUiState = BillsUiState.Empty,
+  onOpenCategory: (CategoryTotal, LocalDate, LocalDate) -> Unit = { _, _, _ -> },
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val range by viewModel.selectedRange.collectAsStateWithLifecycle()
 
   var showCustomRange by remember { mutableStateOf(false) }
-  var selectedCategory by remember { mutableStateOf<CategoryTotal?>(null) }
 
   Scaffold(
     modifier = modifier,
@@ -189,7 +188,9 @@ fun DashboardScreen(
             addTransactionViewModel.open()
             addTransactionViewModel.onTransferChange()
           },
-          onCategoryClick = { selectedCategory = it },
+          onCategoryClick = { category ->
+            onOpenCategory(category, state.report.period.start, state.report.period.endInclusive)
+          },
         )
     }
   }
@@ -221,19 +222,6 @@ fun DashboardScreen(
       DateRangePicker(state = pickerState)
     }
   }
-
-  selectedCategory?.let { category ->
-    val content = uiState
-    if (content is DashboardUiState.Content) {
-      CategoryDetailDialog(
-        category = category,
-        periodLabel = content.report.period.label,
-        currency = content.selected.currency,
-        onDismiss = { selectedCategory = null },
-      )
-    }
-  }
-
 }
 
 @Composable
@@ -414,7 +402,7 @@ private fun DashboardContent(
               amountMinorUnits = category.amountMinorUnits,
               currency = selected.currency,
               fraction = category.amountMinorUnits.toFloat() / max,
-              onClick = { onCategoryClick(category) },
+              onClick = category.categoryId?.let { { onCategoryClick(category) } },
             )
           }
           if (selected.categories.size > 6) {
@@ -872,6 +860,7 @@ private fun SpendingDelta(
   currency: Currency,
 ) {
   LayoutFlowRow(
+    modifier = Modifier.padding(horizontal = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
@@ -913,7 +902,7 @@ private fun SpendingDelta(
 @Composable
 private fun FlowRowOfTotals(income: Long, out: Long, p2p: Long, currency: Currency) {
   LayoutFlowRow(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(16.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
@@ -1050,38 +1039,6 @@ private fun AccountAmount(report: AccountReport) {
       )
     }
   }
-}
-
-@Composable
-private fun CategoryDetailDialog(
-  category: CategoryTotal,
-  periodLabel: String,
-  currency: Currency,
-  onDismiss: () -> Unit,
-) {
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    title = { Text(category.name) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(periodLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AmountText(category.amountMinorUnits, currency, style = MaterialTheme.typography.headlineSmall)
-        if (category.trend.any { it.amountMinorUnits > 0 }) {
-          TrendChart(
-            points = category.trend,
-            summary = "${category.name}: ${periodLabel}",
-            modifier = Modifier.fillMaxWidth().height(110.dp),
-          )
-        }
-        Text(
-          text = stringResource(R.string.category_total_body),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    },
-    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
-  )
 }
 
 @Composable

@@ -37,6 +37,8 @@ data class OnboardingContent(
   val isSaving: Boolean = false,
   val error: OnboardingError? = null,
   val createdAccountName: String? = null,
+  val biometricEnabled: Boolean = false,
+  val biometricError: Boolean = false,
 )
 
 sealed interface OnboardingUiState {
@@ -129,6 +131,11 @@ constructor(
 
   fun onOpeningChange(value: String) = update { it.copy(openingInput = value, error = null) }
 
+  fun setBiometricEnabled(enabled: Boolean) =
+    update { it.copy(biometricEnabled = enabled, biometricError = false) }
+
+  fun onBiometricFailed() = update { it.copy(biometricEnabled = false, biometricError = true) }
+
   fun next() =
     update {
       val nextStep =
@@ -208,6 +215,9 @@ constructor(
           defaultCurrency = state.currency,
           groupingOverride = state.grouping,
         )
+        if (state.biometricEnabled) {
+          preferencesRepository.setBiometricLock(true)
+        }
         mode.value = OnboardingUiState.App
       } catch (_: Exception) {
         update { it.copy(isSaving = false, error = OnboardingError.PreferencesFailed) }
