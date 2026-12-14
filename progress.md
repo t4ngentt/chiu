@@ -577,6 +577,8 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 - Lint: **0 errors / 32 warnings** (`lintDebug`). Signed **24,933,301-byte APK** and
   **20,536,619-byte AAB**; `apksigner verify` and `jarsigner -verify` pass. The APK/AAB
   contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64.
+- Tag `v1.0.1` and the GitHub release are published with the signed APK/AAB:
+  https://github.com/t4ngentt/chiu/releases/tag/v1.0.1
 
 ### 2026-12-14 — Phase 10 release hardening
 

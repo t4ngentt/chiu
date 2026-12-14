@@ -7,8 +7,9 @@ local-only privacy.
 **Status:** 1.0.1 security and polish release — SQLCipher database encryption, widget
 quick-add without a biometric prompt, and biometric confirmation when the lock setting
 changes. **479 tests pass** and lint is **0 errors**; the signed APK/AAB are built
-(`chiu-release.apk` 24.9 MB, `chiu-release.aab` 20.5 MB). Device smoke for the encrypted
-build is still pending.
+(`chiu-release.apk` 24.9 MB, `chiu-release.aab` 20.5 MB) and published on the
+[`v1.0.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.0.1). Device smoke for
+the encrypted build is still pending.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local

@@ -88,13 +88,12 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ## What to do next (1.0.1)
 
-1. Finish `lintDebug`, then `assembleRelease bundleRelease` with the existing signing env.
-2. Verify `versionName=1.0.1`, `versionCode=2`, `apksigner verify`, and
-   `unzip -l chiu-release.apk | grep libsqlcipher`.
-3. Device smoke the encrypted build: upgrade from 1.0.0 with real data, cold start, widget
+1. The 1.0.1 build is green, signed, tagged `v1.0.1`, and pushed with a GitHub release:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.0.1
+2. Device smoke the encrypted build: upgrade from 1.0.0 with real data, cold start, widget
    quick add with biometric on, widget theme toggle, and a TalkBack pass.
-4. Commit/push the 1.0.1 pass. Play Console upload remains out of scope for now.
-5. Back up the keystore and its four signing values outside this Codespace.
+3. Back up the keystore and its four signing values outside this Codespace.
+4. Play Console upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 

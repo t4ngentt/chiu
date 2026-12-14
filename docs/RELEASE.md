@@ -147,6 +147,7 @@ On a real device:
 - [x] `lintDebug` — 0 errors / 32 warnings
 - [x] `assembleRelease` + `bundleRelease` green
 - [x] APK contains `libsqlcipher.so` for each ABI
+- [x] Tag `v1.0.1` and GitHub release published with the signed APK/AAB
 - [ ] upgrade smoke from 1.0.0 with real data; encrypted file verified
 - [ ] widget quick add with biometric on/off; widget theme toggle
 - [ ] TalkBack + 200% font pass on device
