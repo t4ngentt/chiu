@@ -14,7 +14,10 @@ Read in this order:
 3. [`docs/Chiu.md`](docs/Chiu.md) — the plan, rules, phases, TDD strategy.
 4. [`docs/DESIGN.md`](docs/DESIGN.md) + [`docs/DESIGN_RESEARCH.md`](docs/DESIGN_RESEARCH.md)
    before touching UI.
-5. [`docs/FEATURE_ANALYSIS_2026.md`](docs/FEATURE_ANALYSIS_2026.md) — the Sure/market
+5. [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md) — the 2026-12-14
+   four-specialist design/UX/motion review, rendered preview evidence, priorities, and
+   suggested pass order.
+6. [`docs/FEATURE_ANALYSIS_2026.md`](docs/FEATURE_ANALYSIS_2026.md) — the Sure/market
    analysis and the prioritized 1.0/1.1 menu.
 
 ---
@@ -40,7 +43,8 @@ Read in this order:
 
 **Tests:** **495 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
 the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
-committed. Lint and the signed 1.0.2 APK/AAB are being built in this pass.
+committed. Lint is **0 errors / 32 warnings**; the signed 1.0.2 APK/AAB are built and
+published.
 
 **Verification:** `testDebugUnitTest` is green (495 tests) and lint is **0 errors / 32
 warnings**. Signed 1.0.2 artifacts are `chiu-release.apk` (**24,971,665 bytes**) and
@@ -85,12 +89,21 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (1.0.2)
+## What to do next — design/UX pass (planned 2026-12-15)
 
-1. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
+1. Read [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md) and inspect the
+   preserved previews under `docs/design-review-2026-12-14/previews/`. Start with **Pass 1 —
+   truth, hierarchy, trust**: Home first viewport, Budgets honesty/double-count, Flow Sankey,
+   dark hero, undo/mark-paid/save-dismiss/lock-state bugs, error states, onboarding brand,
+   privacy snap, 200% labels, and preview truth.
+2. Follow the recommended decisions/open calls in §9 before starting: keep four tabs and
+   rename Budgets → Plan; make Spent the Home hero; preserve shell state behind lock unless
+   reset is chosen as policy; keep FAB as the sole filled dock accent; standard previews show
+   real values.
+3. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
    https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
-2. Back up the keystore and its four signing values outside this Codespace.
-4. Play Console upload remains out of scope for now.
+4. Back up the keystore and its four signing values outside this Codespace.
+5. Play Console upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 

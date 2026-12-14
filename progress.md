@@ -552,6 +552,20 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — Design, UX, and motion research pass
+
+- Ran four independent specialist reviews against 26 rendered current-source previews and
+  the design/source files: visual identity & anti-generic audit, interaction/motion audit,
+  UX/IA & personality audit, and external reference research.
+- Recorded the complete findings, exact file/screen references, external sources, motion
+  token proposal, recommended decisions, and three-pass implementation order in
+  [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md).
+- Preserved the reviewed preview set under `docs/design-review-2026-12-14/previews/`.
+- No application code changed. Headline themes: “a statement, not a dashboard”; Home answer
+  first; Budgets honesty/double-count; Flow Sankey rebuild; dark hero contrast; trust/state
+  fixes for undo, mark-paid, save-dismiss, lock, widget; onboarding brand/selection; privacy
+  snap; 200%/preview truth; explicit motion tokens replacing 700ms Nav3 defaults.
+
 ### 2026-12-14 — 1.0.2 usability, security, and performance pass
 
 - **Money input:** live grouping separators in every amount field, cursor-aware, respecting
