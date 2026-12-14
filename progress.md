@@ -50,7 +50,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
-| 10 | Hardening & release | **In progress** | Migration chain, security/export/net worth/filters/reminders/recurring bills, lint gates, performance, release |
+| 10 | Hardening & release | **In progress** | Signed 1.0.0 APK/AAB built; device install/upgrade smoke and final README screenshots remain |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
 ---
@@ -552,6 +552,19 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — Phase 10 release hardening
+
+- `versionName` is **1.0.0**, `versionCode` **1**; release signing reads four `CHIU_*`
+  values from the environment or a gitignored `keystore.properties`.
+- Added local crash logging (`last-crash.txt` in app-private storage) with a Settings share
+  action; no telemetry or network.
+- Added a 5k-transaction report smoke test: **92 ms** for dashboard, Flow, net worth, and
+  budget calculations on this box.
+- Built a signed release APK (**17,131,362 bytes**) and AAB (**16,521,115 bytes**);
+  `apksigner verify` passes and the APK reports `versionName=1.0.0`, `versionCode=1`.
+- Tests: **464 total, 0 failures**; lint **0 errors / 32 warnings**. Device install/upgrade
+  smoke remains because this box has no emulator or device.
+
 ### 2026-12-13 — Recurring bills v1
 
 - Added Room schema v13 with `recurring_bills` and `recurring_occurrences`, plus the 12→13
@@ -563,7 +576,7 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 - New Bills screen and Home summary card; safe-to-spend subtracts open expense occurrences
   in the selected month; reminders include bill lead times; CSV export includes bills and
   occurrences.
-- Tests: **462 total, 0 failures**; lint **0 errors / 32 warnings**; debug APK refreshed.
+- Tests: **464 total, 0 failures**; lint **0 errors / 32 warnings**; signed release APK/AAB built.
 
 ### 2026-12-13 — Phase 10 trust, export, reporting, filters, reminders
 

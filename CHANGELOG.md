@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 - Recurring bills v1: manual monthly, weekly, or yearly series with materialised
   occurrences, mark paid/skip/snooze, pause/resume, a Bills screen, Home summary,
   safe-to-spend reservation, reminders, and CSV export.
+- Local crash log in app-private storage with a Settings share action; no telemetry.
+- Signed `1.0.0` release APK/AAB with release signing values kept outside the repository.
 - Room schema v13 adds recurring bills and occurrences with a 12→13 migration.
 - CSV export: accounts, transactions, categories, tags, budgets, goals, and contributions
   as a zip of UTF-8 CSV files with a schema manifest.

@@ -4,12 +4,13 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.0 feature slice in development — accounts, transactions, ledger, transfers,
-editable categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware
-spending, dashboard/Flow reports, budgets/goals, credit-card/loan dues, net worth, recurring
-bills, CSV export, advanced filters, local reminders, privacy/security, and a quick-add widget.
-**462 tests pass** on the pinned toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md);
-verified status lives in [`progress.md`](progress.md).
+**Status:** 1.0.0 release candidate — signed APK and AAB built; device smoke pending.
+Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
+saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
+credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local
+reminders, privacy/security, and a quick-add widget. **464 tests pass** on the pinned
+toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
+[`progress.md`](progress.md); release steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## What it is
 
@@ -70,6 +71,16 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 ```
 
 The debug APK lands in `app/build/outputs/apk/debug/`.
+
+For a signed release, follow [`docs/RELEASE.md`](docs/RELEASE.md). The short version:
+
+```bash
+source /path/to/signing.env          # four CHIU_* signing variables
+./gradlew assembleRelease bundleRelease
+```
+
+Release outputs land in `app/build/outputs/apk/release/` and
+`app/build/outputs/bundle/release/`. Never commit the keystore or its passwords.
 
 Versions are pinned in `gradle/libs.versions.toml` and the Gradle wrapper. AGP is on
 9.x; `compileSdk`/`targetSdk` are 36 until AGP supports 37. Do not edit `local.properties`

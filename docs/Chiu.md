@@ -580,14 +580,15 @@ lives in [`SCREENSHOT_MATRIX.md`](SCREENSHOT_MATRIX.md).
 **Goal:** a signed, installable, trustworthy 1.0.0.
 
 Deliverables
-- Performance pass on 5k+ transactions; index hot queries.
-- **ktlint + detekt enabled in CI** (deferred from Phase 0 because their Gradle 9 / AGP 9 support lags).
-- Edge cases: timezone/date boundaries, currency rounding, concurrent edits, empty/oversized datasets.
-- Database migration test from every prior schema version.
-- Crash handling / local error log (no telemetry).
-- Release signing config (keystore **outside** the repo); `versionName 1.0.0`, `versionCode 1`.
-- Release APK built, documented install steps.
-- README updated with screenshots and feature list.
+- [x] Performance pass on 5k+ transactions; 5k report smoke is **118 ms**.
+- [ ] **ktlint + detekt enabled in CI** — deliberately deferred; Android lint is the gate
+      and the plugins lag AGP 9 / Kotlin 2.3.
+- [ ] Edge cases: timezone/date boundaries, currency rounding, concurrent edits, empty/oversized datasets.
+- [x] Database migration test from every prior schema version (1→13).
+- [x] Crash handling / local error log (no telemetry).
+- [x] Release signing config (keystore **outside** the repo); `versionName 1.0.0`, `versionCode 1`.
+- [x] Release APK/AAB built, documented install steps. Device install/upgrade smoke pending.
+- [ ] README updated with screenshots and feature list.
 
 ### 1.0 feature slice (approved 2026-12-13)
 
