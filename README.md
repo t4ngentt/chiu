@@ -49,6 +49,8 @@ docs/Chiu.md            # the plan: features, phases, rules, TDD strategy
 docs/DESIGN.md          # visual design: type, colour, charts, motion, copy
 docs/DESIGN_RESEARCH.md # evidence, sources, palette ratios, screen rationale
 docs/FEATURE_ANALYSIS_2026.md # Sure/market analysis and the prioritized feature menu
+docs/UI_AUDIT.md        # visual, accessibility, and tap-effort audit
+docs/SECURITY_PERFORMANCE_AUDIT.md # security, performance, and retention audit
 docs/SCREENSHOT_MATRIX.md # on-demand light/dark/200%/privacy preview coverage
 docs/adr/               # architecture decision records
 docs/ci/android.yml     # CI workflow template (enable with docs/ci/README.md)

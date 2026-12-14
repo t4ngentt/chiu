@@ -552,6 +552,20 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — Security & performance audit
+
+- Added `docs/SECURITY_PERFORMANCE_AUDIT.md` covering the shipped 1.0.1 code, manifest,
+  crypto/key handling, migration, export, widget/intents, Room, and ViewModel flows.
+- **No critical/high code vulnerability:** no `INTERNET`, no WebView/dynamic code, no
+  analytics, no exported provider, backup disabled, release not debuggable, immutable
+  PendingIntent, no logging of financial values, no secrets in git history.
+- Flagged: debuggable `chiu-debug.apk` tracked in the repo, spoofable widget quick-add extra,
+  CSV formula injection, crash log surviving delete-all, biometric prompt retention, and the
+  no-credential disable edge case.
+- Performance/RAM: heavy report/filter work on Main (92 ms at 5k), eager screen flows and
+  full-list copies, 750 ms blocking bootstrap, first-frame SQLCipher migration, and
+  non-streaming CSV export.
+
 ### 2026-12-14 — 1.0.1 encrypted database, widget express lane, effort pass
 
 - **Database encryption:** SQLCipher 4.21.0 behind Room via `SupportOpenHelperFactory`.
