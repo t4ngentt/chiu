@@ -28,6 +28,9 @@ sealed interface TransactionsUiState {
 
   data object Empty : TransactionsUiState
 
+  /** Transactions exist, but the current search/filter excludes all of them. */
+  data object NoMatches : TransactionsUiState
+
   data class Content(val days: List<TransactionDayUi>) : TransactionsUiState
 
   data object Error : TransactionsUiState

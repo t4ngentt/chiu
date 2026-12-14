@@ -6,6 +6,7 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.Transaction
+import com.chiu.finance.di.ComputationDispatcher
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.calendar.CalendarCalculator
 import com.chiu.finance.domain.calendar.CalendarMonth
@@ -19,11 +20,13 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,6 +64,7 @@ constructor(
   tagRepository: TagRepository,
   preferencesRepository: PreferencesRepository,
   private val clock: Clock,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   private val month = MutableStateFlow(YearMonth.now(clock))
@@ -122,6 +126,7 @@ constructor(
         }
       }
       .catch { emit(CalendarUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState.Loading)
 
   /** Applies the month carried by navigation. New entries may open different months. */

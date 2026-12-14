@@ -10,17 +10,20 @@ import com.chiu.finance.domain.report.FlowCalculator
 import com.chiu.finance.domain.report.NetWorthCalculator
 import com.chiu.finance.domain.report.ReportCalculator
 import com.chiu.finance.domain.report.ReportPeriod
+import com.chiu.finance.di.ComputationDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -32,6 +35,7 @@ constructor(
   transactionRepository: TransactionRepository,
   categoryRepository: CategoryRepository,
   private val clock: Clock,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   private val period = MutableStateFlow<ReportPeriod>(ReportPeriod.Month(YearMonth.now(clock)))
@@ -80,6 +84,7 @@ constructor(
         }
       }
       .catch { emit(DashboardUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
 
   fun selectCurrency(code: String) {

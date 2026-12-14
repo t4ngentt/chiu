@@ -152,10 +152,14 @@ fun SettingsScreen(
           onOpenBills = onOpenBills,
           onDeleteAll = { showDeleteDialog = true },
           onBiometricChange = { enabled ->
-            if (!hasDeviceCredential(context)) {
+            if (hasDeviceCredential(context)) {
+              onBiometricAuth { viewModel.setBiometricLock(enabled) }
+            } else if (enabled) {
               biometricUnavailable = true
             } else {
-              onBiometricAuth { viewModel.setBiometricLock(enabled) }
+              // There is no credential left to confirm; refusing to disable would strand
+              // the user behind a lock screen they cannot pass.
+              viewModel.setBiometricLock(false)
             }
           },
           onScreenProtectionChange = viewModel::setScreenProtection,

@@ -74,6 +74,53 @@ object ChiuCsvExporter {
     }
   }
 
+  /**
+   * Streams the same archive without retaining every CSV string at once. Used by the
+   * Android exporter; the JVM-friendly [build]/[zip] pair stays for tests and previews.
+   */
+  fun writeZip(
+    output: OutputStream,
+    accounts: List<Account>,
+    transactions: List<Transaction>,
+    categories: List<Category>,
+    tags: List<Tag>,
+    budgets: List<CategoryBudget>,
+    plans: List<BudgetPlan>,
+    goals: List<SavingsGoal>,
+    contributions: List<GoalContribution>,
+    exportedAt: Instant,
+    recurringBills: List<RecurringBill> = emptyList(),
+    recurringOccurrences: List<RecurringOccurrence> = emptyList(),
+  ) {
+    val accountsById = accounts.associateBy { it.id }
+    val categoriesById = categories.associateBy { it.id }
+    val tagsById = tags.associateBy { it.id }
+    ZipOutputStream(output).use { zip ->
+      fun entry(name: String, content: String) {
+        zip.putNextEntry(ZipEntry(name))
+        zip.write(content.toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
+      }
+      entry("accounts.csv", accountsCsv(accounts))
+      entry(
+        "transactions.csv",
+        transactionsCsv(accountsById, categoriesById, tagsById, transactions),
+      )
+      entry("categories.csv", categoriesCsv(categories))
+      entry("tags.csv", tagsCsv(tags))
+      entry("category_budgets.csv", categoryBudgetsCsv(categoriesById, budgets))
+      entry("budget_plans.csv", budgetPlansCsv(plans))
+      entry("savings_goals.csv", goalsCsv(goals))
+      entry("goal_contributions.csv", contributionsCsv(contributions))
+      entry("recurring_bills.csv", recurringBillsCsv(accountsById, recurringBills))
+      entry(
+        "recurring_occurrences.csv",
+        recurringOccurrencesCsv(recurringOccurrences),
+      )
+      entry("manifest.txt", manifest(exportedAt))
+    }
+  }
+
   private fun transactionsCsv(
     accountsById: Map<String, Account>,
     categoriesById: Map<String, Category>,

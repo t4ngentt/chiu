@@ -1,10 +1,13 @@
 package com.chiu.finance.data.preferences
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.chiu.finance.core.logging.CrashLogger
 import com.chiu.finance.data.ChiuDatabase
 import com.chiu.finance.domain.preferences.LocalDataRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +21,7 @@ import kotlinx.coroutines.withContext
 class LocalDataResetter
 @Inject
 constructor(
+  @ApplicationContext private val context: Context,
   private val database: ChiuDatabase,
   private val dataStore: DataStore<Preferences>,
 ) : LocalDataRepository {
@@ -26,6 +30,7 @@ constructor(
     withContext(Dispatchers.IO) {
       database.clearAllTables()
       dataStore.edit { it.clear() }
+      CrashLogger.clear(context)
     }
   }
 }

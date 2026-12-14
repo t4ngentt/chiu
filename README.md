@@ -4,16 +4,15 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.0.1 security and polish release — SQLCipher database encryption, widget
-quick-add without a biometric prompt, and biometric confirmation when the lock setting
-changes. **491 tests pass** and lint is **0 errors**; the signed APK/AAB are built
-(`chiu-release.apk` 24.9 MB, `chiu-release.aab` 20.5 MB) and published on the
-[`v1.0.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.0.1). Device smoke for
-the encrypted build is still pending.
+**Status:** 1.0.2 usability/security/performance release — live grouping in money inputs,
+progressive transaction entry, explicit selection, widget hardening, SQLCipher, and the
+performance pass. **495 tests pass**, lint is **0 errors**, and the signed APK/AAB are built
+(`chiu-release.apk` 24.97 MB, `chiu-release.aab` 20.57 MB). Device smoke for the encrypted
+build is still pending.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local
-reminders, privacy/security, and a quick-add widget. **491 tests pass** on the pinned
+reminders, privacy/security, and a quick-add widget. **495 tests pass** on the pinned
 toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md); release steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
 
@@ -50,6 +49,8 @@ docs/DESIGN.md          # visual design: type, colour, charts, motion, copy
 docs/DESIGN_RESEARCH.md # evidence, sources, palette ratios, screen rationale
 docs/FEATURE_ANALYSIS_2026.md # Sure/market analysis and the prioritized feature menu
 docs/UI_AUDIT.md        # visual, accessibility, and tap-effort audit
+docs/DESIGN_AGENT_BRIEF.md # design-review charter for future UI work
+docs/DESIGN_REVIEW_1.0.2.md # current design-review findings and resolutions
 docs/SECURITY_PERFORMANCE_AUDIT.md # security, performance, and retention audit
 docs/SCREENSHOT_MATRIX.md # on-demand light/dark/200%/privacy preview coverage
 docs/adr/               # architecture decision records

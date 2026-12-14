@@ -25,6 +25,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +48,7 @@ class DashboardCalendarEntryTest {
     val transactions = FakeTransactionRepository()
     val categories = FakeCategoryRepository()
     val tags = FakeTagRepository()
-    val dashboard = DashboardViewModel(accounts, transactions, categories, clock)
+    val dashboard = DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)
     val addTransaction =
       AddTransactionViewModel(
         accounts,
@@ -93,7 +94,7 @@ class DashboardCalendarEntryTest {
     val transactions = FakeTransactionRepository()
     val categories = FakeCategoryRepository()
     val tags = FakeTagRepository()
-    val dashboard = DashboardViewModel(accounts, transactions, categories, clock)
+    val dashboard = DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)
     val addTransaction =
       AddTransactionViewModel(
         accounts,

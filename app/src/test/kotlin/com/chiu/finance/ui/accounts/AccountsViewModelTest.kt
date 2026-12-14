@@ -38,7 +38,7 @@ class AccountsViewModelTest {
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = AccountsViewModel(repository, transactions, preferences)
+    viewModel = AccountsViewModel(repository, transactions, preferences, dispatcher)
   }
 
   @After

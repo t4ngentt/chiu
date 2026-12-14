@@ -38,7 +38,7 @@ class LedgerViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income())
-    viewModel = LedgerViewModel(accounts, transactions, categories, tags)
+    viewModel = LedgerViewModel(accounts, transactions, categories, tags, dispatcher)
   }
 
   @After

@@ -14,6 +14,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,7 @@ class BillsScreenTest {
         FakeCategoryRepository(),
         FakeRecurringBillRepository(),
         Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC),
+        Dispatchers.Unconfined,
       )
 
     compose.setContent { ChiuTheme { BillsScreen(viewModel = viewModel, onBack = {}) } }

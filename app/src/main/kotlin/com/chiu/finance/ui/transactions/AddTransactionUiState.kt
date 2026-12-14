@@ -19,6 +19,7 @@ data class AddTransactionForm(
   val saveAsFavourite: Boolean = false,
   val favouriteLabel: String = "",
   val isSaving: Boolean = false,
+  val isCreatingCategory: Boolean = false,
   val error: AddTransactionError? = null,
 ) {
   val isEditing: Boolean

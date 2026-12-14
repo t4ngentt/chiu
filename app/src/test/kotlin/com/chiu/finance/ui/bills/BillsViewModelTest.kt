@@ -41,7 +41,7 @@ class BillsViewModelTest {
   fun setUp() {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
-    viewModel = BillsViewModel(accounts, categories, recurring, clock)
+    viewModel = BillsViewModel(accounts, categories, recurring, clock, dispatcher)
   }
 
   @After

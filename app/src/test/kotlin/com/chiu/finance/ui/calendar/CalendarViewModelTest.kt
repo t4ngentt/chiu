@@ -64,7 +64,7 @@ class CalendarViewModelTest {
           SpendClass.P2P,
         ),
       )
-    viewModel = CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
+    viewModel = CalendarViewModel(accounts, transactions, categories, tags, preferences, clock, dispatcher)
   }
 
   @After
@@ -125,6 +125,7 @@ class CalendarViewModelTest {
         tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
         clock,
+        dispatcher,
       )
 
     val state = content()
@@ -143,6 +144,7 @@ class CalendarViewModelTest {
         tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
         clock,
+        dispatcher,
       )
 
     val state = viewModel.uiState.first { it is CalendarUiState.Empty } as CalendarUiState.Empty

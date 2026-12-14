@@ -2,6 +2,8 @@ package com.chiu.finance.ui.transactions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -19,11 +21,11 @@ fun AddTransactionHost(
   onQuickAddFinished: () -> Unit = {},
 ) {
   val form by viewModel.formState.collectAsStateWithLifecycle()
-  val accounts by viewModel.accounts.collectAsStateWithLifecycle()
-  val categories by viewModel.categories.collectAsStateWithLifecycle()
-  val tags by viewModel.tags.collectAsStateWithLifecycle()
-  val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
-  val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
+  val haptics = LocalHapticFeedback.current
+
+  LaunchedEffect(viewModel) {
+    viewModel.saved.collect { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+  }
 
   if (quickAddOnly) {
     LaunchedEffect(viewModel) {
@@ -32,6 +34,11 @@ fun AddTransactionHost(
   }
 
   form?.let { state ->
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val tags by viewModel.tags.collectAsStateWithLifecycle()
+    val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
+    val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
     AddTransactionSheet(
       form = state,
       accounts = accounts,
@@ -66,6 +73,7 @@ fun AddTransactionHost(
       onUseSaved = viewModel::useSaved,
       onSave = viewModel::save,
       onDelete = viewModel::delete,
+      onCreateCategory = viewModel::createCategory,
     )
   }
 }

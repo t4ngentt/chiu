@@ -34,6 +34,44 @@ class AddTransactionSheetTest {
   private val archivedTag = Tag("tag-old", "Old", archived = true)
 
   @Test
+  fun optional_fields_are_collapsed_for_a_new_entry() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("Note (optional)").assertDoesNotExist()
+    compose.onNodeWithText("More details").performScrollTo().performClick()
+    compose.onNodeWithText("Note (optional)").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
   fun the_no_category_chip_clears_the_selection() {
     var selected: String? = "food"
     compose.setContent {
@@ -141,6 +179,7 @@ class AddTransactionSheetTest {
       }
     }
 
+    compose.onNodeWithText("More details").performScrollTo().performClick()
     compose.onNodeWithText("Add tag").performScrollTo().performClick()
 
     compose.onNodeWithText("Work").assertIsDisplayed()
@@ -200,6 +239,6 @@ class AddTransactionSheetTest {
       amountInput = "250",
       accountId = "bank",
       categoryId = categoryId,
-      date = LocalDate.of(2026, 12, 8),
+      date = LocalDate.now(),
     )
 }

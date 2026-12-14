@@ -77,7 +77,6 @@ fun MainNavigation(
     (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
   val current = backStack.lastOrNull()
   val privacy = LocalPrivacy.current
-  val billsState by billsViewModel.uiState.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val savedMessage = stringResource(R.string.transaction_saved)
   val deletedMessage = stringResource(R.string.transaction_deleted)
@@ -118,6 +117,7 @@ fun MainNavigation(
         entryProvider =
           entryProvider {
             entry<Home> {
+              val billsState by billsViewModel.uiState.collectAsStateWithLifecycle()
               DashboardScreen(
                 viewModel = dashboardViewModel,
                 addTransactionViewModel = addTransactionViewModel,
@@ -130,6 +130,10 @@ fun MainNavigation(
                 onOpenFlow = { backStack.add(Flow) },
                 onOpenNetWorth = { backStack.add(NetWorth) },
                 onOpenBills = { backStack.add(Bills) },
+                onAddBill = {
+                  billsViewModel.startAdd()
+                  backStack.add(Bills)
+                },
                 billsState = billsState,
                 onOpenCalendar = { yearMonth ->
                   calendarViewModel.openMonth(yearMonth)

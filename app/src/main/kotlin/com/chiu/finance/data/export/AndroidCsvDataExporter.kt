@@ -47,8 +47,12 @@ constructor(
       val recurringBills = recurringBillRepository.observeBills().first()
       val recurringOccurrences = recurringBillRepository.observeOccurrences().first()
 
-      val export =
-        ChiuCsvExporter.build(
+      val output =
+        context.contentResolver.openOutputStream(Uri.parse(uri))
+          ?: error("Could not open the selected export file")
+      output.use {
+        ChiuCsvExporter.writeZip(
+          output = it,
           accounts = accounts,
           transactions = transactions,
           categories = categories,
@@ -61,11 +65,7 @@ constructor(
           recurringBills = recurringBills,
           recurringOccurrences = recurringOccurrences,
         )
-
-      val output =
-        context.contentResolver.openOutputStream(Uri.parse(uri))
-          ?: error("Could not open the selected export file")
-      output.use { ChiuCsvExporter.zip(export, it) }
+      }
       preferencesRepository.markBackupExported(clock.instant())
     }
   }

@@ -24,6 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -37,8 +40,10 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -63,6 +68,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -90,6 +97,7 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
+import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
@@ -121,7 +129,23 @@ fun TransactionsScreen(
   val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
   var showCategorizeDialog by remember { mutableStateOf(false) }
   var showFilters by remember { mutableStateOf(false) }
+  var selectionMode by remember { mutableStateOf(false) }
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
+  val selectedRows =
+    (uiState as? TransactionsUiState.Content)
+      ?.days
+      ?.flatMap { it.rows }
+      ?.filter { it.transaction.id in selectedIds }
+      .orEmpty()
+  val selectedKind =
+    selectedRows
+      .map {
+        if (it.transaction.type == TransactionType.INCOME) CategoryKind.INCOME
+        else CategoryKind.EXPENSE
+      }
+      .toSet()
+      .singleOrNull()
+  val selecting = selectionMode || selectedIds.isNotEmpty()
 
   Scaffold(
     modifier = modifier,
@@ -173,6 +197,27 @@ fun TransactionsScreen(
             )
           }
         }
+        IconButton(
+          onClick = {
+            if (selecting) {
+              selectionMode = false
+              viewModel.clearSelection()
+            } else {
+              selectionMode = true
+            }
+          }
+        ) {
+          Icon(
+            imageVector = if (selecting) Icons.Default.Check else Icons.Default.Checklist,
+            contentDescription =
+              stringResource(
+                if (selecting) R.string.done else R.string.select_transactions
+              ),
+            tint =
+              if (selecting) MaterialTheme.colorScheme.primary
+              else LocalContentColor.current,
+          )
+        }
       }
 
       SingleChoiceSegmentedButtonRow(
@@ -184,6 +229,27 @@ fun TransactionsScreen(
             onClick = { viewModel.onFilterChange(option) },
             shape = SegmentedButtonDefaults.itemShape(index, TransactionFilter.entries.size),
             label = { Text(filterLabel(option)) },
+          )
+        }
+      }
+
+      if (filters.activeCount > 0) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          AssistChip(
+            onClick = { viewModel.clearFilters() },
+            label = {
+              Text(
+                pluralStringResource(
+                  R.plurals.active_filters,
+                  filters.activeCount,
+                  filters.activeCount,
+                )
+              )
+            },
+            trailingIcon = { Icon(Icons.Default.Close, contentDescription = null) },
           )
         }
       }
@@ -240,20 +306,37 @@ fun TransactionsScreen(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-          Text(
-            text =
-              pluralStringResource(
-                R.plurals.selected_transactions,
-                selectedIds.size,
-                selectedIds.size,
-              ),
-            style = MaterialTheme.typography.labelLarge,
-          )
+          Column {
+            Text(
+              text =
+                pluralStringResource(
+                  R.plurals.selected_transactions,
+                  selectedIds.size,
+                  selectedIds.size,
+                ),
+              style = MaterialTheme.typography.labelLarge,
+            )
+            if (selectedKind == null) {
+              Text(
+                text = stringResource(R.string.mixed_selection_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = viewModel::clearSelection) {
+            TextButton(
+              onClick = {
+                viewModel.clearSelection()
+                selectionMode = false
+              }
+            ) {
               Text(stringResource(R.string.clear_selection))
             }
-            Button(onClick = { showCategorizeDialog = true }) {
+            Button(
+              onClick = { showCategorizeDialog = true },
+              enabled = selectedKind != null,
+            ) {
               Text(stringResource(R.string.categorize))
             }
           }
@@ -274,6 +357,18 @@ fun TransactionsScreen(
             onAction = addTransactionViewModel::open,
             modifier = Modifier.fillMaxSize(),
           )
+        TransactionsUiState.NoMatches ->
+          ChiuEmptyState(
+            icon = ChiuIcons.transactions,
+            title = stringResource(R.string.no_matches_title),
+            body = stringResource(R.string.no_matches_body),
+            actionLabel = stringResource(R.string.clear_search_filters),
+            onAction = {
+              viewModel.onQueryChange("")
+              viewModel.clearFilters()
+            },
+            modifier = Modifier.fillMaxSize(),
+          )
         TransactionsUiState.Error ->
           Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
@@ -283,6 +378,7 @@ fun TransactionsScreen(
             days = state.days,
             modifier = Modifier.weight(1f),
             selectedIds = selectedIds,
+            selectionMode = selecting,
             onToggle = viewModel::toggleSelection,
             onEdit = addTransactionViewModel::openEdit,
           )
@@ -293,14 +389,28 @@ fun TransactionsScreen(
   if (showCategorizeDialog) {
     AlertDialog(
       onDismissRequest = { showCategorizeDialog = false },
-      title = { Text(stringResource(R.string.categorize)) },
+      title = {
+        Text(
+          pluralStringResource(
+            R.plurals.categorize_selected,
+            selectedIds.size,
+            selectedIds.size,
+          )
+        )
+      },
       text = {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          addCategories.forEach { category ->
+        Column(
+          modifier = Modifier.verticalScroll(rememberScrollState()),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          addCategories
+            .filter { category -> category.kind == selectedKind }
+            .forEach { category ->
             TextButton(
               onClick = {
                 viewModel.bulkCategorize(category.id)
                 showCategorizeDialog = false
+                selectionMode = false
               },
               modifier = Modifier.fillMaxWidth(),
             ) {
@@ -554,6 +664,7 @@ private fun TransactionList(
   days: List<TransactionDayUi>,
   modifier: Modifier,
   selectedIds: Set<String>,
+  selectionMode: Boolean,
   onToggle: (String) -> Unit,
   onEdit: (Transaction) -> Unit,
 ) {
@@ -568,9 +679,9 @@ private fun TransactionList(
         TransactionRow(
           row = row,
           selected = row.transaction.id in selectedIds,
-          selectionMode = selectedIds.isNotEmpty(),
+          selectionMode = selectionMode,
           onClick = {
-            if (selectedIds.isNotEmpty()) onToggle(row.transaction.id)
+            if (selectionMode) onToggle(row.transaction.id)
             else onEdit(row.transaction)
           },
           onLongClick = { onToggle(row.transaction.id) },
@@ -614,13 +725,20 @@ private fun TransactionRow(
 ) {
   val isTransfer = row.transaction.isTransferLeg
   val categoryName = row.category?.name ?: stringResource(R.string.uncategorized)
+  val title =
+    row.transaction.merchant
+      ?: if (isTransfer) stringResource(R.string.transfer) else categoryName
+  val selectLabel =
+    stringResource(
+      if (selected) R.string.deselect_transaction else R.string.select_transaction
+    )
   Row(
     modifier =
       Modifier.fillMaxWidth()
         .combinedClickable(
           enabled = !isTransfer,
-          onClickLabel = stringResource(R.string.edit_transaction),
-          onLongClickLabel = stringResource(R.string.select_transaction),
+          onClickLabel = if (selectionMode) selectLabel else stringResource(R.string.edit_transaction),
+          onLongClickLabel = selectLabel,
           onClick = onClick,
           onLongClick = onLongClick,
         )
@@ -628,16 +746,18 @@ private fun TransactionRow(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (selectionMode && !isTransfer) {
-      Checkbox(checked = selected, onCheckedChange = { onClick() })
+      Checkbox(
+        checked = selected,
+        onCheckedChange = { onClick() },
+        modifier = Modifier.semantics { contentDescription = title },
+      )
       Spacer(Modifier.width(4.dp))
     }
     CategoryMark(category = row.category)
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
       Text(
-        text =
-          row.transaction.merchant
-            ?: if (isTransfer) stringResource(R.string.transfer) else categoryName,
+        text = title,
         style = MaterialTheme.typography.titleMedium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

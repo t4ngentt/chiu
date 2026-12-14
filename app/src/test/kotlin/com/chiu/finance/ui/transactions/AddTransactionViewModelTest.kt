@@ -33,6 +33,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -501,6 +502,21 @@ class AddTransactionViewModelTest {
     assertEquals("work", savedTag.icon)
     assertEquals(TagPalette.colors[2], savedTag.color)
     assertEquals(listOf(savedTag.id), viewModel.formState.value?.tagIds)
+  }
+
+  @Test
+  fun creating_a_category_saves_it_and_selects_it() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+
+    viewModel.createCategory("Coffee")
+    advanceUntilIdle()
+
+    val savedCategory = categories.saved.single()
+    assertEquals("Coffee", savedCategory.name)
+    assertEquals(CategoryKind.EXPENSE, savedCategory.kind)
+    assertEquals(savedCategory.id, viewModel.formState.value?.categoryId)
+    assertFalse(viewModel.formState.value?.isCreatingCategory == true)
   }
 
   @Test

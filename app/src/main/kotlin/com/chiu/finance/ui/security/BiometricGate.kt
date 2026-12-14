@@ -18,6 +18,7 @@ class BiometricGate(private val activity: FragmentActivity) {
 
   private var onSuccess: (() -> Unit)? = null
   private var onFailure: (() -> Unit)? = null
+  private var prompt: BiometricPrompt? = null
 
   fun authenticate(onSuccess: () -> Unit, onFailure: () -> Unit) {
     this.onSuccess = onSuccess
@@ -37,7 +38,7 @@ class BiometricGate(private val activity: FragmentActivity) {
       }
     }
 
-    val prompt =
+    val activePrompt =
       BiometricPrompt(
         activity,
         ContextCompat.getMainExecutor(activity),
@@ -58,11 +59,20 @@ class BiometricGate(private val activity: FragmentActivity) {
           }
         },
       )
+    prompt = activePrompt
     try {
-      prompt.authenticate(builder.build())
+      activePrompt.authenticate(builder.build())
     } catch (_: Exception) {
+      prompt = null
       deviceCredential()
     }
+  }
+
+  /** Drops the prompt and callbacks when the activity is going away. */
+  fun cancel() {
+    prompt?.cancelAuthentication()
+    prompt = null
+    clear()
   }
 
   /** Returns true when the result belongs to the device-credential fallback. */
@@ -90,12 +100,14 @@ class BiometricGate(private val activity: FragmentActivity) {
 
   private fun succeed() {
     val callback = onSuccess
+    prompt = null
     clear()
     callback?.invoke()
   }
 
   private fun fail() {
     val callback = onFailure
+    prompt = null
     clear()
     callback?.invoke()
   }

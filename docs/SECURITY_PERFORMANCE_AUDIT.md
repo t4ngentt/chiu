@@ -104,3 +104,29 @@ unbounded cache was found.
 - `apksigner verify` and `jarsigner -verify` pass.
 - Manifest, merged permissions, Room schema indices, and git secret scan reviewed on
   2026-12-14.
+
+## 1.0.2 remediation
+
+Fixed in the 1.0.2 pass:
+
+- **S1:** `chiu-debug.apk` is no longer tracked; it is local-only/ignored. Historical tags
+  still contain the old file.
+- **S2:** widget quick-add now requires a per-install random token.
+- **S3:** CSV formula prefixes are neutralized; negative numbers stay numeric.
+- **S4:** delete-all clears `last-crash.txt`.
+- **S5:** `DatabaseKeyManager.deleteKey()` is `internal`/test-only.
+- **S6:** `BiometricGate.cancel()` runs from `MainActivity.onDestroy()`.
+- **S7:** a user without a device credential can disable the lock instead of being stranded.
+- **P1/P2:** report/filter/aggregation flows use an injected `Dispatchers.Default`; search is
+  debounced by 150 ms.
+- **P4:** the add sheet collects its option lists only while the sheet is open.
+- **P5:** startup no longer blocks on DataStore; a short fail-closed loading surface waits
+  for the first preference emission.
+- **P7:** CSV export streams entries into the zip.
+- **P8:** Transactions shares one Room feed instead of three subscriptions.
+- **P10:** widget refresh is no longer triggered on every normal app launch.
+
+Still deferred (larger structural work): P3 for Budgets/Bills (their actions read
+`uiState.value`; switching to `WhileSubscribed` needs a state-holder refactor), P6 visible
+SQLCipher migration progress, P9 paging/SQL aggregates, lazy per-destination ViewModels, and
+streaming the database cursor itself.

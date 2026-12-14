@@ -7,10 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
 ### Added
 - Live Indian/Western grouping separators while typing in every money field (transaction,
   onboarding opening balance, accounts, bills, budgets, goal contributions, reconciliation,
   and transaction filters). The stored value stays ungrouped, so parsing is unchanged.
+- Visible Select mode in Transactions, replacing long-press-only bulk selection.
+- New-category creation directly from the transaction sheet.
+- Active-filter chip with one-tap clearing.
+- Home “No recurring bills yet / Add bill” row for first-bill discoverability.
+- Save haptic feedback and large-text widget handling.
+
+### Changed
+- Optional transaction fields (date, merchant, note, tags, favourite) are collapsed behind
+  More details for new entries; editing and templates expand them.
+- Startup no longer blocks on DataStore; a fail-closed loading surface waits for the first
+  preference emission.
+- Search is debounced by 150 ms; CSV export streams entries into the zip.
+- Report/filter work runs on `Dispatchers.Default`, screen flows use `WhileSubscribed`, and
+  Transactions shares one Room feed.
+- `versionName` 1.0.2, `versionCode` 3.
+
+### Security
+- Widget quick-add requires a per-install random token; forged extras are ignored.
+- CSV formula prefixes are neutralized without breaking negative numbers.
+- Delete-all clears the crash log; biometric prompts cancel on destroy; key deletion is
+  test-only; a user without a device credential can still disable the lock.
+- The debuggable debug APK is no longer tracked; only signed release artifacts are public.
+
+### Release
+- Signed 1.0.2 APK **24,971,665 bytes** and AAB **20,568,973 bytes**; both pass signature
+  verification and contain SQLCipher for all four packaged ABIs.
 
 ## [1.0.1] - 2026-12-14
 

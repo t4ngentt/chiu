@@ -9,6 +9,7 @@ import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.di.ComputationDispatcher
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.recurring.RecurringBill
 import com.chiu.finance.domain.recurring.RecurringBillRepository
@@ -18,12 +19,14 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,6 +39,7 @@ constructor(
   categoryRepository: CategoryRepository,
   private val repository: RecurringBillRepository,
   private val clock: Clock,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   val uiState: StateFlow<BillsUiState> =
@@ -70,6 +74,7 @@ constructor(
         }
       }
       .catch { emit(BillsUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.Eagerly, BillsUiState.Loading)
 
   private val _sheet = MutableStateFlow<BillSheetState?>(null)

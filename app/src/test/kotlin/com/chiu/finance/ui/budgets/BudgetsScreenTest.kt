@@ -26,6 +26,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,6 +81,7 @@ class BudgetsScreenTest {
         com.chiu.finance.testing.FakeRecurringBillRepository(),
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.INR)),
         clock,
+        Dispatchers.Unconfined,
       )
 
     compose.setContent { ChiuTheme { BudgetsScreen(viewModel) } }

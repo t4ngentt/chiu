@@ -552,6 +552,25 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — 1.0.2 usability, security, and performance pass
+
+- **Money input:** live grouping separators in every amount field, cursor-aware, respecting
+  the Settings Indian/Western choice (including widget quick-add).
+- **#5 UX:** optional transaction fields behind More details; visible Select mode; category
+  creation from the sheet; active-filter chip; quiet Home first-bill row; widget large-text
+  handling; `Confirm` haptic on save; selected-state tint on the Select action.
+- **#3 security:** widget quick-add token; CSV formula neutralization; crash-log clear on
+  reset; biometric prompt cancellation; test-only key deletion; no-credential disable path;
+  debuggable debug APK untracked.
+- **#4 performance:** injected `Dispatchers.Default` for report/filter/aggregation flows;
+  `WhileSubscribed` for Transactions; conditional add-sheet collection; async startup; 150 ms
+  search debounce; shared transaction feed; streaming CSV; Home-only Bills UI collection;
+  widget-refresh dedupe.
+- Tests: **495 total, 0 failures**; lint **0 errors / 32 warnings**. Signed
+  **24,971,665-byte APK** and **20,568,973-byte AAB**; `apksigner verify` and
+  `jarsigner -verify` pass; SQLCipher libs present for all four ABIs.
+- Version `1.0.2` (`versionCode` 3).
+
 ### 2026-12-14 — Live grouping separators in money inputs
 
 - Added a reusable `AmountInput` sanitizer and `GroupedAmountVisualTransformation`; the
@@ -1042,7 +1061,8 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ## Known constraints
 
 - No emulator on this box (2 vCPU, ~4 GB free RAM). Use `android preview` / Roborazzi.
-- The root `chiu-debug.apk`, `chiu-release.apk`, and `chiu-release.aab` are tracked release
-  artifacts (explicit `.gitignore` exceptions); `app/build/` output and previews are not.
+- The root `chiu-release.apk` and `chiu-release.aab` are tracked release artifacts (explicit
+  `.gitignore` exceptions); `chiu-debug.apk` is local-only/ignored, and `app/build/` output
+  and previews are not tracked.
 - `/tmp` caches are disposable. Reinstall steps are above.
 - Public repo: never commit real financial data, screenshots with real amounts, or secrets.

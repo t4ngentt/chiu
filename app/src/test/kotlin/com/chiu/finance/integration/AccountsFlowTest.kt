@@ -61,7 +61,7 @@ class AccountsFlowTest {
         .build()
     repository = RoomAccountRepository(database.accountDao())
     transactionRepository = RoomTransactionRepository(database.transactionDao(), database.transactionTagDao(), database)
-    viewModel = AccountsViewModel(repository, transactionRepository, FakePreferencesRepository())
+    viewModel = AccountsViewModel(repository, transactionRepository, FakePreferencesRepository(), Dispatchers.Unconfined)
   }
 
   @After

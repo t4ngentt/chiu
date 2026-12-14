@@ -19,6 +19,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,7 +67,7 @@ class FlowScreenTest {
       )
     val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
     val viewModel =
-      DashboardViewModel(accounts, transactions, FakeCategoryRepository(), clock)
+      DashboardViewModel(accounts, transactions, FakeCategoryRepository(), clock, Dispatchers.Unconfined)
 
     compose.setContent { ChiuTheme { FlowScreen(viewModel = viewModel, onBack = {}) } }
     compose.waitUntil(timeoutMillis = 5_000) {

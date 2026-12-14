@@ -38,7 +38,7 @@ constructor(
 
   /** Test/development reset only. Never call this while the encrypted database still exists. */
   @Synchronized
-  fun deleteKey() {
+  internal fun deleteKey() {
     keyFile.delete()
     wrapper.deleteKey()
   }

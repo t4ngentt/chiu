@@ -21,6 +21,7 @@ import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.saved.SavedTransactionRepository
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -42,7 +43,7 @@ class AddTransactionViewModel
 constructor(
   private val accountRepository: AccountRepository,
   private val transactionRepository: TransactionRepository,
-  categoryRepository: CategoryRepository,
+  private val categoryRepository: CategoryRepository,
   private val tagRepository: TagRepository,
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
@@ -192,6 +193,42 @@ constructor(
     )
   }
 
+  fun createCategory(name: String) {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return
+    val form = _formState.value ?: return
+    val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
+    val existing =
+      categories.value.firstOrNull {
+        it.kind == kind && it.name.equals(trimmed, ignoreCase = true)
+      }
+    if (existing != null) {
+      update { current -> current.copy(categoryId = existing.id) }
+      return
+    }
+    update { current -> current.copy(isCreatingCategory = true, error = null) }
+    viewModelScope.launch {
+      try {
+        val sameKind = categories.value.filter { it.kind == kind }
+        val category =
+          Category(
+            id = UuidV7.generate(),
+            name = trimmed,
+            kind = kind,
+            color = TagPalette.colorAt(sameKind.size),
+            sortOrder = (sameKind.maxOfOrNull { it.sortOrder } ?: -1) + 1,
+          )
+        categoryRepository.save(category)
+        update { current ->
+          current.copy(categoryId = category.id, isCreatingCategory = false)
+        }
+      } catch (_: Exception) {
+        update { current -> current.copy(isCreatingCategory = false) }
+        setError(AddTransactionError.SaveFailed)
+      }
+    }
+  }
+
   fun createTag(name: String, icon: String?, color: String) {
     val trimmed = name.trim()
     if (trimmed.isEmpty()) return
@@ -260,6 +297,7 @@ constructor(
 
   fun save() {
     val form = _formState.value ?: return
+    if (form.isCreatingCategory) return
     if (form.isTransfer) {
       saveTransfer(form)
       return

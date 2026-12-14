@@ -50,7 +50,7 @@ class DashboardViewModelTest {
         tx("nov", 20_000, TransactionType.EXPENSE, "food", LocalDate.of(2026, 11, 2), "bank"),
         tx("usd", 2_000, TransactionType.EXPENSE, "food", LocalDate.of(2026, 12, 2), "usd"),
       )
-    viewModel = DashboardViewModel(accounts, transactions, categories, clock)
+    viewModel = DashboardViewModel(accounts, transactions, categories, clock, dispatcher)
   }
 
   @After
@@ -134,7 +134,7 @@ class DashboardViewModelTest {
     accounts.accounts.value = listOf(bank(), card())
     transactions.transactions.value =
       listOf(tx("card-spend", 10_000, TransactionType.EXPENSE, "other", LocalDate.of(2026, 12, 2), "card"))
-    viewModel = DashboardViewModel(accounts, transactions, categories, clock)
+    viewModel = DashboardViewModel(accounts, transactions, categories, clock, dispatcher)
 
     val state = content()
     assertEquals(1, state.dues?.cards?.size)

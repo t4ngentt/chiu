@@ -6,8 +6,17 @@ object CsvWriter {
   fun row(vararg values: String?): String = values.joinToString(",") { escape(it.orEmpty()) } + "\n"
 
   fun escape(value: String): String {
+    val safe = neutralizeFormula(value)
     val needsQuotes =
-      value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
-    return if (needsQuotes) "\"${value.replace("\"", "\"\"")}\"" else value
+      safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
+    return if (needsQuotes) "\"${safe.replace("\"", "\"\"")}\"" else safe
+  }
+
+  private fun neutralizeFormula(value: String): String {
+    if (value.isEmpty()) return value
+    return when (value.first()) {
+      '=', '+', '@', '\t', '\r' -> "'$value"
+      else -> value
+    }
   }
 }

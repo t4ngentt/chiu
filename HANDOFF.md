@@ -1,11 +1,11 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-14**. Branch `main`; **Phase 10 is complete and 1.0.0 is
-released**. A **1.0.1 polish/security pass is in progress on the working tree**: SQLCipher
-database encryption, widget quick-add without a biometric prompt, the widget theme option,
-biometric confirmation for setting changes, and the accessibility/tap-effort fixes from
-`docs/UI_AUDIT.md`. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); status evidence is in
-[`progress.md`](progress.md).
+Snapshot taken **2026-12-14**. Branch `main`; 1.0.0 and 1.0.1 are released. The current
+working tree is the **1.0.2 usability/security/performance pass**: live grouping in money
+inputs, progressive transaction entry, explicit selection, widget hardening, SQLCipher,
+and the design/performance review follow-ups. The plan lives in
+[`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
+review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
 Read in this order:
 
@@ -38,16 +38,15 @@ Read in this order:
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** **491 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
+**Tests:** **495 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
 the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
-committed. Lint and the signed 1.0.1 APK/AAB are being rebuilt in this pass.
+committed. Lint and the signed 1.0.2 APK/AAB are being built in this pass.
 
-**Verification:** `testDebugUnitTest` is green (491 tests) and `lintDebug` is **0 errors /
-32 warnings**. Signed 1.0.1 artifacts are `chiu-release.apk` (**24,933,301 bytes**) and
-`chiu-release.aab` (**20,536,619 bytes**); `apksigner verify` passes and `jarsigner -verify`
-reports “jar verified” with the same Chiu certificate. The APK/AAB report
-`versionName=1.0.1`, `versionCode=2`, and contain `libsqlcipher.so` for arm64-v8a,
-armeabi-v7a, x86, and x86_64. Device smoke for the encrypted build remains.
+**Verification:** `testDebugUnitTest` is green (495 tests) and lint is **0 errors / 32
+warnings**. Signed 1.0.2 artifacts are `chiu-release.apk` (**24,971,665 bytes**) and
+`chiu-release.aab` (**20,568,973 bytes**); `apksigner verify`/`jarsigner -verify` pass,
+`versionName=1.0.2`/`versionCode=3`, and the SQLCipher libs are present for all four ABIs.
+Device smoke for the encrypted build remains.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -86,21 +85,21 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next (1.0.1)
+## What to do next (1.0.2)
 
-1. The 1.0.1 build is green, signed, tagged `v1.0.1`, and pushed with a GitHub release:
-   https://github.com/t4ngentt/chiu/releases/tag/v1.0.1
-2. Device smoke the encrypted build: upgrade from 1.0.0 with real data, cold start, widget
-   quick add with biometric on, widget theme toggle, and a TalkBack pass.
+1. Finish the signed 1.0.2 APK/AAB build, verify signatures, and publish the release.
+2. Device smoke: upgrade from 1.0.1 with real data, cold start, live grouping in Indian and
+   Western modes, widget quick add with biometric on/off, large-text widget, and TalkBack.
 3. Back up the keystore and its four signing values outside this Codespace.
 4. Play Console upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
-- **1.0.1 device smoke is pending:** SQLCipher migration/Keystore across reboot, widget
-  quick-add with biometric on/off, and the TalkBack/200% pass on real hardware.
-- The add sheet still shows optional fields by default; progressive disclosure is
-  recommended in `docs/UI_AUDIT.md`. Bulk select remains long-press only.
+- **1.0.2 device smoke is pending:** SQLCipher migration/Keystore across reboot, widget
+  quick-add with biometric on/off, live grouping in both modes, and the TalkBack/200% pass.
+- Optional transaction fields are collapsed for new entries; bulk select has a visible
+  Select action while long-press remains. Budgets/Bills eager state and scale paging remain
+  deferred performance work (see the security/performance audit remediation).
 - Roborazzi screenshot matrix is still pending; manual light/dark renders were reviewed.
 - Recurring bills v1 supports manual monthly/weekly/yearly series; auto-detection,
   transfers, subscription audit, and ICS export are not built.

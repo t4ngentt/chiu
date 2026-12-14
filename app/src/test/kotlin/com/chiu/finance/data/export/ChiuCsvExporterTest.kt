@@ -59,11 +59,53 @@ class ChiuCsvExporterTest {
     )
 
   @Test
+  fun streaming_zip_matches_the_built_export() {
+    val expected = build().files
+    val bytes =
+      ByteArrayOutputStream()
+        .also { output ->
+          ChiuCsvExporter.writeZip(
+            output = output,
+            accounts = listOf(account, card),
+            transactions = listOf(transaction),
+            categories = listOf(food),
+            tags = listOf(work, travel),
+            budgets = listOf(CategoryBudget("b-1", "food", Currencies.INR, 50_000)),
+            plans = listOf(BudgetPlan(Currencies.INR, 2_00_000, 25_000)),
+            goals = listOf(SavingsGoal("g-1", "Emergency", Currencies.INR, 5_00_000)),
+            contributions =
+              listOf(GoalContribution("c-1", "g-1", 10_000, LocalDate.of(2026, 12, 1))),
+            exportedAt = Instant.parse("2026-12-13T10:00:00Z"),
+          )
+        }
+        .toByteArray()
+
+    val entries = mutableMapOf<String, String>()
+    ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+      while (true) {
+        val entry = zip.nextEntry ?: break
+        entries[entry.name] = zip.readBytes().toString(Charsets.UTF_8)
+        zip.closeEntry()
+      }
+    }
+
+    assertEquals(expected, entries)
+  }
+
+  @Test
   fun csv_escapes_commas_quotes_and_newlines() {
     assertEquals("\"a,b\"", CsvWriter.escape("a,b"))
     assertEquals("\"a\"\"b\"", CsvWriter.escape("a\"b"))
     assertEquals("\"a\nb\"", CsvWriter.escape("a\nb"))
     assertEquals("plain", CsvWriter.escape("plain"))
+  }
+
+  @Test
+  fun csv_neutralizes_spreadsheet_formulas_without_breaking_negative_numbers() {
+    assertEquals("'=1+1", CsvWriter.escape("=1+1"))
+    assertEquals("'+1", CsvWriter.escape("+1"))
+    assertEquals("'@cmd", CsvWriter.escape("@cmd"))
+    assertEquals("-123.45", CsvWriter.escape("-123.45"))
   }
 
   @Test

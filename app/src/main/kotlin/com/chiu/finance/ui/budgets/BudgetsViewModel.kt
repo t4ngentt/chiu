@@ -11,6 +11,7 @@ import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.budget.BudgetCalculator
+import com.chiu.finance.di.ComputationDispatcher
 import com.chiu.finance.domain.budget.BudgetPlan
 import com.chiu.finance.domain.budget.BudgetRepository
 import com.chiu.finance.domain.budget.CategoryBudget
@@ -29,12 +30,14 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -51,6 +54,7 @@ constructor(
   private val recurringBillRepository: RecurringBillRepository,
   preferencesRepository: PreferencesRepository,
   private val clock: Clock,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   private val month = MutableStateFlow(YearMonth.now(clock))
@@ -167,6 +171,7 @@ constructor(
       }
     }
       .catch { emit(BudgetsUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.Eagerly, BudgetsUiState.Loading)
 
   private val _sheet = MutableStateFlow<BudgetSheetState?>(null)

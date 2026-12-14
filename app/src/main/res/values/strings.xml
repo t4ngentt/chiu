@@ -230,6 +230,10 @@
     <string name="filter_all">All</string>
     <string name="filter_expense">Expense</string>
     <string name="filter_income">Income</string>
+    <plurals name="active_filters">
+        <item quantity="one">Clear %d filter</item>
+        <item quantity="other">Clear %d filters</item>
+    </plurals>
     <string name="filters">Filters</string>
     <string name="filter_account">Account</string>
     <string name="filter_category">Category</string>
@@ -243,12 +247,16 @@
     <string name="filter_max">Max</string>
     <string name="filter_clear_all">Clear all</string>
     <string name="filter_apply">Apply</string>
+    <string name="no_matches_title">No matching transactions</string>
+    <string name="no_matches_body">Try a different search, or clear the active filters.</string>
+    <string name="clear_search_filters">Clear search &amp; filters</string>
     <string name="no_transactions_title">No transactions yet</string>
     <string name="no_transactions_body">Add your first expense or income to see it here.</string>
     <string name="uncategorized">Uncategorized</string>
     <string name="more">More</string>
     <string name="edit_transaction">Edit transaction</string>
     <string name="select_transaction">Select transaction</string>
+    <string name="deselect_transaction">Deselect transaction</string>
     <string name="delete_transaction">Delete transaction</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="undo">Undo</string>
@@ -281,8 +289,21 @@
     <string name="error_parent_kind">A parent must have the same type</string>
     <string name="error_category_save_failed">Could not save category</string>
     <string name="error_category_archive_failed">Could not archive category</string>
+    <string name="select_transactions">Select transactions</string>
     <string name="clear_selection">Clear</string>
+    <plurals name="categorize_selected">
+        <item quantity="one">Categorize %d transaction</item>
+        <item quantity="other">Categorize %d transactions</item>
+    </plurals>
+    <string name="mixed_selection_hint">Select one type to categorize</string>
     <string name="categorize">Categorize</string>
+    <string name="more_details">More details</string>
+    <string name="more_details_added">More details · added</string>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+    <string name="fewer_details">Fewer details</string>
+    <string name="new_category">New category</string>
+    <string name="create">Create</string>
     <string name="tags_optional">Tags (optional)</string>
     <string name="all_tags">All</string>
     <string name="saved_entries">Saved</string>
@@ -316,7 +337,7 @@
     <string name="bills_upcoming">Upcoming bills</string>
     <string name="bills_add">Add bill</string>
     <string name="bills_empty_title">No recurring bills yet</string>
-    <string name="bills_empty_body">Add rent, subscriptions, SIPs, or salary to see them here and in safe-to-spend.</string>
+    <string name="bills_empty_body">Add rent, subscriptions, or SIPs to see them here and in safe-to-spend.</string>
     <string name="bills_overdue">Overdue</string>
     <string name="bills_due_soon">Due soon</string>
     <string name="bills_later">Later</string>

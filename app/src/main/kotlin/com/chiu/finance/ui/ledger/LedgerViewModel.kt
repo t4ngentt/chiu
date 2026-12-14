@@ -2,6 +2,7 @@ package com.chiu.finance.ui.ledger
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chiu.finance.di.ComputationDispatcher
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.LedgerCalculator
@@ -10,11 +11,13 @@ import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -30,6 +33,7 @@ constructor(
   private val transactionRepository: TransactionRepository,
   private val categoryRepository: CategoryRepository,
   private val tagRepository: TagRepository,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   private val accountId = MutableStateFlow<String?>(null)
@@ -74,5 +78,6 @@ constructor(
         }
       }
       .catch { emit(LedgerUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LedgerUiState.Loading)
 }

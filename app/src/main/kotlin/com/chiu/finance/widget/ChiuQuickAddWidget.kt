@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -59,6 +60,8 @@ class ChiuQuickAddWidget : GlanceAppWidget() {
     val systemDark =
       (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
+    val largeText = context.resources.configuration.fontScale >= 1.5f
+    val quickAddToken = WidgetToken.get(context)
     val palette =
       widgetPalette(
         useThemeColors = preferences.widgetUseThemeColors,
@@ -68,6 +71,8 @@ class ChiuQuickAddWidget : GlanceAppWidget() {
 
     provideContent {
       val context = LocalContext.current
+      val compact =
+        largeText || LocalSize.current.height < 70.dp || LocalSize.current.width < 150.dp
       Column(
         modifier =
           GlanceModifier.fillMaxSize()
@@ -75,10 +80,10 @@ class ChiuQuickAddWidget : GlanceAppWidget() {
             .cornerRadius(16.dp)
             .clickable(
               actionStartActivity<MainActivity>(
-                actionParametersOf(QUICK_ADD_KEY to true)
+                actionParametersOf(QUICK_ADD_KEY to quickAddToken)
               )
             )
-            .padding(12.dp),
+            .padding(if (compact) 8.dp else 12.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
       ) {
         Text(
@@ -89,17 +94,21 @@ class ChiuQuickAddWidget : GlanceAppWidget() {
               fontSize = 14.sp,
               fontWeight = FontWeight.Bold,
             ),
+          maxLines = if (compact) 2 else 1,
         )
-        Spacer(GlanceModifier.height(2.dp))
-        Text(
-          text = context.getString(R.string.widget_quick_expense),
-          style =
-            TextStyle(
-              color = ColorProvider(palette.subtitle),
-              fontSize = 12.sp,
-            ),
-        )
-        Spacer(GlanceModifier.height(8.dp))
+        if (!compact) {
+          Spacer(GlanceModifier.height(2.dp))
+          Text(
+            text = context.getString(R.string.widget_quick_expense),
+            style =
+              TextStyle(
+                color = ColorProvider(palette.subtitle),
+                fontSize = 12.sp,
+              ),
+            maxLines = 1,
+          )
+        }
+        Spacer(GlanceModifier.height(if (compact) 4.dp else 8.dp))
         Text(
           text = context.getString(R.string.widget_add_expense),
           style =
@@ -108,6 +117,7 @@ class ChiuQuickAddWidget : GlanceAppWidget() {
               fontSize = 12.sp,
               fontWeight = FontWeight.Medium,
             ),
+          maxLines = if (compact) 2 else 1,
           modifier =
             GlanceModifier.background(ColorProvider(palette.buttonBackground))
               .cornerRadius(10.dp)
@@ -163,4 +173,4 @@ class ChiuWidgetReceiver : GlanceAppWidgetReceiver() {
   override val glanceAppWidget: GlanceAppWidget = ChiuQuickAddWidget()
 }
 
-private val QUICK_ADD_KEY = ActionParameters.Key<Boolean>(QuickAdd.EXTRA_QUICK_ADD)
+private val QUICK_ADD_KEY = ActionParameters.Key<String>(QuickAdd.EXTRA_QUICK_ADD)

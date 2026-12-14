@@ -8,7 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,6 +19,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
@@ -25,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.preferences.LockTimeout
+import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.LockTimeoutPolicy
 import com.chiu.finance.domain.preferences.PreferencesRepository
 import com.chiu.finance.domain.preferences.SensitiveActionPolicy
@@ -53,12 +57,10 @@ import com.chiu.finance.ui.transactions.AddTransactionHost
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import com.chiu.finance.ui.transactions.TransactionsViewModel
 import com.chiu.finance.widget.QuickAdd
-import com.chiu.finance.widget.WidgetRefresh
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
@@ -76,6 +78,9 @@ class MainActivity : FragmentActivity() {
   private var isAuthenticating by mutableStateOf(false)
   private var lockError by mutableStateOf<String?>(null)
   private var quickAddOnly by mutableStateOf(false)
+  private var preferencesReady by mutableStateOf(false)
+  private var startupTheme by mutableStateOf<ThemeMode?>(null)
+  private var startupPrivacy by mutableStateOf(true)
 
   private val accountsViewModel: AccountsViewModel by viewModels()
   private val addTransactionViewModel: AddTransactionViewModel by viewModels()
@@ -93,33 +98,35 @@ class MainActivity : FragmentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    // The widget path skips the blocking preference read so the quick-add sheet can appear
-    // immediately; theme and privacy catch up from the DataStore collector a frame later.
-    val widgetQuickAdd = QuickAdd.consume(intent)
-    val bootstrap =
-      if (widgetQuickAdd) {
-        null
-      } else {
-        runBlocking {
-          withTimeoutOrNull(750) { preferencesRepository.preferences.first() }
-        }
-      }
-    val initialTheme = bootstrap?.themeMode
-    val initialPrivacy = bootstrapPrivacyMode(bootstrap?.privacyMode)
-    val initialBiometric = bootstrap?.biometricLock ?: true
+    // Never block the main thread on DataStore. The first frame is a blank loading surface
+    // until the first preference emission (or a short timeout) arrives; the lock is held
+    // fail-closed in the meantime. The widget path skips that wait entirely.
+    val widgetQuickAdd = QuickAdd.consume(this, intent)
     quickAddOnly =
       widgetQuickAdd || (savedInstanceState?.getBoolean(KEY_QUICK_ADD_ONLY) == true)
+    preferencesReady = widgetQuickAdd
     // The widget never unlocks the app. It renders only the quick-add sheet and closes after
     // saving, so a widget tap can never expose balances or navigation without authentication.
-    lockState.lock(initialBiometric)
-    biometricEnabled = initialBiometric
-    lockTimeout = bootstrap?.lockTimeout ?: LockTimeout.IMMEDIATE
-    requireSensitiveAuth = bootstrap?.requireAuthForSensitiveActions ?: true
-    bootstrap?.let(::applyWindowPrivacy)
-    if (bootstrap?.notificationsEnabled == true) reminderScheduler.schedule()
+    lockState.lock(true)
     biometricGate = BiometricGate(this)
 
     lifecycleScope.launch {
+      val first = withTimeoutOrNull(2_000) { preferencesRepository.preferences.first() }
+      if (first != null) {
+        startupTheme = first.themeMode
+        startupPrivacy = bootstrapPrivacyMode(first.privacyMode)
+        biometricEnabled = first.biometricLock
+        lockTimeout = first.lockTimeout
+        requireSensitiveAuth = first.requireAuthForSensitiveActions
+        applyWindowPrivacy(first)
+        if (first.notificationsEnabled) reminderScheduler.schedule()
+        lockState.lock(first.biometricLock)
+        if (!first.biometricLock) lockState.onAuthenticationSucceeded()
+      } else {
+        biometricEnabled = true
+      }
+      if (!widgetQuickAdd) preferencesReady = true
+
       preferencesRepository.preferences.collect { preferences ->
         biometricEnabled = preferences.biometricLock
         lockTimeout = preferences.lockTimeout
@@ -135,9 +142,9 @@ class MainActivity : FragmentActivity() {
       val onboarding by onboardingViewModel.uiState.collectAsStateWithLifecycle()
       val locked by lockState.locked.collectAsStateWithLifecycle()
       val storedTheme = (settings as? SettingsUiState.Content)?.preferences?.themeMode
-      val themeMode = storedTheme ?: initialTheme
+      val themeMode = storedTheme ?: startupTheme
       val storedPrivacy = (settings as? SettingsUiState.Content)?.preferences?.privacyMode
-      val privacyMode = storedPrivacy ?: initialPrivacy
+      val privacyMode = storedPrivacy ?: startupPrivacy
       val groupingOverride = (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
       val onboardingContent = (onboarding as? OnboardingUiState.Show)?.content
       val displayTheme = onboardingContent?.themeMode ?: themeMode
@@ -149,7 +156,11 @@ class MainActivity : FragmentActivity() {
         }
       }
       ChiuTheme(themeMode = displayTheme) {
-        if (quickAddOnly) {
+        if (!preferencesReady) {
+          Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+          }
+        } else if (quickAddOnly) {
           CompositionLocalProvider(LocalGrouping provides groupingOverride) {
             Surface(
               modifier = Modifier.fillMaxSize(),
@@ -213,17 +224,13 @@ class MainActivity : FragmentActivity() {
 
     if (quickAddOnly && addTransactionViewModel.formState.value == null) {
       window.decorView.post { addTransactionViewModel.open() }
-    } else if (!quickAddOnly) {
-      window.decorView.post {
-        lifecycleScope.launch { WidgetRefresh.refresh(this@MainActivity) }
-      }
     }
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    if (QuickAdd.consume(intent)) {
+    if (QuickAdd.consume(this, intent)) {
       // Keep the lock state untouched: a widget tap gets the one sheet it asked for.
       if (lockState.locked.value) quickAddOnly = true
       addTransactionViewModel.open()
@@ -251,6 +258,11 @@ class MainActivity : FragmentActivity() {
     if (biometricEnabled && !isAuthenticating) {
       backgroundedAtElapsed = SystemClock.elapsedRealtime()
     }
+  }
+
+  override fun onDestroy() {
+    if (::biometricGate.isInitialized) biometricGate.cancel()
+    super.onDestroy()
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {

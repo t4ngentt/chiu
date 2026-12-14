@@ -131,6 +131,7 @@ fun DashboardScreen(
   modifier: Modifier = Modifier,
   onOpenBills: () -> Unit = {},
   billsState: BillsUiState = BillsUiState.Empty,
+  onAddBill: (() -> Unit)? = null,
   onOpenCategory: (CategoryTotal, LocalDate, LocalDate) -> Unit = { _, _, _ -> },
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -177,6 +178,7 @@ fun DashboardScreen(
           onOpenFlow = onOpenFlow,
           onOpenNetWorth = onOpenNetWorth,
           onOpenBills = onOpenBills,
+          onAddBill = onAddBill,
           billsState = billsState,
           onOpenCalendar = onOpenCalendar,
           onAddExpense = addTransactionViewModel::open,
@@ -239,6 +241,7 @@ private fun DashboardContent(
   onOpenFlow: () -> Unit,
   onOpenNetWorth: () -> Unit,
   onOpenBills: () -> Unit,
+  onAddBill: (() -> Unit)? = null,
   billsState: BillsUiState,
   onOpenCalendar: (YearMonth) -> Unit,
   onAddExpense: () -> Unit,
@@ -362,9 +365,37 @@ private fun DashboardContent(
         ?.filter { it.occurrence.isOpen && it.bill.active }
         ?.take(3)
         .orEmpty()
+    val noBills =
+      billsState is BillsUiState.Empty ||
+        ((billsState as? BillsUiState.Content)?.bills?.isEmpty() == true)
     if (billRows.isNotEmpty()) {
       item(key = "bills") {
         BillsSummaryCard(rows = billRows, onOpen = onOpenBills)
+      }
+    } else if (noBills) {
+      item(key = "bills-empty") {
+        Column {
+          SectionHeading(stringResource(R.string.bills_title))
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = stringResource(R.string.bills_empty_title),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Text(
+                text = stringResource(R.string.bills_empty_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            TextButton(onClick = onAddBill ?: onOpenBills) {
+              Text(stringResource(R.string.bills_add))
+            }
+          }
+        }
       }
     }
 

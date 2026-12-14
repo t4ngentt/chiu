@@ -4,14 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.0.1` |
-| `versionCode` | `2` |
+| `versionName` | `1.0.2` |
+| `versionCode` | `3` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
 | Minify | Off for 1.0.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `apksigner verify` and `jarsigner -verify` pass |
-| Previous release | `1.0.0` (versionCode `1`), APK **17,131,362 bytes**; AAB **16,521,115 bytes** |
+| Last signed build | APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `apksigner verify` and `jarsigner -verify` pass |
+| Previous release | `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
 
 ## Signing
 
@@ -79,7 +79,18 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.0.1` and `versionCode=2`.
+Check `versionName=1.0.2` and `versionCode=3`.
+
+## 1.0.2 checklist
+
+- [x] full unit suite green (495 tests)
+- [x] `lintDebug` 0 errors / 32 warnings
+- [x] signed APK/AAB built and verified
+- [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [ ] live grouping checked in Indian and Western modes, including middle-of-number edit
+- [ ] progressive disclosure / select / filter chip / first-bill row smoke
+- [ ] widget quick-add token and large-text widget smoke
+- [ ] upgrade from 1.0.1 with data
 
 ## 1.0.1 database encryption
 

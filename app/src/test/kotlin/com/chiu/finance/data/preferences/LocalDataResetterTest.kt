@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.chiu.finance.core.logging.CrashLogger
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.data.ChiuDatabase
 import com.chiu.finance.data.category.CategoryEntity
@@ -62,8 +63,10 @@ class LocalDataResetterTest {
       preferences.setDefaultCurrency(Currencies.USD)
       preferences.setPrivacyMode(true)
 
-      LocalDataResetter(database, store).deleteAll()
+      CrashLogger.record(context, RuntimeException("boom"))
+      LocalDataResetter(context, database, store).deleteAll()
 
+      assertNull(CrashLogger.read(context))
       assertTrue(database.categoryDao().observeAll().first().isEmpty())
       val reset = preferences.preferences.first()
       assertEquals(Currencies.INR, reset.defaultCurrency)

@@ -31,6 +31,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -75,6 +76,7 @@ class CalendarScreenTest {
         FakeTagRepository(),
         FakePreferencesRepository(),
         clock,
+        Dispatchers.Unconfined,
       )
   }
 

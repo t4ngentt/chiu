@@ -33,6 +33,7 @@ import com.chiu.finance.ui.transactions.TransactionsViewModel
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,7 +54,7 @@ class CalendarEmptyNavigationTest {
     val categories = FakeCategoryRepository()
     val tags = FakeTagRepository()
     val preferences = FakePreferencesRepository()
-    val accountsViewModel = AccountsViewModel(accounts, transactions, preferences)
+    val accountsViewModel = AccountsViewModel(accounts, transactions, preferences, Dispatchers.Unconfined)
     val addTransactionViewModel =
       AddTransactionViewModel(
         accounts,
@@ -64,10 +65,10 @@ class CalendarEmptyNavigationTest {
         clock,
         FakeSavedTransactionRepository(),
       )
-    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock)
-    val ledgerViewModel = LedgerViewModel(accounts, transactions, categories, tags)
+    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, Dispatchers.Unconfined)
+    val ledgerViewModel = LedgerViewModel(accounts, transactions, categories, tags, Dispatchers.Unconfined)
     val categoryViewModel = CategoryViewModel(categories)
-    val dashboardViewModel = DashboardViewModel(accounts, transactions, categories, clock)
+    val dashboardViewModel = DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)
     val budgetsViewModel =
       BudgetsViewModel(
         accounts,
@@ -78,9 +79,10 @@ class CalendarEmptyNavigationTest {
         com.chiu.finance.testing.FakeRecurringBillRepository(),
         preferences,
         clock,
+        Dispatchers.Unconfined,
       )
     val calendarViewModel =
-      CalendarViewModel(accounts, transactions, categories, tags, preferences, clock)
+      CalendarViewModel(accounts, transactions, categories, tags, preferences, clock, Dispatchers.Unconfined)
     val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     val billsViewModel =
       BillsViewModel(
@@ -88,6 +90,7 @@ class CalendarEmptyNavigationTest {
         categories,
         com.chiu.finance.testing.FakeRecurringBillRepository(),
         clock,
+        Dispatchers.Unconfined,
       )
     val tagViewModel = TagViewModel(tags)
 

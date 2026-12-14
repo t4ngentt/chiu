@@ -1,6 +1,7 @@
 package com.chiu.finance.widget
 
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.chiu.finance.MainActivity
 import org.junit.Assert.assertEquals
@@ -21,13 +22,21 @@ class QuickAddTest {
     val intent = QuickAdd.intent(context)
 
     assertEquals(MainActivity::class.java.name, intent.component?.className)
-    assertTrue(QuickAdd.consume(intent))
-    assertFalse(QuickAdd.consume(intent))
+    assertTrue(intent.getStringExtra(QuickAdd.EXTRA_QUICK_ADD)?.isNotBlank() == true)
+    assertTrue(QuickAdd.consume(context, intent))
+    assertFalse(QuickAdd.consume(context, intent))
   }
 
   @Test
-  fun a_normal_launch_is_not_a_quick_add() {
-    assertFalse(QuickAdd.consume(null))
-    assertFalse(QuickAdd.consume(android.content.Intent()))
+  fun a_guessed_or_missing_token_is_not_a_quick_add() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val forged =
+      Intent(context, MainActivity::class.java).apply {
+        putExtra(QuickAdd.EXTRA_QUICK_ADD, "not-the-widget-token")
+      }
+
+    assertFalse(QuickAdd.consume(context, forged))
+    assertFalse(QuickAdd.consume(context, null))
+    assertFalse(QuickAdd.consume(context, Intent()))
   }
 }

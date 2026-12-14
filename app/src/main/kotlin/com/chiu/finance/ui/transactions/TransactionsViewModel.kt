@@ -7,20 +7,27 @@ import com.chiu.finance.domain.account.SpendingCalculator
 import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.di.ComputationDispatcher
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -32,9 +39,10 @@ class TransactionsViewModel
 constructor(
   accountRepository: AccountRepository,
   transactionRepository: TransactionRepository,
-  categoryRepository: CategoryRepository,
+  private val categoryRepository: CategoryRepository,
   tagRepository: TagRepository,
   clock: Clock,
+  @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
   private val _query = MutableStateFlow("")
@@ -50,15 +58,25 @@ constructor(
   val filters: StateFlow<TransactionFilters> = _filters.asStateFlow()
 
   val availableAccounts =
-    accountRepository.observeAllAccounts().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    accountRepository
+      .observeAllAccounts()
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
   val availableCategories =
-    categoryRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    categoryRepository
+      .observeAll()
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+  /** One Room subscription shared by the list, spending total, and tag filter. */
+  private val transactionFeed =
+    transactionRepository
+      .observeAll()
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
   /** True spending for the current month; P2P, income, and transfers are excluded. */
   val spendingThisMonth: StateFlow<List<SpendingTotal>> =
     combine(
-        transactionRepository.observeAll(),
+        transactionFeed,
         accountRepository.observeAllAccounts(),
       ) { transactions, accounts ->
         val month = YearMonth.now(clock)
@@ -67,17 +85,19 @@ constructor(
           accounts,
         )
       }
-      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+      .flowOn(computationDispatcher)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
   val availableTags: StateFlow<List<Tag>> =
     combine(
-        transactionRepository.observeAll(),
+        transactionFeed,
         tagRepository.observeAll(),
       ) { transactions, catalog ->
         val usedIds = transactions.flatMap { it.tagIds }.toSet()
         catalog.filter { it.id in usedIds }.sortedBy { it.name.lowercase() }
       }
-      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+      .flowOn(computationDispatcher)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
   private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
   val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
@@ -90,13 +110,16 @@ constructor(
     val filters: TransactionFilters,
   )
 
+  @OptIn(FlowPreview::class)
   private val criteria =
-    combine(_query, _filter, _filters) { query, filter, filters -> Criteria(query, filter, filters) }
+    combine(_query.debounce(150), _filter, _filters) { query, filter, filters ->
+      Criteria(query, filter, filters)
+    }
 
   val uiState: StateFlow<TransactionsUiState> =
     combine(
         accountRepository.observeAllAccounts(),
-        transactionRepository.observeAll(),
+        transactionFeed,
         categoryRepository.observeAll(),
         tagRepository.observeAll(),
         criteria,
@@ -118,7 +141,8 @@ constructor(
             .filter { it.matches(criteria) }
 
         if (rows.isEmpty()) {
-          TransactionsUiState.Empty
+          if (transactions.isEmpty()) TransactionsUiState.Empty
+          else TransactionsUiState.NoMatches
         } else {
           TransactionsUiState.Content(
             rows
@@ -136,6 +160,7 @@ constructor(
         }
       }
       .catch { emit(TransactionsUiState.Error) }
+      .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionsUiState.Loading)
 
   fun onQueryChange(value: String) {
@@ -180,6 +205,14 @@ constructor(
     if (ids.isEmpty()) return
     viewModelScope.launch {
       try {
+        val category = categoryRepository.getById(categoryId) ?: return@launch
+        val selected =
+          transactionFeed.value
+            .filter { it.id in ids }
+            .ifEmpty { repository.observeAll().first().filter { it.id in ids } }
+        if (selected.size != ids.size) return@launch
+        val income = category.kind == CategoryKind.INCOME
+        if (selected.any { (it.type == TransactionType.INCOME) != income }) return@launch
         repository.categorize(ids, categoryId)
         _selectedIds.value = emptySet()
       } catch (_: Exception) {

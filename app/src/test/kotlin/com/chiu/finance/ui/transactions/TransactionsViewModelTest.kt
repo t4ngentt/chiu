@@ -54,7 +54,7 @@ class TransactionsViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income(), transport())
-    viewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock)
+    viewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher)
   }
 
   @After
@@ -138,8 +138,9 @@ class TransactionsViewModelTest {
       )
     advanceUntilIdle()
 
-    assertEquals(10_000L, viewModel.spendingThisMonth.value.single().totalMinorUnits)
-    assertEquals(Currencies.INR, viewModel.spendingThisMonth.value.single().currency)
+    val spending = viewModel.spendingThisMonth.first { it.isNotEmpty() }.single()
+    assertEquals(10_000L, spending.totalMinorUnits)
+    assertEquals(Currencies.INR, spending.currency)
   }
 
   @Test
@@ -214,7 +215,7 @@ class TransactionsViewModelTest {
     viewModel.onQueryChange("")
     viewModel.onFiltersChange(TransactionFilters(categoryId = "salary"))
     advanceUntilIdle()
-    assertEquals(TransactionsUiState.Empty, viewModel.uiState.first { it !is TransactionsUiState.Loading })
+    assertEquals(TransactionsUiState.NoMatches, viewModel.uiState.first { it !is TransactionsUiState.Loading })
 
     viewModel.clearFilters()
     advanceUntilIdle()
@@ -232,7 +233,7 @@ class TransactionsViewModelTest {
 
     assertEquals(
       listOf("Reimbursable", "Work"),
-      viewModel.availableTags.value.map { it.name },
+      viewModel.availableTags.first { it.isNotEmpty() }.map { it.name },
     )
   }
 
