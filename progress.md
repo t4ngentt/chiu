@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -50,7 +50,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
-| 10 | Hardening & release | **In progress** | Migration chain, security/export/net worth/filters/reminders, lint gates, performance, release |
+| 10 | Hardening & release | **In progress** | Migration chain, security/export/net worth/filters/reminders/recurring bills, lint gates, performance, release |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
 ---
@@ -551,6 +551,19 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 ---
 
 ## Session log
+
+### 2026-12-13 — Recurring bills v1
+
+- Added Room schema v13 with `recurring_bills` and `recurring_occurrences`, plus the 12→13
+  migration and full-chain coverage.
+- Manual monthly/weekly/yearly series with start/end dates, day-of-month/weekday/yearly
+  fields, lead days, account/category, and expense/income types.
+- Occurrences can be marked paid (creates the ledger transaction and links it), skipped,
+  snoozed, or left open. Series can be paused/resumed and deleted without deleting history.
+- New Bills screen and Home summary card; safe-to-spend subtracts open expense occurrences
+  in the selected month; reminders include bill lead times; CSV export includes bills and
+  occurrences.
+- Tests: **462 total, 0 failures**; lint **0 errors / 32 warnings**; debug APK refreshed.
 
 ### 2026-12-13 — Phase 10 trust, export, reporting, filters, reminders
 

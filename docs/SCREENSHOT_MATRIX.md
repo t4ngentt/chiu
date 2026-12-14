@@ -28,6 +28,8 @@ android preview render \
 | Budgets | ✅ | ✅ | ✅ (inherits fail-closed) |
 | Calendar month + day sheet | ✅ | ✅ | ✅ (inherits fail-closed) |
 | Flow | ✅ | ✅ | ✅ (amount labels masked) |
+| Net worth | — | — | — (preview not rendered yet) |
+| Bills | — | — | — (preview not rendered yet) |
 | Settings | ✅ | ✅ | ✅ (toggle checked in preview wrapper) |
 | Transaction row marks | ✅ | ✅ | ✅ dedicated preview |
 | Dock | ✅ | ✅ | n/a |
@@ -44,4 +46,5 @@ separate preview yet.
   variants need a wrapper when the automated Roborazzi matrix is added.
 - Roborazzi is not wired yet; the matrix above is rendered on demand. Phase 10 should record
   goldens under `build/outputs/roborazzi` and verify them in CI.
+- Net worth and Bills do not have dedicated previews yet; add them with the automated matrix.
 - Long-content stress at 320dp and a full TalkBack traversal remain manual/device checks.

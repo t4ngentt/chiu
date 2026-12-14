@@ -598,7 +598,9 @@ Deliverables
 - [x] Advanced transaction filters (account, category, tag, date, amount)
 - [x] Local reminders (dues, budgets, monthly review, backup) via WorkManager, with
       `POST_NOTIFICATIONS` requested only when enabled
-- [ ] Recurring bills (still deferred; the largest remaining daily-use gap)
+- [x] Recurring bills v1 (manual monthly/weekly/yearly series, occurrences, mark paid/skip/
+      snooze, pause/resume, Home summary, safe-to-spend, reminders, CSV export)
+- [ ] Recurring bill auto-detection, transfers, subscription audit, and ICS export
 - [ ] CSV import (deferred to 1.1)
 - [ ] Budget rollover, fiscal year/payday cycle (deferred to 1.1)
 
@@ -631,7 +633,8 @@ Not scheduled. Pull into a phase only when the earlier ones are solid.
 - Cloud sync / shared family access (#43).
 - Home-screen summary widget (#42).
 - Tag merge/reassign, bulk tag edit, and name-based icon suggestions.
-- Recurring bills/subscriptions (the next daily-use feature; see the 2026 feature analysis).
+- Recurring bill auto-detection, transfers, subscription audit, and ICS export (v1 is manual
+  monthly/weekly/yearly series).
 - Fiscal year/payday cycle and CSV import (1.1 candidates).
 
 ---

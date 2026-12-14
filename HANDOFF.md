@@ -1,9 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-13**. Branch `main`; **Phase 9 is complete and Phase 10 is in
+Snapshot taken **2026-12-14**. Branch `main`; **Phase 9 is complete and Phase 10 is in
 progress**. The 1.0 feature slice — CSV export, screenshot/recents security, lock timeout,
-re-auth, net worth, advanced filters, and local reminders — is implemented, verified, and
-pushed with this change.
+re-auth, net worth, advanced filters, local reminders, and recurring bills v1 — is implemented,
+verified, and pushed with this change.
 
 Read in this order:
 
@@ -36,8 +36,9 @@ Read in this order:
 | 10 — Hardening & release | **In progress.** Feature slice implemented; lint/APK/release verification remains. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** 448 JVM/Compose tests. **Build:** debug APK green on the pinned toolchain
-(Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–12 committed.
+**Tests:** 462 JVM/Compose tests. **Build:** debug APK green on
+the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
+committed.
 
 **Verification:** re-run `./gradlew testDebugUnitTest lintDebug assembleDebug` after the
 current feature pass; lint is **0 errors / 32 warnings** and the debug APK is refreshed.
@@ -78,24 +79,25 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 ## What to do next (Phase 10 — release)
 
 1. Run `./gradlew testDebugUnitTest lintDebug assembleDebug` and record the exact counts.
-2. Decide whether recurring bills, CSV import, budget rollover, and fiscal year/payday are
-   1.0 or 1.1. The feature analysis ranks recurring bills first.
-3. Performance pass at 5k+ transactions and the full 1→12 migration chain (already covered by
+2. Decide the next slice: recurring-bill auto-detection/transfers/subscription audit, or
+   Phase 10 release hardening. The release path is now the shorter route to 1.0.
+3. Performance pass at 5k+ transactions and the full 1→13 migration chain (covered by
    `ChiuDatabaseFullMigrationTest`; add a performance fixture).
 4. Crash handling/local error log, release signing outside the repo, `versionName 1.0.0`,
    `versionCode 1`.
-5. Device smoke: biometric prompt, lock timeout, screenshot blocking, reminders, widget.
+5. Device smoke: biometric prompt, lock timeout, screenshot blocking, reminders, widget,
+   recurring bills.
 6. README screenshots and the final feature list.
 
 ### Known gaps / deliberate deferrals
 
 - Roborazzi screenshot matrix is still pending; manual light/dark renders were reviewed.
-- Recurring bills/subscriptions are still the largest daily-use gap; safe-to-spend uses the
-  manual "committed recurring" input.
+- Recurring bills v1 supports manual monthly/weekly/yearly series; auto-detection,
+  transfers, subscription audit, and ICS export are not built.
 - CSV export is shipped; CSV import is 1.1. Full JSON backup/restore is still deferred.
 - Budget rollover, envelope moves, fiscal year (April–March), and payday cycle are 1.1.
-- Local reminders cover dues, budgets, monthly review, and backup; there is no recurring-bill
-  reminder because recurring bills are not built yet.
+- Local reminders cover dues, budgets, monthly review, and backup; bill lead times feed the
+  same due reminder.
 - Onboarding’s serif headline and richer motion are deferred; the flow uses the app type.
 - Card statement snapshots, interest, and loan amortization are deferred; dues derive from
   the ledger.

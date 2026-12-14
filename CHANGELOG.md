@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Recurring bills v1: manual monthly, weekly, or yearly series with materialised
+  occurrences, mark paid/skip/snooze, pause/resume, a Bills screen, Home summary,
+  safe-to-spend reservation, reminders, and CSV export.
+- Room schema v13 adds recurring bills and occurrences with a 12→13 migration.
 - CSV export: accounts, transactions, categories, tags, budgets, goals, and contributions
   as a zip of UTF-8 CSV files with a schema manifest.
 - Net worth: a Home card and detail screen with assets, liabilities, 12-month history, and

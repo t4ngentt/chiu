@@ -6,10 +6,10 @@ local-only privacy.
 
 **Status:** 1.0 feature slice in development — accounts, transactions, ledger, transfers,
 editable categories, tags, merchant autocomplete, saved entries, bulk categorize, P2P-aware
-spending, dashboard/Flow reports, budgets/goals, credit-card/loan dues, net worth, CSV export,
-advanced filters, local reminders, privacy/security, and a quick-add widget. **448 tests pass**
-on the pinned toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives
-in [`progress.md`](progress.md).
+spending, dashboard/Flow reports, budgets/goals, credit-card/loan dues, net worth, recurring
+bills, CSV export, advanced filters, local reminders, privacy/security, and a quick-add widget.
+**462 tests pass** on the pinned toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md);
+verified status lives in [`progress.md`](progress.md).
 
 ## What it is
 
@@ -18,9 +18,10 @@ in [`progress.md`](progress.md).
 - Indian by default: `₹1,00,000` / lakh / crore formatting, UPI spend vs P2P vs
   self-transfer, SIP/EMI/credit-card cycles.
 - Privacy mode: one toggle blurs every money value. Biometric lock guards access.
-- Portable: CSV export covers accounts, transactions, categories, tags, budgets, and goals.
-- Prepared for 1.0: screenshot blocking, recent-apps privacy, lock timeout, and local
-  due/budget/review reminders.
+- Portable: CSV export covers accounts, transactions, categories, tags, budgets, goals,
+  recurring bills, and occurrences.
+- Prepared for 1.0: screenshot blocking, recent-apps privacy, lock timeout, local
+  due/budget/review reminders, and recurring bills with safe-to-spend integration.
 
 ## Principles
 

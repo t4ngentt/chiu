@@ -8,9 +8,9 @@ stay deferred. This is product analysis, not a code port. Sure is AGPLv3; Chiu i
 MIT. Feature ideas are fair to study, but no Sure code should be copied into Chiu.
 
 > **Implementation status (2026-12-13):** the approved slice — CSV export, screenshot
-> protection, recents privacy/lock timeout/re-auth, net worth, advanced filters, and local
-> reminders — is implemented. Recurring bills, CSV import, budget rollover, fiscal
-> year/payday, and the summary widget remain next.
+> protection, recents privacy/lock timeout/re-auth, net worth, advanced filters, local
+> reminders, and recurring bills v1 — is implemented. CSV import, budget rollover, fiscal
+> year/payday, subscription audit, and the summary widget remain next.
 
 ---
 
