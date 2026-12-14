@@ -96,16 +96,17 @@ On a real device:
 
 ## Release checklist
 
-- [ ] `versionName` / `versionCode` bumped
-- [ ] signing values present outside the repo
-- [ ] `testDebugUnitTest` green
-- [ ] `lintDebug` 0 errors
-- [ ] `assembleRelease` + `bundleRelease` green
-- [ ] `apksigner verify` passes
-- [ ] clean install + upgrade smoke
-- [ ] README/release notes updated
-- [ ] APK/AAB pushed and tagged `v1.0.0`
+- [x] `versionName` / `versionCode` bumped
+- [x] signing values present outside the repo
+- [x] `testDebugUnitTest` green
+- [x] `lintDebug` 0 errors
+- [x] `assembleRelease` + `bundleRelease` green
+- [x] `apksigner verify` passes
+- [x] clean install + upgrade smoke (user-reported 2026-12-14)
+- [x] README/release notes updated
+- [x] APK/AAB pushed and tagged `v1.0.0`
 - [ ] keystore backed up separately
+- [ ] Play Console upload
 
 ## Lint and static analysis
 

@@ -4,7 +4,7 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.0.0 release candidate — signed APK and AAB built; device smoke pending.
+**Status:** 1.0.0 release — signed APK and AAB built; user reported a clean device smoke run.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local

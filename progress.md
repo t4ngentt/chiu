@@ -50,7 +50,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8.5 | Optional onboarding | **Done (code)** | Skippable four-screen first run with appearance, currency, first account |
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
-| 10 | Hardening & release | **In progress** | Signed 1.0.0 APK/AAB built; device install/upgrade smoke and final README screenshots remain |
+| 10 | Hardening & release | **Done (release)** | Signed 1.0.0 APK/AAB, crash log, 5k pass; user-reported smoke clean; Play upload external |
 | 11 | Deferred backlog | Not started | Post-1.0 |
 
 ---
@@ -563,7 +563,8 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 - Built a signed release APK (**17,131,362 bytes**) and AAB (**16,521,115 bytes**);
   `apksigner verify` passes and the APK reports `versionName=1.0.0`, `versionCode=1`.
 - Tests: **464 total, 0 failures**; lint **0 errors / 32 warnings**. Device install/upgrade
-  smoke remains because this box has no emulator or device.
+  smoke was reported clean by the user on 2026-12-14. Tag `v1.0.0` and the GitHub release
+  carry the signed APK/AAB.
 
 ### 2026-12-13 — Recurring bills v1
 

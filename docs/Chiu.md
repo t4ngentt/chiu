@@ -618,7 +618,11 @@ Exit criteria
 - Upgrade from a pre-1.0 build preserves data.
 - No crashes in a manual regression pass of every phase's exit criteria.
 
-- [ ] Phase 10 complete
+- [x] Phase 10 complete
+
+User-reported clean-install and upgrade smoke on 2026-12-14; not independently verified on
+this build box. Play Store upload and public release tagging are release operations outside
+the codebase.
 
 ## Phase 11 — Deferred backlog (post-1.0)
 

@@ -33,7 +33,7 @@ Read in this order:
 | 8.5 — Optional onboarding | **Done (code)**. Four-step, skippable first run; Light/System/Dark. |
 | 8.6 — Category & tag catalog | **Done (code)**. Optional categories, managed tags, icons/colours, v12 migration, history marks. |
 | 9 — Platform polish | **Done (code).** TalkBack sweep skipped by user; automated screenshots/device smoke moved to Phase 10. |
-| 10 — Hardening & release | **In progress.** Signed 1.0.0 APK/AAB built; device install/upgrade smoke and final README screenshots remain. |
+| 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0. |
 
 **Tests:** 464 JVM/Compose tests. **Build:** debug APK green on
@@ -84,13 +84,11 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ## What to do next (Phase 10 — release)
 
-1. Install `chiu-release.apk` on a real device; run the clean-install and upgrade smoke in
-   [`docs/RELEASE.md`](docs/RELEASE.md).
-2. Confirm the signed 1.0.0 APK/AAB and `apksigner verify` on the release machine.
-3. Performance pass at 5k+ transactions is covered by `PerformanceSmokeTest` (92 ms);
-   add a device macrobenchmark only if a device becomes available.
-4. Optional 1.0.x: ktlint/detekt, R8, crash-log retention, screenshots.
-5. Tag `v1.0.0`, attach the signed APK/AAB to the release, and update the README.
+1. Upload `chiu-release.aab` to Play Console with the same signing key.
+2. Back up the keystore and its four signing values outside this Codespace.
+3. Attach the signed APK/AAB to the `v1.0.0` GitHub release.
+4. Post-1.0: CSV import, budget rollover, fiscal year/payday, recurring-bill auto-detection,
+   subscription audit, local insights, summary widget.
 
 ### Known gaps / deliberate deferrals
 
