@@ -42,19 +42,25 @@ object MoneyFormatter {
   fun forInput(amountMinorUnits: Long, currency: Currency): String =
     BigDecimal.valueOf(amountMinorUnits, currency.minorUnits).stripTrailingZeros().toPlainString()
 
+  /** Groups a raw integer digit string without converting it through a numeric type. */
+  fun groupInteger(digits: String, grouping: Grouping): String =
+    if (digits.isEmpty()) {
+      digits
+    } else {
+      when (grouping) {
+        Grouping.INDIAN -> groupIndian(digits)
+        Grouping.WESTERN -> groupWestern(digits)
+      }
+    }
+
   private fun unitsPerMajor(minorUnits: Int): Long {
     var units = 1L
     repeat(minorUnits) { units *= 10 }
     return units
   }
 
-  private fun group(value: Long, grouping: Grouping): String {
-    val digits = value.toString()
-    return when (grouping) {
-      Grouping.INDIAN -> groupIndian(digits)
-      Grouping.WESTERN -> groupWestern(digits)
-    }
-  }
+  private fun group(value: Long, grouping: Grouping): String =
+    groupInteger(value.toString(), grouping)
 
   private fun groupIndian(digits: String): String {
     if (digits.length <= 3) return digits

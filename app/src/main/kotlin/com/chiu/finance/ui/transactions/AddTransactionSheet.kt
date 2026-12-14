@@ -44,6 +44,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountInput
+import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
+import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
@@ -91,6 +96,9 @@ fun AddTransactionSheet(
   var showTagPicker by remember { mutableStateOf(false) }
   val amountFocus = remember { FocusRequester() }
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
+  val amountCurrency = selectedAccount?.currency ?: Currencies.INR
+  val grouping = effectiveGrouping(amountCurrency, LocalGrouping.current)
+  val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
   val context = LocalContext.current
@@ -141,12 +149,15 @@ fun AddTransactionSheet(
 
         OutlinedTextField(
           value = form.amountInput,
-          onValueChange = onAmountChange,
+          onValueChange = {
+            onAmountChange(AmountInput.sanitize(it, amountCurrency.minorUnits))
+          },
           label = { Text(stringResource(R.string.amount)) },
           prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
           textStyle = MaterialTheme.typography.headlineMedium,
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          visualTransformation = amountVisual,
           modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
         )
 

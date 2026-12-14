@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.LockTimeoutPolicy
@@ -137,6 +138,7 @@ class MainActivity : FragmentActivity() {
       val themeMode = storedTheme ?: initialTheme
       val storedPrivacy = (settings as? SettingsUiState.Content)?.preferences?.privacyMode
       val privacyMode = storedPrivacy ?: initialPrivacy
+      val groupingOverride = (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
       val onboardingContent = (onboarding as? OnboardingUiState.Show)?.content
       val displayTheme = onboardingContent?.themeMode ?: themeMode
       val darkTheme = displayTheme.isDark(isSystemInDarkTheme())
@@ -148,15 +150,17 @@ class MainActivity : FragmentActivity() {
       }
       ChiuTheme(themeMode = displayTheme) {
         if (quickAddOnly) {
-          Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background,
-          ) {
-            AddTransactionHost(
-              viewModel = addTransactionViewModel,
-              quickAddOnly = true,
-              onQuickAddFinished = { finish() },
-            )
+          CompositionLocalProvider(LocalGrouping provides groupingOverride) {
+            Surface(
+              modifier = Modifier.fillMaxSize(),
+              color = MaterialTheme.colorScheme.background,
+            ) {
+              AddTransactionHost(
+                viewModel = addTransactionViewModel,
+                quickAddOnly = true,
+                onQuickAddFinished = { finish() },
+              )
+            }
           }
         } else if (locked) {
           LockScreen(

@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,9 +64,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
+import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.preferences.ThemeMode
@@ -425,6 +428,9 @@ private fun AccountStep(
   onAddAccount: () -> Unit,
   onSkipAccount: () -> Unit,
 ) {
+  val openingGrouping = effectiveGrouping(content.currency, content.grouping)
+  val openingVisual =
+    remember(openingGrouping) { GroupedAmountVisualTransformation(openingGrouping) }
   Column(
     modifier = Modifier.padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -451,11 +457,14 @@ private fun AccountStep(
     }
     OutlinedTextField(
       value = content.openingInput,
-      onValueChange = onOpeningChange,
+      onValueChange = {
+        onOpeningChange(AmountInput.sanitize(it, content.currency.minorUnits))
+      },
       label = { Text(stringResource(R.string.onboarding_opening_balance)) },
       prefix = { Text(content.currency.symbol) },
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+      visualTransformation = openingVisual,
       modifier = Modifier.fillMaxWidth(),
     )
     content.error?.let {

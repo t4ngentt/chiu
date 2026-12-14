@@ -62,10 +62,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
+import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.PrivacyToggleButton
+import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
@@ -346,6 +350,8 @@ internal fun AccountFormSheet(
   onArchive: () -> Unit,
   onStartReconcile: () -> Unit,
 ) {
+  val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
+  val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
       modifier =
@@ -394,22 +400,24 @@ internal fun AccountFormSheet(
 
       OutlinedTextField(
         value = state.openingBalanceInput,
-        onValueChange = onOpeningBalanceChange,
+        onValueChange = { onOpeningBalanceChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
         label = { Text(stringResource(R.string.opening_balance)) },
         prefix = { Text(state.currency.symbol) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        visualTransformation = amountVisual,
         modifier = Modifier.fillMaxWidth(),
       )
 
       if (state.type == AccountType.CREDIT_CARD) {
         OutlinedTextField(
           value = state.creditLimitInput,
-          onValueChange = onCreditLimitChange,
+          onValueChange = { onCreditLimitChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
           label = { Text(stringResource(R.string.credit_limit)) },
           prefix = { Text(state.currency.symbol) },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          visualTransformation = amountVisual,
           modifier = Modifier.fillMaxWidth(),
         )
 
@@ -443,11 +451,12 @@ internal fun AccountFormSheet(
           )
           OutlinedTextField(
             value = state.minimumFloorInput,
-            onValueChange = onMinimumFloorChange,
+            onValueChange = { onMinimumFloorChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
             label = { Text(stringResource(R.string.minimum_due_floor)) },
             prefix = { Text(state.currency.symbol) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            visualTransformation = amountVisual,
             modifier = Modifier.weight(1f),
           )
         }
@@ -463,20 +472,22 @@ internal fun AccountFormSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           OutlinedTextField(
             value = state.originalPrincipalInput,
-            onValueChange = onOriginalPrincipalChange,
+            onValueChange = { onOriginalPrincipalChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
             label = { Text(stringResource(R.string.original_principal)) },
             prefix = { Text(state.currency.symbol) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            visualTransformation = amountVisual,
             modifier = Modifier.weight(1f),
           )
           OutlinedTextField(
             value = state.emiAmountInput,
-            onValueChange = onEmiAmountChange,
+            onValueChange = { onEmiAmountChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
             label = { Text(stringResource(R.string.emi_amount)) },
             prefix = { Text(state.currency.symbol) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            visualTransformation = amountVisual,
             modifier = Modifier.weight(1f),
           )
         }
@@ -547,6 +558,8 @@ private fun ReconcileDialog(
   onCancel: () -> Unit,
   onConfirm: () -> Unit,
 ) {
+  val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
+  val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
   AlertDialog(
     onDismissRequest = onCancel,
     title = { Text(stringResource(R.string.reconcile_title)) },
@@ -570,7 +583,9 @@ private fun ReconcileDialog(
         )
         OutlinedTextField(
           value = state.reconcileInput.orEmpty(),
-          onValueChange = onInputChange,
+          onValueChange = {
+            onInputChange(AmountInput.sanitize(it, state.currency.minorUnits))
+          },
           label = {
             Text(
               stringResource(
@@ -581,6 +596,7 @@ private fun ReconcileDialog(
           prefix = { Text(state.currency.symbol) },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          visualTransformation = amountVisual,
           isError = state.error == AccountFormError.InvalidReconcileBalance,
         )
         if (state.error == AccountFormError.InvalidReconcileBalance) {

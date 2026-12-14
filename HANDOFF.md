@@ -38,11 +38,11 @@ Read in this order:
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0. |
 
-**Tests:** **479 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
+**Tests:** **491 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
 the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
 committed. Lint and the signed 1.0.1 APK/AAB are being rebuilt in this pass.
 
-**Verification:** `testDebugUnitTest` is green (479 tests) and `lintDebug` is **0 errors /
+**Verification:** `testDebugUnitTest` is green (491 tests) and `lintDebug` is **0 errors /
 32 warnings**. Signed 1.0.1 artifacts are `chiu-release.apk` (**24,933,301 bytes**) and
 `chiu-release.aab` (**20,536,619 bytes**); `apksigner verify` passes and `jarsigner -verify`
 reports “jar verified” with the same Chiu certificate. The APK/AAB report

@@ -67,9 +67,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
+import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.budget.BudgetAlert
 import com.chiu.finance.domain.budget.BudgetAlertKind
 import com.chiu.finance.domain.budget.CategoryBudget
@@ -587,7 +591,7 @@ private fun BudgetSheetHost(
           CategoryBudgetForm(state, categories, currency, viewModel)
         is BudgetSheetState.PlanForm -> PlanForm(state, currency, viewModel)
         is BudgetSheetState.GoalForm -> GoalForm(state, currency, viewModel)
-        is BudgetSheetState.ContributionForm -> ContributionForm(state, viewModel)
+        is BudgetSheetState.ContributionForm -> ContributionForm(state, currency, viewModel)
       }
     }
   }
@@ -756,6 +760,7 @@ private fun GoalForm(
 @Composable
 private fun ContributionForm(
   state: BudgetSheetState.ContributionForm,
+  currency: Currency,
   viewModel: BudgetsViewModel,
 ) {
   var showDatePicker by remember { mutableStateOf(false) }
@@ -764,13 +769,11 @@ private fun ContributionForm(
     stringResource(R.string.contribute),
     style = MaterialTheme.typography.labelLarge,
   )
-  OutlinedTextField(
+  MoneyField(
     value = state.amountInput,
     onValueChange = viewModel::onContributionAmountChange,
-    label = { Text(stringResource(R.string.contribution_amount)) },
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-    singleLine = true,
-    modifier = Modifier.fillMaxWidth(),
+    label = stringResource(R.string.contribution_amount),
+    currency = currency,
   )
   OutlinedButton(
     onClick = { showDatePicker = true },
@@ -826,12 +829,15 @@ private fun MoneyField(
   label: String,
   currency: Currency,
 ) {
+  val grouping = effectiveGrouping(currency, LocalGrouping.current)
+  val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
   OutlinedTextField(
     value = value,
-    onValueChange = onValueChange,
+    onValueChange = { onValueChange(AmountInput.sanitize(it, currency.minorUnits)) },
     label = { Text(label) },
     prefix = { Text(currency.symbol) },
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    visualTransformation = amountVisual,
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
   )

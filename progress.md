@@ -552,6 +552,21 @@ screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARC
 
 ## Session log
 
+### 2026-12-14 — Live grouping separators in money inputs
+
+- Added a reusable `AmountInput` sanitizer and `GroupedAmountVisualTransformation`; the
+  stored value stays ungrouped, so parsing and cursor mapping are unchanged.
+- Applied live Indian/Western grouping to every money field: transaction amount, onboarding
+  opening balance, account opening/credit limit/minimum due/principal/EMI/reconcile, bill
+  amount, category budget/plan/goal/contribution, and transaction min/max filters.
+- Grouping follows `LocalGrouping` (the user's Settings override) with the account/currency
+  default as fallback; the widget quick-add path now inherits the same override.
+- Input is sanitized as typed: symbols/letters/spaces/commas are dropped, one decimal point
+  is accepted, fraction digits respect the currency, absurdly long input is capped, and
+  redundant leading zeroes collapse.
+- Tests: **491 total, 0 failures** (12 new formatter/transformation tests). Lint:
+  **0 errors / 32 warnings**; debug APK built (33,412,076 bytes).
+
 ### 2026-12-14 — Security & performance audit
 
 - Added `docs/SECURITY_PERFORMANCE_AUDIT.md` covering the shipped 1.0.1 code, manifest,

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Live Indian/Western grouping separators while typing in every money field (transaction,
+  onboarding opening balance, accounts, bills, budgets, goal contributions, reconciliation,
+  and transaction filters). The stored value stays ungrouped, so parsing is unchanged.
+
 ## [1.0.1] - 2026-12-14
 
 ### Added

@@ -54,8 +54,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountInput
+import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
+import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.PrivacyToggleButton
+import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Category
@@ -524,6 +529,10 @@ private fun BillEditorSheet(
   onDelete: () -> Unit,
 ) {
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
+  val amountCurrency = selectedAccount?.currency ?: Currencies.INR
+  val amountGrouping = effectiveGrouping(amountCurrency, LocalGrouping.current)
+  val amountVisual =
+    remember(amountGrouping) { GroupedAmountVisualTransformation(amountGrouping) }
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
 
@@ -549,10 +558,13 @@ private fun BillEditorSheet(
       )
       OutlinedTextField(
         value = form.amountInput,
-        onValueChange = onAmountChange,
+        onValueChange = {
+          onAmountChange(AmountInput.sanitize(it, amountCurrency.minorUnits))
+        },
         label = { Text(stringResource(R.string.bills_amount)) },
         prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        visualTransformation = amountVisual,
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )

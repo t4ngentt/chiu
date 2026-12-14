@@ -72,8 +72,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
+import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.tag.Tag
@@ -342,6 +345,12 @@ private fun TransactionFilterSheet(
   var draft by remember { mutableStateOf(initial) }
   var minInput by remember { mutableStateOf(majorString(initial.minAmountMinorUnits)) }
   var maxInput by remember { mutableStateOf(majorString(initial.maxAmountMinorUnits)) }
+  val filterGrouping =
+    LocalGrouping.current
+      ?: accounts.firstOrNull()?.currency?.defaultGrouping
+      ?: Currencies.INR.defaultGrouping
+  val amountVisual =
+    remember(filterGrouping) { GroupedAmountVisualTransformation(filterGrouping) }
 
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
@@ -390,17 +399,19 @@ private fun TransactionFilterSheet(
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
           value = minInput,
-          onValueChange = { minInput = it },
+          onValueChange = { minInput = AmountInput.sanitize(it, Currencies.INR.minorUnits) },
           label = { Text(stringResource(R.string.filter_min)) },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          visualTransformation = amountVisual,
           singleLine = true,
           modifier = Modifier.weight(1f),
         )
         OutlinedTextField(
           value = maxInput,
-          onValueChange = { maxInput = it },
+          onValueChange = { maxInput = AmountInput.sanitize(it, Currencies.INR.minorUnits) },
           label = { Text(stringResource(R.string.filter_max)) },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+          visualTransformation = amountVisual,
           singleLine = true,
           modifier = Modifier.weight(1f),
         )
