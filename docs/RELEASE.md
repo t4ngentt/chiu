@@ -4,14 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.0.2` |
-| `versionCode` | `3` |
+| `versionName` | `1.1.0` |
+| `versionCode` | `4` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
-| Minify | Off for 1.0.x; Android lint is the gate |
+| Minify | Off for 1.0.x/1.1.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `apksigner verify` and `jarsigner -verify` pass |
-| Previous release | `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
+| Last signed build | APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
+| Previous release | `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
 
 ## Signing
 
@@ -79,7 +79,21 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.0.2` and `versionCode=3`.
+Check `versionName=1.1.0` and `versionCode=4`.
+
+## 1.1.0 checklist
+
+- [x] `versionName` 1.1.0 / `versionCode` 4
+- [x] full unit suite green (535 tests)
+- [x] `lintDebug` 0 errors / 28 warnings
+- [x] signed APK/AAB built and verified
+- [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [x] Tag `v1.1.0` and GitHub release published with the signed APK/AAB
+- [ ] device smoke for 1.1.0 (onboarding card/loan fields, lock overlay, widget undo,
+      large-text/TalkBack) — recommended; prior 1.0.2 device check was clean
+
+SHA-256: APK `9e821f7b88257ac35546c8f3a3e21521f1a4b7937d33634a797693f593606bfd`;
+AAB `3c6c2a2800c84cc3060a2618ed35b9df342c2170ea82d67e74a936a13150b860`.
 
 ## 1.0.2 checklist
 

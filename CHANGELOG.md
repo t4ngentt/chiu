@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Design — Phase 13 statement surface & identity
 - Dock destination renamed **Plan** with a StackedBarChart glyph; FAB is the only filled
   accent; active tab is a quiet tonal pill with tab/selected semantics; large-text dock uses
@@ -56,6 +58,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and invalid form fields/errors are marked and announced.
 - Removed unused strings left by the old Home/Flow/Budget surfaces; lint warnings are down to
   28 with 0 errors.
+
+### Verification
+- `testDebugUnitTest`: **535 tests, 0 failures**.
+- `lintDebug`: **0 errors / 28 warnings**.
+- Version `1.1.0`, `versionCode` 4.
+- Signed release APK **25,025,293 bytes** and AAB **20,621,283 bytes**; both pass signature
+  verification and contain SQLCipher for all four packaged ABIs.
+- Tag `v1.1.0` and GitHub release published with the signed APK/AAB.
 
 ## [1.0.2] - 2026-12-14
 

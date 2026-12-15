@@ -1,11 +1,11 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-14**. Branch `main`; 1.0.0 and 1.0.1 are released. The current
-working tree is the **1.0.2 usability/security/performance pass**: live grouping in money
-inputs, progressive transaction entry, explicit selection, widget hardening, SQLCipher,
-and the design/performance review follow-ups. The plan lives in
-[`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
-review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
+Snapshot taken **2026-12-15**. Branch `main`; **1.1.0** is released (including Phases 12
+and 13: statement surface, answer-first Home/Budgets/Flow, trust/recovery fixes, onboarding
+identity and inline card/loan setup). The next scheduled work is **Phase 14 — Motion,
+navigation & state resilience**. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); status
+evidence is in [`progress.md`](progress.md); design review rules are in
+[`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
 Read in this order:
 
@@ -46,16 +46,17 @@ Read in this order:
 | 15 — Copy, journeys & depth | Not started. |
 | 16 — Design QA, screenshots & release | Not started. |
 
-**Tests:** **495 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
-the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
-committed. Lint is **0 errors / 32 warnings**; the signed 1.0.2 APK/AAB are built and
+**Tests:** **535 JVM/Compose tests, 0 failures** on 2026-12-15. **Build:** release APK/AAB
+green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas
+1–13 committed. Lint is **0 errors / 28 warnings**; the signed 1.1.0 APK/AAB are built and
 published.
 
-**Verification:** `testDebugUnitTest` is green (495 tests) and lint is **0 errors / 32
-warnings**. Signed 1.0.2 artifacts are `chiu-release.apk` (**24,971,665 bytes**) and
-`chiu-release.aab` (**20,568,973 bytes**); `apksigner verify`/`jarsigner -verify` pass,
-`versionName=1.0.2`/`versionCode=3`, and the SQLCipher libs are present for all four ABIs.
-User reported a clean device check for 1.0.2 on 2026-12-14.
+**Verification:** `testDebugUnitTest` is green (535 tests) and lint is **0 errors / 28
+warnings**. Signed 1.1.0 artifacts are `chiu-release.apk` (**25,025,293 bytes**) and
+`chiu-release.aab` (**20,621,283 bytes**); `apksigner verify`/`jarsigner -verify` pass,
+`versionName=1.1.0`/`versionCode=4`, and the SQLCipher libs are present for all four ABIs.
+User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.0 device smoke is
+recommended (onboarding card/loan fields, lock overlay, widget undo, large text/TalkBack).
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -107,15 +108,17 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 3. Follow the adopted decisions in `DESIGN_RECOMMENDATIONS.md` §9 and `docs/Chiu.md` Phases
    12–16: four tabs with Budgets → Plan; FAB the sole filled dock accent; standard previews
    show real values; privacy hide snaps.
-4. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
-   https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
+4. The 1.1.0 build is signed, tagged `v1.1.0`, and published:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.1.0
 5. Back up the keystore and its four signing values outside this Codespace. Play Console
    upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
-- **1.0.2 device check:** user-reported clean on 2026-12-14. Keep the SQLCipher upgrade and
-  widget/biometric paths in mind for future data-shape changes.
+- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.1.0 device smoke
+  remains recommended for the new onboarding card/loan fields, lock overlay, widget undo,
+  and large-text/TalkBack paths. Keep the SQLCipher upgrade and widget/biometric paths in
+  mind for future data-shape changes.
 - Optional transaction fields are collapsed for new entries; bulk select has a visible
   Select action while long-press remains. Budgets/Bills eager state and scale paging remain
   deferred performance work (see the security/performance audit remediation).

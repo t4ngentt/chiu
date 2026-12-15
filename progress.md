@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-15 (1.1.0 released)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -606,6 +606,20 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — 1.1.0 release
+
+- Version **1.1.0** (`versionCode` 4) ships Phases 12–13. Full verification inside the
+  release build: **535 tests, 0 failures**; `lintDebug` **0 errors / 28 warnings**;
+  `assembleRelease`/`bundleRelease` green; `apksigner verify` and `jarsigner -verify` pass;
+  `libsqlcipher.so` present for all four ABIs.
+- Signed artifacts: `chiu-release.apk` **25,025,293 bytes** and `chiu-release.aab`
+  **20,621,283 bytes**. SHA-256 APK
+  `9e821f7b88257ac35546c8f3a3e21521f1a4b7937d33634a797693f593606bfd`; AAB
+  `3c6c2a2800c84cc3060a2618ed35b9df342c2170ea82d67e74a936a13150b860`.
+- Tag `v1.1.0` and GitHub release published with the signed APK/AAB:
+  https://github.com/t4ngentt/chiu/releases/tag/v1.1.0
+- 1.1.0 device smoke remains recommended; prior 1.0.2 device check was clean.
 
 ### 2026-12-15 — Phase 13 complete
 
