@@ -17,16 +17,19 @@ import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DashboardViewModel
 @Inject
@@ -41,51 +44,66 @@ constructor(
   private val period = MutableStateFlow<ReportPeriod>(ReportPeriod.Month(YearMonth.now(clock)))
   private val range = MutableStateFlow(DashboardRange.MONTH)
   private val currencyCode = MutableStateFlow<String?>(null)
+  private val retryTrigger = MutableStateFlow(0)
 
   val selectedRange: StateFlow<DashboardRange> = range.asStateFlow()
 
   val uiState: StateFlow<DashboardUiState> =
-    combine(
-        accountRepository.observeAllAccounts(),
-        transactionRepository.observeAll(),
-        categoryRepository.observeAll(),
-        period,
-        currencyCode,
-      ) { accounts, transactions, categories, period, code ->
-        if (accounts.isEmpty()) {
-          DashboardUiState.Empty
-        } else {
-          val report = ReportCalculator.build(period, accounts, transactions, categories)
-          val selected =
-            report.currencies.firstOrNull { it.currency.code == code }
-              ?: report.currencies.firstOrNull()
-          if (selected == null) {
-            DashboardUiState.Empty
-          } else {
-            DashboardUiState.Content(
-              report = report,
-              selected = selected,
-              flow = FlowCalculator.build(period, selected.currency, accounts, transactions, categories),
-              dues =
-                DuesCalculator.upcoming(
-                  LocalDate.now(clock),
-                  selected.currency,
-                  accounts,
-                  transactions,
-                ),
-              netWorth =
-                NetWorthCalculator.build(
-                  accounts = accounts,
-                  transactions = transactions,
-                  asOf = LocalDate.now(clock),
-                ),
-            )
+    retryTrigger
+      .flatMapLatest {
+        combine(
+            accountRepository.observeAllAccounts(),
+            transactionRepository.observeAll(),
+            categoryRepository.observeAll(),
+            period,
+            currencyCode,
+          ) { accounts, transactions, categories, period, code ->
+            if (accounts.isEmpty()) {
+              DashboardUiState.Empty
+            } else {
+              val report = ReportCalculator.build(period, accounts, transactions, categories)
+              val selected =
+                report.currencies.firstOrNull { it.currency.code == code }
+                  ?: report.currencies.firstOrNull()
+              if (selected == null) {
+                DashboardUiState.Empty
+              } else {
+                DashboardUiState.Content(
+                  report = report,
+                  selected = selected,
+                  flow =
+                    FlowCalculator.build(
+                      period,
+                      selected.currency,
+                      accounts,
+                      transactions,
+                      categories,
+                    ),
+                  dues =
+                    DuesCalculator.upcoming(
+                      LocalDate.now(clock),
+                      selected.currency,
+                      accounts,
+                      transactions,
+                    ),
+                  netWorth =
+                    NetWorthCalculator.build(
+                      accounts = accounts,
+                      transactions = transactions,
+                      asOf = LocalDate.now(clock),
+                    ),
+                )
+              }
+            }
           }
-        }
+          .catch { emit(DashboardUiState.Error) }
       }
-      .catch { emit(DashboardUiState.Error) }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
+
+  fun retry() {
+    retryTrigger.update { it + 1 }
+  }
 
   fun selectCurrency(code: String) {
     currencyCode.value = code

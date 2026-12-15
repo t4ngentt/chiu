@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -20,6 +22,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,6 +78,11 @@ class FlowScreenTest {
     }
 
     compose.onNodeWithText("Data table").assertExists()
+    assertTrue(
+      "Data table rows should be behind the disclosure",
+      compose.onAllNodesWithText("Salary → Food").fetchSemanticsNodes().isEmpty(),
+    )
+    compose.onNodeWithText("Data table").performScrollTo().performClick()
     compose.onNodeWithText("Salary → Food").assertExists()
   }
 }

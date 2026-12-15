@@ -109,6 +109,22 @@ class FlowCalculatorTest {
   }
 
   @Test
+  fun more_than_six_expense_categories_collapse_into_other() {
+    val transactions =
+      listOf(tx("income", 1_00_000, TransactionType.INCOME, "salary")) +
+        (0 until 9).map { index ->
+          tx("cat-$index", 1_000L + index, TransactionType.EXPENSE, "cat-$index")
+        }
+
+    val report = build(transactions)
+    val categories = report.expenseNodes.filter { it.id != "saved" }
+
+    assertTrue(categories.size <= 6)
+    assertTrue(categories.any { it.label == "Other" })
+    assertEquals(report.totalOutMinorUnits, categories.sumOf { it.amountMinorUnits })
+  }
+
+  @Test
   fun p2p_is_an_outflow_in_the_flow_but_not_spending() {
     val report =
       build(

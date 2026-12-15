@@ -35,6 +35,7 @@ import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryScreen
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardScreen
+import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.flow.FlowScreen
 import com.chiu.finance.ui.ledger.LedgerScreen
@@ -183,6 +184,26 @@ fun MainNavigation(
               FlowScreen(
                 viewModel = dashboardViewModel,
                 onBack = { backStack.removeLastOrNull() },
+                onOpenRow = { row ->
+                  val categoryId =
+                    row.toId
+                      ?.removePrefix("expense-")
+                      ?.takeIf { it != "__uncategorized__" && it != "other" && it != "saved" }
+                  val period =
+                    (dashboardViewModel.uiState.value as? DashboardUiState.Content)
+                      ?.report
+                      ?.period
+                  transactionsViewModel.onQueryChange("")
+                  transactionsViewModel.onFilterChange(TransactionFilter.ALL)
+                  transactionsViewModel.onFiltersChange(
+                    TransactionFilters(
+                      categoryId = categoryId,
+                      startDate = period?.start,
+                      endDate = period?.endInclusive,
+                    )
+                  )
+                  switchTab(Transactions)
+                },
               )
             }
             entry<NetWorth> {

@@ -17,7 +17,13 @@ data class FlowLink(
   val amountMinorUnits: Long,
 )
 
-data class FlowRow(val from: String, val to: String, val amountMinorUnits: Long)
+data class FlowRow(
+  val from: String,
+  val to: String,
+  val amountMinorUnits: Long,
+  val fromId: String? = null,
+  val toId: String? = null,
+)
 
 data class FlowReport(
   val currency: Currency,
@@ -40,8 +46,8 @@ data class FlowReport(
  */
 object FlowCalculator {
 
-  /** The design limits the Flow screen to eight expense categories. */
-  private const val MAX_SINKS = 8
+  /** The Flow screen keeps at most six outflow nodes (five categories + Other). */
+  private const val MAX_SINKS = 6
 
   fun build(
     period: ReportPeriod,
@@ -145,7 +151,16 @@ object FlowCalculator {
       incomeNodes = sources,
       expenseNodes = sinks,
       links = links,
-      rows = links.map { FlowRow(it.fromLabel, it.toLabel, it.amountMinorUnits) },
+      rows =
+        links.map {
+          FlowRow(
+            from = it.fromLabel,
+            to = it.toLabel,
+            amountMinorUnits = it.amountMinorUnits,
+            fromId = it.fromId,
+            toId = it.toId,
+          )
+        },
       summary = summary,
     )
   }

@@ -110,6 +110,9 @@
     <string name="error_save_failed">Could not save account</string>
     <string name="error_archive_failed">Could not archive account</string>
     <string name="error_load_failed">Could not load accounts</string>
+    <string name="error_load_title">Couldn’t load this right now</string>
+    <string name="error_load_body">Your data is still on this device. Try loading it again.</string>
+    <string name="retry">Retry</string>
     <string name="owed">Owed</string>
     <string name="type_bank">Bank</string>
     <string name="type_cash">Cash</string>
