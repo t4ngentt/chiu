@@ -41,7 +41,7 @@ Read in this order:
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0, unscheduled. |
 | 12 — Truth, hierarchy & trust | **Done (code).** 520 tests green, lint 0/28; updated previews reviewed. Device QA in Phase 16. |
-| 13 — Statement surface & identity | Not started. |
+| 13 — Statement surface & identity | **In progress.** Plan dock, headings, money hierarchy, calendar/row polish, onboarding brand/selection/CTA landed; remaining two-tier/onboarding fields/QA. |
 | 14 — Motion, navigation & state resilience | Not started. |
 | 15 — Copy, journeys & depth | Not started. |
 | 16 — Design QA, screenshots & release | Not started. |

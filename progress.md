@@ -55,7 +55,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 10 | Hardening & release | **Done (release)** | Signed 1.0.0 APK/AAB, crash log, 5k pass; user-reported smoke clean; Play upload external |
 | 11 | Deferred backlog | Not started | Post-1.0, unscheduled |
 | 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
-| 13 | Statement surface & identity | Not started | Two-tier surfaces, dock/type hierarchy, onboarding brand, calendar/row polish, 200% fixes |
+| 13 | Statement surface & identity | **In progress** | Plan dock/quiet accent, plain headings, money hierarchy, calendar/row polish, onboarding brand/selection/CTA, 200% fixes; 525 tests, lint 0/29; remaining two-tier/onboarding fields/QA |
 | 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
 | 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
@@ -571,9 +571,16 @@ previews in `docs/design-review-2026-12-15/previews/`. Device QA remains in Phas
 
 ### Phase 13 — Statement surface & identity
 
-**Status: Not started.** Two-tier surfaces, remove repeated emerald dash, dock accent/icon/
-Plan rename/360dp+200% fit, Plex ledger ramp/money hierarchy, onboarding sparrow-C brand/
-selection/CTA/flow polish, calendar heatmap/legend, row/chart cleanups, large-text fixes.
+**Status: In progress, 2026-12-15.** Landed: Budgets → Plan dock rename, FAB-only filled
+accent, quiet tonal active pill, StackedBarChart Plan glyph, tab/selected semantics, 360dp/
+1.3×/200% dock behavior, plain section headings (no repeated emerald dash), money-row
+hierarchy (`moneyRow`/`moneyInline`), 14sp body floor, calendar 3-step heatmap/legend/hint/
+rounded 48dp cells, row/chart polish, onboarding sparrow-C mark + wordmark, one radio-style
+selection grammar, bottom-anchored CTA footer, duplicate Skip cleanup, settings/budget two-tier
+group cleanup, and 200% label fixes.
+**Verification:** **525 tests, 0 failures**; `lintDebug` **0 errors / 29 warnings**.
+Still open: full two-tier surface pass, inline credit-card/loan fields in onboarding,
+tabular/colour verification, final preview matrix/device QA.
 
 ### Phase 14 — Motion, navigation & state resilience
 
@@ -598,6 +605,28 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — Phase 13 started
+
+- **Dock:** Budgets renamed **Plan**; FAB is the only filled accent; active pill is quiet
+  sage/emerald-container with ink content; Plan glyph is StackedBarChart; every destination
+  exposes `Role.Tab` + `selected` semantics; active destination clickable; icon-only + dot at
+  ≥1.3× with full content descriptions instead of clipping; previews for active destinations.
+- **Chrome/type:** removed repeated emerald tick from `SectionHeading`; added `moneyRow` and
+  `moneyInline` SemiBold styles and applied to transaction/day/account/budget/ledger amounts;
+  raised `bodySmall` to 14sp; label ledger running balance; muted account edit pencil.
+- **Onboarding:** sparrow-C mark + “Chiu” wordmark on Welcome and Lock; radio/check selection
+  grammar across theme/currency/account/grouping; bottom-anchored CTA footer; top Skip removed
+  on Account to match Skip-for-now; mark/selection tests.
+- **Calendar/rows:** three stronger heat levels, outlined legend, tap hint, removed zero-spend
+  dot, rounded ripple with 48dp cell target; ledger-native minus/plus quick-action glyphs;
+  travel glyph; duplicate category removed from support lines; explicit `>100%` budget status;
+  range/Upcoming labels wrap at large text.
+- **Two-tier cleanup (partial):** settings secondary groups and budget category rows sit on
+  paper with hairlines; persistent-dock rule recorded as root-only in `DESIGN.md` with
+  `DockMetrics.clearance`.
+- **Verification:** **525 tests, 0 failures**; `lintDebug` **0 errors / 29 warnings**.
+  Remaining Phase 13 work tracked in `docs/Chiu.md` and the Phase 13 plan.
 
 ### 2026-12-15 — Phase 12 complete
 

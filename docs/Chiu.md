@@ -817,6 +817,12 @@ Exit criteria
 
 ## Phase 13 — Statement surface & identity
 
+> **In progress 2026-12-15.** First slices landed: Plan dock, quiet dock accents,
+> section-heading cleanup, money-row hierarchy, calendar readability, row polish,
+> onboarding brand/selection/CTA anchoring, and 200% label fixes. Remaining: full two-tier
+> surfaces, onboarding card/loan inline fields, typography/colour verification, final
+> preview matrix and device checks (Phase 16).
+
 **Goal:** make the app feel like a typeset statement from a careful clerk — one clear
 answer, quiet chrome, unmistakable Chiu identity.
 
@@ -825,22 +831,22 @@ Deliverables
 - [ ] **Two-tier surfaces:** cards only for real objects, charts, and the hero; settings
       groups and secondary sections sit on paper with whitespace and a single hairline;
       remove card-for-every-section and nested-card patterns.
-- [ ] **Remove the repeated emerald dash:** stop painting the 16×2dp dash above every
+- [x] **Remove the repeated emerald dash:** stop painting the 16×2dp dash above every
       `SectionHeading`; keep a rule only where it marks a real ledger boundary (at most one
       per screen) or remove it.
-- [ ] **Dock — destination rename:** keep four destinations and rename **Budgets → Plan**
+- [x] **Dock — destination rename:** keep four destinations and rename **Budgets → Plan**
       across strings, tests, docs, and previews.
-- [ ] **Dock — one accent:** make the FAB the only filled accent; give the active
+- [x] **Dock — one accent:** make the FAB the only filled accent; give the active
       destination a quieter tonal pill in light and dark; replace the ambiguous `DonutLarge`
       Plan icon with an unmistakable plan/budget glyph; match optical weights across icons.
-- [ ] **Dock — fit and large text:** ensure Transactions/Calendar labels fit at 360dp and
+- [x] **Dock — fit and large text:** ensure Transactions/Calendar labels fit at 360dp and
       1.3–1.4× font scale; retain a readable active label at 200% or add a persistent
       non-colour active indicator; add previews for every destination active at normal and
       narrow widths.
-- [ ] **Persistent-dock rule:** decide whether the dock stays visible on detail screens or
+- [x] **Persistent-dock rule:** decide whether the dock stays visible on detail screens or
       update `DESIGN.md`; define a shared bottom inset/dock-height token so snackbar offsets
       don't jump.
-- [ ] **Money hierarchy & type ramp:** define and apply one ledger ramp — Hero 40/44
+- [x] **Money hierarchy & type ramp:** define and apply one ledger ramp — Hero 40/44
       SemiBold; Section 22/28 SemiBold; Row title/amount 16/22 Medium; Meta 13/18 Regular;
       Label 11–12/16 Medium. Amounts are SemiBold tabular (or one step larger) and outrank
       merchant/category titles across rows, day sheet, account cards, and budget rows; always
@@ -854,10 +860,10 @@ Deliverables
       +/−, labels, weight and alignment; red only for errors/destructive/over-budget with
       words; keep dark mode a warm-black ledger with non-glowing emerald; no green-on-green
       or emerald rainbow.
-- [ ] **Onboarding identity:** place the sparrow-C mark + "Chiu" wordmark on Welcome and
+- [x] **Onboarding identity:** place the sparrow-C mark + "Chiu" wordmark on Welcome and
       Lock (and optionally Accounts empty state), with calm Lock copy in the careful-clerk
       voice; stop using the generic wallet/lock glyph as the brand moment.
-- [ ] **Onboarding selection & composition:** use one selection grammar across
+- [x] **Onboarding selection & composition:** use one selection grammar across
       Welcome/Currency/Account (compact title + description rows/cards with visible
       radio/check; ThemeCard uses `selectable`/`Role.RadioButton`); avoid lone-chip wraps
       (grouping rows or segmented control); anchor primary CTAs near the bottom safe area
@@ -865,17 +871,17 @@ Deliverables
 - [ ] **Onboarding flow polish:** unify the two Skip behaviours on the Account step; reveal
       credit-card cycle/due/minimum-due and loan EMI/tenure fields inline when those types
       are selected; add failed-account-save recovery/"add later" guidance where possible.
-- [ ] **Calendar visual:** use three clearly separated heatmap intensity steps; make legend
+- [x] **Calendar visual:** use three clearly separated heatmap intensity steps; make legend
       swatches legible with outline/contrast; explain or remove the zero-spend event dot; add
       a quiet "Tap a day to see its entries." hint; make the ripple shape match the rounded
       cell; keep the day sheet and today ring.
-- [ ] **Row & chart polish:** omit the duplicated category in the support line when
+- [x] **Row & chart polish:** omit the duplicated category in the support line when
       `title == category`; mute/move the Account edit pencil away from the balance and add a
       clearer ledger affordance; use shared ledger precision and label running balance
       ("Bal.") or show it only where useful; show >100% budget overage explicitly instead of
       clamping silently; fix quick-action icon semantics (no ↗ for Add expense), replace the
       trash-like travel tag glyph, and align icon optical weights.
-- [ ] **200% / narrow layout:** allow two-line account/Upcoming names and wrap/shorten Home
+- [x] **200% / narrow layout:** allow two-line account/Upcoming names and wrap/shorten Home
       range labels instead of "Cust…"/"HDFC …"; keep 2×2 quick actions at large text; ensure
       the dock active state is not colour-only.
 

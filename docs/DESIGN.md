@@ -117,8 +117,10 @@ letterforms, gradients, or detail that disappears at 48dp.
   is too crowded on a phone.
 - A circular **+** at the dock's trailing edge (or centred) opens quick-add from anywhere.
   It adds a **transaction**, not an account; adding an account is secondary on Accounts.
-- The dock is persistent. It may hide for the keyboard, never for scroll. (Decide whether
-  detail routes keep it or update this rule; see Phase 13.)
+- The dock is local to the four root destinations (Home, Transactions, Plan, Calendar). It
+  may hide for the keyboard and is not shown on pushed detail routes; those routes carry a
+  back action. Content that floats above the dock uses the shared `DockMetrics.clearance`
+  token so snackbars do not jump.
 - No glass/blur in v1: contrast and performance matter more than the effect.
 - Quick actions under the hero: **Add expense, Add income, Transfer, Reconcile** — the four
   things a manual tracker actually does.
