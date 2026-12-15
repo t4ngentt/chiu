@@ -45,6 +45,22 @@ class ThemeContrastTest {
     assertContrast(OutlineDark, Color(0xFF222932), 3.0)
   }
 
+  @Test
+  fun dark_hero_is_distinct_from_page_and_cards_and_readable() {
+    val dark = chiuColors(darkTheme = true)
+    assertTrue(dark.heroSurface == ForestDark)
+    assertTrue(
+      "Dark hero should be visibly separate from the page",
+      ratio(dark.heroSurface, PaperDark) >= 1.15,
+    )
+    assertTrue(
+      "Dark hero should be visibly separate from cards",
+      ratio(dark.heroSurface, SurfaceDark) >= 1.05,
+    )
+    assertContrast(dark.onHero, dark.heroSurface, 7.0)
+    assertContrast(dark.heroMuted, dark.heroSurface, 4.5)
+  }
+
   private fun assertContrast(a: Color, b: Color, minimum: Double) {
     val ratio = ratio(a, b)
     assertTrue("$a on $b was $ratio, wanted >= $minimum", ratio >= minimum)

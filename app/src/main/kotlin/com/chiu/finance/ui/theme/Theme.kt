@@ -145,6 +145,25 @@ private val ChiuShapes =
     extraLarge = RoundedCornerShape(32.dp),
   )
 
+internal fun chiuColors(darkTheme: Boolean): ChiuColors =
+  ChiuColors(
+    negative = if (darkTheme) NegativeDark else NegativeLight,
+    warning = if (darkTheme) WarningDark else WarningLight,
+    chartPalette = if (darkTheme) CategoricalDark else CategoricalLight,
+    heroSurface = if (darkTheme) ForestDark else ForestLight,
+    onHero = if (darkTheme) OnForestDark else OnForestLight,
+    heroMuted = if (darkTheme) ForestMutedDark else ForestMutedLight,
+    heroAccent = if (darkTheme) EmeraldDark else HeroAccentLight,
+    heroNegative = if (darkTheme) NegativeDark else HeroNegativeLight,
+    sage = if (darkTheme) SageDark else SageLight,
+    sand = if (darkTheme) SandDark else SandLight,
+    forest = if (darkTheme) ForestDark else ForestLight,
+    progressTrack = if (darkTheme) Color(0xFF222932) else SageLight,
+    dockActive = if (darkTheme) EmeraldDark else ForestLight,
+    onDockActive = if (darkTheme) Color(0xFF06251F) else OnForestLight,
+    todayRing = if (darkTheme) EmeraldDark else ForestLight,
+  )
+
 @Composable
 fun ChiuTheme(
   themeMode: ThemeMode? = null,
@@ -156,26 +175,7 @@ fun ChiuTheme(
     typography = Typography,
     shapes = ChiuShapes,
   ) {
-    CompositionLocalProvider(
-      LocalChiuColors provides
-        ChiuColors(
-          negative = if (darkTheme) NegativeDark else NegativeLight,
-          warning = if (darkTheme) WarningDark else WarningLight,
-          chartPalette = if (darkTheme) CategoricalDark else CategoricalLight,
-          heroSurface = if (darkTheme) Color(0xFF12161B) else ForestLight,
-          onHero = if (darkTheme) InkDark else OnForestLight,
-          heroMuted = if (darkTheme) MutedInkDark else ForestMutedLight,
-          heroAccent = if (darkTheme) EmeraldDark else HeroAccentLight,
-          heroNegative = if (darkTheme) NegativeDark else HeroNegativeLight,
-          sage = if (darkTheme) SageDark else SageLight,
-          sand = if (darkTheme) SandDark else SandLight,
-          forest = if (darkTheme) ForestDark else ForestLight,
-          progressTrack = if (darkTheme) Color(0xFF222932) else SageLight,
-          dockActive = if (darkTheme) EmeraldDark else ForestLight,
-          onDockActive = if (darkTheme) Color(0xFF06251F) else OnForestLight,
-          todayRing = if (darkTheme) EmeraldDark else ForestLight,
-        )
-    ) {
+    CompositionLocalProvider(LocalChiuColors provides chiuColors(darkTheme)) {
       ProvideVicoTheme(rememberM3VicoTheme()) { content() }
     }
   }

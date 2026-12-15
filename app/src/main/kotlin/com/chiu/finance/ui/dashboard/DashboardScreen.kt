@@ -36,6 +36,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -93,7 +94,6 @@ import com.chiu.finance.domain.report.MerchantTotal
 import com.chiu.finance.domain.report.NetWorthSnapshot
 import com.chiu.finance.domain.report.ReportPeriod
 import com.chiu.finance.domain.report.TrendPoint
-import com.chiu.finance.ui.bills.BillsSummaryCard
 import com.chiu.finance.ui.bills.BillsUiState
 import com.chiu.finance.ui.charts.CategoryBarRow
 import com.chiu.finance.ui.charts.ChartCard
@@ -256,7 +256,7 @@ private fun DashboardContent(
     state.report.accounts.filter { it.account.currency == selected.currency }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().testTag("dashboard-list"),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
@@ -271,7 +271,7 @@ private fun DashboardContent(
             style = MaterialTheme.typography.headlineMedium,
           )
           Text(
-            text = stringResource(R.string.home_subtitle),
+            text = stringResource(R.string.home_subtitle_period, period.label),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -319,16 +319,19 @@ private fun DashboardContent(
     item(key = "hero") {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         KpiCard(
-          label = "${stringResource(R.string.net_cash_flow)} · ${period.label}",
-          amountMinorUnits = selected.netMinorUnits,
+          label = stringResource(R.string.spent_period_label, period.label),
+          amountMinorUnits = selected.spendingMinorUnits,
           currency = selected.currency,
           sparkline = selected.trend,
         )
-        SpendingDelta(selected.spendingMinorUnits, selected.spendingDeltaMinorUnits, selected.previousSpendingMinorUnits, selected.currency)
+        SpendingDelta(
+          delta = selected.spendingDeltaMinorUnits,
+          previous = selected.previousSpendingMinorUnits,
+          currency = selected.currency,
+        )
         FlowRowOfTotals(
           income = selected.incomeMinorUnits,
           out = selected.expenseMinorUnits,
-          p2p = selected.p2pMinorUnits,
           currency = selected.currency,
         )
       }
@@ -341,71 +344,6 @@ private fun DashboardContent(
         onTransfer = onTransfer,
         onOpenAccounts = onOpenAccounts,
       )
-    }
-
-    state.netWorth.snapshot(selected.currency)?.let { snapshot ->
-      item(key = "net-worth") {
-        NetWorthCard(
-          snapshot = snapshot,
-          history = state.netWorth.history(selected.currency),
-          onClick = onOpenNetWorth,
-        )
-      }
-    }
-
-    state.dues?.let { dues ->
-      if (!dues.isEmpty) {
-        item(key = "dues") { UpcomingDuesCard(dues) }
-      }
-    }
-
-    val billRows =
-      (billsState as? BillsUiState.Content)
-        ?.occurrences
-        ?.filter { it.occurrence.isOpen && it.bill.active }
-        ?.take(3)
-        .orEmpty()
-    val noBills =
-      billsState is BillsUiState.Empty ||
-        ((billsState as? BillsUiState.Content)?.bills?.isEmpty() == true)
-    if (billRows.isNotEmpty()) {
-      item(key = "bills") {
-        BillsSummaryCard(rows = billRows, onOpen = onOpenBills)
-      }
-    } else if (noBills) {
-      item(key = "bills-empty") {
-        Column {
-          SectionHeading(stringResource(R.string.bills_title))
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = stringResource(R.string.bills_empty_title),
-                style = MaterialTheme.typography.titleSmall,
-              )
-              Text(
-                text = stringResource(R.string.bills_empty_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-            TextButton(onClick = onAddBill ?: onOpenBills) {
-              Text(stringResource(R.string.bills_add))
-            }
-          }
-        }
-      }
-    }
-
-    if (accounts.isNotEmpty()) {
-      item(key = "accounts-header") {
-        SectionHeading(stringResource(R.string.accounts_title))
-      }
-      items(accounts, key = { it.account.id }) { report ->
-        AccountSummaryCard(report, onClick = { onOpenLedger(report.account.id) })
-      }
     }
 
     item(key = "categories") {
@@ -445,6 +383,37 @@ private fun DashboardContent(
             )
           }
         }
+      }
+    }
+
+    state.netWorth.snapshot(selected.currency)?.takeIf { snapshot ->
+      snapshot.liabilitiesMinorUnits > 0 || accounts.size > 1
+    }?.let { snapshot ->
+      item(key = "net-worth") {
+        NetWorthCard(
+          snapshot = snapshot,
+          history = state.netWorth.history(selected.currency),
+          onClick = onOpenNetWorth,
+        )
+      }
+    }
+
+    item(key = "coming-up") {
+      ComingUpSection(
+        dues = state.dues,
+        billsState = billsState,
+        onOpenBills = onOpenBills,
+        onOpenLedger = onOpenLedger,
+        onAddBill = onAddBill,
+      )
+    }
+
+    if (accounts.isNotEmpty()) {
+      item(key = "accounts-header") {
+        SectionHeading(stringResource(R.string.accounts_title))
+      }
+      items(accounts, key = { it.account.id }) { report ->
+        AccountSummaryCard(report, onClick = { onOpenLedger(report.account.id) })
       }
     }
 
@@ -629,32 +598,68 @@ private fun QuickActions(
     }
   } else {
     Row(
-      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      QuickAction(
+      QuickActionCompact(
         icon = ChiuIcons.expense,
         labelRes = R.string.add_expense,
         onClick = onAddExpense,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(1f),
       )
-      QuickAction(
+      QuickActionCompact(
         icon = ChiuIcons.income,
         labelRes = R.string.add_income,
         onClick = onAddIncome,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(1f),
       )
-      QuickAction(
+      QuickActionCompact(
         icon = ChiuIcons.transfer,
         labelRes = R.string.transfer,
         onClick = onTransfer,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(1f),
       )
-      QuickAction(
+      QuickActionCompact(
         icon = ChiuIcons.accounts,
         labelRes = R.string.accounts_title,
         onClick = onOpenAccounts,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+@Composable
+private fun QuickActionCompact(
+  icon: ImageVector,
+  labelRes: Int,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    onClick = onClick,
+    modifier = modifier.heightIn(min = 48.dp),
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
+    ) {
+      Icon(
+        icon,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(Modifier.height(2.dp))
+      Text(
+        text = stringResource(labelRes),
+        style = MaterialTheme.typography.labelSmall,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
       )
     }
   }
@@ -786,106 +791,168 @@ private fun rangeLabel(range: DashboardRange): String =
     }
   )
 
+private data class ComingUpRow(
+  val date: LocalDate,
+  val name: String,
+  val amountMinorUnits: Long,
+  val currency: Currency,
+  val overdue: Boolean,
+  val onClick: () -> Unit,
+)
+
 @Composable
-private fun UpcomingDuesCard(dues: UpcomingDues) {
+private fun ComingUpSection(
+  dues: UpcomingDues?,
+  billsState: BillsUiState,
+  onOpenBills: () -> Unit,
+  onOpenLedger: (String) -> Unit,
+  onAddBill: (() -> Unit)?,
+) {
+  val billsContent = billsState as? BillsUiState.Content
+  val bills = billsContent?.bills.orEmpty()
+  val openBillRows =
+    billsContent?.occurrences.orEmpty()
+      .filter { it.occurrence.isOpen && it.bill.active }
+      .sortedBy { it.occurrence.effectiveDueDate }
+  val hasBills = bills.isNotEmpty() || billsContent?.occurrences?.isNotEmpty() == true
+  val hasDues = dues != null && !dues.isEmpty
+  val noBills =
+    billsState is BillsUiState.Empty ||
+      (billsContent != null && bills.isEmpty() && billsContent.occurrences.isEmpty())
+  if (!hasBills && !hasDues && !noBills) return
+
   val rows =
     buildList {
-        dues.cards.forEach {
-          add(DueRow(it.dueDate, it.accountName, it.amountDueMinorUnits, true, it.isOverdue))
+        dues?.cards?.forEach { due ->
+          add(
+            ComingUpRow(
+              date = due.dueDate,
+              name = due.accountName,
+              amountMinorUnits = due.amountDueMinorUnits,
+              currency = dues.currency,
+              overdue = due.isOverdue,
+              onClick = { onOpenLedger(due.accountId) },
+            )
+          )
         }
-        dues.loans.forEach {
-          add(DueRow(it.dueDate, it.accountName, it.amountMinorUnits, false, false))
+        dues?.loans?.forEach { due ->
+          add(
+            ComingUpRow(
+              date = due.dueDate,
+              name = due.accountName,
+              amountMinorUnits = due.amountMinorUnits,
+              currency = dues.currency,
+              overdue = false,
+              onClick = { onOpenLedger(due.accountId) },
+            )
+          )
+        }
+        openBillRows.forEach { row ->
+          add(
+            ComingUpRow(
+              date = row.occurrence.effectiveDueDate,
+              name = row.bill.name,
+              amountMinorUnits = row.occurrence.amountMinorUnits,
+              currency = row.account.currency,
+              overdue = row.isOverdue,
+              onClick = onOpenBills,
+            )
+          )
         }
       }
       .sortedBy { it.date }
+      .take(3)
   val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
   val negative = LocalChiuColors.current.negative
 
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    SectionHeading(stringResource(R.string.upcoming))
-    Card(modifier = Modifier.fillMaxWidth()) {
-      Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        rows.take(3).forEach { row ->
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
+    SectionHeading(stringResource(R.string.coming_up))
+    if (rows.isNotEmpty()) {
+      Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 4.dp)) {
+          rows.forEachIndexed { index, row ->
+            Row(
               modifier =
-                Modifier.size(40.dp)
-                  .clip(CircleShape)
-                  .background(LocalChiuColors.current.sage),
-              contentAlignment = Alignment.Center,
+                Modifier.fillMaxWidth()
+                  .clickable(onClick = row.onClick)
+                  .heightIn(min = 48.dp)
+                  .padding(horizontal = 16.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
             ) {
-              Icon(
-                imageVector =
-                  ChiuIcons.account(
-                    if (row.isCard) AccountType.CREDIT_CARD else AccountType.LOAN
-                  ),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary,
-              )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = row.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-              Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (row.overdue) {
+              Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                  text = row.name,
+                  style = MaterialTheme.typography.titleSmall,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                  if (row.overdue) {
+                    Text(
+                      text = stringResource(R.string.overdue),
+                      style = MaterialTheme.typography.labelSmall,
+                      color = negative,
+                    )
+                  }
                   Text(
-                    text = stringResource(R.string.overdue),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = negative,
+                    text = row.date.format(formatter),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
-                Text(
-                  text =
-                    stringResource(
-                      if (row.isCard) R.string.due_on else R.string.emi_on,
-                      row.date.format(formatter),
-                    ),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
               }
+              Spacer(Modifier.width(8.dp))
+              AmountText(
+                amountMinorUnits = row.amountMinorUnits,
+                currency = row.currency,
+                style = MaterialTheme.typography.titleSmall,
+              )
             }
-            Spacer(Modifier.width(8.dp))
-            AmountText(
-              amountMinorUnits = row.amountMinorUnits,
-              currency = dues.currency,
-              style = MaterialTheme.typography.titleMedium,
-            )
+            if (index < rows.lastIndex) {
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+              )
+            }
           }
         }
-        if (rows.size > 3) {
+      }
+    } else if (hasBills) {
+      Card(modifier = Modifier.fillMaxWidth()) {
+        Text(
+          text = stringResource(R.string.all_caught_up),
+          style = MaterialTheme.typography.titleSmall,
+          modifier = Modifier.padding(16.dp),
+        )
+      }
+    }
+    if (noBills) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
-            text = stringResource(R.string.more_dues, rows.size - 3),
+            text = stringResource(R.string.bills_empty_title),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Text(
+            text = stringResource(R.string.bills_empty_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        }
+        TextButton(onClick = onAddBill ?: onOpenBills) {
+          Text(stringResource(R.string.bills_add))
         }
       }
     }
   }
 }
 
-private data class DueRow(
-  val date: LocalDate,
-  val name: String,
-  val amountMinorUnits: Long,
-  val isCard: Boolean,
-  val overdue: Boolean,
-)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpendingDelta(
-  current: Long,
   delta: Long?,
   previous: Long?,
   currency: Currency,
@@ -895,12 +962,6 @@ private fun SpendingDelta(
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
-    Text(
-      text = stringResource(R.string.spent_label),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    AmountText(current, currency, style = MaterialTheme.typography.bodySmall)
     if (delta != null && previous != null) {
       val up = delta > 0
       Text(
@@ -929,17 +990,15 @@ private fun SpendingDelta(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlowRowOfTotals(income: Long, out: Long, p2p: Long, currency: Currency) {
-  LayoutFlowRow(
+private fun FlowRowOfTotals(income: Long, out: Long, currency: Currency) {
+  Row(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(24.dp),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
     TotalChip(stringResource(R.string.in_label), income, currency)
     TotalChip(stringResource(R.string.out_label), out, currency)
-    if (p2p > 0) TotalChip(stringResource(R.string.p2p_excluded), p2p, currency)
   }
 }
 
