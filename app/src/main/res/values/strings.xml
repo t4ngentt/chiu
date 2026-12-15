@@ -262,6 +262,7 @@
     <string name="transaction_restore_failed">Could not restore the transaction. Try again.</string>
     <string name="undo">Undo</string>
     <string name="ledger_title">Ledger</string>
+    <string name="balance_short">Bal.</string>
     <string name="ledger_empty_title">No transactions in this account</string>
     <string name="ledger_empty_body">Add an expense or income to see its running balance here.</string>
     <string name="archived">Archived</string>
@@ -318,7 +319,7 @@
     <string name="spent_this_month">Spent this month</string>
     <string name="dock_home">Home</string>
     <string name="dock_transactions">Transactions</string>
-    <string name="dock_budgets">Budgets</string>
+    <string name="dock_budgets">Plan</string>
     <string name="dock_calendar">Calendar</string>
     <string name="quick_add">Quick add</string>
     <string name="home_title">Chiu</string>
@@ -434,6 +435,7 @@
     <string name="monthly_limit">Monthly limit</string>
     <string name="delete_budget">Delete budget</string>
     <string name="over_budget">Over budget</string>
+    <string name="over_budget_percent">%1$d%% · Over budget</string>
     <string name="near_limit">Near limit</string>
     <string name="no_budgets_title">No category budgets yet</string>
     <string name="no_budgets_body">Set a monthly limit for the categories you want to watch.</string>
@@ -505,6 +507,7 @@
     <string name="calendar_no_spending">No spending recorded in %1$s.</string>
     <string name="calendar_less">Less</string>
     <string name="calendar_more">More</string>
+    <string name="calendar_tap_hint">Tap a day to see its entries.</string>
     <string name="calendar_today">Today</string>
     <string name="calendar_spent">Spent</string>
     <string name="calendar_net">Net</string>

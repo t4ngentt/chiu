@@ -34,6 +34,13 @@ private fun style(
     fontFeatureSettings = "tnum",
   )
 
+/** Money is the typographic anchor in a ledger row, not the label beside it. */
+val Typography.moneyRow: TextStyle
+  get() = titleMedium.copy(fontWeight = FontWeight.SemiBold)
+
+val Typography.moneyInline: TextStyle
+  get() = bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+
 val Typography =
   Typography(
     displayLarge = style(42, FontWeight.SemiBold, 48),
@@ -47,7 +54,7 @@ val Typography =
     titleSmall = style(15, FontWeight.Medium, 21),
     bodyLarge = style(16, lineHeight = 24),
     bodyMedium = style(15, lineHeight = 22),
-    bodySmall = style(13, lineHeight = 19),
+    bodySmall = style(14, lineHeight = 20),
     labelLarge = style(14, FontWeight.Medium, 20, 0.1),
     labelMedium = style(12, FontWeight.Medium, 16, 0.4),
     labelSmall = style(12, FontWeight.Medium, 16, 0.4),

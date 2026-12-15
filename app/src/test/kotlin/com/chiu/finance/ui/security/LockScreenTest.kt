@@ -2,6 +2,7 @@ package com.chiu.finance.ui.security
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.chiu.finance.ui.theme.ChiuTheme
 import org.junit.Rule
@@ -23,6 +24,7 @@ class LockScreenTest {
     }
 
     compose.onNodeWithText("Chiu is locked").assertIsDisplayed()
+    compose.onNodeWithContentDescription("Chiu").assertIsDisplayed()
     compose.onNodeWithText("Unlock").assertIsDisplayed()
   }
 }

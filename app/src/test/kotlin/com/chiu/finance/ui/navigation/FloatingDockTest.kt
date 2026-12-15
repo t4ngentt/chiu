@@ -2,10 +2,13 @@ package com.chiu.finance.ui.navigation
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.Density
 import com.chiu.finance.ui.theme.ChiuTheme
 import org.junit.Rule
@@ -34,8 +37,45 @@ class FloatingDockTest {
 
     compose.onNodeWithText("Home").assertIsDisplayed()
     compose.onNodeWithContentDescription("Transactions").assertIsDisplayed()
-    compose.onNodeWithContentDescription("Budgets").assertIsDisplayed()
+    compose.onNodeWithContentDescription("Plan").assertIsDisplayed()
     compose.onNodeWithContentDescription("Calendar").assertIsDisplayed()
+    compose.onNodeWithContentDescription("Quick add").assertIsDisplayed()
+  }
+
+  @Test
+  fun the_selected_destination_exposes_tab_selected_semantics() {
+    compose.setContent {
+      ChiuTheme {
+        FloatingDock(
+          selected = DockDestination.HOME,
+          onSelect = {},
+          onQuickAdd = {},
+        )
+      }
+    }
+
+    compose
+      .onNodeWithContentDescription("Home")
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+    compose
+      .onNodeWithContentDescription("Plan")
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w360dp-h640dp")
+  fun transactions_active_label_is_present_at_360dp() {
+    compose.setContent {
+      ChiuTheme {
+        FloatingDock(
+          selected = DockDestination.TRANSACTIONS,
+          onSelect = {},
+          onQuickAdd = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("Transactions").assertIsDisplayed()
     compose.onNodeWithContentDescription("Quick add").assertIsDisplayed()
   }
 

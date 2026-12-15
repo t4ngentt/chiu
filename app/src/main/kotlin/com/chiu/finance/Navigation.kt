@@ -42,6 +42,7 @@ import com.chiu.finance.ui.ledger.LedgerScreen
 import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.networth.NetWorthScreen
 import com.chiu.finance.ui.navigation.DockDestination
+import com.chiu.finance.ui.navigation.DockMetrics
 import com.chiu.finance.ui.navigation.FloatingDock
 import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
@@ -307,7 +308,9 @@ fun MainNavigation(
         hostState = snackbarHostState,
         modifier =
           Modifier.align(Alignment.BottomCenter)
-            .padding(bottom = if (dockDestination != null) 96.dp else 16.dp),
+            .padding(
+              bottom = if (dockDestination != null) DockMetrics.clearance else 16.dp
+            ),
       )
     }
   }

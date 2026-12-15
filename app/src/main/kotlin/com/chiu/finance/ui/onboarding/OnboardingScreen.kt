@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +22,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,10 +39,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,9 +57,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -141,59 +149,124 @@ internal fun OnboardingLayout(
 ) {
   ChiuTheme(themeMode = content.themeMode) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-      Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
+      Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+          modifier =
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
         ) {
-          if (content.step == OnboardingStep.WELCOME) {
-            Spacer(Modifier.size(48.dp))
-          } else {
-            IconButton(onClick = onBack) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.onboarding_back),
-              )
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            if (content.step == OnboardingStep.WELCOME) {
+              Spacer(Modifier.size(48.dp))
+            } else {
+              IconButton(onClick = onBack) {
+                Icon(
+                  imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                  contentDescription = stringResource(R.string.onboarding_back),
+                )
+              }
+            }
+            ProgressDots(content.step)
+            Spacer(Modifier.weight(1f))
+            if (content.step == OnboardingStep.WELCOME || content.step == OnboardingStep.CURRENCY) {
+              TextButton(onClick = onSkip) { Text(stringResource(R.string.onboarding_skip)) }
+            } else {
+              Spacer(Modifier.size(48.dp))
             }
           }
-          ProgressDots(content.step)
-          Spacer(Modifier.weight(1f))
-          if (content.step != OnboardingStep.READY) {
-            TextButton(onClick = onSkip) { Text(stringResource(R.string.onboarding_skip)) }
-          } else {
-            Spacer(Modifier.size(48.dp))
-          }
-        }
 
-        AnimatedContent(
-          targetState = content.step,
-          transitionSpec = {
-            val forward = targetState.ordinal > initialState.ordinal
-            (slideInHorizontally(tween(260)) { width -> if (forward) width / 4 else -width / 4 } +
-              fadeIn(tween(200))) togetherWith
-              (slideOutHorizontally(tween(200)) { width -> if (forward) -width / 4 else width / 4 } +
-                fadeOut(tween(140)))
-          },
-          label = "onboarding-step",
-          modifier = Modifier.fillMaxWidth(),
-        ) { step ->
-          when (step) {
-            OnboardingStep.WELCOME ->
-              WelcomeStep(content.themeMode, onThemeChange, onNext)
-            OnboardingStep.CURRENCY ->
-              CurrencyStep(content, onCurrencyChange, onGroupingChange, onNext)
-            OnboardingStep.ACCOUNT ->
-              AccountStep(
-                content,
-                onNameChange,
-                onTypeChange,
-                onOpeningChange,
-                onAddAccount,
-                onSkipAccount,
-              )
-            OnboardingStep.READY -> ReadyStep(content, onFinish, onBiometricChange)
+          AnimatedContent(
+            targetState = content.step,
+            transitionSpec = {
+              val forward = targetState.ordinal > initialState.ordinal
+              (slideInHorizontally(tween(260)) { width -> if (forward) width / 4 else -width / 4 } +
+                fadeIn(tween(200))) togetherWith
+                (slideOutHorizontally(tween(200)) { width -> if (forward) -width / 4 else width / 4 } +
+                  fadeOut(tween(140)))
+            },
+            label = "onboarding-step",
+            modifier = Modifier.fillMaxWidth(),
+          ) { step ->
+            when (step) {
+              OnboardingStep.WELCOME -> WelcomeStep(content.themeMode, onThemeChange)
+              OnboardingStep.CURRENCY ->
+                CurrencyStep(content, onCurrencyChange, onGroupingChange)
+              OnboardingStep.ACCOUNT ->
+                AccountStep(content, onNameChange, onTypeChange, onOpeningChange)
+              OnboardingStep.READY -> ReadyStep(content, onBiometricChange)
+            }
           }
         }
+        OnboardingFooter(
+          step = content.step,
+          isSaving = content.isSaving,
+          onNext = onNext,
+          onAddAccount = onAddAccount,
+          onSkipAccount = onSkipAccount,
+          onFinish = onFinish,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun OnboardingFooter(
+  step: OnboardingStep,
+  isSaving: Boolean,
+  onNext: () -> Unit,
+  onAddAccount: () -> Unit,
+  onSkipAccount: () -> Unit,
+  onFinish: () -> Unit,
+) {
+  Surface(color = MaterialTheme.colorScheme.background) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .navigationBarsPadding()
+          .padding(horizontal = 20.dp, vertical = 12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      when (step) {
+        OnboardingStep.WELCOME ->
+          Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_get_started))
+          }
+        OnboardingStep.CURRENCY ->
+          Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_continue))
+          }
+        OnboardingStep.ACCOUNT -> {
+          Button(
+            onClick = onAddAccount,
+            enabled = !isSaving,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(
+              stringResource(
+                if (isSaving) R.string.saving else R.string.onboarding_add_account
+              )
+            )
+          }
+          TextButton(onClick = onSkipAccount, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.onboarding_skip_for_now))
+          }
+        }
+        OnboardingStep.READY ->
+          Button(
+            onClick = onFinish,
+            enabled = !isSaving,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(
+              stringResource(
+                if (isSaving) R.string.saving else R.string.onboarding_start_tracking
+              )
+            )
+          }
       }
     }
   }
@@ -238,7 +311,6 @@ private fun ProgressDots(step: OnboardingStep) {
 private fun WelcomeStep(
   themeMode: ThemeMode,
   onThemeChange: (ThemeMode) -> Unit,
-  onNext: () -> Unit,
 ) {
   Column {
     Box(
@@ -253,11 +325,17 @@ private fun WelcomeStep(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.padding(32.dp),
       ) {
-        Icon(
-          imageVector = ChiuIcons.accounts,
-          contentDescription = null,
-          modifier = Modifier.size(48.dp),
-          tint = LocalChiuColors.current.onHero,
+        Image(
+          painter = painterResource(R.drawable.ic_launcher_foreground),
+          contentDescription = stringResource(R.string.app_name),
+          colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(LocalChiuColors.current.onHero),
+          modifier = Modifier.size(64.dp),
+        )
+        Text(
+          text = stringResource(R.string.app_name),
+          style = MaterialTheme.typography.titleLarge,
+          color = LocalChiuColors.current.onHero,
+          textAlign = TextAlign.Center,
         )
         Text(
           text = stringResource(R.string.onboarding_welcome_title),
@@ -288,10 +366,6 @@ private fun WelcomeStep(
           )
         }
       }
-      Spacer(Modifier.height(8.dp))
-      Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.onboarding_get_started))
-      }
     }
   }
 }
@@ -310,25 +384,49 @@ private fun ThemeCard(
       ThemeMode.DARK -> stringResource(R.string.theme_dark)
     }
   Surface(
-    onClick = onClick,
     modifier =
-      modifier.then(
-        if (selected) {
-          Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-        } else {
-          Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-        }
-      ),
+      modifier
+        .selectable(
+          selected = selected,
+          role = Role.RadioButton,
+          onClick = onClick,
+        )
+        .then(
+          if (selected) {
+            Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+          } else {
+            Modifier.border(
+              1.dp,
+              MaterialTheme.colorScheme.outlineVariant,
+              RoundedCornerShape(16.dp),
+            )
+          }
+        ),
     shape = RoundedCornerShape(16.dp),
     color =
       if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
   ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelLarge,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 4.dp),
-    )
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      if (selected) {
+        Icon(
+          imageVector = ChiuIcons.check,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+          tint = MaterialTheme.colorScheme.primary,
+        )
+      } else {
+        Spacer(Modifier.height(16.dp))
+      }
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        textAlign = TextAlign.Center,
+      )
+    }
   }
 }
 
@@ -338,7 +436,6 @@ private fun CurrencyStep(
   content: OnboardingContent,
   onCurrencyChange: (Currency) -> Unit,
   onGroupingChange: (Grouping?) -> Unit,
-  onNext: () -> Unit,
 ) {
   Column(
     modifier = Modifier.padding(20.dp),
@@ -351,7 +448,6 @@ private fun CurrencyStep(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Currencies.all.forEach { currency ->
         Surface(
-          onClick = { onCurrencyChange(currency) },
           shape = RoundedCornerShape(16.dp),
           color =
             if (content.currency == currency) LocalChiuColors.current.sage
@@ -362,19 +458,29 @@ private fun CurrencyStep(
               if (content.currency == currency) MaterialTheme.colorScheme.primary
               else MaterialTheme.colorScheme.outlineVariant,
             ),
-          modifier = Modifier.fillMaxWidth(),
+          modifier =
+            Modifier.fillMaxWidth().selectable(
+              selected = content.currency == currency,
+              role = Role.RadioButton,
+              onClick = { onCurrencyChange(currency) },
+            ),
         ) {
-          Column(Modifier.padding(14.dp)) {
+          Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
             Text(
               text = "${currency.code} · ${currency.symbol}",
               style = MaterialTheme.typography.titleMedium,
+              modifier = Modifier.weight(1f),
             )
+            RadioButton(selected = content.currency == currency, onClick = null)
           }
         }
       }
     }
     Text(stringResource(R.string.onboarding_grouping_title), style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       GroupingChoice(
         label = stringResource(R.string.onboarding_grouping_auto),
         selected = content.grouping == null,
@@ -407,15 +513,36 @@ private fun CurrencyStep(
         )
       }
     }
-    Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.onboarding_continue))
-    }
   }
 }
 
 @Composable
 private fun GroupingChoice(label: String, selected: Boolean, onClick: () -> Unit) {
-  FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color =
+      if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
+    border =
+      androidx.compose.foundation.BorderStroke(
+        if (selected) 1.5.dp else 1.dp,
+        if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.outlineVariant,
+      ),
+    modifier =
+      Modifier.fillMaxWidth().selectable(
+        selected = selected,
+        role = Role.RadioButton,
+        onClick = onClick,
+      ),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+      RadioButton(selected = selected, onClick = null)
+    }
+  }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -425,8 +552,6 @@ private fun AccountStep(
   onNameChange: (String) -> Unit,
   onTypeChange: (AccountType) -> Unit,
   onOpeningChange: (String) -> Unit,
-  onAddAccount: () -> Unit,
-  onSkipAccount: () -> Unit,
 ) {
   val openingGrouping = effectiveGrouping(content.currency, content.grouping)
   val openingVisual =
@@ -446,13 +571,38 @@ private fun AccountStep(
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       AccountType.entries.forEach { type ->
-        FilterChip(
-          selected = content.type == type,
-          onClick = { onTypeChange(type) },
-          label = { Text(typeLabel(type)) },
-        )
+        val selected = content.type == type
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color =
+            if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
+          border =
+            androidx.compose.foundation.BorderStroke(
+              if (selected) 1.5.dp else 1.dp,
+              if (selected) MaterialTheme.colorScheme.primary
+              else MaterialTheme.colorScheme.outlineVariant,
+            ),
+          modifier =
+            Modifier.fillMaxWidth().selectable(
+              selected = selected,
+              role = Role.RadioButton,
+              onClick = { onTypeChange(type) },
+            ),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = typeLabel(type),
+              style = MaterialTheme.typography.bodyMedium,
+              modifier = Modifier.weight(1f),
+            )
+            RadioButton(selected = selected, onClick = null)
+          }
+        }
       }
     }
     OutlinedTextField(
@@ -474,23 +624,12 @@ private fun AccountStep(
         color = MaterialTheme.colorScheme.error,
       )
     }
-    Button(
-      onClick = onAddAccount,
-      enabled = !content.isSaving,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Text(stringResource(if (content.isSaving) R.string.saving else R.string.onboarding_add_account))
-    }
-    TextButton(onClick = onSkipAccount, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.onboarding_skip_for_now))
-    }
   }
 }
 
 @Composable
 private fun ReadyStep(
   content: OnboardingContent,
-  onFinish: () -> Unit,
   onBiometricChange: (Boolean) -> Unit,
 ) {
   Column(
@@ -574,17 +713,6 @@ private fun ReadyStep(
         text = onboardingError(it),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
-      )
-    }
-    Button(
-      onClick = onFinish,
-      enabled = !content.isSaving,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Text(
-        stringResource(
-          if (content.isSaving) R.string.saving else R.string.onboarding_start_tracking
-        )
       )
     }
   }

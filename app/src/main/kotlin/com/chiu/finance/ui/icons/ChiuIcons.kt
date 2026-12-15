@@ -17,10 +17,11 @@ import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.DonutLarge
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.FlightTakeoff
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.LocalCafe
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.RequestQuote
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Savings
@@ -44,6 +46,7 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.StackedBarChart
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TrendingUp
@@ -90,7 +93,7 @@ object ChiuIcons {
       "savings" -> Icons.Rounded.Savings
       "pets" -> Icons.Rounded.Pets
       "kids" -> Icons.Rounded.ChildCare
-      "travel" -> Icons.Rounded.Luggage
+      "travel" -> Icons.Rounded.FlightTakeoff
       "insurance" -> Icons.Rounded.Shield
       "tax" -> Icons.Rounded.AccountBalance
       "fees" -> Icons.Rounded.Percent
@@ -111,13 +114,13 @@ object ChiuIcons {
       AccountType.LOAN -> Icons.Rounded.RequestQuote
     }
 
-  val expense: ImageVector = Icons.Rounded.ArrowOutward
-  val income: ImageVector = Icons.Rounded.ArrowDownward
+  val expense: ImageVector = Icons.Rounded.RemoveCircleOutline
+  val income: ImageVector = Icons.Rounded.AddCircleOutline
   val check: ImageVector = Icons.Rounded.Check
   val transfer: ImageVector = Icons.Rounded.SwapHoriz
   val accounts: ImageVector = Icons.Rounded.AccountBalanceWallet
   val home: ImageVector = Icons.Rounded.Home
   val transactions: ImageVector = Icons.Rounded.ReceiptLong
-  val budgets: ImageVector = Icons.Rounded.DonutLarge
+  val budgets: ImageVector = Icons.Rounded.StackedBarChart
   val calendar: ImageVector = Icons.Rounded.CalendarMonth
 }

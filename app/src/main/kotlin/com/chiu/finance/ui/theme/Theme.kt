@@ -159,8 +159,8 @@ internal fun chiuColors(darkTheme: Boolean): ChiuColors =
     sand = if (darkTheme) SandDark else SandLight,
     forest = if (darkTheme) ForestDark else ForestLight,
     progressTrack = if (darkTheme) Color(0xFF222932) else SageLight,
-    dockActive = if (darkTheme) EmeraldDark else ForestLight,
-    onDockActive = if (darkTheme) Color(0xFF06251F) else OnForestLight,
+    dockActive = if (darkTheme) EmeraldContainerDark else SageLight,
+    onDockActive = if (darkTheme) InkDark else InkLight,
     todayRing = if (darkTheme) EmeraldDark else ForestLight,
   )
 

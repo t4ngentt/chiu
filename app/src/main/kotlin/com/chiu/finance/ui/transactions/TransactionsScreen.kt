@@ -103,6 +103,7 @@ import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.moneyRow
 import java.time.LocalDate
 import java.time.Instant
 import java.time.ZoneOffset
@@ -775,8 +776,10 @@ private fun TransactionRow(
             } else {
               buildString {
                 append(row.account.name)
-                append(" · ")
-                append(categoryName)
+                if (categoryName != title) {
+                  append(" · ")
+                  append(categoryName)
+                }
                 if (row.transaction.spendClass == SpendClass.P2P) {
                   append(" · ")
                   append(stringResource(R.string.p2p_short))
@@ -804,7 +807,7 @@ private fun TransactionRow(
           TransactionType.TRANSFER -> 0
         },
       currency = row.currency,
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.moneyRow,
     )
   }
 }

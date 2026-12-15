@@ -79,6 +79,7 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
@@ -271,6 +272,8 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
         Icon(
           imageVector = Icons.Default.Edit,
           contentDescription = stringResource(R.string.edit_account),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(20.dp),
         )
       }
       Spacer(Modifier.width(4.dp))
@@ -284,13 +287,13 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
           AmountText(
             amountMinorUnits = ui.balance.owedMinorUnits,
             currency = account.currency,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.moneyRow,
           )
         } else {
           AmountText(
             amountMinorUnits = ui.balance.netMinorUnits,
             currency = account.currency,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.moneyRow,
           )
         }
       }

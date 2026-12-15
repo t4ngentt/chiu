@@ -95,6 +95,7 @@ import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.moneyInline
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -102,6 +103,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -433,43 +435,52 @@ private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> U
       progress.alert != null -> warning
       else -> MaterialTheme.colorScheme.primary
     }
-  Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = progress.categoryName,
-          style = MaterialTheme.typography.titleMedium,
-          modifier = Modifier.weight(1f),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        AmountText(
-          progress.spentMinorUnits,
-          progress.budget.currency,
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-          " / ",
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        AmountText(
-          progress.budget.monthlyLimitMinorUnits,
-          progress.budget.currency,
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
-      BudgetBar(fraction = progress.fraction, color = color)
-      if (progress.isOver || progress.alert != null) {
-        Text(
-          text =
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(onClick = onClick)
+        .padding(vertical = 8.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = progress.categoryName,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.weight(1f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      AmountText(
+        progress.spentMinorUnits,
+        progress.budget.currency,
+        style = MaterialTheme.typography.moneyInline,
+      )
+      Text(
+        " / ",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      AmountText(
+        progress.budget.monthlyLimitMinorUnits,
+        progress.budget.currency,
+        style = MaterialTheme.typography.bodySmall,
+      )
+    }
+    BudgetBar(fraction = progress.fraction, color = color)
+    if (progress.isOver || progress.alert != null) {
+      Text(
+        text =
+          if (progress.isOver) {
             stringResource(
-              if (progress.isOver) R.string.over_budget else R.string.near_limit
-            ),
-          style = MaterialTheme.typography.labelSmall,
-          color = color,
-        )
-      }
+              R.string.over_budget_percent,
+              (progress.fraction * 100).roundToInt(),
+            )
+          } else {
+            stringResource(R.string.near_limit)
+          },
+        style = MaterialTheme.typography.labelSmall,
+        color = color,
+      )
     }
   }
 }

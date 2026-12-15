@@ -109,6 +109,7 @@ import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -771,8 +772,8 @@ private fun PeriodHeader(
                 } else {
                   MaterialTheme.typography.labelMedium
                 },
-              maxLines = 1,
-              softWrap = false,
+              maxLines = 2,
+              softWrap = true,
               overflow = TextOverflow.Ellipsis,
             )
           },
@@ -884,7 +885,7 @@ private fun ComingUpSection(
                 Text(
                   text = row.name,
                   style = MaterialTheme.typography.titleSmall,
-                  maxLines = 1,
+                  maxLines = 2,
                   overflow = TextOverflow.Ellipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1120,13 +1121,13 @@ private fun AccountAmount(report: AccountReport) {
       AmountText(
         report.balance.owedMinorUnits,
         account.currency,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.moneyRow,
       )
     } else {
       AmountText(
         report.balance.netMinorUnits,
         account.currency,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.moneyRow,
       )
     }
   }

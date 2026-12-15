@@ -94,6 +94,7 @@ import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -314,12 +315,17 @@ private fun MonthSummary(
         style = MaterialTheme.typography.labelSmall,
         color = muted,
       )
-      repeat(4) { index ->
+      repeat(3) { index ->
         Box(
           modifier =
             Modifier.size(12.dp)
               .clip(RoundedCornerShape(3.dp))
               .background(primary.copy(alpha = heatAlpha(index + 1)))
+              .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant,
+                RoundedCornerShape(3.dp),
+              )
         )
       }
       Text(
@@ -328,6 +334,11 @@ private fun MonthSummary(
         color = muted,
       )
     }
+    Text(
+      text = stringResource(R.string.calendar_tap_hint),
+      style = MaterialTheme.typography.bodySmall,
+      color = muted,
+    )
   }
 }
 
@@ -426,16 +437,16 @@ private fun RowScope.DayCell(
     modifier =
       Modifier.weight(1f)
         .aspectRatio(1f)
+        .clip(RoundedCornerShape(12.dp))
         .clickable(onClick = onClick)
         .testTag("calendar-day-${day.date}")
-        .semantics(mergeDescendants = true) { contentDescription = description },
+        .semantics(mergeDescendants = true) { contentDescription = description }
+        .padding(2.dp),
     contentAlignment = Alignment.Center,
   ) {
     Box(
       modifier =
         Modifier.fillMaxSize()
-          .padding(2.dp)
-          .clip(RoundedCornerShape(12.dp))
           .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
           .then(
             if (isToday) {
@@ -446,16 +457,10 @@ private fun RowScope.DayCell(
           ),
       contentAlignment = Alignment.Center,
     ) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-          text = day.date.dayOfMonth.toString(),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        if (day.eventCount > 0 && day.spendMinorUnits == 0L) {
-          Spacer(Modifier.height(4.dp))
-          Box(Modifier.size(4.dp).clip(CircleShape).background(primary))
-        }
-      }
+      Text(
+        text = day.date.dayOfMonth.toString(),
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }
@@ -536,8 +541,10 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency, onClick: () 
     } else {
       buildString {
         append(row.account.name)
-        append(" · ")
-        append(categoryName)
+        if (categoryName != title) {
+          append(" · ")
+          append(categoryName)
+        }
         if (row.transaction.spendClass == SpendClass.P2P) {
           append(" · ")
           append(stringResource(R.string.p2p_short))
@@ -594,7 +601,7 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency, onClick: () 
     AmountText(
       amountMinorUnits = signedMinorUnits(row.transaction),
       currency = currency,
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.moneyRow,
     )
   }
 }
@@ -610,10 +617,10 @@ private fun heatLevel(spendMinorUnits: Long, maxDaySpendMinorUnits: Long): Int =
   if (spendMinorUnits <= 0L || maxDaySpendMinorUnits <= 0L) {
     0
   } else {
-    ceil(4.0 * spendMinorUnits / maxDaySpendMinorUnits).toInt().coerceIn(1, 4)
+    ceil(3.0 * spendMinorUnits / maxDaySpendMinorUnits).toInt().coerceIn(1, 3)
   }
 
-private fun heatAlpha(level: Int): Float = 0.08f + 0.06f * level
+private fun heatAlpha(level: Int): Float = 0.12f + 0.10f * level
 
 @Preview(showBackground = true, heightDp = 900)
 @Preview(

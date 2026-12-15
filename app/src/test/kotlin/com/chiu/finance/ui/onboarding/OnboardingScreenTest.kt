@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.Density
 import com.chiu.finance.domain.preferences.ThemeMode
 import org.junit.Assert.assertEquals
@@ -27,6 +30,45 @@ import org.robolectric.annotation.Config
 class OnboardingScreenTest {
 
   @get:Rule val compose = createComposeRule()
+
+  @Test
+  fun welcome_shows_the_chu_mark() {
+    setLayout(OnboardingContent(step = OnboardingStep.WELCOME), onSkip = {})
+
+    compose.onNodeWithContentDescription("Chiu").assertIsDisplayed()
+  }
+
+  @Test
+  fun theme_selection_exposes_radio_semantics() {
+    var content by mutableStateOf(OnboardingContent(step = OnboardingStep.WELCOME))
+    compose.setContent {
+      OnboardingLayout(
+        content = content,
+        onThemeChange = { content = content.copy(themeMode = it) },
+        onCurrencyChange = {},
+        onGroupingChange = {},
+        onNext = {},
+        onBack = {},
+        onSkip = {},
+        onNameChange = {},
+        onTypeChange = {},
+        onOpeningChange = {},
+        onAddAccount = {},
+        onSkipAccount = {},
+        onFinish = {},
+        onBiometricChange = {},
+      )
+    }
+
+    compose
+      .onNodeWithText("Dark")
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
+    compose.onNodeWithText("Dark").performScrollTo().performClick()
+    compose.waitForIdle()
+    compose
+      .onNodeWithText("Dark")
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+  }
 
   @Test
   fun skip_from_welcome_completes_the_flow() {
@@ -63,7 +105,7 @@ class OnboardingScreenTest {
       }
     }
 
-    compose.onNodeWithText("Get started").performScrollTo().assertIsDisplayed()
+    compose.onNodeWithText("Get started").assertIsDisplayed()
     compose.onNodeWithText("Your money, in focus.").assertIsDisplayed()
   }
 
@@ -89,7 +131,8 @@ class OnboardingScreenTest {
       )
     }
 
-    compose.onNodeWithText("Dark").performClick()
+    compose.onNodeWithText("Dark").performScrollTo().performClick()
+    compose.waitForIdle()
 
     assertEquals(ThemeMode.DARK, content.themeMode)
   }

@@ -227,6 +227,46 @@ class BudgetsScreenTest {
   }
 
   @Test
+  @Config(sdk = [35], qualifiers = "w411dp-h2000dp")
+  fun over_budget_status_names_the_percentage_above_100() {
+    val accounts = FakeAccountRepository()
+    accounts.accounts.value = listOf(bank())
+    val transactions = FakeTransactionRepository()
+    transactions.transactions.value =
+      listOf(
+        Transaction(
+          id = "food",
+          accountId = "bank",
+          categoryId = "food",
+          amountMinorUnits = 13_000,
+          type = TransactionType.EXPENSE,
+          date = LocalDate.of(2026, 12, 3),
+        )
+      )
+    val budgets = FakeBudgetRepository()
+    budgets.budgets.value = listOf(CategoryBudget("b", "food", Currencies.INR, 10_000))
+    budgets.plans.value = listOf(BudgetPlan(Currencies.INR, 1_00_000, 0))
+    val viewModel =
+      BudgetsViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        budgets,
+        FakeGoalRepository(),
+        FakeRecurringBillRepository(),
+        FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.INR)),
+        Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC),
+        Dispatchers.Unconfined,
+      )
+
+    compose.setContent { ChiuTheme { BudgetsScreen(viewModel) } }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("130% · Over budget").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("130% · Over budget").assertExists()
+  }
+
+  @Test
   fun budgets_empty_state_offers_add_account_action() {
     val accounts = FakeAccountRepository()
     val viewModel =

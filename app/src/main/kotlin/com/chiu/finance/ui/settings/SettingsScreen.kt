@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -300,7 +301,7 @@ private fun SettingsContent(
       title = stringResource(R.string.appearance),
       hint = stringResource(R.string.appearance_hint),
     ) {
-      Card {
+      SettingsGroup {
         Column {
           ThemeMode.entries.forEachIndexed { index, mode ->
             ChoiceRow(
@@ -324,7 +325,7 @@ private fun SettingsContent(
       title = stringResource(R.string.widget_section),
       hint = stringResource(R.string.widget_section_hint),
     ) {
-      Card {
+      SettingsGroup {
         ToggleRow(
           title = stringResource(R.string.widget_theme_toggle),
           hint = stringResource(R.string.widget_theme_hint),
@@ -339,7 +340,7 @@ private fun SettingsContent(
       title = stringResource(R.string.default_currency),
       hint = stringResource(R.string.default_currency_hint),
     ) {
-      Card {
+      SettingsGroup {
         Column {
           Currencies.all.forEachIndexed { index, currency ->
             ChoiceRow(
@@ -363,7 +364,7 @@ private fun SettingsContent(
       title = stringResource(R.string.number_grouping),
       hint = stringResource(R.string.number_grouping_hint),
     ) {
-      Card {
+      SettingsGroup {
         Column {
           listOf<Grouping?>(null, Grouping.INDIAN, Grouping.WESTERN).forEachIndexed {
             index,
@@ -433,7 +434,7 @@ private fun SettingsContent(
       title = stringResource(R.string.security_section),
       hint = stringResource(R.string.security_section_hint),
     ) {
-      Card {
+      SettingsGroup {
         Column {
           ToggleRow(
             title = stringResource(R.string.biometric_lock),
@@ -511,7 +512,7 @@ private fun SettingsContent(
       title = stringResource(R.string.reminders_section),
       hint = stringResource(R.string.reminders_hint),
     ) {
-      Card {
+      SettingsGroup {
         ToggleRow(
           title = stringResource(R.string.reminders_toggle),
           hint = stringResource(R.string.reminders_toggle_hint),
@@ -662,6 +663,13 @@ private fun OrganizingCard(
       )
     }
   }
+}
+
+/** Secondary settings groups sit directly on paper with a single closing hairline. */
+@Composable
+private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+  Column(modifier = Modifier.fillMaxWidth()) { content() }
+  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable

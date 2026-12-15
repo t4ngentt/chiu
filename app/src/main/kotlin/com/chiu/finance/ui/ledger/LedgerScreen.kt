@@ -49,6 +49,7 @@ import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.isTransferLeg
+import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -206,7 +207,7 @@ private fun LedgerHeader(account: Account, balance: AccountBalance) {
         amountMinorUnits =
           if (account.type.isLiability) balance.owedMinorUnits else balance.netMinorUnits,
         currency = account.currency,
-        showMinorUnits = true,
+        showMinorUnits = false,
         style = MaterialTheme.typography.headlineMedium,
       )
     }
@@ -240,6 +241,7 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
         } else {
           stringResource(R.string.transfer_in)
         }
+      row.category?.name == title -> ""
       else -> row.category?.name ?: stringResource(R.string.uncategorized)
     }
 
@@ -260,14 +262,16 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
         overflow = TextOverflow.Ellipsis,
       )
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false),
-        )
+        if (subtitle.isNotBlank()) {
+          Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+          )
+        }
         if (!transaction.isTransferLeg && row.tags.isNotEmpty()) {
           Spacer(Modifier.width(4.dp))
           TagMarksRow(tags = row.tags)
@@ -279,13 +283,21 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
       AmountText(
         amountMinorUnits = signedAmount(transaction),
         currency = row.currency,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.moneyRow,
       )
-      AmountText(
-        amountMinorUnits = row.balanceMinorUnits,
-        currency = row.currency,
-        style = MaterialTheme.typography.labelSmall,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(R.string.balance_short),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(3.dp))
+        AmountText(
+          amountMinorUnits = row.balanceMinorUnits,
+          currency = row.currency,
+          style = MaterialTheme.typography.labelSmall,
+        )
+      }
     }
   }
 }
