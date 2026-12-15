@@ -434,7 +434,6 @@
     <string name="edit_budget">Edit budget</string>
     <string name="monthly_limit">Monthly limit</string>
     <string name="delete_budget">Delete budget</string>
-    <string name="over_budget">Over budget</string>
     <string name="over_budget_percent">%1$d%% · Over budget</string>
     <string name="near_limit">Near limit</string>
     <string name="no_budgets_title">No category budgets yet</string>
@@ -492,7 +491,9 @@
     <string name="onboarding_no_account">No account yet</string>
     <string name="onboarding_error_name">Enter an account name first.</string>
     <string name="onboarding_error_opening">Enter a valid opening balance.</string>
+    <string name="onboarding_error_details">Check the account details and try again.</string>
     <string name="onboarding_error_save">Could not save the account. Try again.</string>
+    <string name="onboarding_save_failed_hint">You can skip for now and add this account later in Accounts.</string>
     <string name="onboarding_error_preferences">Could not save your choices. Try again.</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_hint">Choose how Chiu looks. System follows your phone.</string>

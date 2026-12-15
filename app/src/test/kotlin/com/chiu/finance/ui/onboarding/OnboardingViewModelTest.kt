@@ -126,6 +126,84 @@ class OnboardingViewModelTest {
   }
 
   @Test
+  fun adding_a_credit_card_saves_cycle_and_minimum_due_fields() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.onNameChange("HDFC Card")
+    viewModel.onTypeChange(AccountType.CREDIT_CARD)
+    viewModel.onOpeningChange("1,000")
+    viewModel.onCreditLimitChange("50,000")
+    viewModel.onStatementDayChange("5")
+    viewModel.onDueDayChange("20")
+    viewModel.onMinimumPercentChange("5")
+    viewModel.addAccount()
+    advanceUntilIdle()
+
+    val card = accounts.saved.single()
+    assertEquals(AccountType.CREDIT_CARD, card.type)
+    assertEquals(50_00_000L, card.creditLimitMinorUnits)
+    assertEquals(5, card.statementDayOfMonth)
+    assertEquals(20, card.paymentDueDayOfMonth)
+    assertEquals(5, card.minimumDuePercent)
+  }
+
+  @Test
+  fun adding_a_loan_saves_emi_terms() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.onNameChange("Car loan")
+    viewModel.onTypeChange(AccountType.LOAN)
+    viewModel.onOpeningChange("2,00,000")
+    viewModel.onEmiAmountChange("25,000")
+    viewModel.onTenureChange("60")
+    viewModel.onEmiDayChange("15")
+    viewModel.addAccount()
+    advanceUntilIdle()
+
+    val loan = accounts.saved.single()
+    assertEquals(AccountType.LOAN, loan.type)
+    assertEquals(25_00_000L, loan.emiAmountMinorUnits)
+    assertEquals(60, loan.tenureMonths)
+    assertEquals(15, loan.emiDayOfMonth)
+  }
+
+  @Test
+  fun invalid_card_details_are_rejected() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.onNameChange("Card")
+    viewModel.onTypeChange(AccountType.CREDIT_CARD)
+    viewModel.onStatementDayChange("42")
+    viewModel.addAccount()
+    advanceUntilIdle()
+
+    assertTrue(accounts.saved.isEmpty())
+    val state =
+      viewModel.uiState.first {
+        it is OnboardingUiState.Show && it.content.error == OnboardingError.InvalidDetails
+      } as OnboardingUiState.Show
+    assertEquals(OnboardingError.InvalidDetails, state.content.error)
+  }
+
+  @Test
+  fun failed_account_save_keeps_the_form_and_can_be_retried() = runTest(dispatcher) {
+    viewModel.uiState.first { it is OnboardingUiState.Show }
+    viewModel.next()
+    viewModel.next()
+    viewModel.onNameChange("HDFC Savings")
+    accounts.failSave = true
+    viewModel.addAccount()
+    advanceUntilIdle()
+    val failed =
+      viewModel.uiState.first {
+        it is OnboardingUiState.Show && it.content.error == OnboardingError.SaveFailed
+      } as OnboardingUiState.Show
+    assertEquals(OnboardingStep.ACCOUNT, failed.content.step)
+
+    accounts.failSave = false
+    viewModel.addAccount()
+    advanceUntilIdle()
+    assertEquals("HDFC Savings", accounts.saved.single().name)
+  }
+
+  @Test
   fun empty_account_name_is_rejected() = runTest(dispatcher) {
     viewModel.uiState.first { it is OnboardingUiState.Show }
     viewModel.addAccount()

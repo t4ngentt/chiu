@@ -46,6 +46,16 @@ class ThemeContrastTest {
   }
 
   @Test
+  fun dock_active_is_a_quiet_tonal_pill_not_the_primary_fill() {
+    val light = chiuColors(darkTheme = false)
+    assertTrue(light.dockActive != EmeraldLight)
+    assertContrast(light.onDockActive, light.dockActive, 4.5)
+    val dark = chiuColors(darkTheme = true)
+    assertTrue(dark.dockActive != EmeraldDark)
+    assertContrast(dark.onDockActive, dark.dockActive, 4.5)
+  }
+
+  @Test
   fun dark_hero_is_distinct_from_page_and_cards_and_readable() {
     val dark = chiuColors(darkTheme = true)
     assertTrue(dark.heroSurface == ForestDark)

@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -637,32 +638,34 @@ private fun OrganizingCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Card(onClick = onClick, modifier = modifier) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-      )
-      Spacer(Modifier.width(16.dp))
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Text(
-          hint,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Icon(
-        imageVector = Icons.Rounded.ChevronRight,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+  Row(
+    modifier =
+      modifier.fillMaxWidth()
+        .clickable(onClick = onClick)
+        .padding(vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+    )
+    Spacer(Modifier.width(16.dp))
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(title, style = MaterialTheme.typography.titleSmall)
+      Text(
+        hint,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    Icon(
+      imageVector = Icons.Rounded.ChevronRight,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
+  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** Secondary settings groups sit directly on paper with a single closing hairline. */
@@ -822,6 +825,13 @@ private fun shareText(context: android.content.Context, text: String) {
   name = "Dark",
   showBackground = true,
   uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Preview(
+  name = "200% font",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 1600,
+  fontScale = 2f,
 )
 @Composable
 private fun SettingsContentPreview() {

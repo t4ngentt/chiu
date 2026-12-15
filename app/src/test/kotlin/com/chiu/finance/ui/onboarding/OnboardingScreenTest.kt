@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.Density
+import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.preferences.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,6 +69,30 @@ class OnboardingScreenTest {
     compose
       .onNodeWithText("Dark")
       .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+  }
+
+  @Test
+  fun account_step_reveals_credit_card_cycle_fields() {
+    setLayout(
+      OnboardingContent(step = OnboardingStep.ACCOUNT, type = AccountType.CREDIT_CARD),
+      onSkip = {},
+    )
+
+    compose.onNodeWithText("Statement day").assertExists()
+    compose.onNodeWithText("Due day").assertExists()
+    compose.onNodeWithText("Minimum due %").assertExists()
+  }
+
+  @Test
+  fun account_step_reveals_loan_emi_fields() {
+    setLayout(
+      OnboardingContent(step = OnboardingStep.ACCOUNT, type = AccountType.LOAN),
+      onSkip = {},
+    )
+
+    compose.onNodeWithText("EMI amount").assertExists()
+    compose.onNodeWithText("Tenure (months)").assertExists()
+    compose.onNodeWithText("EMI day").assertExists()
   }
 
   @Test

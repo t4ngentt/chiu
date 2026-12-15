@@ -12,6 +12,7 @@ class FakeAccountRepository : AccountRepository {
   val accounts = MutableStateFlow<List<Account>>(emptyList())
   val saved = mutableListOf<Account>()
   val archived = mutableListOf<String>()
+  var failSave = false
 
   override fun observeActiveAccounts(): Flow<List<Account>> =
     accounts.map { all -> all.filterNot { it.archived } }
@@ -22,6 +23,7 @@ class FakeAccountRepository : AccountRepository {
     accounts.value.firstOrNull { it.id == id }
 
   override suspend fun save(account: Account) {
+    if (failSave) throw IllegalStateException("Simulated account save failure")
     saved += account
     accounts.value = accounts.value.filterNot { it.id == account.id } + account
   }

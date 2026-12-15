@@ -105,6 +105,13 @@ fun OnboardingScreen(
         onNameChange = viewModel::onNameChange,
         onTypeChange = viewModel::onTypeChange,
         onOpeningChange = viewModel::onOpeningChange,
+        onCreditLimitChange = viewModel::onCreditLimitChange,
+        onStatementDayChange = viewModel::onStatementDayChange,
+        onDueDayChange = viewModel::onDueDayChange,
+        onMinimumPercentChange = viewModel::onMinimumPercentChange,
+        onEmiAmountChange = viewModel::onEmiAmountChange,
+        onTenureChange = viewModel::onTenureChange,
+        onEmiDayChange = viewModel::onEmiDayChange,
         onAddAccount = viewModel::addAccount,
         onSkipAccount = viewModel::skipAccount,
         onFinish = viewModel::finish,
@@ -146,6 +153,13 @@ internal fun OnboardingLayout(
   onFinish: () -> Unit,
   onBiometricChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
+  onCreditLimitChange: (String) -> Unit = {},
+  onStatementDayChange: (String) -> Unit = {},
+  onDueDayChange: (String) -> Unit = {},
+  onMinimumPercentChange: (String) -> Unit = {},
+  onEmiAmountChange: (String) -> Unit = {},
+  onTenureChange: (String) -> Unit = {},
+  onEmiDayChange: (String) -> Unit = {},
 ) {
   ChiuTheme(themeMode = content.themeMode) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -194,7 +208,19 @@ internal fun OnboardingLayout(
               OnboardingStep.CURRENCY ->
                 CurrencyStep(content, onCurrencyChange, onGroupingChange)
               OnboardingStep.ACCOUNT ->
-                AccountStep(content, onNameChange, onTypeChange, onOpeningChange)
+                AccountStep(
+                  content = content,
+                  onNameChange = onNameChange,
+                  onTypeChange = onTypeChange,
+                  onOpeningChange = onOpeningChange,
+                  onCreditLimitChange = onCreditLimitChange,
+                  onStatementDayChange = onStatementDayChange,
+                  onDueDayChange = onDueDayChange,
+                  onMinimumPercentChange = onMinimumPercentChange,
+                  onEmiAmountChange = onEmiAmountChange,
+                  onTenureChange = onTenureChange,
+                  onEmiDayChange = onEmiDayChange,
+                )
               OnboardingStep.READY -> ReadyStep(content, onBiometricChange)
             }
           }
@@ -552,6 +578,13 @@ private fun AccountStep(
   onNameChange: (String) -> Unit,
   onTypeChange: (AccountType) -> Unit,
   onOpeningChange: (String) -> Unit,
+  onCreditLimitChange: (String) -> Unit,
+  onStatementDayChange: (String) -> Unit,
+  onDueDayChange: (String) -> Unit,
+  onMinimumPercentChange: (String) -> Unit,
+  onEmiAmountChange: (String) -> Unit,
+  onTenureChange: (String) -> Unit,
+  onEmiDayChange: (String) -> Unit,
 ) {
   val openingGrouping = effectiveGrouping(content.currency, content.grouping)
   val openingVisual =
@@ -617,12 +650,103 @@ private fun AccountStep(
       visualTransformation = openingVisual,
       modifier = Modifier.fillMaxWidth(),
     )
+    if (content.type == AccountType.CREDIT_CARD) {
+      Text(
+        stringResource(R.string.billing_cycle),
+        style = MaterialTheme.typography.labelLarge,
+      )
+      OutlinedTextField(
+        value = content.creditLimitInput,
+        onValueChange = {
+          onCreditLimitChange(AmountInput.sanitize(it, content.currency.minorUnits))
+        },
+        label = { Text(stringResource(R.string.credit_limit)) },
+        prefix = { Text(content.currency.symbol) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        visualTransformation = openingVisual,
+        isError = content.error == OnboardingError.InvalidDetails,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+          value = content.statementDayInput,
+          onValueChange = onStatementDayChange,
+          label = { Text(stringResource(R.string.statement_day)) },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          isError = content.error == OnboardingError.InvalidDetails,
+          modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+          value = content.dueDayInput,
+          onValueChange = onDueDayChange,
+          label = { Text(stringResource(R.string.payment_due_day)) },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          isError = content.error == OnboardingError.InvalidDetails,
+          modifier = Modifier.weight(1f),
+        )
+      }
+      OutlinedTextField(
+        value = content.minimumPercentInput,
+        onValueChange = onMinimumPercentChange,
+        label = { Text(stringResource(R.string.minimum_due_percent)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        isError = content.error == OnboardingError.InvalidDetails,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    }
+    if (content.type == AccountType.LOAN) {
+      Text(stringResource(R.string.loan_terms), style = MaterialTheme.typography.labelLarge)
+      OutlinedTextField(
+        value = content.emiAmountInput,
+        onValueChange = {
+          onEmiAmountChange(AmountInput.sanitize(it, content.currency.minorUnits))
+        },
+        label = { Text(stringResource(R.string.emi_amount)) },
+        prefix = { Text(content.currency.symbol) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        visualTransformation = openingVisual,
+        isError = content.error == OnboardingError.InvalidDetails,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+          value = content.tenureInput,
+          onValueChange = onTenureChange,
+          label = { Text(stringResource(R.string.tenure_months)) },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          isError = content.error == OnboardingError.InvalidDetails,
+          modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+          value = content.emiDayInput,
+          onValueChange = onEmiDayChange,
+          label = { Text(stringResource(R.string.emi_day)) },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          isError = content.error == OnboardingError.InvalidDetails,
+          modifier = Modifier.weight(1f),
+        )
+      }
+    }
     content.error?.let {
       Text(
         text = onboardingError(it),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
       )
+      if (it == OnboardingError.SaveFailed) {
+        Text(
+          text = stringResource(R.string.onboarding_save_failed_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }
@@ -756,12 +880,20 @@ private fun onboardingError(error: OnboardingError): String =
     when (error) {
       OnboardingError.NameRequired -> R.string.onboarding_error_name
       OnboardingError.InvalidOpening -> R.string.onboarding_error_opening
+      OnboardingError.InvalidDetails -> R.string.onboarding_error_details
       OnboardingError.SaveFailed -> R.string.onboarding_error_save
       OnboardingError.PreferencesFailed -> R.string.onboarding_error_preferences
     }
   )
 
 @Preview(showBackground = true, heightDp = 900)
+@Preview(
+  name = "200% font",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 1200,
+  fontScale = 2f,
+)
 @Composable
 private fun OnboardingWelcomePreview() {
   OnboardingLayout(

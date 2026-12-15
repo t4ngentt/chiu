@@ -629,6 +629,13 @@ private fun heatAlpha(level: Int): Float = 0.12f + 0.10f * level
   heightDp = 900,
   uiMode = Configuration.UI_MODE_NIGHT_YES,
 )
+@Preview(
+  name = "200% font",
+  showBackground = true,
+  widthDp = 360,
+  heightDp = 1200,
+  fontScale = 2f,
+)
 @Composable
 private fun CalendarContentPreview() {
   val month = previewMonth()

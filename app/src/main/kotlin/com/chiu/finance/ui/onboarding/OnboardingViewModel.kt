@@ -24,7 +24,13 @@ import kotlinx.coroutines.launch
 
 enum class OnboardingStep { WELCOME, CURRENCY, ACCOUNT, READY }
 
-enum class OnboardingError { NameRequired, InvalidOpening, SaveFailed, PreferencesFailed }
+enum class OnboardingError {
+  NameRequired,
+  InvalidOpening,
+  InvalidDetails,
+  SaveFailed,
+  PreferencesFailed,
+}
 
 data class OnboardingContent(
   val step: OnboardingStep = OnboardingStep.WELCOME,
@@ -34,6 +40,13 @@ data class OnboardingContent(
   val name: String = "",
   val type: AccountType = AccountType.BANK,
   val openingInput: String = "",
+  val creditLimitInput: String = "",
+  val statementDayInput: String = "",
+  val dueDayInput: String = "",
+  val minimumPercentInput: String = "",
+  val emiAmountInput: String = "",
+  val tenureInput: String = "",
+  val emiDayInput: String = "",
   val isSaving: Boolean = false,
   val error: OnboardingError? = null,
   val createdAccountName: String? = null,
@@ -131,6 +144,24 @@ constructor(
 
   fun onOpeningChange(value: String) = update { it.copy(openingInput = value, error = null) }
 
+  fun onCreditLimitChange(value: String) =
+    update { it.copy(creditLimitInput = value, error = null) }
+
+  fun onStatementDayChange(value: String) =
+    update { it.copy(statementDayInput = value, error = null) }
+
+  fun onDueDayChange(value: String) = update { it.copy(dueDayInput = value, error = null) }
+
+  fun onMinimumPercentChange(value: String) =
+    update { it.copy(minimumPercentInput = value, error = null) }
+
+  fun onEmiAmountChange(value: String) =
+    update { it.copy(emiAmountInput = value, error = null) }
+
+  fun onTenureChange(value: String) = update { it.copy(tenureInput = value, error = null) }
+
+  fun onEmiDayChange(value: String) = update { it.copy(emiDayInput = value, error = null) }
+
   fun setBiometricEnabled(enabled: Boolean) =
     update { it.copy(biometricEnabled = enabled, biometricError = false) }
 
@@ -180,6 +211,75 @@ constructor(
         MoneyParser.parse(state.openingInput, state.currency)
           ?: return update { it.copy(error = OnboardingError.InvalidOpening) }
       }
+    val creditLimit: Long?
+    val statementDay: Int?
+    val dueDay: Int?
+    val minimumPercent: Int?
+    val emiAmount: Long?
+    val tenure: Int?
+    val emiDay: Int?
+    if (state.type == AccountType.CREDIT_CARD) {
+      creditLimit =
+        if (state.creditLimitInput.isBlank()) {
+          null
+        } else {
+          MoneyParser.parse(state.creditLimitInput, state.currency)
+            ?: return invalidDetails(state)
+        }
+      statementDay =
+        if (state.statementDayInput.isBlank()) {
+          null
+        } else {
+          parseOptionalInt(state.statementDayInput, 1..31) ?: return invalidDetails(state)
+        }
+      dueDay =
+        if (state.dueDayInput.isBlank()) {
+          null
+        } else {
+          parseOptionalInt(state.dueDayInput, 1..31) ?: return invalidDetails(state)
+        }
+      minimumPercent =
+        if (state.minimumPercentInput.isBlank()) {
+          null
+        } else {
+          parseOptionalInt(state.minimumPercentInput, 0..100) ?: return invalidDetails(state)
+        }
+      emiAmount = null
+      tenure = null
+      emiDay = null
+    } else if (state.type == AccountType.LOAN) {
+      creditLimit = null
+      statementDay = null
+      dueDay = null
+      minimumPercent = null
+      emiAmount =
+        if (state.emiAmountInput.isBlank()) {
+          null
+        } else {
+          MoneyParser.parse(state.emiAmountInput, state.currency)?.takeIf { it > 0 }
+            ?: return invalidDetails(state)
+        }
+      tenure =
+        if (state.tenureInput.isBlank()) {
+          null
+        } else {
+          parseOptionalInt(state.tenureInput, 1..600) ?: return invalidDetails(state)
+        }
+      emiDay =
+        if (state.emiDayInput.isBlank()) {
+          null
+        } else {
+          parseOptionalInt(state.emiDayInput, 1..31) ?: return invalidDetails(state)
+        }
+    } else {
+      creditLimit = null
+      statementDay = null
+      dueDay = null
+      minimumPercent = null
+      emiAmount = null
+      tenure = null
+      emiDay = null
+    }
     update { it.copy(isSaving = true, error = null) }
     viewModelScope.launch {
       try {
@@ -189,6 +289,13 @@ constructor(
             type = state.type,
             currency = state.currency,
             openingBalanceMinorUnits = opening,
+            creditLimitMinorUnits = creditLimit,
+            statementDayOfMonth = statementDay,
+            paymentDueDayOfMonth = dueDay,
+            minimumDuePercent = minimumPercent,
+            emiAmountMinorUnits = emiAmount,
+            tenureMonths = tenure,
+            emiDayOfMonth = emiDay,
           )
           .also { accountRepository.save(it) }
         update {
@@ -224,6 +331,12 @@ constructor(
       }
     }
   }
+
+  private fun parseOptionalInt(input: String, range: IntRange): Int? =
+    input.trim().toIntOrNull()?.takeIf { it in range }
+
+  private fun invalidDetails(state: OnboardingContent): Unit =
+    update { it.copy(error = OnboardingError.InvalidDetails) }
 
   private inline fun update(transform: (OnboardingContent) -> OnboardingContent) {
     content.update(transform)
