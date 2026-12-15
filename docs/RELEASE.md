@@ -4,14 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.1.0` |
-| `versionCode` | `4` |
+| `versionName` | `1.1.1` |
+| `versionCode` | `5` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
 | Minify | Off for 1.0.x/1.1.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
-| Previous release | `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
+| Last signed build | APK **25,059,769 bytes**; AAB **20,653,594 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
+| Previous release | `1.1.0` (versionCode `4`), APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
 
 ## Signing
 
@@ -79,7 +79,21 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.1.0` and `versionCode=4`.
+Check `versionName=1.1.1` and `versionCode=5`.
+
+## 1.1.1 checklist
+
+- [x] `versionName` 1.1.1 / `versionCode` 5
+- [x] full unit suite green (554 tests)
+- [x] `lintDebug` 0 errors / 29 warnings (28 prior + expected API-33 predictive-back attribute)
+- [x] signed APK/AAB built and verified
+- [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [x] Tag `v1.1.1` and GitHub release published with the signed APK/AAB
+- [ ] device smoke for 1.1.1 (predictive-back feel, sheet hide/focus/IME, rotation/process-death
+      restoration, lock/unlock without refocus) — recommended; prior 1.0.2 device check was clean
+
+SHA-256: APK `abdd08fef91a3848c0690fc3872800c152fd4c0297e098c36d19682541c9fe20`;
+AAB `e8b15342570dda24577145c2555300d0a134ca775a36f5efa1cc622f8d9b2016`.
 
 ## 1.1.0 checklist
 

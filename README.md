@@ -4,18 +4,16 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.1.0 statement-surface and UX release — answer-first Home, reconcilable
-Budgets, rebuilt Flow, two-tier surfaces, Plan dock, onboarding brand/selection/inline card-
-and-loan setup, calendar/row polish, and Phase 12 trust/recovery fixes. The working tree
-also contains **Phase 14 — Motion, navigation & state resilience** (unreleased): `ChiuMotion`
-tokens, explicit Nav3/predictive-back transitions, system/dirty back handling, sheet
-hide-before-clear continuity, focus/IME cleanup, saveable filter/form state, `SavedStateHandle`
-drafts, snackbar/dock insets, a moving dock indicator, and reduced-motion tests. **554 tests
-pass**, lint is **0 errors / 29 warnings** (one expected API-33 predictive-back attribute
-warning), and the signed APK/AAB are built (`chiu-release.apk` 25.03 MB, `chiu-release.aab`
-20.62 MB) and published on the
-[`v1.1.0` release](https://github.com/t4ngentt/chiu/releases/tag/v1.1.0). Device smoke for
-1.1.0 and Phase 14 hardware-only checks remain recommended; the prior 1.0.2 device check was
+**Status:** 1.1.1 motion, navigation and state-resilience release — builds on 1.1.0's
+statement surface and trust fixes with Phase 14: `ChiuMotion` tokens, explicit Nav3/
+predictive-back transitions, system/dirty back handling, sheet hide-before-clear continuity,
+focus/IME cleanup, saveable filter/form state, `SavedStateHandle` drafts, snackbar/dock
+insets, a moving dock indicator, and reduced-motion tests. **554 tests pass**, lint is
+**0 errors / 29 warnings** (one expected API-33 predictive-back attribute warning), and the
+signed APK/AAB are built (`chiu-release.apk` 25.06 MB, `chiu-release.aab` 20.65 MB) and
+published on the
+[`v1.1.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.1.1). Device smoke for
+1.1.1 and Phase 14 hardware-only checks remain recommended; the prior 1.0.2 device check was
 clean.
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,

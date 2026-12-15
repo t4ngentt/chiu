@@ -1,12 +1,10 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-15**. Branch `main`; **1.1.0** is released (including Phases 12
-and 13: statement surface, answer-first Home/Budgets/Flow, trust/recovery fixes, onboarding
-identity and inline card/loan setup), and **Phase 14 — Motion, navigation & state
-resilience** is complete in the working tree (unreleased). The next scheduled work is
-**Phase 15 — Copy, journeys & depth**. The plan lives in [`docs/Chiu.md`](docs/Chiu.md);
-status evidence is in [`progress.md`](progress.md); design review rules are in
-[`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
+Snapshot taken **2026-12-15**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
+Motion, navigation & state resilience** on top of the 1.1.0 statement surface (Phases
+12–13). The next scheduled work is **Phase 15 — Copy, journeys & depth**. The plan lives in
+[`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
+review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
 Read in this order:
 
@@ -50,16 +48,16 @@ Read in this order:
 **Tests:** **554 JVM/Compose tests, 0 failures** on 2026-12-15 (Phase 14). **Build:** debug
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
 compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 29 warnings** (28 prior +
-expected API-33 `enableOnBackInvokedCallback` attribute warning). The signed 1.1.0 APK/AAB
-remain the latest published release; Phase 14 is not yet cut into a release.
+expected API-33 `enableOnBackInvokedCallback` attribute warning). The signed 1.1.1 APK/AAB
+are the latest published release.
 
-**Verification:** Phase 14 `testDebugUnitTest` is green (**554 tests, 0 failures**) and
-`lintDebug` is **0 errors / 29 warnings**. Signed 1.1.0 artifacts remain
-`chiu-release.apk` (**25,025,293 bytes**) and `chiu-release.aab` (**20,621,283 bytes**);
-`apksigner verify`/`jarsigner -verify` passed, `versionName=1.1.0`/`versionCode=4`, and the
-SQLCipher libs are present for all four ABIs. User reported a clean device check for 1.0.2
-on 2026-12-14; 1.1.0 device smoke and Phase 14 device-only checks (predictive-back feel,
-IME/rotation/process death on hardware) remain recommended/Phase 16.
+**Verification:** `testDebugUnitTest` is green (**554 tests, 0 failures**) and `lintDebug`
+is **0 errors / 29 warnings**. Signed 1.1.1 artifacts are `chiu-release.apk`
+(**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**); `apksigner verify`/
+`jarsigner -verify` passed, `versionName=1.1.1`/`versionCode=5`, and the SQLCipher libs are
+present for all four ABIs. User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.1
+device smoke and Phase 14 device-only checks (predictive-back feel, IME/rotation/process
+death on hardware) remain recommended/Phase 16.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -117,8 +115,8 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
      schema fields are needed.
 3. Keep device-only Phase 14 checks and 1.1.0 smoke on the Phase 16 list; the build box has
    no emulator/device.
-4. The 1.1.0 build is signed, tagged `v1.1.0`, and published:
-   https://github.com/t4ngentt/chiu/releases/tag/v1.1.0
+4. The 1.1.1 build is signed, tagged `v1.1.1`, and published:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.1.1
 5. Back up the keystore and its four signing values outside this Codespace. Play Console
    upload remains out of scope for now.
 

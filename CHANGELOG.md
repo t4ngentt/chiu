@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
 ### Motion, navigation & state resilience — Phase 14
 - Added `ChiuMotion` tokens (0/120/180/220/160/120ms, 240ms ceiling; Enter/Exit curves;
   8dp/24dp shifts) and routed onboarding/calendar/chart/Vico/lock/amount transitions through
@@ -26,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Snackbar host respects navigation/IME insets and dock clearance, replaces stale save
   confirmations, and passes the delete id through Undo. Dock uses one measured moving active
   pill, merged tab/selected semantics, 48dp targets, and active-tab reselect (scroll-top/today).
+
+### Verification
+- `testDebugUnitTest`: **554 tests, 0 failures**.
+- `lintDebug`: **0 errors / 29 warnings**.
+- Version `1.1.1`, `versionCode` 5.
+- Signed release APK **25,059,769 bytes** and AAB **20,653,594 bytes**; `apksigner verify`
+  and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs; published on
+  GitHub release `v1.1.1`.
 
 ## [1.1.0] - 2026-12-15
 
