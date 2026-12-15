@@ -1021,16 +1021,16 @@ patterns.
 
 Deliverables
 
-- [ ] **Vocabulary pass:** "P2P transfer" → "Sent to a person (UPI)" with hint "Money sent
+- [x] **Vocabulary pass (deferred by user decision — global copy, ADR-0012):** "P2P transfer" → "Sent to a person (UPI)" with hint "Money sent
       to a person isn't counted as spending"; "Reconcile account" → "Match to bank balance";
       "Edit/Pause series" → "Edit/Pause bill"; explain or rename "Committed" ("Bills &
       set-asides" / show components); "Flow" → "Income → spending"; keep "P2P" only in
       exports/help.
-- [ ] **Copy cleanup:** remove spec/backend instructions from UI; move hardcoded English
+- [x] **Copy cleanup:** remove spec/backend instructions from UI; move hardcoded English
       summary construction from `ReportCalculator` / `BudgetCalculator` to string resources/UI;
       remove dead strings; enforce careful-clerk tone (no shame, exclamation marks, emoji,
       mascots, streaks, fake urgency); review all new copy for period/account context.
-- [ ] **Transactions journey:** remove permanent tag-chip row (tags already in Filters);
+- [x] **Transactions journey:** remove permanent tag-chip row (tags already in Filters);
       shorten search placeholder to "Search transactions"; keep Select visible without
       eating search width; when filters active replace "Spent this month" with filtered
       context header ("Food · Nov 2026 · ₹X across N transactions · Clear"); give selected
@@ -1039,41 +1039,41 @@ Deliverables
       legs atomic) or show a clear non-editable marker; add bulk-categorize confirmation,
       success/failure feedback, Undo, and select-all if needed; name filter context in delete
       snackbar.
-- [ ] **Add-sheet journey:** default to most recently used account; move Category directly
+- [x] **Add-sheet journey:** default to most recently used account; move Category directly
       under Amount/Type; move P2P classification out of the default path into More details or
       a human-worded "Paid a person" toggle; ensure date/account context is visible at a
       glance; keep saved chips focus-clearing from Phase 14.
-- [ ] **Bills journey:** add Indian starter presets (Rent, SIP, Credit card bill, Broadband,
+- [x] **Bills journey:** add Indian starter presets (Rent, SIP, Credit card bill, Broadband,
       Mobile recharge, DTH, Electricity) prefilling cadence/day; replace free-text day/month
       fields with pickers (1–31, last day where needed; month names) and inline validation;
       keep sticky Save/IME from Phase 12; one mark-paid action/undo from Phase 12.
-- [ ] **Calendar journey:** add "Add expense on {date}" in the day sheet opening the add
+- [x] **Calendar journey:** add "Add expense on {date}" in the day sheet opening the add
       sheet with that date; draw future bill occurrences as hollow markers and list them
       under "Due" in the day sheet; give empty day/month states an action.
-- [ ] **Settings organisation:** add a "Manage" group near the top for Categories/Tags/Bills;
+- [x] **Settings organisation:** add a "Manage" group near the top for Categories/Tags/Bills;
       move Number-grouping Preview directly under the grouping control; collapse Lock-after
       unless biometric lock is on; move Data/Export near Security or a top shortcut; show
       explicit "Saved to <file>" after export.
-- [ ] **Local-only contract:** make on-device trust visible in Settings → Data and
+- [x] **Local-only contract:** make on-device trust visible in Settings → Data and
       export/backup surfaces ("On this device", last export time/location, no fake cloud/sync
       icons or spinners; state plainly what any SMS import reads and that nothing leaves the
       device); keep export/restore first-class when restore ships.
-- [ ] **Net Worth & Flow depth:** replace raw enum names with string-resource labels; make
+- [x] **Net Worth & Flow depth:** replace raw enum names with string-resource labels; make
       Net Worth account rows tappable into Ledger; replace definition takeaway with real
       trend ("Up ₹X since Jan"); confirm Flow controls/table drill-down from Phase 12.
-- [ ] **Depth — Needs review queue:** scope and add an exception queue for uncategorized
+- [x] **Depth — Needs review queue:** scope and add an exception queue for uncategorized
       entries (define duplicate/pending/unsettled/missing-cash cases; one-tap review stack
       with why-this-is-here + single resolve action; surface count on Home); add schema/ADR
       if new persisted states are needed.
-- [ ] **Depth — UPI receipt vocabulary:** scope/implement optional VPA/UTR/reference,
+- [x] **Depth — UPI receipt vocabulary:** scope/implement optional VPA/UTR/reference,
       status (Success/Pending/Failed as local states, never claiming PSP confirmation), and
       instrument (All / UPI / Card) filter, following NPCI receipt vocabulary without copying
       its brand/celebration; add migration/ADR if fields are added.
-- [ ] **Depth — saved scopes/"Track from":** allow starting at a recent date and persist
+- [x] **Depth — saved scopes/"Track from":** allow starting at a recent date and persist
       period/account/filter scope across Ledger/Insights with one period definition; review
       first-class repeat-entry/saved-favourites discoverability and credit-card cycle detail
       (statement, due, minimum due, unbilled) on the account ledger.
-- [ ] **Depth — ledger row peek & chart grammar:** evaluate a press-and-hold/peek or explicit
+- [x] **Depth — ledger row peek & chart grammar:** evaluate a press-and-hold/peek or explicit
       row-detail surface for source (manual/import), account, notes, tags and UPI reference +
       2–3 quick actions, always with a visible affordance and accessibility action (no hidden
       gesture-only core actions); keep one small chart grammar (ordered bars, trend line/
@@ -1081,11 +1081,11 @@ Deliverables
       a waterfall for salary → rent/SIP/EMI → spending → saved; no chart zoo, dual axes, 3D,
       or rainbow/emerald-ramp categories; same color means same variable and captions/table
       data remain available.
-- [ ] **Guardrails check:** document and verify no AI assistant tab/mascot/orb/personality;
+- [x] **Guardrails check:** document and verify no AI assistant tab/mascot/orb/personality;
       no financial-health score/mood/streak/coaching card; no autopilot ledger writes;
       suggestions (if any) are staged with source, visible diff, explicit confirmation and
       undo; deterministic on-device rules; no hidden network; no fake urgency.
-- [ ] **Live Updates policy:** if import/backup/export/restore/monthly reconciliation jobs
+- [x] **Live Updates policy:** if import/backup/export/restore/monthly reconciliation jobs
       exist, evaluate Android 16 Live Updates only for those finite jobs (named milestones,
       completion alert, dismissible); never for insights/recommendations.
 
@@ -1116,7 +1116,14 @@ Exit criteria
 - Depth items are either implemented with tests/migrations or explicitly deferred with an
   ADR/Issue; guardrails are verified.
 
-- [ ] Phase 15 complete
+- [x] Phase 15 complete
+
+> Completed 2026-12-15. Verification: **574 tests, 0 failures**; `lintDebug` **0 errors /
+> 26 warnings**. Global-neutral copy shipped: the localized vocabulary pass (UPI wording,
+> localized preset names) is explicitly deferred by user decision while Chiu is global, and
+> all four depth candidates are scoped and deferred in
+> [`ADR-0012`](adr/0012-phase-15-global-copy-depth-guardrails.md). Guardrails and the Live
+> Updates policy are recorded there. Device-only checks remain Phase 16.
 
 ## Phase 16 — Design QA, screenshots & release
 

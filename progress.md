@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-15 (1.1.1 released)
+**Last updated:** 2026-12-15 (Phase 15 complete)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -57,7 +57,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
 | 13 | Statement surface & identity | **Done (code)** | Plan dock/quiet accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16 |
 | 14 | Motion, navigation & state resilience | **Done (code)** | ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet hide continuity, transition guard, focus/IME/draft restoration, snackbar/dock insets, moving dock indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16 |
-| 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
+| 15 | Copy, journeys & depth | **Done (code)** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 
 ---
@@ -178,13 +178,12 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Start **Phase 15 — Copy, journeys & depth** from `docs/Chiu.md` (vocabulary/UPI wording,
-   copy cleanup, Transactions/Add/Bills/Calendar journeys, Settings/local-only contract,
-   Net Worth/Flow labels, depth candidates).
-2. Then work Phase 16 (design QA, screenshot matrix, release verification); detailed
-   checklists, tests, and exit criteria live in `docs/Chiu.md`.
-3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; ktlint/detekt and Play upload remain
-   deferred release/engineering operations.
+1. Start **Phase 16 — Design QA, screenshots & release** from `docs/Chiu.md`: preview truth,
+   screenshot matrix/Roborazzi, accessibility/contrast/visual QA, test coverage audit, full
+   verification and release docs.
+2. Phase 11 (deferred post-1.0 ideas) stays unscheduled; localized vocabulary and the four
+   Phase 15 depth candidates remain deferred per ADR-0012; ktlint/detekt and Play upload
+   remain deferred release/engineering operations.
 
 ---
 
@@ -608,10 +607,24 @@ first-frame draw, and reduced motion is tested at 0 and 0.5 scales.
 
 ### Phase 15 — Copy, journeys & depth
 
-**Status: Not started.** Vocabulary/copy pass, Transactions chrome/context/selection/transfer/
-bulk feedback, add-sheet ordering/defaults, Bills presets/pickers, Calendar add-on-day/bills,
-Settings organisation, local-only contract, Net Worth labels/links, depth candidates (Needs
-review queue, UPI metadata, saved scopes/Track from), AI guardrails.
+**Status: Done (code), 2026-12-15.** Landed: copy cleanup with English summaries built from
+string resources/UI (removed domain summary strings and dead strings); global-neutral copy
+and neutral bill presets (localized vocabulary pass deferred by user decision). Transactions:
+removed permanent tag row, shorter search, filtered context header with count/total/Clear,
+selected-row sage wash + selected semantics, read-only transfer sheet with atomic both-leg
+delete/Undo, bulk-categorize confirmation + success/failure snackbar + Undo, named delete
+snackbar. Add sheet: most-recent active account default, Category directly under Amount/Type,
+visible date/account context, classification moved into More details, `openForDate` for
+Calendar. Bills: neutral starter presets, day/month pickers with inline invalid-day validation,
+sticky Save/IME and mark-paid kept. Calendar: day-sheet add-expense with selected date, future
+open bill occurrences as hollow markers/Due rows, empty-day action. Settings: Manage group
+first, Preview adjacent to grouping, Lock-after only with biometric lock, Data/Export next to
+Security, on-device/local-only card with last-export time and explicit Saved-to-file state.
+Net Worth: string-resource type labels, ledger links, real trend takeaway. `ADR-0012` scopes
+and explicitly defers the Needs-review queue, payment receipt metadata, saved scopes/Track
+from, and ledger peek/chart grammar; records guardrails and Live Updates policy.
+**Verification:** **574 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**. Device-only
+checks remain Phase 16.
 
 ### Phase 16 — Design QA, screenshots & release
 
@@ -622,6 +635,27 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — Phase 15 complete
+
+- Copy cleanup moved English report/flow summaries into UI string resources (removed
+  `ReportCalculator`/`FlowCalculator`/`BudgetCalculator` summary strings) and removed dead
+  strings. Per user direction the app stays global-neutral: no UPI/localized vocabulary or
+  localized preset names added; ADR-0012 records the deferral.
+- Transactions: removed permanent tag chips, filtered context header + Clear, selected-row wash
+  and semantics, transfer read-only sheet + atomic both-leg delete/Undo, bulk-categorize
+  confirmation/feedback/Undo, named delete snackbar.
+- Add sheet: most-recent account default, Category under Amount/Type, visible date/account
+  context, classification moved to More details, `openForDate`.
+- Bills: neutral presets + day/month pickers + inline invalid-day validation (sticky/IME and
+  mark-paid preserved). Calendar: add-expense on selected date, future bill markers + Due rows,
+  empty-day action. Settings: Manage first, Preview under grouping, conditional Lock-after,
+  Data/Export near Security, local-only card/last export/Saved-to-file. Net Worth: resource type
+  labels, tappable ledger rows, real trend takeaway.
+- ADR-0012 scopes/deferrs the four depth candidates, verifies guardrails, and records the Live
+  Updates policy; CopyGuardrailTest enforces global-neutral/local-only copy.
+- Verification: **574 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**. Device-only
+  QA remains Phase 16.
 
 ### 2026-12-15 — 1.1.1 release
 

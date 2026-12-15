@@ -2,7 +2,8 @@
 
 Snapshot taken **2026-12-15**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
 Motion, navigation & state resilience** on top of the 1.1.0 statement surface (Phases
-12–13). The next scheduled work is **Phase 15 — Copy, journeys & depth**. The plan lives in
+12–13). **Phase 15 — Copy, journeys & depth** is complete in the working tree (unreleased);
+the next scheduled work is **Phase 16 — Design QA, screenshots & release**. The plan lives in
 [`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
 review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
@@ -42,22 +43,21 @@ Read in this order:
 | 12 — Truth, hierarchy & trust | **Done (code).** 520 tests green, lint 0/28; updated previews reviewed. Device QA in Phase 16. |
 | 13 — Statement surface & identity | **Done (code).** Plan dock/tonal accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16. |
 | 14 — Motion, navigation & state resilience | **Done (code).** ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet continuity, focus/IME, SavedStateHandle drafts/filters, snackbar/dock insets, moving indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16. |
-| 15 — Copy, journeys & depth | Not started. |
+| 15 — Copy, journeys & depth | **Done (code).** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
 | 16 — Design QA, screenshots & release | Not started. |
 
-**Tests:** **554 JVM/Compose tests, 0 failures** on 2026-12-15 (Phase 14). **Build:** debug
+**Tests:** **574 JVM/Compose tests, 0 failures** on 2026-12-15 (Phase 15). **Build:** debug
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
-compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 29 warnings** (28 prior +
-expected API-33 `enableOnBackInvokedCallback` attribute warning). The signed 1.1.1 APK/AAB
-are the latest published release.
+compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**. The signed
+1.1.1 APK/AAB are the latest published release; Phase 15 is not yet cut into a release.
 
-**Verification:** `testDebugUnitTest` is green (**554 tests, 0 failures**) and `lintDebug`
-is **0 errors / 29 warnings**. Signed 1.1.1 artifacts are `chiu-release.apk`
+**Verification:** `testDebugUnitTest` is green (**574 tests, 0 failures**) and `lintDebug`
+is **0 errors / 26 warnings**. Signed 1.1.1 artifacts are `chiu-release.apk`
 (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**); `apksigner verify`/
 `jarsigner -verify` passed, `versionName=1.1.1`/`versionCode=5`, and the SQLCipher libs are
 present for all four ABIs. User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.1
-device smoke and Phase 14 device-only checks (predictive-back feel, IME/rotation/process
-death on hardware) remain recommended/Phase 16.
+device smoke, Phase 14 checks (predictive-back feel, IME/rotation/process death on hardware),
+and Phase 15 device-only checks remain recommended/Phase 16.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -96,25 +96,24 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next — Phase 15
+## What to do next — Phase 16
 
-1. Read [`docs/Chiu.md`](docs/Chiu.md) Phase 15 and [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md);
+1. Read [`docs/Chiu.md`](docs/Chiu.md) Phase 16 and [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md);
    keep the locked Phase 12–16 decisions (four tabs with Budgets → Plan, FAB the sole filled
    dock accent, standard previews show real values, privacy hide snaps, local-only/no AI
-   mascot, no locale/currency expansion in Phases 12–16).
-2. Start **Phase 15 — Copy, journeys & depth** with its tests-first list in `docs/Chiu.md`:
-   - Vocabulary/copy pass (UPI “Sent to a person”, “Match to bank balance”, bill wording,
-     Committed explanation, Flow naming; remove spec/backend copy and dead strings).
-   - Transactions journey (remove permanent tag chip row, filtered context header, selected
-     row wash + semantics, scroll reset, transfer read-only sheet, bulk feedback).
-   - Add-sheet journey (recent account default, Category under Amount/Type, move P2P to More
-     details or human wording, visible date/account context, keep Phase 14 focus behavior).
-   - Bills presets/pickers, Calendar day actions/future bill markers, Settings Manage group/
-     local-only contract, Net Worth/Flow labels/links; then scope the depth candidates
-     (Needs-review queue, UPI metadata, saved scopes/Track from, ledger row peek) with ADR if
-     schema fields are needed.
-3. Keep device-only Phase 14 checks and 1.1.0 smoke on the Phase 16 list; the build box has
-   no emulator/device.
+   mascot; global-neutral copy until localization is planned).
+2. Work **Phase 16 — Design QA, screenshots & release** with its tests-first list in
+   `docs/Chiu.md`:
+   - Preview truth: real values in standard previews + dedicated privacy variants, missing
+     onboarding/dock/settings/calendar/budget/flow previews, fix Currency preview.
+   - Screenshot matrix/Roborazzi for light/dark/privacy/empty variants; archive reviewed set.
+   - Accessibility/contrast/200%/320dp/landscape/TalkBack checks; 5-second/squint/grayscale
+     and design-regression tests.
+   - Full suite/lint evidence, coverage audit, version/release docs if shipping, signed
+     artifact verification and device smoke checklist.
+3. Keep Phase 14 and Phase 15 device-only checks plus 1.1.1 smoke on the Phase 16 hardware
+   list; this build box has no emulator/device. Global vocabulary pass and localized presets
+   remain deferred (ADR-0012); localized copy needs its own plan.
 4. The 1.1.1 build is signed, tagged `v1.1.1`, and published:
    https://github.com/t4ngentt/chiu/releases/tag/v1.1.1
 5. Back up the keystore and its four signing values outside this Codespace. Play Console
@@ -122,11 +121,15 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ### Known gaps / deliberate deferrals
 
-- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.1.0 device smoke
-  remains recommended for the new onboarding card/loan fields, lock overlay, widget undo,
-  and large-text/TalkBack paths. Phase 14 adds device-only checks for predictive-back feel,
-  IME/rotation/process-death restoration, and dock motion; keep these and the SQLCipher
-  upgrade/widget-biometric paths on the Phase 16 hardware list.
+- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.1.0/1.1.1 device smoke
+  remains recommended for onboarding card/loan fields, lock overlay, widget undo, large-text/
+  TalkBack, predictive-back feel, IME/rotation/process-death restoration, and dock motion;
+  keep these and the SQLCipher upgrade/widget-biometric paths on the Phase 16 hardware list.
+- **Global copy deferral (ADR-0012):** Chiu is treated as global for now; do not add UPI or
+  localized vocabulary/preset names until a localization plan exists. Depth candidates
+  (Needs-review queue, payment receipt metadata, saved scopes/Track from, ledger peek/chart
+  grammar) are explicitly deferred in ADR-0012; Live Updates is documented as not applicable
+  to current foreground/local jobs.
 - Optional transaction fields are collapsed for new entries; bulk select has a visible
   Select action while long-press remains. Budgets/Bills eager state and scale paging remain
   deferred performance work (see the security/performance audit remediation).

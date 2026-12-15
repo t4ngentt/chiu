@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Copy, journeys & depth — Phase 15
+- Copy cleanup: report/flow/budget summaries now come from UI string resources (no English
+  summary construction in domain); removed dead strings and spec/backend phrasing. Kept copy
+  global-neutral: no UPI/localized vocabulary or localized preset names yet (user decision;
+  tracked in ADR-0012).
+- Transactions: removed permanent tag chips; search placeholder shortened; filtered context
+  header shows criteria, filtered total, count and Clear while criteria are active; selected
+  rows get a quiet sage wash and `selected` semantics; transfer rows open a read-only sheet and
+  delete both legs atomically with Undo; bulk categorize confirms, reports success/failure,
+  and supports Undo; delete snackbar names the transaction.
+- Add sheet: defaults to the most recently used active account; Category sits directly under
+  Amount/Type; date/account context stays visible; classification moved into More details;
+  `openForDate` supports Calendar day entry.
+- Bills: neutral starter presets (Rent, Savings, Credit card bill, Broadband, Mobile recharge,
+  TV, Electricity), day/month pickers replacing free text with inline invalid-day validation;
+  sticky Save/IME and mark-paid keep working.
+- Calendar: day sheet adds “Add expense on {date}” opening Add on that date; future open bill
+  occurrences render hollow day markers and Due rows; empty days retain an action.
+- Settings: Manage group first; grouping Preview sits directly under the grouping control;
+  Lock-after collapses unless biometric lock is on; Data/Export sits next to Security; new
+  “On this device” card states no cloud/bank/SMS connection, shows last export time, and keeps
+  the explicit “Saved to <file>” state.
+- Net Worth: string-resource account type labels, tappable account rows into Ledger, and a real
+  trend takeaway (“Up … since …”); Flow controls/table drill-down preserved.
+- ADR-0012 scopes and defers the Needs-review queue, payment receipt metadata, saved scopes/
+  Track from, and ledger peek/chart grammar; records client-copy guardrails and the Live
+  Updates policy. Added guardrail regression tests.
+- Verification: **574 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**.
+
 ## [1.1.1] - 2026-12-15
 
 ### Motion, navigation & state resilience — Phase 14
