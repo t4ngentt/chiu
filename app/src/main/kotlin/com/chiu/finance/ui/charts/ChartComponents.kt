@@ -1,7 +1,6 @@
 package com.chiu.finance.ui.charts
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +40,7 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.report.TrendPoint
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
@@ -187,6 +187,8 @@ fun TrendChart(
     modifier = modifier.fillMaxWidth().height(150.dp).semantics {
       contentDescription = chartDescription
     },
+    animationSpec = ChiuMotion.chart(),
+    animateIn = false,
   )
 }
 
@@ -202,7 +204,7 @@ fun CategoryBarRow(
   onClick: (() -> Unit)? = null,
 ) {
   val animated by
-    animateFloatAsState(targetValue = fraction.coerceIn(0f, 1f), animationSpec = tween(200))
+    animateFloatAsState(targetValue = fraction.coerceIn(0f, 1f), animationSpec = ChiuMotion.chart())
   val interactive = onClick != null
   Column(
     modifier =

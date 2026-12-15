@@ -47,6 +47,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -258,15 +259,15 @@ private fun CategoryFormSheet(
   onArchive: () -> Unit,
 ) {
   ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .imePadding()
-          .padding(horizontal = 24.dp)
-          .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
       Text(
         text =
           stringResource(
@@ -401,29 +402,35 @@ private fun CategoryFormSheet(
         }
       }
 
-      state.error?.let { error ->
-        Text(
-          text = stringResource(categoryErrorRes(error)),
-          color = MaterialTheme.colorScheme.error,
-          style = MaterialTheme.typography.bodySmall,
-          modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
       }
-
-      Button(
-        onClick = onSave,
-        enabled = !state.isSaving,
-        modifier = Modifier.fillMaxWidth(),
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
-      }
-
-      if (state.isEditing) {
-        TextButton(onClick = onArchive, enabled = !state.isSaving) {
+        state.error?.let { error ->
           Text(
-            text = stringResource(R.string.archive_category),
+            text = stringResource(categoryErrorRes(error)),
             color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
+        }
+        Button(
+          onClick = onSave,
+          enabled = !state.isSaving,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
+        }
+
+        if (state.isEditing) {
+          TextButton(onClick = onArchive, enabled = !state.isSaving) {
+            Text(
+              text = stringResource(R.string.archive_category),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
         }
       }
     }

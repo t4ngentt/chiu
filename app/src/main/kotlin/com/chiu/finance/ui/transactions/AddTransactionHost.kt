@@ -48,6 +48,12 @@ fun AddTransactionHost(
 ) {
   val form by viewModel.formState.collectAsStateWithLifecycle()
   val noAccounts by viewModel.quickAddNoAccounts.collectAsStateWithLifecycle()
+  var retainedForm by remember { mutableStateOf<AddTransactionForm?>(null) }
+  LaunchedEffect(form) {
+    if (form != null) retainedForm = form
+  }
+  val displayedForm = form ?: retainedForm
+  val closing = form == null && retainedForm != null
   val haptics = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
   var showSavedConfirmation by remember { mutableStateOf(false) }
@@ -158,7 +164,7 @@ fun AddTransactionHost(
     }
   }
 
-  form?.let { state ->
+  displayedForm?.let { state ->
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
@@ -195,6 +201,8 @@ fun AddTransactionHost(
       onSave = viewModel::save,
       onDelete = viewModel::delete,
       onCreateCategory = viewModel::createCategory,
+      closing = closing,
+      onHidden = { retainedForm = null },
     )
   }
 }

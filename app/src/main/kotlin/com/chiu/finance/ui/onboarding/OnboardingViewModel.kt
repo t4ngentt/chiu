@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
@@ -68,11 +69,14 @@ class OnboardingViewModel
 constructor(
   private val accountRepository: AccountRepository,
   private val preferencesRepository: PreferencesRepository,
+  private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-  private val content = MutableStateFlow(OnboardingContent())
+  private val restoredDraft = restoreContent(savedStateHandle)
+  private val content = MutableStateFlow(restoredDraft ?: OnboardingContent())
   private val mode = MutableStateFlow<OnboardingUiState>(OnboardingUiState.Loading)
   private var initialized = false
+  private var hasRestoredDraft = restoredDraft != null
 
   val uiState: StateFlow<OnboardingUiState> =
     combine(mode, content) { current, staged ->
@@ -108,24 +112,28 @@ constructor(
                 mode.value = OnboardingUiState.App
               }
               else -> {
-                content.value =
-                  content.value.copy(
-                    themeMode = ThemeMode.LIGHT,
-                    currency = preferences.defaultCurrency,
-                    grouping = preferences.groupingOverride,
-                  )
+                if (!hasRestoredDraft) {
+                  content.value =
+                    OnboardingContent(
+                      themeMode = ThemeMode.LIGHT,
+                      currency = preferences.defaultCurrency,
+                      grouping = preferences.groupingOverride,
+                    )
+                }
                 mode.value = OnboardingUiState.Show(content.value)
               }
             }
           } else if (preferences.onboardingCompleted == true) {
             mode.value = OnboardingUiState.App
           } else if (preferences.onboardingCompleted == null && accounts.isEmpty()) {
-            content.value =
-              OnboardingContent(
-                themeMode = ThemeMode.LIGHT,
-                currency = preferences.defaultCurrency,
-                grouping = preferences.groupingOverride,
-              )
+            if (!hasRestoredDraft) {
+              content.value =
+                OnboardingContent(
+                  themeMode = ThemeMode.LIGHT,
+                  currency = preferences.defaultCurrency,
+                  grouping = preferences.groupingOverride,
+                )
+            }
             mode.value = OnboardingUiState.Show(content.value)
           }
         }
@@ -325,6 +333,8 @@ constructor(
         if (state.biometricEnabled) {
           preferencesRepository.setBiometricLock(true)
         }
+        clearSavedContent()
+        hasRestoredDraft = false
         mode.value = OnboardingUiState.App
       } catch (_: Exception) {
         update { it.copy(isSaving = false, error = OnboardingError.PreferencesFailed) }
@@ -340,5 +350,94 @@ constructor(
 
   private inline fun update(transform: (OnboardingContent) -> OnboardingContent) {
     content.update(transform)
+    saveContent(content.value)
+    hasRestoredDraft = true
+  }
+
+  private fun saveContent(state: OnboardingContent) {
+    savedStateHandle[KEY_STEP] = state.step.name
+    savedStateHandle[KEY_THEME] = state.themeMode.name
+    savedStateHandle[KEY_CURRENCY] = state.currency.code
+    savedStateHandle[KEY_GROUPING] = state.grouping?.name
+    savedStateHandle[KEY_NAME] = state.name
+    savedStateHandle[KEY_TYPE] = state.type.name
+    savedStateHandle[KEY_OPENING] = state.openingInput
+    savedStateHandle[KEY_CREDIT_LIMIT] = state.creditLimitInput
+    savedStateHandle[KEY_STATEMENT_DAY] = state.statementDayInput
+    savedStateHandle[KEY_DUE_DAY] = state.dueDayInput
+    savedStateHandle[KEY_MINIMUM_PERCENT] = state.minimumPercentInput
+    savedStateHandle[KEY_EMI_AMOUNT] = state.emiAmountInput
+    savedStateHandle[KEY_TENURE] = state.tenureInput
+    savedStateHandle[KEY_EMI_DAY] = state.emiDayInput
+    savedStateHandle[KEY_CREATED_ACCOUNT] = state.createdAccountName
+    savedStateHandle[KEY_BIOMETRIC] = state.biometricEnabled
+  }
+
+  private fun clearSavedContent() {
+    listOf(
+        KEY_STEP,
+        KEY_THEME,
+        KEY_CURRENCY,
+        KEY_GROUPING,
+        KEY_NAME,
+        KEY_TYPE,
+        KEY_OPENING,
+        KEY_CREDIT_LIMIT,
+        KEY_STATEMENT_DAY,
+        KEY_DUE_DAY,
+        KEY_MINIMUM_PERCENT,
+        KEY_EMI_AMOUNT,
+        KEY_TENURE,
+        KEY_EMI_DAY,
+        KEY_CREATED_ACCOUNT,
+        KEY_BIOMETRIC,
+      )
+      .forEach { key -> savedStateHandle.remove<Any?>(key) }
+  }
+
+  private companion object {
+    const val KEY_STEP = "onboarding_step"
+    const val KEY_THEME = "onboarding_theme"
+    const val KEY_CURRENCY = "onboarding_currency"
+    const val KEY_GROUPING = "onboarding_grouping"
+    const val KEY_NAME = "onboarding_name"
+    const val KEY_TYPE = "onboarding_type"
+    const val KEY_OPENING = "onboarding_opening"
+    const val KEY_CREDIT_LIMIT = "onboarding_credit_limit"
+    const val KEY_STATEMENT_DAY = "onboarding_statement_day"
+    const val KEY_DUE_DAY = "onboarding_due_day"
+    const val KEY_MINIMUM_PERCENT = "onboarding_minimum_percent"
+    const val KEY_EMI_AMOUNT = "onboarding_emi_amount"
+    const val KEY_TENURE = "onboarding_tenure"
+    const val KEY_EMI_DAY = "onboarding_emi_day"
+    const val KEY_CREATED_ACCOUNT = "onboarding_created_account"
+    const val KEY_BIOMETRIC = "onboarding_biometric"
+
+    fun restoreContent(handle: SavedStateHandle): OnboardingContent? {
+      val step = handle.get<String>(KEY_STEP) ?: return null
+      val theme = handle.get<String>(KEY_THEME) ?: ThemeMode.LIGHT.name
+      val currencyCode = handle.get<String>(KEY_CURRENCY) ?: Currencies.INR.code
+      val type = handle.get<String>(KEY_TYPE) ?: AccountType.BANK.name
+      return OnboardingContent(
+        step = OnboardingStep.entries.firstOrNull { it.name == step } ?: OnboardingStep.WELCOME,
+        themeMode = ThemeMode.entries.firstOrNull { it.name == theme } ?: ThemeMode.LIGHT,
+        currency = Currencies.all.firstOrNull { it.code == currencyCode } ?: Currencies.INR,
+        grouping = handle.get<String>(KEY_GROUPING)?.let { name ->
+          Grouping.entries.firstOrNull { it.name == name }
+        },
+        name = handle.get<String>(KEY_NAME).orEmpty(),
+        type = AccountType.entries.firstOrNull { it.name == type } ?: AccountType.BANK,
+        openingInput = handle.get<String>(KEY_OPENING).orEmpty(),
+        creditLimitInput = handle.get<String>(KEY_CREDIT_LIMIT).orEmpty(),
+        statementDayInput = handle.get<String>(KEY_STATEMENT_DAY).orEmpty(),
+        dueDayInput = handle.get<String>(KEY_DUE_DAY).orEmpty(),
+        minimumPercentInput = handle.get<String>(KEY_MINIMUM_PERCENT).orEmpty(),
+        emiAmountInput = handle.get<String>(KEY_EMI_AMOUNT).orEmpty(),
+        tenureInput = handle.get<String>(KEY_TENURE).orEmpty(),
+        emiDayInput = handle.get<String>(KEY_EMI_DAY).orEmpty(),
+        createdAccountName = handle.get<String>(KEY_CREATED_ACCOUNT),
+        biometricEnabled = handle.get<Boolean>(KEY_BIOMETRIC) ?: false,
+      )
+    }
   }
 }

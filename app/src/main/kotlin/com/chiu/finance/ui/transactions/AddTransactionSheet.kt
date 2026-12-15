@@ -1,5 +1,11 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -38,11 +44,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -50,7 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import com.chiu.finance.R
 import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
@@ -65,6 +75,7 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.tags.TagPickerSheet
 import java.time.Instant
 import java.time.LocalDate
@@ -100,11 +111,21 @@ fun AddTransactionSheet(
   onSave: () -> Unit,
   onDelete: () -> Unit,
   onCreateCategory: (String) -> Unit = {},
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
-  var showDatePicker by remember { mutableStateOf(false) }
-  var showTagPicker by remember { mutableStateOf(false) }
-  var showNewCategory by remember { mutableStateOf(false) }
+  var showDatePicker by rememberSaveable { mutableStateOf(false) }
+  var showTagPicker by rememberSaveable { mutableStateOf(false) }
+  var showNewCategory by rememberSaveable { mutableStateOf(false) }
   var newCategoryName by rememberSaveable { mutableStateOf("") }
+  var showDiscard by rememberSaveable { mutableStateOf(false) }
+  val initialFields =
+    remember {
+      form.copy(isSaving = false, isCreatingCategory = false, error = null)
+    }
+  val isDirty =
+    !form.isSaving &&
+      form.copy(isSaving = false, isCreatingCategory = false, error = null) != initialFields
   var showDetails by
     rememberSaveable(form.transactionId) {
       mutableStateOf(
@@ -144,20 +165,6 @@ fun AddTransactionSheet(
         ?.isTouchExplorationEnabled == true
     }
 
-  LaunchedEffect(form.isEditing, touchExploration) {
-    if (!form.isEditing && !touchExploration) {
-      delay(300)
-      runCatching { amountFocus.requestFocus() }
-    }
-  }
-
-  LaunchedEffect(showNewCategory, touchExploration) {
-    if (showNewCategory && !touchExploration) {
-      delay(120)
-      runCatching { newCategoryFocus.requestFocus() }
-    }
-  }
-
   val savingState = rememberUpdatedState(form.isSaving)
   val sheetState =
     rememberModalBottomSheetState(
@@ -166,7 +173,39 @@ fun AddTransactionSheet(
         { value -> !(savingState.value && value == SheetValue.Hidden) }
       },
     )
+  var amountFocusRequested by rememberSaveable(form.transactionId) {
+    mutableStateOf(false)
+  }
+  LaunchedEffect(form.transactionId, touchExploration) {
+    if (!form.isEditing && !touchExploration && !amountFocusRequested) {
+      snapshotFlow { sheetState.isVisible }.first { it }
+      if (!amountFocusRequested) {
+        amountFocusRequested = true
+        runCatching { amountFocus.requestFocus() }
+      }
+    }
+  }
+  LaunchedEffect(showNewCategory, touchExploration) {
+    if (showNewCategory && !touchExploration) {
+      withFrameNanos {}
+      runCatching { newCategoryFocus.requestFocus() }
+    }
+  }
+  LaunchedEffect(closing) {
+    if (closing) {
+      runCatching { sheetState.hide() }
+      onHidden()
+    }
+  }
+  BackHandler(enabled = isDirty && !form.isSaving && !closing) {
+    showDiscard = true
+  }
+
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    val focusManager = LocalFocusManager.current
+    BackHandler(enabled = isDirty && !form.isSaving && !closing) {
+      showDiscard = true
+    }
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -189,7 +228,10 @@ fun AddTransactionSheet(
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             savedTransactions.forEach { saved ->
               AssistChip(
-                onClick = { onUseSaved(saved) },
+                onClick = {
+                  focusManager.clearFocus(force = true)
+                  onUseSaved(saved)
+                },
                 label = { Text(saved.label) },
               )
             }
@@ -208,7 +250,8 @@ fun AddTransactionSheet(
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           visualTransformation = amountVisual,
-          modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
+          modifier =
+            Modifier.fillMaxWidth().focusRequester(amountFocus).testTag("add-amount"),
         )
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,8 +372,14 @@ fun AddTransactionSheet(
           }
         }
 
-        if (form.isTransfer || showDetails) {
-          OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
+        if (form.isTransfer) {
+          OutlinedButton(
+            onClick = {
+              focusManager.clearFocus(force = true)
+              showDatePicker = true
+            },
+            modifier = Modifier.fillMaxWidth().testTag("add-date"),
+          ) {
             Text(
               text =
                 "${stringResource(R.string.transaction_date)} · " +
@@ -339,72 +388,95 @@ fun AddTransactionSheet(
           }
         }
 
-        if (!form.isTransfer && showDetails) {
-          Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val selectedTags = form.tagIds.mapNotNull { id -> tags.firstOrNull { it.id == id } }
-            selectedTags.forEach { tag ->
-              AssistChip(
-                onClick = { onTagToggle(tag.id) },
-                label = { Text(tag.name) },
-                leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
+        AnimatedVisibility(
+          visible = !form.isTransfer && showDetails,
+          enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
+          exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
+        ) {
+          Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            OutlinedButton(
+              onClick = {
+                focusManager.clearFocus(force = true)
+                showDatePicker = true
+              },
+              modifier = Modifier.fillMaxWidth().testTag("add-date"),
+            ) {
+              Text(
+                text =
+                  "${stringResource(R.string.transaction_date)} · " +
+                    form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
               )
             }
-            AssistChip(
-              onClick = { showTagPicker = true },
-              label = { Text(stringResource(R.string.add_tag)) },
-              leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
-            )
-          }
-
-          OutlinedTextField(
-            value = form.merchant,
-            onValueChange = onMerchantChange,
-            label = { Text(stringResource(R.string.merchant_optional)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-          )
-          val suggestions =
-            merchantSuggestions
-              .filter {
-                form.merchant.isNotBlank() &&
-                  it.contains(form.merchant.trim(), ignoreCase = true) &&
-                  !it.equals(form.merchant.trim(), ignoreCase = true)
-              }
-              .take(6)
-          if (suggestions.isNotEmpty()) {
+            Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              suggestions.forEach { suggestion ->
-                SuggestionChip(
-                  onClick = { onMerchantChange(suggestion) },
-                  label = { Text(suggestion) },
+              val selectedTags = form.tagIds.mapNotNull { id -> tags.firstOrNull { it.id == id } }
+              selectedTags.forEach { tag ->
+                AssistChip(
+                  onClick = { onTagToggle(tag.id) },
+                  label = { Text(tag.name) },
+                  leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
                 )
               }
-            }
-          }
-
-          OutlinedTextField(
-            value = form.note,
-            onValueChange = onNoteChange,
-            label = { Text(stringResource(R.string.note_optional)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-          )
-
-          if (!form.isEditing) {
-            FilterChip(
-              selected = form.saveAsFavourite,
-              onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
-              label = { Text(stringResource(R.string.save_as_favourite)) },
-            )
-            if (form.saveAsFavourite) {
-              OutlinedTextField(
-                value = form.favouriteLabel,
-                onValueChange = onFavouriteLabelChange,
-                label = { Text(stringResource(R.string.favourite_name_optional)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+              AssistChip(
+                onClick = {
+                  focusManager.clearFocus(force = true)
+                  showTagPicker = true
+                },
+                label = { Text(stringResource(R.string.add_tag)) },
+                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                modifier = Modifier.testTag("add-tag"),
               )
+            }
+
+            OutlinedTextField(
+              value = form.merchant,
+              onValueChange = onMerchantChange,
+              label = { Text(stringResource(R.string.merchant_optional)) },
+              singleLine = true,
+              modifier = Modifier.fillMaxWidth(),
+            )
+            val suggestions =
+              merchantSuggestions
+                .filter {
+                  form.merchant.isNotBlank() &&
+                    it.contains(form.merchant.trim(), ignoreCase = true) &&
+                    !it.equals(form.merchant.trim(), ignoreCase = true)
+                }
+                .take(6)
+            if (suggestions.isNotEmpty()) {
+              FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                suggestions.forEach { suggestion ->
+                  SuggestionChip(
+                    onClick = { onMerchantChange(suggestion) },
+                    label = { Text(suggestion) },
+                  )
+                }
+              }
+            }
+
+            OutlinedTextField(
+              value = form.note,
+              onValueChange = onNoteChange,
+              label = { Text(stringResource(R.string.note_optional)) },
+              singleLine = true,
+              modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (!form.isEditing) {
+              FilterChip(
+                selected = form.saveAsFavourite,
+                onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
+                label = { Text(stringResource(R.string.save_as_favourite)) },
+              )
+              if (form.saveAsFavourite) {
+                OutlinedTextField(
+                  value = form.favouriteLabel,
+                  onValueChange = onFavouriteLabelChange,
+                  label = { Text(stringResource(R.string.favourite_name_optional)) },
+                  singleLine = true,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              }
             }
           }
         }
@@ -440,6 +512,32 @@ fun AddTransactionSheet(
         }
       }
     }
+  }
+
+  if (showDiscard) {
+    AlertDialog(
+      onDismissRequest = { showDiscard = false },
+      title = { Text(stringResource(R.string.add_transaction_discard_title)) },
+      text = { Text(stringResource(R.string.add_transaction_discard_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showDiscard = false
+            onDismiss()
+          },
+        ) {
+          Text(
+            text = stringResource(R.string.discard),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDiscard = false }) {
+          Text(stringResource(R.string.keep_editing))
+        }
+      },
+    )
   }
 
   if (showTagPicker) {

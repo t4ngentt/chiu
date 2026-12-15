@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.domain.account.AccountRepository
@@ -46,18 +47,25 @@ constructor(
   tagRepository: TagRepository,
   clock: Clock,
   @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
+  private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-  private val _query = MutableStateFlow("")
+  private val restoredFilters = restoreFilters(savedStateHandle)
+  private val _query = MutableStateFlow(savedStateHandle.get<String>(KEY_QUERY).orEmpty())
   val query: StateFlow<String> = _query.asStateFlow()
 
-  private val _filter = MutableStateFlow(TransactionFilter.ALL)
+  private val _filter =
+    MutableStateFlow(
+      savedStateHandle.get<String>(KEY_FILTER)
+        ?.let { name -> TransactionFilter.entries.firstOrNull { it.name == name } }
+        ?: TransactionFilter.ALL
+    )
   val filter: StateFlow<TransactionFilter> = _filter.asStateFlow()
 
-  private val _tagFilter = MutableStateFlow<String?>(null)
+  private val _tagFilter = MutableStateFlow(restoredFilters.tagId)
   val tagFilter: StateFlow<String?> = _tagFilter.asStateFlow()
 
-  private val _filters = MutableStateFlow(TransactionFilters())
+  private val _filters = MutableStateFlow(restoredFilters)
   val filters: StateFlow<TransactionFilters> = _filters.asStateFlow()
 
   val availableAccounts =
@@ -176,28 +184,40 @@ constructor(
 
   fun onQueryChange(value: String) {
     _query.value = value
+    savedStateHandle[KEY_QUERY] = value
   }
 
   fun onFilterChange(value: TransactionFilter) {
     _filter.value = value
+    savedStateHandle[KEY_FILTER] = value.name
     _selectedIds.value = emptySet()
   }
 
   fun onTagFilterChange(tag: String?) {
     _tagFilter.value = tag
-    _filters.update { it.copy(tagId = tag) }
+    setFilters(_filters.value.copy(tagId = tag))
     _selectedIds.value = emptySet()
   }
 
   fun onFiltersChange(filters: TransactionFilters) {
-    _filters.value = filters
-    _tagFilter.value = filters.tagId
-    _selectedIds.value = emptySet()
+    setFilters(filters)
   }
 
   fun clearFilters() {
-    _filters.value = TransactionFilters()
-    _tagFilter.value = null
+    setFilters(TransactionFilters())
+    _selectedIds.value = emptySet()
+  }
+
+  private fun setFilters(filters: TransactionFilters) {
+    _filters.value = filters
+    _tagFilter.value = filters.tagId
+    savedStateHandle[KEY_FILTER_ACCOUNT] = filters.accountId
+    savedStateHandle[KEY_FILTER_CATEGORY] = filters.categoryId
+    savedStateHandle[KEY_FILTER_TAG] = filters.tagId
+    savedStateHandle[KEY_FILTER_START] = filters.startDate?.toEpochDay()
+    savedStateHandle[KEY_FILTER_END] = filters.endDate?.toEpochDay()
+    savedStateHandle[KEY_FILTER_MIN] = filters.minAmountMinorUnits
+    savedStateHandle[KEY_FILTER_MAX] = filters.maxAmountMinorUnits
     _selectedIds.value = emptySet()
   }
 
@@ -273,5 +293,28 @@ constructor(
         )
         .joinToString(" ")
     return haystack.contains(term, ignoreCase = true)
+  }
+
+  private companion object {
+    const val KEY_QUERY = "transactions_query"
+    const val KEY_FILTER = "transactions_filter"
+    const val KEY_FILTER_ACCOUNT = "transactions_filter_account"
+    const val KEY_FILTER_CATEGORY = "transactions_filter_category"
+    const val KEY_FILTER_TAG = "transactions_filter_tag"
+    const val KEY_FILTER_START = "transactions_filter_start"
+    const val KEY_FILTER_END = "transactions_filter_end"
+    const val KEY_FILTER_MIN = "transactions_filter_min"
+    const val KEY_FILTER_MAX = "transactions_filter_max"
+
+    fun restoreFilters(handle: SavedStateHandle): TransactionFilters =
+      TransactionFilters(
+        accountId = handle.get<String>(KEY_FILTER_ACCOUNT),
+        categoryId = handle.get<String>(KEY_FILTER_CATEGORY),
+        tagId = handle.get<String>(KEY_FILTER_TAG),
+        startDate = handle.get<Long>(KEY_FILTER_START)?.let(LocalDate::ofEpochDay),
+        endDate = handle.get<Long>(KEY_FILTER_END)?.let(LocalDate::ofEpochDay),
+        minAmountMinorUnits = handle.get<Long>(KEY_FILTER_MIN),
+        maxAmountMinorUnits = handle.get<Long>(KEY_FILTER_MAX),
+      )
   }
 }

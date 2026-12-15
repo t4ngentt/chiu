@@ -3,6 +3,7 @@ package com.chiu.finance.ui.budgets
 import android.content.res.Configuration
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -51,9 +53,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,6 +97,7 @@ import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.moneyInline
@@ -111,6 +116,7 @@ fun BudgetsScreen(
   viewModel: BudgetsViewModel,
   modifier: Modifier = Modifier,
   onAddAccount: () -> Unit = {},
+  scrollToTopSignal: Int = 0,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
@@ -147,6 +153,7 @@ fun BudgetsScreen(
         BudgetsContent(
           state = state,
           modifier = Modifier.padding(padding),
+          scrollToTopSignal = scrollToTopSignal,
           onPrevious = viewModel::previousMonth,
           onNext = viewModel::nextMonth,
           onCurrencyChange = viewModel::selectCurrency,
@@ -183,8 +190,14 @@ private fun BudgetsContent(
   onAddGoal: () -> Unit,
   onEditGoal: (GoalProgress) -> Unit,
   onContribute: (GoalProgress) -> Unit,
+  scrollToTopSignal: Int = 0,
 ) {
+  val listState = rememberLazyListState()
+  LaunchedEffect(scrollToTopSignal) {
+    if (scrollToTopSignal > 0) listState.scrollToItem(0)
+  }
   LazyColumn(
+    state = listState,
     modifier = modifier.fillMaxSize().testTag("budgets-list"),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -305,6 +318,11 @@ private fun BudgetsContent(
 
 @Composable
 private fun BudgetBar(fraction: Float, color: Color) {
+  val animated by
+    animateFloatAsState(
+      targetValue = fraction.coerceIn(0f, 1f),
+      animationSpec = ChiuMotion.chart(),
+    )
   Box(
     modifier =
       Modifier.fillMaxWidth()
@@ -313,7 +331,7 @@ private fun BudgetBar(fraction: Float, color: Color) {
   ) {
     Box(
       modifier =
-        Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f))
+        Modifier.fillMaxWidth(animated)
           .fillMaxHeight()
           .background(color, RoundedCornerShape(50))
     )
@@ -704,7 +722,7 @@ private fun GoalForm(
   currency: Currency,
   viewModel: BudgetsViewModel,
 ) {
-  var showDatePicker by remember { mutableStateOf(false) }
+  var showDatePicker by rememberSaveable { mutableStateOf(false) }
   Text(
     stringResource(if (state.isEditing) R.string.edit_goal else R.string.add_goal),
     style = MaterialTheme.typography.headlineSmall,
@@ -771,7 +789,7 @@ private fun ContributionForm(
   currency: Currency,
   viewModel: BudgetsViewModel,
 ) {
-  var showDatePicker by remember { mutableStateOf(false) }
+  var showDatePicker by rememberSaveable { mutableStateOf(false) }
   Text(state.goalName, style = MaterialTheme.typography.headlineSmall)
   Text(
     stringResource(R.string.contribute),

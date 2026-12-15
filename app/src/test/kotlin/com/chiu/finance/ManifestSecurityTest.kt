@@ -35,6 +35,16 @@ class ManifestSecurityTest {
   }
 
   @Test
+  fun predictive_back_is_enabled_and_ime_mode_is_on_the_activity() {
+    val application = manifest().getElementsByTagName("application").item(0) as Element
+    val activity = manifest().getElementsByTagName("activity").item(0) as Element
+
+    assertEquals("true", application.getAttribute("android:enableOnBackInvokedCallback"))
+    assertEquals("", application.getAttribute("android:windowSoftInputMode"))
+    assertEquals("adjustResize", activity.getAttribute("android:windowSoftInputMode"))
+  }
+
+  @Test
   fun only_the_launcher_activity_is_exported() {
     val activities = manifest().getElementsByTagName("activity")
 

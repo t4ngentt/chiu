@@ -2,7 +2,6 @@ package com.chiu.finance.core.ui
 
 import android.os.Build
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,6 +29,7 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.Grouping
 import com.chiu.finance.core.money.MoneyFormatter
+import com.chiu.finance.ui.motion.ChiuMotion
 
 /** What [AmountText] should render, decided without any Compose or Android dependency. */
 data class AmountTextContent(val text: String, val blurred: Boolean)
@@ -116,7 +116,7 @@ fun AmountText(
   LaunchedEffect(content.blurred) {
     if (!content.blurred) {
       reveal.snapTo(0f)
-      reveal.animateTo(1f, animationSpec = tween(durationMillis = 120))
+      reveal.animateTo(1f, animationSpec = ChiuMotion.micro())
     }
   }
   val blurRadius =

@@ -5,7 +5,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.testing.FakeTagRepository
@@ -33,7 +32,7 @@ class TagScreenTest {
 
     compose.onNodeWithTag("add-tag").performClick()
     compose.onNodeWithTag("tag-name").performTextInput("Work")
-    compose.onNodeWithTag("tag-save").performScrollTo().performClick()
+    compose.onNodeWithTag("tag-save").performClick()
 
     compose.waitUntil(5_000) { repository.saved.isNotEmpty() }
     assertEquals("Work", repository.saved.single().name)
@@ -46,7 +45,7 @@ class TagScreenTest {
     compose.setContent { ChiuTheme { TagScreen(viewModel = viewModel, onBack = {}) } }
 
     compose.onNodeWithText("Work").performClick()
-    compose.onNodeWithText("Archive tag").performScrollTo().performClick()
+    compose.onNodeWithText("Archive tag").performClick()
 
     compose.waitUntil(5_000) { repository.archived.isNotEmpty() }
     assertTrue(repository.archived.contains("tag-work"))

@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.lifecycle.SavedStateHandle
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -65,12 +66,62 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
   }
 
   @After
   fun tearDown() {
     Dispatchers.resetMain()
+  }
+
+  @Test
+  fun process_death_restores_the_in_progress_transaction_draft() = runTest(dispatcher) {
+    val handle = SavedStateHandle()
+    val first =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        tags,
+        RecordTransfer(transactions, clock),
+        clock,
+        saved,
+        handle,
+      )
+    advanceUntilIdle()
+    first.open()
+    first.onAmountChange("250")
+    first.onMerchantChange("Cafe")
+    first.onNoteChange("Lunch")
+    first.onCategoryChange(Categories.Food.id)
+    first.onTagToggle("tag-work")
+    first.onDateChange(LocalDate.of(2026, 12, 3))
+    first.onSaveAsFavouriteChange(true)
+    first.onFavouriteLabelChange("Coffee")
+
+    val restored =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        tags,
+        RecordTransfer(transactions, clock),
+        clock,
+        saved,
+        handle,
+      )
+    val form = restored.formState.value!!
+    assertEquals("250", form.amountInput)
+    assertEquals("Cafe", form.merchant)
+    assertEquals("Lunch", form.note)
+    assertEquals(Categories.Food.id, form.categoryId)
+    assertEquals(listOf("tag-work"), form.tagIds)
+    assertEquals(LocalDate.of(2026, 12, 3), form.date)
+    assertTrue(form.saveAsFavourite)
+    assertEquals("Coffee", form.favouriteLabel)
+    assertFalse(form.isSaving)
+    assertNull(form.error)
   }
 
   @Test
@@ -173,6 +224,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
     advanceUntilIdle()
     viewModel.open()
@@ -452,6 +504,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
     advanceUntilIdle()
 
@@ -472,6 +525,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
     advanceUntilIdle()
     viewModel.open()
@@ -502,6 +556,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
     advanceUntilIdle()
     viewModel.open()

@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -50,6 +51,7 @@ class AddTransactionHostTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
     viewModel.openForAccount("bank")
     viewModel.onAmountChange("250")
@@ -79,6 +81,7 @@ class AddTransactionHostTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
     viewModel.openForAccount("bank")
     viewModel.onAmountChange("250")
@@ -124,6 +127,7 @@ class AddTransactionHostTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
     viewModel.openForAccount("bank")
     viewModel.onAmountChange("250")
@@ -165,6 +169,7 @@ class AddTransactionHostTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
     viewModel.openQuickAdd()
     var finished = false

@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.navigation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -64,8 +65,9 @@ class CalendarEmptyNavigationTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
-    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, Dispatchers.Unconfined)
+    val transactionsViewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, Dispatchers.Unconfined, SavedStateHandle())
     val ledgerViewModel = LedgerViewModel(accounts, transactions, categories, tags, Dispatchers.Unconfined)
     val categoryViewModel = CategoryViewModel(categories)
     val dashboardViewModel = DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)

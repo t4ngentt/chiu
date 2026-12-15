@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -40,7 +39,7 @@ class CategoryScreenTest {
     compose.onNodeWithContentDescription("No icon").assertIsDisplayed()
     compose.onNodeWithContentDescription("Coffee").performClick()
     compose.runOnIdle { assertEquals("coffee", viewModel.formState.value?.icon) }
-    compose.onNodeWithText("Save").performScrollTo().performClick()
+    compose.onNodeWithText("Save").performClick()
 
     compose.waitUntil(5_000) { repository.saved.isNotEmpty() }
     assertEquals("coffee", repository.saved.single().icon)

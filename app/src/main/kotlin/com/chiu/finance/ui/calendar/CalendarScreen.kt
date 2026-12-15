@@ -2,7 +2,6 @@ package com.chiu.finance.ui.calendar
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -44,11 +43,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -93,12 +95,14 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.math.ceil
@@ -174,8 +178,10 @@ private fun CalendarContent(
   modifier: Modifier = Modifier,
   onEditTransaction: (Transaction) -> Unit = {},
 ) {
-  var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
+  var selectedEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
+  val selectedDay = selectedEpochDay?.let(LocalDate::ofEpochDay)
   val locale = LocalConfiguration.current.locales[0]
+  val shiftPx = with(LocalDensity.current) { ChiuMotion.shiftScreen.roundToPx() }
   val monthLabel =
     remember(state.month.yearMonth, locale) {
       state.month.yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
@@ -197,10 +203,12 @@ private fun CalendarContent(
       contentKey = { it.yearMonth },
       transitionSpec = {
         val forward = targetState.yearMonth > initialState.yearMonth
-        (slideInHorizontally(tween(220)) { width -> if (forward) width / 6 else -width / 6 } +
-          fadeIn(tween(160))) togetherWith
-          (slideOutHorizontally(tween(160)) { width -> if (forward) -width / 6 else width / 6 } +
-            fadeOut(tween(120)))
+        (slideInHorizontally(ChiuMotion.screenIn()) {
+            if (forward) shiftPx else -shiftPx
+          } + fadeIn(ChiuMotion.micro())) togetherWith
+          (slideOutHorizontally(ChiuMotion.screenOut()) {
+            if (forward) -shiftPx else shiftPx
+          } + fadeOut(ChiuMotion.micro()))
       },
       label = "calendar-month",
     ) { month ->
@@ -208,7 +216,7 @@ private fun CalendarContent(
         month = month,
         today = state.today,
         locale = locale,
-        onDayClick = { selectedDay = it },
+        onDayClick = { selectedEpochDay = it.toEpochDay() },
         modifier = Modifier.padding(horizontal = 8.dp),
       )
     }
@@ -217,18 +225,30 @@ private fun CalendarContent(
 
   val day = selectedDay
   if (day != null) {
-    val selected = state.month.days.first { it.date == day }
-    ModalBottomSheet(onDismissRequest = { selectedDay = null }) {
-      DaySheetContent(
-        date = selected.date,
-        day = selected,
-        rows = state.rowsByDay[selected.date].orEmpty(),
-        currency = state.month.currency,
-        onOpen = { row ->
-          selectedDay = null
-          onEditTransaction(row.transaction)
-        },
-      )
+    val selected = state.month.days.firstOrNull { it.date == day }
+    if (selected != null) {
+      val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+      val scope = rememberCoroutineScope()
+      ModalBottomSheet(
+        onDismissRequest = { selectedEpochDay = null },
+        sheetState = sheetState,
+      ) {
+        DaySheetContent(
+          date = selected.date,
+          day = selected,
+          rows = state.rowsByDay[selected.date].orEmpty(),
+          currency = state.month.currency,
+          onOpen = { row ->
+            scope.launch {
+              runCatching { sheetState.hide() }
+              selectedEpochDay = null
+              onEditTransaction(row.transaction)
+            }
+          },
+        )
+      }
+    } else {
+      LaunchedEffect(day) { selectedEpochDay = null }
     }
   }
 }

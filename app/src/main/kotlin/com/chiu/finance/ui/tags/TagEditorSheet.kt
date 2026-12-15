@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -44,78 +45,83 @@ fun TagEditorSheet(
   onArchive: (() -> Unit)? = null,
 ) {
   ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .imePadding()
-          .padding(horizontal = 24.dp)
-          .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      Text(
-        text = stringResource(if (state.isEditing) R.string.edit_tag else R.string.add_tag),
-        style = MaterialTheme.typography.headlineSmall,
-      )
-
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        TagMark(
-          announce = false,
-          tag =
-            Tag(
-              id = state.tagId ?: "preview",
-              name = state.name.ifBlank { "Tag" },
-              icon = state.icon,
-              color = state.color,
-            ),
-          size = 36.dp,
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-          text = state.name.ifBlank { stringResource(R.string.preview) },
-          style = MaterialTheme.typography.titleMedium,
-        )
-      }
-
-      OutlinedTextField(
-        value = state.name,
-        onValueChange = onNameChange,
-        label = { Text(stringResource(R.string.tag_name)) },
-        isError =
-          state.error == TagFormError.NameRequired || state.error == TagFormError.DuplicateName,
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth().testTag("tag-name"),
-      )
-
-      Text(stringResource(R.string.icon), style = MaterialTheme.typography.labelLarge)
-      IconPicker(selected = state.icon, onSelect = onIconChange)
-
-      Text(stringResource(R.string.color), style = MaterialTheme.typography.labelLarge)
-      ColorPicker(selected = state.color, onSelect = onColorChange)
-
-      state.error?.let { error ->
-        Text(
-          text = stringResource(tagErrorRes(error)),
-          color = MaterialTheme.colorScheme.error,
-          style = MaterialTheme.typography.bodySmall,
-          modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-      }
-
-      Button(
-        onClick = onSave,
-        enabled = !state.isSaving,
-        modifier = Modifier.fillMaxWidth().testTag("tag-save"),
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
-      }
+        Text(
+          text = stringResource(if (state.isEditing) R.string.edit_tag else R.string.add_tag),
+          style = MaterialTheme.typography.headlineSmall,
+        )
 
-      if (state.isEditing && onArchive != null) {
-        TextButton(onClick = onArchive, enabled = !state.isSaving) {
-          Text(
-            text = stringResource(R.string.archive_tag),
-            color = MaterialTheme.colorScheme.error,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          TagMark(
+            announce = false,
+            tag =
+              Tag(
+                id = state.tagId ?: "preview",
+                name = state.name.ifBlank { "Tag" },
+                icon = state.icon,
+                color = state.color,
+              ),
+            size = 36.dp,
           )
+          Spacer(Modifier.width(12.dp))
+          Text(
+            text = state.name.ifBlank { stringResource(R.string.preview) },
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+
+        OutlinedTextField(
+          value = state.name,
+          onValueChange = onNameChange,
+          label = { Text(stringResource(R.string.tag_name)) },
+          isError =
+            state.error == TagFormError.NameRequired || state.error == TagFormError.DuplicateName,
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth().testTag("tag-name"),
+        )
+
+        Text(stringResource(R.string.icon), style = MaterialTheme.typography.labelLarge)
+        IconPicker(selected = state.icon, onSelect = onIconChange)
+
+        Text(stringResource(R.string.color), style = MaterialTheme.typography.labelLarge)
+        ColorPicker(selected = state.color, onSelect = onColorChange)
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        state.error?.let { error ->
+          Text(
+            text = stringResource(tagErrorRes(error)),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+          )
+        }
+        Button(
+          onClick = onSave,
+          enabled = !state.isSaving,
+          modifier = Modifier.fillMaxWidth().testTag("tag-save"),
+        ) {
+          Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
+        }
+
+        if (state.isEditing && onArchive != null) {
+          TextButton(onClick = onArchive, enabled = !state.isSaving) {
+            Text(
+              text = stringResource(R.string.archive_tag),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
         }
       }
     }

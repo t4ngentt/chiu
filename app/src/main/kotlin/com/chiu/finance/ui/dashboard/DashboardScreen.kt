@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -51,9 +52,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,11 +138,12 @@ fun DashboardScreen(
   billsState: BillsUiState = BillsUiState.Empty,
   onAddBill: (() -> Unit)? = null,
   onOpenCategory: (CategoryTotal, LocalDate, LocalDate) -> Unit = { _, _, _ -> },
+  scrollToTopSignal: Int = 0,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val range by viewModel.selectedRange.collectAsStateWithLifecycle()
 
-  var showCustomRange by remember { mutableStateOf(false) }
+  var showCustomRange by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
     modifier = modifier,
@@ -164,6 +168,7 @@ fun DashboardScreen(
           state = state,
           range = range,
           modifier = Modifier.padding(padding),
+          scrollToTopSignal = scrollToTopSignal,
           onRangeChange = { selected ->
             when (selected) {
               DashboardRange.MONTH -> viewModel.selectRange(DashboardRange.MONTH)
@@ -250,7 +255,12 @@ private fun DashboardContent(
   onAddIncome: () -> Unit,
   onTransfer: () -> Unit,
   onCategoryClick: (CategoryTotal) -> Unit,
+  scrollToTopSignal: Int = 0,
 ) {
+  val listState = rememberLazyListState()
+  LaunchedEffect(scrollToTopSignal) {
+    if (scrollToTopSignal > 0) listState.scrollToItem(0)
+  }
   val selected = state.selected
   val period = state.report.period
   val negative = LocalChiuColors.current.negative
@@ -258,6 +268,7 @@ private fun DashboardContent(
     state.report.accounts.filter { it.account.currency == selected.currency }
 
   LazyColumn(
+    state = listState,
     modifier = modifier.fillMaxSize().testTag("dashboard-list"),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +47,8 @@ fun TagPickerSheet(
   onCreate: (name: String, icon: String?, color: String) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  var query by remember { mutableStateOf("") }
-  var showEditor by remember { mutableStateOf(false) }
+  var query by rememberSaveable { mutableStateOf("") }
+  var showEditor by rememberSaveable { mutableStateOf(false) }
   var editorState by remember { mutableStateOf(TagFormState()) }
 
   val visible =

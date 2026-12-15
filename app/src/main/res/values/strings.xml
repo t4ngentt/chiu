@@ -441,6 +441,10 @@
     <string name="monthly_cap">Monthly cap</string>
     <string name="committed_recurring_hint">Commitments not already tracked as Bills. Recurring bills and loan EMIs are reserved automatically.</string>
     <string name="saving">Saving…</string>
+    <string name="add_transaction_discard_title">Discard this entry?</string>
+    <string name="add_transaction_discard_body">Your changes to this transaction haven\'t been saved.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
     <string name="savings_goals">Savings goals</string>
     <string name="add_goal">Add goal</string>
     <string name="edit_goal">Edit goal</string>

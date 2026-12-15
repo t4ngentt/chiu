@@ -1,7 +1,18 @@
 package com.chiu.finance
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -11,15 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
@@ -44,6 +58,7 @@ import com.chiu.finance.ui.networth.NetWorthScreen
 import com.chiu.finance.ui.navigation.DockDestination
 import com.chiu.finance.ui.navigation.DockMetrics
 import com.chiu.finance.ui.navigation.FloatingDock
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.settings.SettingsScreen
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
@@ -56,6 +71,7 @@ import com.chiu.finance.ui.transactions.TransactionFilters
 import com.chiu.finance.ui.transactions.TransactionsScreen
 import com.chiu.finance.ui.transactions.TransactionsViewModel
 import java.time.YearMonth
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun MainNavigation(
@@ -84,27 +100,39 @@ fun MainNavigation(
   val deletedMessage = stringResource(R.string.transaction_deleted)
   val restoreFailedMessage = stringResource(R.string.transaction_restore_failed)
   val undoLabel = stringResource(R.string.undo)
+  var homeScrollSignal by remember { mutableIntStateOf(0) }
+  var transactionsScrollSignal by remember { mutableIntStateOf(0) }
+  var budgetsScrollSignal by remember { mutableIntStateOf(0) }
 
   LaunchedEffect(addTransactionViewModel, savedMessage) {
-    addTransactionViewModel.saved.collect { snackbarHostState.showSnackbar(savedMessage) }
+    addTransactionViewModel.saved.collectLatest {
+      snackbarHostState.currentSnackbarData?.dismiss()
+      snackbarHostState.showSnackbar(savedMessage, duration = SnackbarDuration.Short)
+    }
   }
   LaunchedEffect(addTransactionViewModel, deletedMessage, undoLabel) {
-    addTransactionViewModel.deletedEvents.collect { deleted ->
-      val result =
-        snackbarHostState.showSnackbar(
-          message = deletedMessage,
-          actionLabel = undoLabel,
-          duration = SnackbarDuration.Long,
-        )
-      if (result == SnackbarResult.ActionPerformed) {
-        addTransactionViewModel.undoDelete(deleted.id)
-      } else {
-        addTransactionViewModel.clearLastDeleted(deleted.id)
+    addTransactionViewModel.deletedEvents.collectLatest { deleted ->
+      snackbarHostState.currentSnackbarData?.dismiss()
+      var handled = false
+      try {
+        val result =
+          snackbarHostState.showSnackbar(
+            message = deletedMessage,
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Long,
+          )
+        if (result == SnackbarResult.ActionPerformed) {
+          handled = true
+          addTransactionViewModel.undoDelete(deleted.id)
+        }
+      } finally {
+        if (!handled) addTransactionViewModel.clearLastDeleted(deleted.id)
       }
     }
   }
   LaunchedEffect(addTransactionViewModel, restoreFailedMessage) {
-    addTransactionViewModel.undoFailure.collect {
+    addTransactionViewModel.undoFailure.collectLatest {
+      snackbarHostState.currentSnackbarData?.dismiss()
       snackbarHostState.showSnackbar(restoreFailedMessage)
     }
   }
@@ -114,6 +142,36 @@ fun MainNavigation(
     if (backStack.isEmpty()) backStack.add(destination) else backStack[0] = destination
   }
 
+  val shiftPx = with(LocalDensity.current) { ChiuMotion.shiftScreen.roundToPx() }
+  val pushSpec: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
+    val fromKey = initialState.key as? NavKey
+    val toKey = targetState.key as? NavKey
+    if (fromKey.isRootDestination() && toKey.isRootDestination() && fromKey != toKey) {
+      (fadeIn(ChiuMotion.tab()) togetherWith fadeOut(ChiuMotion.tab()))
+        .using(SizeTransform(clip = false))
+    } else {
+      ((fadeIn(ChiuMotion.screenIn()) +
+        slideInHorizontally(ChiuMotion.screenIn()) { shiftPx }) togetherWith
+        (fadeOut(ChiuMotion.screenOut()) +
+          slideOutHorizontally(ChiuMotion.screenOut()) { -shiftPx }))
+        .using(SizeTransform(clip = false))
+    }
+  }
+  val popSpec: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
+    ((fadeIn(ChiuMotion.screenIn()) +
+      slideInHorizontally(ChiuMotion.screenIn()) { -shiftPx }) togetherWith
+      (fadeOut(ChiuMotion.screenOut()) +
+        slideOutHorizontally(ChiuMotion.screenOut()) { shiftPx }))
+      .using(SizeTransform(clip = false))
+  }
+  val predictivePopSpec:
+    AnimatedContentTransitionScope<Scene<NavKey>>.(Int) -> ContentTransform =
+    { _ -> popSpec() }
+
+  BackHandler(enabled = backStack.size <= 1 && current != null && current != Home) {
+    switchTab(Home)
+  }
+
   CompositionLocalProvider(
     LocalGrouping provides groupingOverride,
     LocalPrivacyToggle provides { settingsViewModel.setPrivacyMode(!privacy) },
@@ -121,8 +179,16 @@ fun MainNavigation(
     Box(Modifier.fillMaxSize()) {
       NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = {
+          when {
+            backStack.size > 1 -> backStack.removeLastOrNull()
+            backStack.lastOrNull() != Home -> switchTab(Home)
+          }
+        },
         modifier = Modifier.fillMaxSize(),
+        transitionSpec = pushSpec,
+        popTransitionSpec = popSpec,
+        predictivePopTransitionSpec = predictivePopSpec,
         entryProvider =
           entryProvider {
             entry<Home> {
@@ -130,6 +196,7 @@ fun MainNavigation(
               DashboardScreen(
                 viewModel = dashboardViewModel,
                 addTransactionViewModel = addTransactionViewModel,
+                scrollToTopSignal = homeScrollSignal,
                 onOpenAccounts = { backStack.add(Accounts) },
                 onAddAccount = {
                   accountsViewModel.startAdd()
@@ -186,6 +253,7 @@ fun MainNavigation(
                 viewModel = transactionsViewModel,
                 addTransactionViewModel = addTransactionViewModel,
                 onBack = null,
+                scrollToTopSignal = transactionsScrollSignal,
               )
             }
             entry<Flow> {
@@ -229,6 +297,7 @@ fun MainNavigation(
             entry<Budgets> {
               BudgetsScreen(
                 viewModel = budgetsViewModel,
+                scrollToTopSignal = budgetsScrollSignal,
                 onAddAccount = {
                   accountsViewModel.startAdd()
                   backStack.add(Accounts)
@@ -291,12 +360,21 @@ fun MainNavigation(
           selected = dockDestination,
           onSelect = { destination ->
             when (destination) {
-              DockDestination.HOME -> switchTab(Home)
-              DockDestination.TRANSACTIONS -> switchTab(Transactions)
-              DockDestination.BUDGETS -> switchTab(Budgets)
+              DockDestination.HOME -> {
+                if (current == Home) homeScrollSignal++
+                else switchTab(Home)
+              }
+              DockDestination.TRANSACTIONS -> {
+                if (current == Transactions) transactionsScrollSignal++
+                else switchTab(Transactions)
+              }
+              DockDestination.BUDGETS -> {
+                if (current == Budgets) budgetsScrollSignal++
+                else switchTab(Budgets)
+              }
               DockDestination.CALENDAR -> {
                 calendarViewModel.today()
-                switchTab(Calendar())
+                if (current !is Calendar) switchTab(Calendar())
               }
             }
           },
@@ -308,10 +386,13 @@ fun MainNavigation(
         hostState = snackbarHostState,
         modifier =
           Modifier.align(Alignment.BottomCenter)
-            .padding(
-              bottom = if (dockDestination != null) DockMetrics.clearance else 16.dp
-            ),
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(bottom = DockMetrics.snackbarBottomPadding(dockDestination != null)),
       )
     }
   }
 }
+
+private fun NavKey?.isRootDestination(): Boolean =
+  this == Home || this == Transactions || this == Budgets || this is Calendar

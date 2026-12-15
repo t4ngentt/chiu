@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.onboarding
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -8,7 +9,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,7 +32,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class OnboardingScreenTest {
 
-  @get:Rule val compose = createComposeRule()
+  @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
   @Test
   fun welcome_shows_the_chu_mark() {
@@ -181,6 +183,83 @@ class OnboardingScreenTest {
     compose.onNodeWithTag("onboarding-biometric").performScrollTo().performClick()
 
     assertEquals(true, biometric)
+  }
+
+  @Test
+  fun onboarding_system_back_steps_back_without_finishing_activity() {
+    var content by mutableStateOf(OnboardingContent(step = OnboardingStep.CURRENCY))
+    compose.setContent {
+      OnboardingLayout(
+        content = content,
+        onThemeChange = {},
+        onCurrencyChange = {},
+        onGroupingChange = {},
+        onNext = {},
+        onBack = { content = content.copy(step = OnboardingStep.WELCOME) },
+        onSkip = {},
+        onNameChange = {},
+        onTypeChange = {},
+        onOpeningChange = {},
+        onAddAccount = {},
+        onSkipAccount = {},
+        onFinish = {},
+        onBiometricChange = {},
+      )
+    }
+    compose.onNodeWithText("How do you think about money?").assertExists()
+
+    compose.runOnUiThread {
+      compose.activity.onBackPressedDispatcher.onBackPressed()
+    }
+    compose.waitForIdle()
+
+    compose.onNodeWithText("Your money, in focus.").assertExists()
+    assertTrue(!compose.activity.isFinishing)
+  }
+
+  @Test
+  fun onboarding_double_tap_during_transition_does_not_skip_a_step() {
+    var content by mutableStateOf(OnboardingContent(step = OnboardingStep.WELCOME))
+    var advances = 0
+    compose.mainClock.autoAdvance = false
+    compose.setContent {
+      OnboardingLayout(
+        content = content,
+        onThemeChange = {},
+        onCurrencyChange = {},
+        onGroupingChange = {},
+        onNext = {
+          advances++
+          content =
+            content.copy(
+              step =
+                when (content.step) {
+                  OnboardingStep.WELCOME -> OnboardingStep.CURRENCY
+                  OnboardingStep.CURRENCY -> OnboardingStep.ACCOUNT
+                  OnboardingStep.ACCOUNT -> OnboardingStep.READY
+                  OnboardingStep.READY -> OnboardingStep.READY
+                }
+            )
+        },
+        onBack = {},
+        onSkip = {},
+        onNameChange = {},
+        onTypeChange = {},
+        onOpeningChange = {},
+        onAddAccount = {},
+        onSkipAccount = {},
+        onFinish = {},
+        onBiometricChange = {},
+      )
+    }
+    compose.mainClock.advanceTimeByFrame()
+    compose.onNodeWithText("Get started").performClick()
+    compose.mainClock.advanceTimeBy(32)
+    compose.onNodeWithText("Continue").assertIsNotEnabled()
+    compose.mainClock.advanceTimeBy(1000)
+    compose.waitForIdle()
+    assertEquals(1, advances)
+    assertEquals(OnboardingStep.CURRENCY, content.step)
   }
 
   private fun setLayout(

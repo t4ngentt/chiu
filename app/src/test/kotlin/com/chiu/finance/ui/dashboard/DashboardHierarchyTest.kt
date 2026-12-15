@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.dashboard
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -200,6 +201,7 @@ class DashboardHierarchyTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        SavedStateHandle(),
       )
     compose.setContent {
       ChiuTheme {

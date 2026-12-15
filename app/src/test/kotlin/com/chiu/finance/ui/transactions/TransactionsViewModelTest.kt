@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.lifecycle.SavedStateHandle
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -54,12 +55,47 @@ class TransactionsViewModelTest {
     Dispatchers.setMain(dispatcher)
     accounts.accounts.value = listOf(bank())
     transactions.transactions.value = listOf(expense(), income(), transport())
-    viewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher)
+    viewModel = TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher, SavedStateHandle())
   }
 
   @After
   fun tearDown() {
     Dispatchers.resetMain()
+  }
+
+  @Test
+  fun process_death_restores_search_and_active_filters() = runTest(dispatcher) {
+    val handle = SavedStateHandle()
+    val first = TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher, handle)
+    advanceUntilIdle()
+    first.onQueryChange("cafe")
+    first.onFilterChange(TransactionFilter.EXPENSE)
+    first.onFiltersChange(
+      TransactionFilters(
+        accountId = "bank",
+        startDate = LocalDate.of(2026, 12, 1),
+        endDate = LocalDate.of(2026, 12, 31),
+        minAmountMinorUnits = 10_000,
+        maxAmountMinorUnits = 50_000,
+      )
+    )
+
+    val restored =
+      TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher, handle)
+    advanceUntilIdle()
+
+    assertEquals("cafe", restored.query.value)
+    assertEquals(TransactionFilter.EXPENSE, restored.filter.value)
+    assertEquals(
+      TransactionFilters(
+        accountId = "bank",
+        startDate = LocalDate.of(2026, 12, 1),
+        endDate = LocalDate.of(2026, 12, 31),
+        minAmountMinorUnits = 10_000,
+        maxAmountMinorUnits = 50_000,
+      ),
+      restored.filters.value,
+    )
   }
 
   @Test

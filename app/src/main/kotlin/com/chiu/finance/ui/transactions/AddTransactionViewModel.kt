@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.core.id.UuidV7
@@ -51,6 +52,7 @@ constructor(
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
   private val savedRepository: SavedTransactionRepository,
+  private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
   val accounts: StateFlow<List<Account>> =
@@ -78,7 +80,7 @@ constructor(
 
   fun useSaved(saved: SavedTransaction) {
     val account = accounts.value.firstOrNull { it.id == saved.accountId } ?: return
-    _formState.value =
+    setForm(
       AddTransactionForm(
         amountInput = MoneyFormatter.forInput(saved.amountMinorUnits, account.currency),
         type = saved.type,
@@ -89,9 +91,10 @@ constructor(
         note = saved.note.orEmpty(),
         tagIds = saved.tagIds,
       )
+    )
   }
 
-  private val _formState = MutableStateFlow<AddTransactionForm?>(null)
+  private val _formState = MutableStateFlow(restoreForm(savedStateHandle))
   val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
 
   private val _lastDeleted = MutableStateFlow<Transaction?>(null)
@@ -130,19 +133,20 @@ constructor(
   fun openForAccount(accountId: String?) {
     val selected = accounts.value.firstOrNull { it.id == accountId } ?: accounts.value.firstOrNull()
     _lastSaved.value = null
-    _formState.value =
+    setForm(
       AddTransactionForm(
         accountId = selected?.id,
         categoryId = null,
         date = LocalDate.now(clock),
       )
+    )
   }
 
   fun openEdit(transaction: Transaction) {
     if (transaction.isTransferLeg) return
     val account = accounts.value.firstOrNull { it.id == transaction.accountId } ?: return
     _lastSaved.value = null
-    _formState.value =
+    setForm(
       AddTransactionForm(
         transactionId = transaction.id,
         amountInput = MoneyFormatter.forInput(transaction.amountMinorUnits, account.currency),
@@ -155,11 +159,12 @@ constructor(
         tagIds = transaction.tagIds,
         spendClass = transaction.spendClass,
       )
+    )
   }
 
   fun close() {
     if (_formState.value?.isSaving == true) return
-    _formState.value = null
+    setForm(null)
   }
 
   fun onAmountChange(value: String) = update { it.copy(amountInput = value, error = null) }
@@ -302,7 +307,7 @@ constructor(
         transactionRepository.delete(id)
         pendingDeleted.update { it + (existing.id to existing) }
         _lastDeleted.value = existing
-        _formState.value = null
+        setForm(null)
         _deletedEvents.trySend(existing)
       } catch (_: Exception) {
         setError(AddTransactionError.SaveFailed)
@@ -361,7 +366,7 @@ constructor(
     val amount = MoneyParser.parse(form.amountInput, account.currency)
     if (amount == null || amount <= 0L) return setError(AddTransactionError.InvalidAmount)
 
-    _formState.update { it?.copy(isSaving = true, error = null) }
+    update { it.copy(isSaving = true, error = null) }
     viewModelScope.launch {
       try {
         val transaction =
@@ -398,10 +403,10 @@ constructor(
             )
           )
         }
-        _formState.value = null
+        setForm(null)
         _saved.tryEmit(Unit)
       } catch (_: Exception) {
-        _formState.update { it?.copy(isSaving = false, error = AddTransactionError.SaveFailed) }
+        setForm(_formState.value?.copy(isSaving = false, error = AddTransactionError.SaveFailed))
       }
     }
   }
@@ -419,7 +424,7 @@ constructor(
     val amount = MoneyParser.parse(form.amountInput, source.currency)
     if (amount == null || amount <= 0L) return setError(AddTransactionError.InvalidAmount)
 
-    _formState.update { it?.copy(isSaving = true, error = null) }
+    update { it.copy(isSaving = true, error = null) }
     viewModelScope.launch {
       val outcome =
         recordTransfer.execute(
@@ -431,13 +436,11 @@ constructor(
         )
       when (outcome) {
         TransferOutcome.Success -> {
-          _formState.value = null
+          setForm(null)
           _saved.tryEmit(Unit)
         }
         is TransferOutcome.Failure ->
-          _formState.update {
-            it?.copy(isSaving = false, error = outcome.error.toUiError())
-          }
+          setForm(_formState.value?.copy(isSaving = false, error = outcome.error.toUiError()))
       }
     }
   }
@@ -452,10 +455,103 @@ constructor(
     }
 
   private fun setError(error: AddTransactionError) {
-    _formState.update { it?.copy(error = error) }
+    setForm(_formState.value?.copy(error = error))
   }
 
-  private inline fun update(transform: (AddTransactionForm) -> AddTransactionForm) {
-    _formState.update { form -> form?.let(transform) }
+  private fun update(transform: (AddTransactionForm) -> AddTransactionForm) {
+    val current = _formState.value ?: return
+    setForm(transform(current))
+  }
+
+  private fun setForm(form: AddTransactionForm?) {
+    _formState.value = form
+    if (form == null) {
+      clearSavedForm()
+    } else {
+      saveForm(form)
+    }
+  }
+
+  private fun saveForm(form: AddTransactionForm) {
+    savedStateHandle[KEY_FORM_OPEN] = true
+    savedStateHandle[KEY_TRANSACTION_ID] = form.transactionId
+    savedStateHandle[KEY_AMOUNT] = form.amountInput
+    savedStateHandle[KEY_TYPE] = form.type.name
+    savedStateHandle[KEY_SPEND_CLASS] = form.spendClass.name
+    savedStateHandle[KEY_ACCOUNT_ID] = form.accountId
+    savedStateHandle[KEY_CATEGORY_ID] = form.categoryId
+    savedStateHandle[KEY_DATE] = form.date.toEpochDay()
+    savedStateHandle[KEY_MERCHANT] = form.merchant
+    savedStateHandle[KEY_NOTE] = form.note
+    savedStateHandle[KEY_TAG_IDS] = ArrayList(form.tagIds)
+    savedStateHandle[KEY_IS_TRANSFER] = form.isTransfer
+    savedStateHandle[KEY_DESTINATION_ACCOUNT_ID] = form.destinationAccountId
+    savedStateHandle[KEY_SAVE_FAVOURITE] = form.saveAsFavourite
+    savedStateHandle[KEY_FAVOURITE_LABEL] = form.favouriteLabel
+  }
+
+  private fun clearSavedForm() {
+    listOf(
+        KEY_FORM_OPEN,
+        KEY_TRANSACTION_ID,
+        KEY_AMOUNT,
+        KEY_TYPE,
+        KEY_SPEND_CLASS,
+        KEY_ACCOUNT_ID,
+        KEY_CATEGORY_ID,
+        KEY_DATE,
+        KEY_MERCHANT,
+        KEY_NOTE,
+        KEY_TAG_IDS,
+        KEY_IS_TRANSFER,
+        KEY_DESTINATION_ACCOUNT_ID,
+        KEY_SAVE_FAVOURITE,
+        KEY_FAVOURITE_LABEL,
+      )
+      .forEach { key -> savedStateHandle.remove<Any?>(key) }
+  }
+
+  private companion object {
+    const val KEY_FORM_OPEN = "add_tx_open"
+    const val KEY_TRANSACTION_ID = "add_tx_transaction_id"
+    const val KEY_AMOUNT = "add_tx_amount"
+    const val KEY_TYPE = "add_tx_type"
+    const val KEY_SPEND_CLASS = "add_tx_spend_class"
+    const val KEY_ACCOUNT_ID = "add_tx_account_id"
+    const val KEY_CATEGORY_ID = "add_tx_category_id"
+    const val KEY_DATE = "add_tx_date"
+    const val KEY_MERCHANT = "add_tx_merchant"
+    const val KEY_NOTE = "add_tx_note"
+    const val KEY_TAG_IDS = "add_tx_tag_ids"
+    const val KEY_IS_TRANSFER = "add_tx_is_transfer"
+    const val KEY_DESTINATION_ACCOUNT_ID = "add_tx_destination_account_id"
+    const val KEY_SAVE_FAVOURITE = "add_tx_save_favourite"
+    const val KEY_FAVOURITE_LABEL = "add_tx_favourite_label"
+
+    fun restoreForm(handle: SavedStateHandle): AddTransactionForm? {
+      if (handle.get<Boolean>(KEY_FORM_OPEN) != true) return null
+      val type =
+        TransactionType.entries.firstOrNull { it.name == handle.get<String>(KEY_TYPE) }
+          ?: TransactionType.EXPENSE
+      val spendClass =
+        SpendClass.entries.firstOrNull { it.name == handle.get<String>(KEY_SPEND_CLASS) }
+          ?: SpendClass.SPEND
+      return AddTransactionForm(
+        transactionId = handle.get<String>(KEY_TRANSACTION_ID),
+        amountInput = handle.get<String>(KEY_AMOUNT).orEmpty(),
+        type = type,
+        spendClass = spendClass,
+        accountId = handle.get<String>(KEY_ACCOUNT_ID),
+        categoryId = handle.get<String>(KEY_CATEGORY_ID),
+        date = java.time.LocalDate.ofEpochDay(handle.get<Long>(KEY_DATE) ?: 0L),
+        merchant = handle.get<String>(KEY_MERCHANT).orEmpty(),
+        note = handle.get<String>(KEY_NOTE).orEmpty(),
+        tagIds = handle.get<ArrayList<String>>(KEY_TAG_IDS).orEmpty(),
+        isTransfer = handle.get<Boolean>(KEY_IS_TRANSFER) ?: false,
+        destinationAccountId = handle.get<String>(KEY_DESTINATION_ACCOUNT_ID),
+        saveAsFavourite = handle.get<Boolean>(KEY_SAVE_FAVOURITE) ?: false,
+        favouriteLabel = handle.get<String>(KEY_FAVOURITE_LABEL).orEmpty(),
+      )
+    }
   }
 }

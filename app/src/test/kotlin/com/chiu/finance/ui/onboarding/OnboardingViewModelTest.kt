@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -32,7 +33,7 @@ class OnboardingViewModelTest {
   @Before
   fun setUp() {
     Dispatchers.setMain(dispatcher)
-    viewModel = OnboardingViewModel(accounts, preferences)
+    viewModel = OnboardingViewModel(accounts, preferences, SavedStateHandle())
   }
 
   @After
@@ -215,6 +216,39 @@ class OnboardingViewModelTest {
         it is OnboardingUiState.Show && it.content.error == OnboardingError.NameRequired
       } as OnboardingUiState.Show
     assertEquals(OnboardingError.NameRequired, state.content.error)
+  }
+
+  @Test
+  fun process_death_restores_the_onboarding_step_and_fields() = runTest(dispatcher) {
+    val handle = SavedStateHandle()
+    val first = OnboardingViewModel(accounts, preferences, handle)
+    first.uiState.first { it is OnboardingUiState.Show }
+    first.selectTheme(ThemeMode.DARK)
+    first.selectCurrency(Currencies.USD)
+    first.next()
+    first.next()
+    first.onNameChange("HDFC Card")
+    first.onTypeChange(AccountType.CREDIT_CARD)
+    first.onOpeningChange("1,200")
+    first.onCreditLimitChange("50,000")
+    first.onStatementDayChange("5")
+    first.onDueDayChange("20")
+    first.onMinimumPercentChange("5")
+    first.setBiometricEnabled(true)
+
+    val restored = OnboardingViewModel(accounts, preferences, handle)
+    val state =
+      restored.uiState.first { it is OnboardingUiState.Show } as OnboardingUiState.Show
+    assertEquals(OnboardingStep.ACCOUNT, state.content.step)
+    assertEquals(ThemeMode.DARK, state.content.themeMode)
+    assertEquals(Currencies.USD, state.content.currency)
+    assertEquals("HDFC Card", state.content.name)
+    assertEquals(AccountType.CREDIT_CARD, state.content.type)
+    assertEquals("1,200", state.content.openingInput)
+    assertEquals("50,000", state.content.creditLimitInput)
+    assertEquals("5", state.content.statementDayInput)
+    assertEquals("20", state.content.dueDayInput)
+    assertEquals("5", state.content.minimumPercentInput)
   }
 
   @Test

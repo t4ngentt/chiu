@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +45,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
@@ -58,15 +62,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.mapSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -110,6 +120,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.math.BigDecimal
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,6 +129,7 @@ fun TransactionsScreen(
   addTransactionViewModel: AddTransactionViewModel,
   modifier: Modifier = Modifier,
   onBack: (() -> Unit)? = null,
+  scrollToTopSignal: Int = 0,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val query by viewModel.query.collectAsStateWithLifecycle()
@@ -129,9 +141,11 @@ fun TransactionsScreen(
   val availableAccounts by viewModel.availableAccounts.collectAsStateWithLifecycle()
   val availableCategories by viewModel.availableCategories.collectAsStateWithLifecycle()
   val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
-  var showCategorizeDialog by remember { mutableStateOf(false) }
-  var showFilters by remember { mutableStateOf(false) }
-  var selectionMode by remember { mutableStateOf(false) }
+  var showCategorizeDialog by rememberSaveable { mutableStateOf(false) }
+  var showFilters by rememberSaveable { mutableStateOf(false) }
+  var selectionMode by rememberSaveable { mutableStateOf(false) }
+  val listState = rememberLazyListState()
+  LaunchedEffect(query, filter, filters, scrollToTopSignal) { listState.scrollToItem(0) }
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
   val selectedRows =
     (uiState as? TransactionsUiState.Content)
@@ -378,6 +392,7 @@ fun TransactionsScreen(
         is TransactionsUiState.Content ->
           TransactionList(
             days = state.days,
+            listState = listState,
             modifier = Modifier.weight(1f),
             selectedIds = selectedIds,
             selectionMode = selecting,
@@ -454,9 +469,13 @@ private fun TransactionFilterSheet(
   onDismiss: () -> Unit,
   onApply: (TransactionFilters) -> Unit,
 ) {
-  var draft by remember { mutableStateOf(initial) }
-  var minInput by remember { mutableStateOf(majorString(initial.minAmountMinorUnits)) }
-  var maxInput by remember { mutableStateOf(majorString(initial.maxAmountMinorUnits)) }
+  var draft by rememberSaveable(stateSaver = TransactionFiltersSaver) {
+    mutableStateOf(initial)
+  }
+  var minInput by rememberSaveable { mutableStateOf(majorString(initial.minAmountMinorUnits)) }
+  var maxInput by rememberSaveable { mutableStateOf(majorString(initial.maxAmountMinorUnits)) }
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val scope = rememberCoroutineScope()
   val filterGrouping =
     LocalGrouping.current
       ?: accounts.firstOrNull()?.currency?.defaultGrouping
@@ -464,14 +483,15 @@ private fun TransactionFilterSheet(
   val amountVisual =
     remember(filterGrouping) { GroupedAmountVisualTransformation(filterGrouping) }
 
-  ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(horizontal = 20.dp, vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
       Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge)
       FilterDropdown(
         label = stringResource(R.string.filter_account),
@@ -516,7 +536,7 @@ private fun TransactionFilterSheet(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           visualTransformation = amountVisual,
           singleLine = true,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).testTag("filter-min"),
         )
         OutlinedTextField(
           value = maxInput,
@@ -525,11 +545,13 @@ private fun TransactionFilterSheet(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           visualTransformation = amountVisual,
           singleLine = true,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).testTag("filter-max"),
         )
       }
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         TextButton(
@@ -544,12 +566,15 @@ private fun TransactionFilterSheet(
         Spacer(Modifier.weight(1f))
         Button(
           onClick = {
-            onApply(
+            val applied =
               draft.copy(
                 minAmountMinorUnits = parseMinor(minInput),
                 maxAmountMinorUnits = parseMinor(maxInput),
               )
-            )
+            scope.launch {
+              runCatching { sheetState.hide() }
+              onApply(applied)
+            }
           }
         ) {
           Text(stringResource(R.string.filter_apply))
@@ -567,7 +592,7 @@ private fun FilterDropdown(
   options: List<Pair<String, String>>,
   onSelect: (String?) -> Unit,
 ) {
-  var expanded by remember { mutableStateOf(false) }
+  var expanded by rememberSaveable { mutableStateOf(false) }
   val selectedLabel = options.firstOrNull { it.second == selectedId }?.first ?: allLabel
   Box(Modifier.fillMaxWidth()) {
     OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
@@ -602,7 +627,7 @@ private fun DateFilterField(
   onDate: (LocalDate?) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var showPicker by remember { mutableStateOf(false) }
+  var showPicker by rememberSaveable { mutableStateOf(false) }
   OutlinedButton(onClick = { showPicker = true }, modifier = modifier) {
     Text(
       text =
@@ -643,6 +668,33 @@ private fun DateFilterField(
   }
 }
 
+private val TransactionFiltersSaver =
+  mapSaver(
+    save = { filters ->
+      mapOf(
+        "account" to filters.accountId.orEmpty(),
+        "category" to filters.categoryId.orEmpty(),
+        "tag" to filters.tagId.orEmpty(),
+        "start" to (filters.startDate?.toEpochDay()?.toString() ?: ""),
+        "end" to (filters.endDate?.toEpochDay()?.toString() ?: ""),
+        "min" to (filters.minAmountMinorUnits?.toString() ?: ""),
+        "max" to (filters.maxAmountMinorUnits?.toString() ?: ""),
+      )
+    },
+    restore = { saved ->
+      fun text(key: String) = (saved[key] as? String).orEmpty().ifEmpty { null }
+      TransactionFilters(
+        accountId = text("account"),
+        categoryId = text("category"),
+        tagId = text("tag"),
+        startDate = text("start")?.toLongOrNull()?.let(LocalDate::ofEpochDay),
+        endDate = text("end")?.toLongOrNull()?.let(LocalDate::ofEpochDay),
+        minAmountMinorUnits = text("min")?.toLongOrNull(),
+        maxAmountMinorUnits = text("max")?.toLongOrNull(),
+      )
+    },
+  )
+
 private fun parseMinor(value: String): Long? =
   value.trim().takeIf { it.isNotEmpty() }?.toBigDecimalOrNull()?.movePointRight(2)?.toLong()
 
@@ -664,6 +716,7 @@ private fun filterLabel(filter: TransactionFilter): String =
 @Composable
 private fun TransactionList(
   days: List<TransactionDayUi>,
+  listState: LazyListState,
   modifier: Modifier,
   selectedIds: Set<String>,
   selectionMode: Boolean,
@@ -671,6 +724,7 @@ private fun TransactionList(
   onEdit: (Transaction) -> Unit,
 ) {
   LazyColumn(
+    state = listState,
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 128.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -3,7 +3,10 @@ package com.chiu.finance.ui.transactions
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -13,6 +16,7 @@ import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
@@ -223,6 +227,62 @@ class AddTransactionSheetTest {
     }
 
     compose.onNodeWithText("Save").assertIsDisplayed()
+  }
+
+  @Test
+  fun saved_chip_clears_focus_and_date_picker_does_not_leave_keyboard_open() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(note = "Existing note"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions =
+            listOf(
+              SavedTransaction(
+                id = "saved-coffee",
+                label = "Morning coffee",
+                accountId = "bank",
+                categoryId = "food",
+                amountMinorUnits = 25_000,
+                type = com.chiu.finance.domain.account.TransactionType.EXPENSE,
+              )
+            ),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+    compose.waitForIdle()
+    compose.onNodeWithTag("add-amount").performClick()
+    compose.onNodeWithTag("add-amount").assertIsFocused()
+
+    compose.onNodeWithText("Morning coffee").performClick()
+    compose.onNodeWithTag("add-amount").assertIsNotFocused()
+
+    compose.onNodeWithTag("add-amount").performClick()
+    compose.onNodeWithTag("add-amount").assertIsFocused()
+    compose.onNodeWithTag("add-date").performScrollTo().performClick()
+    compose.onNodeWithText("Cancel").assertIsDisplayed()
+    compose.onNodeWithTag("add-amount").assertIsNotFocused()
   }
 
   private fun account() =

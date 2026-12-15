@@ -1,8 +1,9 @@
 package com.chiu.finance.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -56,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,6 +84,7 @@ import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 
@@ -161,6 +165,11 @@ internal fun OnboardingLayout(
   onTenureChange: (String) -> Unit = {},
   onEmiDayChange: (String) -> Unit = {},
 ) {
+  BackHandler(enabled = content.step != OnboardingStep.WELCOME && !content.isSaving) {
+    onBack()
+  }
+  val stepTransition = updateTransition(targetState = content.step, label = "onboarding-step")
+  val shiftPx = with(LocalDensity.current) { ChiuMotion.shiftScreen.roundToPx() }
   ChiuTheme(themeMode = content.themeMode) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Column(modifier = Modifier.fillMaxSize()) {
@@ -191,16 +200,14 @@ internal fun OnboardingLayout(
             }
           }
 
-          AnimatedContent(
-            targetState = content.step,
+          stepTransition.AnimatedContent(
             transitionSpec = {
               val forward = targetState.ordinal > initialState.ordinal
-              (slideInHorizontally(tween(260)) { width -> if (forward) width / 4 else -width / 4 } +
-                fadeIn(tween(200))) togetherWith
-                (slideOutHorizontally(tween(200)) { width -> if (forward) -width / 4 else width / 4 } +
-                  fadeOut(tween(140)))
+              (slideInHorizontally(ChiuMotion.screenIn()) { if (forward) shiftPx else -shiftPx } +
+                fadeIn(ChiuMotion.micro())) togetherWith
+                (slideOutHorizontally(ChiuMotion.screenOut()) { if (forward) -shiftPx else shiftPx } +
+                  fadeOut(ChiuMotion.micro()))
             },
-            label = "onboarding-step",
             modifier = Modifier.fillMaxWidth(),
           ) { step ->
             when (step) {
@@ -228,6 +235,8 @@ internal fun OnboardingLayout(
         OnboardingFooter(
           step = content.step,
           isSaving = content.isSaving,
+          transitioning =
+            stepTransition.isRunning || stepTransition.currentState != content.step,
           onNext = onNext,
           onAddAccount = onAddAccount,
           onSkipAccount = onSkipAccount,
@@ -242,6 +251,7 @@ internal fun OnboardingLayout(
 private fun OnboardingFooter(
   step: OnboardingStep,
   isSaving: Boolean,
+  transitioning: Boolean,
   onNext: () -> Unit,
   onAddAccount: () -> Unit,
   onSkipAccount: () -> Unit,
@@ -258,35 +268,53 @@ private fun OnboardingFooter(
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       when (step) {
         OnboardingStep.WELCOME ->
-          Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+          Button(
+            onClick = onNext,
+            enabled = !transitioning,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
             Text(stringResource(R.string.onboarding_get_started))
           }
         OnboardingStep.CURRENCY ->
-          Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+          Button(
+            onClick = onNext,
+            enabled = !transitioning,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
             Text(stringResource(R.string.onboarding_continue))
           }
         OnboardingStep.ACCOUNT -> {
           Button(
             onClick = onAddAccount,
-            enabled = !isSaving,
+            enabled = !isSaving && !transitioning,
             modifier = Modifier.fillMaxWidth(),
           ) {
+            if (isSaving) {
+              ButtonSpinner()
+            }
             Text(
               stringResource(
                 if (isSaving) R.string.saving else R.string.onboarding_add_account
               )
             )
           }
-          TextButton(onClick = onSkipAccount, modifier = Modifier.fillMaxWidth()) {
+          TextButton(
+            onClick = onSkipAccount,
+            enabled = !isSaving && !transitioning,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
             Text(stringResource(R.string.onboarding_skip_for_now))
           }
         }
         OnboardingStep.READY ->
           Button(
             onClick = onFinish,
-            enabled = !isSaving,
+            enabled = !isSaving && !transitioning,
             modifier = Modifier.fillMaxWidth(),
           ) {
+            if (isSaving) {
+              ButtonSpinner()
+            }
             Text(
               stringResource(
                 if (isSaving) R.string.saving else R.string.onboarding_start_tracking
@@ -296,6 +324,16 @@ private fun OnboardingFooter(
       }
     }
   }
+}
+
+@Composable
+private fun ButtonSpinner() {
+  CircularProgressIndicator(
+    modifier = Modifier.size(18.dp),
+    strokeWidth = 2.dp,
+    color = MaterialTheme.colorScheme.onPrimary,
+  )
+  Spacer(Modifier.width(8.dp))
 }
 
 @Composable
@@ -317,7 +355,7 @@ private fun ProgressDots(step: OnboardingStep) {
       val active = entry == step
       val width by animateDpAsState(
         targetValue = if (active) 20.dp else 6.dp,
-        animationSpec = tween(220),
+        animationSpec = ChiuMotion.inlineIn(),
         label = "onboarding-dot",
       )
       Box(

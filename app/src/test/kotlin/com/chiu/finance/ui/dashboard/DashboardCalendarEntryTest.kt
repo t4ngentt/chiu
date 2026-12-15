@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.dashboard
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -58,6 +59,7 @@ class DashboardCalendarEntryTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
     var opened: YearMonth? = null
 
@@ -104,6 +106,7 @@ class DashboardCalendarEntryTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        SavedStateHandle(),
       )
 
     compose.setContent {
