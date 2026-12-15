@@ -14,7 +14,11 @@ Numbers are the detail; shape is the story.
 Warm paper in light, deep ink in dark, one green family with three tones, editorial type.
 Premium comes from hierarchy, spacing, and restraint — not decoration.
 
-- **Type:** bundled **IBM Plex Sans** (Regular/Medium/SemiBold, OFL), tabular numerals for every money value.
+- **Type:** bundled **IBM Plex Sans** (Regular/Medium/SemiBold, OFL), tabular numerals for
+  every money value. Five-role ledger ramp (2026-12-15): Hero 40/44 SemiBold; Section 22/28
+  SemiBold; Row title/amount 16/22 Medium; Meta 13/18 Regular; Label 11–12/16 Medium.
+  Verify the shipped numeral cut aligns `111111` over `666666`; reserve any Plex Mono for
+  identifiers (UTR/VPA/account ref), never amounts or body copy.
 - **Light:** background `#F6F3EC`, surface `#FFFFFF`, ink `#121A17`, primary `#0F6B57`,
   forest `#103B32`, sage `#E7F0EA`.
 - **Dark:** background `#0E1116`, surface `#161A21`, ink `#ECEAE4`, primary `#5FD3BC`.
@@ -62,6 +66,10 @@ Premium comes from hierarchy, spacing, and restraint — not decoration.
 - **Outlines:** `outline` is for interactive borders and meets 3:1; `outlineVariant` is for
   decorative dividers only.
 - Neutral base + one green family. Semantic positive/negative/warning colours are separate.
+- Paper and ink carry at least 90% of every screen; emerald stays under ~10%. Emerald means
+  action, focus, selection, confirmation, or resolved state — not generic "good news".
+  Direction is carried by +/−, labels, weight, and alignment; red is reserved for errors,
+  destructive actions, and over-budget (always paired with words).
 - Never encode meaning by colour alone — pair with text, icon, or shape.
 - AA contrast in light and dark. Dark mode is a first-class theme, not an inversion; it keeps
   its deep-ink surfaces and precise emerald rather than becoming uniformly green.
@@ -81,26 +89,36 @@ letterforms, gradients, or detail that disappears at 48dp.
 ## Layout & spacing
 
 - 4dp grid, 8dp rhythm. Screen padding 16dp; **card radius 20dp**.
+- Two-tier surfaces (2026-12-15): cards are for real objects, charts, and the hero only.
+  Settings groups and secondary sections sit on warm paper with whitespace and a single
+  hairline. When everything is a card, nothing is a card.
 - Cards are white blocks on warm paper; never beige-on-beige. Progress tracks use the sage
   track token in light and `surfaceContainerHigh` in dark, not the card surface.
 - Prefer separators and spacing over shadows. Soft shadows only for the floating dock, the
   quick-add button, and the hero card.
+- Section headings do not repeat a decorative emerald dash; keep a rule only where it marks
+  a real ledger boundary (at most one per screen).
 - Cards are scannable blocks: label, hero value, trend, caption. No nested cards.
 - Money never truncates. If it does not fit, reduce the type scale, never the information.
+- Money outranks labels: amounts are SemiBold tabular (or one step larger) than merchant/
+  category titles across rows, day sheet, account cards, and budget rows.
 
 ## Navigation & quick add
 
 - **Floating pill dock**, 16dp above the gesture area, 20–24dp radius, with four
-  destinations: Home, Transactions, Budgets, Calendar. Targets are 48dp; gesture-nav inset
-  is required.
-- The active destination expands into a filled pill with **icon + label**; inactive items are
-  icon-only but always have an accessibility label. Never icon-only without a name.
-- **Four destinations only** — Home, Transactions, Budgets, Calendar. The monthly Sankey is
+  destinations: Home, Transactions, **Plan** (renamed from Budgets 2026-12-15), Calendar.
+  Targets are 48dp; gesture-nav inset is required.
+- The active destination expands into a quieter tonal pill with **icon + label**; inactive
+  items are icon-only but always have an accessibility label. Never icon-only without a
+  name. The FAB is the only filled primary accent; each destination exposes tab/selected
+  semantics, and the active label remains readable at 200% or has a non-colour indicator.
+- **Four destinations only** — Home, Transactions, Plan, Calendar. The monthly Sankey is
   **not a tab**; it opens from a "View flow" card on Home. Five tabs plus a quick-add button
   is too crowded on a phone.
 - A circular **+** at the dock's trailing edge (or centred) opens quick-add from anywhere.
   It adds a **transaction**, not an account; adding an account is secondary on Accounts.
-- The dock is persistent. It may hide for the keyboard, never for scroll.
+- The dock is persistent. It may hide for the keyboard, never for scroll. (Decide whether
+  detail routes keep it or update this rule; see Phase 13.)
 - No glass/blur in v1: contrast and performance matter more than the effect.
 - Quick actions under the hero: **Add expense, Add income, Transfer, Reconcile** — the four
   things a manual tracker actually does.
@@ -148,7 +166,8 @@ Rules:
   total to its source transactions, and delete-all-data in Settings.
 - Every chart has a title, timeframe, empty state, and an **accessible text summary**
   plus a data-table alternative for screen readers.
-- Animation 150–250ms, purposeful, and disabled when the system requests reduced motion.
+- Motion uses the Phase 14 token system (0–240ms; see Motion below), is purposeful, and is
+  disabled when the system requests reduced motion.
 - **Privacy mode masks chart values and axis labels too**, not only text.
 
 ## Core components
@@ -182,12 +201,30 @@ Rules:
 
 ## Motion
 
-- 150–250ms, ease-out, no bounce. Motion explains a change; it never decorates.
-- Respect reduced motion. Haptic feedback only for confirmation or destructive actions.
+- Semantic tokens (Phase 14): `snap` 0ms; `micro` 100–120ms; `inline` 180ms; `screenIn`
+  220ms / `screenOut` 160ms; `tab` 120ms or instant; hard ceiling 240ms. Two curves:
+  Enter `(0.16, 1, 0.30, 1)` and Exit `(0.40, 0, 1, 1)`. No bounce/overshoot; critically
+  damped springs only for gesture-driven surfaces settling ≤220ms. Use 8dp/24dp shifts, not
+  fractions of screen width.
+- Motion explains a state change; it never decorates. Do not animate money values/count-ups,
+  privacy hide, locking, theme/appearance changes, tab page slides, list insert/remove/reorder
+  during filtering/selection, errors/snackbars, chart entrance, scroll/overscroll physics,
+  Glance widgets, or system surfaces.
+- Respect reduced motion (`MotionDurationScale = 0` snaps state; never sequence UI state
+  with `delay()`). Haptic feedback only for confirmation or destructive actions; `Confirm`
+  only after successful persistence.
 
 ## Copy
 
-- Plain, specific, non-judgmental. "₹12,400 left this month", not "You're overspending!".
+- Voice: the careful clerk. Plain, specific, non-judgmental, declarative, sourced. "₹12,400
+  left this month", not "You're overspending!". No exclamation marks, emoji, mascots,
+  streaks, fake urgency, financial-health scores, or coaching verdicts.
+- Use Indian-money vocabulary: "Sent to a person (UPI)" not "P2P transfer" in primary UI;
+  "Match to bank balance" not "Reconcile account"; "Edit/Pause bill" not "series"; keep P2P
+  in exports/help. Explain or rename "Committed".
+- Local-only is visible: "On this device", export/backup location and time, no fake cloud/
+  sync. No AI assistant tab/mascot; no autopilot ledger writes — stage suggestions with
+  source, visible diff, explicit confirmation, and undo.
 - Empty states say what to do next. Errors say what happened and how to recover.
 
 ## Anti-patterns

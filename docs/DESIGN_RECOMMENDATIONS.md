@@ -15,6 +15,17 @@ research — each reviewing the rendered screens plus the relevant source and de
 [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md), [`UI_AUDIT.md`](UI_AUDIT.md),
 [`DESIGN_REVIEW_1.0.2.md`](DESIGN_REVIEW_1.0.2.md)).
 
+**Integrated 2026-12-15:** all recommendations are now scheduled as **Phases 12–16** in
+[`docs/Chiu.md`](Chiu.md), with checkbox deliverables, tests-first lists, and exit criteria:
+
+| Phase | Focus | Source mapping |
+|---|---|---|
+| 12 — Truth, hierarchy & trust | Home answer-first, Budgets honesty/double-count, Flow Sankey rebuild, dark hero, undo/mark-paid/save-dismiss/lock-state bugs, error/progress/privacy correctness, widget account/undo | §4 P0, §5 V-H1–V-H3, §6 U-H1–U-H8/M-M6–M-M8, §7 M-H3–M-H6 |
+| 13 — Statement surface & identity | Two-tier surfaces, remove repeated dash, dock accent/Plan rename/fit, money hierarchy/type ramp/colour discipline, onboarding brand/selection/CTA/fields, calendar heatmap, row polish, 200% fixes | §4 P1, §5 V-H4/V-M1–V-M7/V-L1–V-L4, §6 U-M1–U-M4/U-M12/U-M13/U-L1–U-L5 |
+| 14 — Motion, navigation & state resilience | Motion tokens, Nav3/predictive-back specs, system back, sheet continuity, transition guard, focus/IME, saveable filters/forms/ViewModels, snackbar/dock insets, dock indicator/semantics, reduced motion | §4 P2, §7 M-H1/M-H2/M-M1–M-M5/M-M9–M-M11/M-L1–M-L6 |
+| 15 — Language, journeys & depth | Vocabulary/copy, Transactions context/chrome/transfers/bulk undo, add-sheet ordering/defaults, Bills/Calendar/Settings/Net Worth journeys, local-only contract, depth candidates/guardrails | §6 U-H5–U-H7/U-M5–U-M12/U-L3–U-L6, §8 five decisions, §9 decisions |
+| 16 — Design QA, screenshots & release | Preview truth/matrix, Roborazzi goldens, accessibility/contrast/grayscale/5-second checks, test audit, full suite/lint, release docs/smoke | §4 P1 preview, §5 V-L3, §7 M-L7, §10–§11 |
+
 ---
 
 ## 1. Verdict and design POV

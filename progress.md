@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -27,6 +27,8 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | `docs/Chiu.md` | Plan, rules, phases, TDD strategy — the source of truth for *what* |
 | `docs/DESIGN.md` | Visual language: type, colour, spacing, charts, motion, copy |
 | `docs/DESIGN_RESEARCH.md` | Evidence, sources, contrast ratios, and screen rationale |
+| `docs/DESIGN_RECOMMENDATIONS.md` | 2026-12-14 specialist recommendations, evidence, pass mapping |
+| `docs/design-review-2026-12-14/previews/` | Rendered preview set reviewed by the specialists |
 | `progress.md` | This file: status, evidence, blockers |
 | `CHANGELOG.md` | User-visible changes, Keep a Changelog format |
 | `docs/adr/` | Decisions that are hard to reverse |
@@ -51,7 +53,12 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 8.6 | Category & tag catalog | **Done (code)** | Optional categories, managed tags, icons/colours, v12 migration, history marks |
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
 | 10 | Hardening & release | **Done (release)** | Signed 1.0.0 APK/AAB, crash log, 5k pass; user-reported smoke clean; Play upload external |
-| 11 | Deferred backlog | Not started | Post-1.0 |
+| 11 | Deferred backlog | Not started | Post-1.0, unscheduled |
+| 12 | Truth, hierarchy & trust | Not started | Answer-first Home, honest Budgets, Flow rebuild, dark hero, state/privacy correctness |
+| 13 | Statement surface & identity | Not started | Two-tier surfaces, dock/type hierarchy, onboarding brand, calendar/row polish, 200% fixes |
+| 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
+| 15 | Language, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
+| 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 
 ---
 
@@ -171,9 +178,12 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Run the physical-device smoke checklist across Phases 1–8.5 on the GPU machine.
-2. Phase 9 is next: finish privacy, delete-all, biometrics, widget, and the remaining polish.
-3. ktlint + detekt remain deferred to Phase 10 hardening.
+1. Expand **Phase 12 — Truth, hierarchy & trust** into task-level red→green steps and start
+   it (see `docs/Chiu.md` Phase 12).
+2. Then work Phases 13–16 in order; detailed checklists, tests, and exit criteria live in
+   `docs/Chiu.md`.
+3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; ktlint/detekt and Play upload remain
+   deferred release/engineering operations.
 
 ---
 
@@ -542,15 +552,62 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ---
 
-## Phases 9–11 — Next
+## Phases 9–16 — Status
 
-Phase 9 remains: privacy mode, delete-all, biometrics, widget, accessibility, motion, and the
-screenshot matrix. Design direction is in `docs/DESIGN.md`, `docs/DESIGN_RESEARCH.md`, and
-`docs/superpowers/`.
+Phases 9–10 are complete. Phase 11 remains the unscheduled post-1.0 deferred backlog. The
+scheduled design/UX program from the 2026-12-14 specialist review is now **Phases 12–16** in
+[`docs/Chiu.md`](docs/Chiu.md); each phase has its full checkbox deliverables, tests-first
+list, and exit criteria there.
+
+### Phase 12 — Truth, hierarchy & trust
+
+**Status: Not started.** Answer-first Home (Spent hero, Where it went above fold, Coming up),
+Budget honest arithmetic/cap-unset state/dedup, Flow Sankey rebuild, dark hero, undo/mark-paid/
+save-dismiss/lock-state fixes, shared error states, progress/validation feedback, privacy snap
+and eye coverage, widget account/undo handling.
+
+### Phase 13 — Statement surface & identity
+
+**Status: Not started.** Two-tier surfaces, remove repeated emerald dash, dock accent/icon/
+Plan rename/360dp+200% fit, Plex ledger ramp/money hierarchy, onboarding sparrow-C brand/
+selection/CTA/flow polish, calendar heatmap/legend, row/chart cleanups, large-text fixes.
+
+### Phase 14 — Motion, navigation & state resilience
+
+**Status: Not started.** Motion token system, explicit Nav3/predictive-back specs, system
+back handlers, sheet hide continuity, onboarding transition guard, focus/IME fixes, filter/
+form sheet saveability, SavedStateHandle restoration, snackbar/dock insets, dock moving
+indicator/semantics, reduced-motion tests.
+
+### Phase 15 — Language, journeys & depth
+
+**Status: Not started.** Vocabulary/copy pass, Transactions chrome/context/selection/transfer/
+bulk feedback, add-sheet ordering/defaults, Bills presets/pickers, Calendar add-on-day/bills,
+Settings organisation, local-only contract, Net Worth labels/links, depth candidates (Needs
+review queue, UPI metadata, saved scopes/Track from), AI guardrails.
+
+### Phase 16 — Design QA, screenshots & release
+
+**Status: Not started.** Preview truth/defaults, Roborazzi/screenshot matrix, accessibility/
+contrast/grayscale/5-second checks, test coverage audit, full suite/lint, release docs/version
+and evidence.
 
 ---
 
 ## Session log
+
+### 2026-12-15 — Design/UX recommendations integrated into phases 12–16
+
+- Added Phases 12–16 to `docs/Chiu.md` with detailed checkbox deliverables, tests-first
+  lists, and exit criteria covering every recommendation from
+  [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md).
+- Recorded adopted decisions: four tabs with Budgets renamed Plan; Spent Home hero; preserve
+  lock shell state; ForestDark hero; emerald 90/10 semantics; real-value previews; widget
+  Saved·Undo; "statement, not a dashboard" + guardrails.
+- Aligned `docs/DESIGN.md` tokens/rules (type ramp, colour discipline, two-tier surfaces,
+  Plan label, motion tokens, careful-clerk copy) and Phase 9 privacy note (snap hide).
+- Updated `progress.md` phase overview/next actions and Phase 12 as next active phase. No
+  app code changed yet.
 
 ### 2026-12-14 — Design, UX, and motion research pass
 

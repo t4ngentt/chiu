@@ -137,7 +137,12 @@ All of these are confirmed. The authoritative list is **Decisions (locked)** at 
 | 8.6 | Category & tag catalog | User-owned categories, tags, icons, colors, history marks |
 | 9 | Platform polish | Dark mode, privacy mode, biometrics, widget |
 | 10 | Hardening & release | 1.0.0 APK |
-| 11 | Deferred backlog | Post-1.0 ideas |
+| 11 | Deferred backlog | Post-1.0 ideas (unscheduled) |
+| 12 | Truth, hierarchy & trust | Answer-first Home, honest Budgets, legible Flow, dark hero, state/privacy correctness |
+| 13 | Statement surface & identity | Two-tier surfaces, dock/type hierarchy, brand onboarding, calendar/row polish, 200% fixes |
+| 14 | Motion, navigation & state resilience | Motion tokens, Nav3/predictive back, sheet/IME/focus, lock/rotation/process restoration |
+| 15 | Language, journeys & depth | Indian-money vocabulary, Transactions/Add/Bills/Calendar/Settings/Net Worth polish, local-only contract, depth candidates |
+| 16 | Design QA, screenshots & release | Preview truth, screenshot matrix, accessibility/contrast checks, full verification and release docs |
 
 Phases are ordered by dependency, not by excitement. Each phase must leave the app **buildable, runnable, and usable** — no phase ends with a half-migrated database or a dead screen.
 
@@ -559,9 +564,9 @@ Reference implementation: Sure (`we-promise/sure`). Its web CSS blurs every `.pr
 
 Chiu's version:
 
-- A **hide/reveal eye toggle** in the top bar of the main screens (dashboard, accounts, transactions) and in Settings.
+- A **hide/reveal eye toggle** in the top bar of every money screen (including Budgets, Calendar, Flow, Ledger, Settings and all pushed money routes).
 - When on, every amount rendered by `AmountText` is blurred (~8dp) and non-selectable. Only **money values** are masked — merchant names, dates, and categories stay readable.
-- Toggle is **global and instant** with a 150–200 ms blur transition. No per-field reveal — one switch, so amounts can't be un-blurred by accident.
+- Toggle is **global and instant**: hiding **snaps on in one frame** (no animated blur-to-readable transition); revealing may fade in over ≤120 ms. No per-field reveal — one switch, so amounts can't be un-blurred by accident.
 - Preference persisted in DataStore and **read before the first frame** (fail closed) so there is never a flash of real balances at cold start.
 - Explicitly **not** encryption: it's a display mask. The real access control is biometric lock (#38). The plan must not pretend otherwise.
 
@@ -644,7 +649,8 @@ the codebase.
 
 ## Phase 11 — Deferred backlog (post-1.0)
 
-Not scheduled. Pull into a phase only when the earlier ones are solid.
+Not scheduled. Pull into a phase only when the earlier ones are solid. The scheduled
+design/UX program from the 2026-12-14 specialist review lives in Phases 12–16 below.
 
 - Bank SMS parsing (#40) — the big India win, APK-only.
 - CSV / PDF statement import (#41).
@@ -659,6 +665,486 @@ Not scheduled. Pull into a phase only when the earlier ones are solid.
 - Recurring bill auto-detection, transfers, subscription audit, and ICS export (v1 is manual
   monthly/weekly/yearly series).
 - Fiscal year/payday cycle and CSV import (1.1 candidates).
+
+---
+
+## Design/UX program — Phases 12–16 (2026-12-15)
+
+Source: [`DESIGN_RECOMMENDATIONS.md`](DESIGN_RECOMMENDATIONS.md), with the preserved
+2026-12-14 preview set under `docs/design-review-2026-12-14/previews/`. No app code was
+changed by the research pass.
+
+Adopted decisions (from the recommendations §9):
+
+- Keep **four dock destinations**; rename **Budgets → Plan**.
+- Home's hero is **Spent this period**; cash-flow detail lives in Flow and a compact In/Out
+  line.
+- Preserve the navigation/saveable shell behind the lock overlay unless reset is explicitly
+  chosen as policy.
+- Dark hero uses `ForestDark #102A24` or an equivalent distinctly elevated dark surface.
+- Emerald means action/focus/selection/confirmation/resolved; direction comes from +/−,
+  labels, weight and position. Red is reserved for errors, destructive actions and
+  over-budget (always paired with words).
+- Standard previews render real values; dedicated previews cover privacy states.
+- Widget quick-add shows a brief **Saved · Undo** state before finishing.
+- Keep the "statement, not a dashboard" / careful-clerk direction; no AI mascot/assistant
+  tab, no financial-health score/mood/streak, no autopilot ledger writes.
+
+Each phase leaves the app buildable, runnable, and usable. Expand only the active phase
+into task-level red→green steps immediately before starting it.
+
+## Phase 12 — Truth, hierarchy & trust
+
+**Goal:** every key screen answers its question in the first viewport, the numbers are
+honest and reconcilable, and the trust-critical state bugs are gone.
+
+Deliverables
+
+- [ ] **Home — answer first:** make **Spent · {period}** the hero with delta + sparkline;
+      replace the net-cash-flow hero with a compact In / Out line; keep net-flow detail in
+      Flow (`DashboardScreen.kt`).
+- [ ] **Home — Where it went above the fold:** move category bars directly under the
+      hero/quick context so they appear within a ~900dp viewport; keep one hero surface.
+- [ ] **Home — quiet quick actions:** collapse the four equal sage quick-action tiles into a
+      quieter slim inline row; retain Expense, Income, Transfer, Reconcile and the 2×2
+      large-text reflow.
+- [ ] **Home — conditional Net worth:** hide the Home Net worth card until there is a
+      liability or more than one account; keep Net worth reachable from Accounts.
+- [ ] **Home — Coming up:** merge card/loan Upcoming and Bills into one date-ordered
+      **Coming up** section; keep it visible when bills exist even if all are
+      paid/skipped/paused ("All caught up this month"); make rows actionable.
+- [ ] **Home — copy:** make the subtitle period-aware; remove the fixed "A clear view of
+      this month." when Year/Custom/other periods are selected.
+- [ ] **Budgets — no guilt before opt-in:** when no monthly cap exists, replace the red
+      negative safe-to-spend card with "Set a monthly cap to see what's safe to spend" +
+      Edit plan.
+- [ ] **Budgets — honest arithmetic:** show a reconcilable breakdown (Spent, Committed,
+      Loan EMIs, Upcoming bills → Safe to spend); stop subtracting manual Committed and
+      recurring bills twice — auto-compute from active bills or display both components.
+- [ ] **Budgets — remove duplication:** delete the Budget alerts card and separate Monthly
+      plan card; show status inline on category rows; keep one content-edge-aligned Edit
+      plan; rewrite the loan hint as "EMIs are already set aside."; cover goal empty/
+      target-date-passed states; remove dead `budgets_placeholder`.
+- [ ] **Planning forms — keyboard safe:** apply the sticky-footer + `imePadding()` pattern
+      from `AddTransactionSheet` to `BillEditorSheet` first, then budget/plan/goal/
+      contribution and account forms.
+- [ ] **Flow — rebuild the Sankey:** reserve label gutters outside bands; space two-line
+      labels by their full height; stop labels colliding or sitting inside bands; use
+      on-surface ink over bands with ≥4.5:1 captions; assign stable category colors (never
+      list-index colors); make dark bands legible; aggregate beyond 5–6 categories into
+      Other.
+- [ ] **Flow — controls and accessibility:** put the data table behind a disclosure; make
+      table rows tappable into filtered Transactions; add prev/next period controls, privacy
+      eye, a distinct error state (not "No flow"), and a 200% preview.
+- [ ] **Dark hero:** give dark mode a visibly distinct hero surface (`ForestDark #102A24` or
+      equivalent), so the cash-flow hero beats secondary cards in the squint test; do not
+      solve by lightening regular cards.
+- [ ] **Delete / Undo correctness:** pass the specific deleted transaction through the
+      snackbar/action result; suspend undo before clearing state; surface restore failure;
+      fix overlapping deletes so A's Undo can never restore B.
+- [ ] **Mark bill paid:** use the occurrence's due date (not today); keep one primary action
+      instead of row + overflow duplicates; surface failures; emit success snackbar with
+      Undo that deletes the created transaction and reopens the occurrence; allow Undo paid
+      / un-pay from a Paid row.
+- [ ] **Save dismissal:** block add-sheet dismissal while `isSaving` in both normal and
+      widget paths; never clear/close the form until save resolves; preserve/show failure
+      error instead of silently dropping it.
+- [ ] **Lock state & biometric errors:** preserve the navigation/saveable shell across the
+      lock overlay (or explicitly document reset as policy); never re-trigger keyboard focus
+      when the sheet re-enters; map biometric user cancellation to non-error idle; make
+      errors a live region; add only a ≤120–150 ms content fade-in after unlock (never fade
+      content out when locking).
+- [ ] **Shared error/empty states:** create one `ChiuErrorState` ("Couldn't load this right
+      now" + Retry) and use it on every load failure; fix Flow error-not-empty; give
+      Budgets its own empty copy + Add account action; ensure both Bills empty branches offer
+      an action; keep the existing notifications-denied/biometric-unavailable dialogs as the
+      pattern for blocked states.
+- [ ] **Cold-start theme:** eliminate the system-to-stored theme flash on cold start and
+      widget quick-add (show a neutral/loading surface until the preference resolves or apply
+      the stored theme consistently).
+- [ ] **Progress & validation feedback:** Export card shows progress/disabled state,
+      "Saved to <file>" confirmation, resets after acknowledgment; Delete-all disables
+      re-opening the dialog while deleting; Save/Create/Delete buttons show inline progress/
+      disabled labels; invalid fields carry `isError` and inline errors use live-region
+      semantics.
+- [ ] **Privacy correctness:** hiding money applies the mask in one frame (snap, no blur
+      transition); reveal may use ≤120 ms fade-in; add the privacy eye to Budgets, Calendar,
+      Flow, and Ledger (and confirm every money screen has it).
+- [ ] **Widget quick-add:** wait for accounts to load or backfill the default account;
+      provide a no-account state ("Add an account in Chiu first") instead of a dead end;
+      render the stored theme on first frame; show a brief **Saved · Undo** state before
+      finishing.
+
+Tests first (TDD)
+
+- `home_shows_spent_hero_and_category_bars_in_first_viewport`
+- `budgets_unset_cap_shows_setup_state_not_negative_safe_to_spend`
+- `safe_to_spend_reconciles_spent_committed_emis_and_bills_without_double_count`
+- `undo_restores_the_transaction_named_by_the_snackbar_when_deletes_overlap`
+- `failed_undo_keeps_transaction_available_and_reports_error`
+- `mark_bill_paid_dates_transaction_on_occurrence_due_date_and_undo_reopens_it`
+- `dismissing_add_sheet_during_save_is_blocked_and_failure_remains_visible`
+- `locking_and_unlocking_preserves_navigation_and_filter_state`
+- `biometric_user_cancel_returns_to_idle_without_error`
+- `privacy_hide_has_no_animated_blur_frame`
+- `every_money_screen_exposes_privacy_toggle`
+- `widget_waits_for_accounts_and_handles_zero_accounts`
+- `widget_saves_confirmation_before_finishing`
+- `error_state_offers_retry_and_flow_error_is_not_empty`
+- `export_state_resets_and_delete_dialog_cannot_reopen_while_deleting`
+
+Exit criteria
+
+- Home answers "where did it go?" in the first viewport; dark Home hero passes the squint
+  test.
+- Budgets safe-to-spend is reconcilable from visible lines and never red-negative before
+  opt-in; no duplicate plan/alert cards.
+- Flow labels never overlap bands or each other; all captions clear 4.5:1; no two
+  categories share a color; data table and rows are accessible.
+- All trust/state regression tests above pass; no silent ledger writes or failures.
+- Privacy hides in one frame; every money screen has an eye toggle.
+
+- [ ] Phase 12 complete
+
+## Phase 13 — Statement surface & identity
+
+**Goal:** make the app feel like a typeset statement from a careful clerk — one clear
+answer, quiet chrome, unmistakable Chiu identity.
+
+Deliverables
+
+- [ ] **Two-tier surfaces:** cards only for real objects, charts, and the hero; settings
+      groups and secondary sections sit on paper with whitespace and a single hairline;
+      remove card-for-every-section and nested-card patterns.
+- [ ] **Remove the repeated emerald dash:** stop painting the 16×2dp dash above every
+      `SectionHeading`; keep a rule only where it marks a real ledger boundary (at most one
+      per screen) or remove it.
+- [ ] **Dock — destination rename:** keep four destinations and rename **Budgets → Plan**
+      across strings, tests, docs, and previews.
+- [ ] **Dock — one accent:** make the FAB the only filled accent; give the active
+      destination a quieter tonal pill in light and dark; replace the ambiguous `DonutLarge`
+      Plan icon with an unmistakable plan/budget glyph; match optical weights across icons.
+- [ ] **Dock — fit and large text:** ensure Transactions/Calendar labels fit at 360dp and
+      1.3–1.4× font scale; retain a readable active label at 200% or add a persistent
+      non-colour active indicator; add previews for every destination active at normal and
+      narrow widths.
+- [ ] **Persistent-dock rule:** decide whether the dock stays visible on detail screens or
+      update `DESIGN.md`; define a shared bottom inset/dock-height token so snackbar offsets
+      don't jump.
+- [ ] **Money hierarchy & type ramp:** define and apply one ledger ramp — Hero 40/44
+      SemiBold; Section 22/28 SemiBold; Row title/amount 16/22 Medium; Meta 13/18 Regular;
+      Label 11–12/16 Medium. Amounts are SemiBold tabular (or one step larger) and outrank
+      merchant/category titles across rows, day sheet, account cards, and budget rows; always
+      right-align.
+- [ ] **Typography checks:** verify the shipped Plex cut's figures are tabular with a
+      `111111` over `666666` alignment test; do not add Plex Mono for amounts/body (only
+      identifiers if introduced); keep body paragraphs ≥14sp (fix multi-line `bodySmall`);
+      keep ₹ and Indian grouping native.
+- [ ] **Colour discipline:** paper/ink carry ≥90% of each screen and emerald stays under
+      ~10%; emerald means action/focus/selection/confirmation/resolved; show direction with
+      +/−, labels, weight and alignment; red only for errors/destructive/over-budget with
+      words; keep dark mode a warm-black ledger with non-glowing emerald; no green-on-green
+      or emerald rainbow.
+- [ ] **Onboarding identity:** place the sparrow-C mark + "Chiu" wordmark on Welcome and
+      Lock (and optionally Accounts empty state), with calm Lock copy in the careful-clerk
+      voice; stop using the generic wallet/lock glyph as the brand moment.
+- [ ] **Onboarding selection & composition:** use one selection grammar across
+      Welcome/Currency/Account (compact title + description rows/cards with visible
+      radio/check; ThemeCard uses `selectable`/`Role.RadioButton`); avoid lone-chip wraps
+      (grouping rows or segmented control); anchor primary CTAs near the bottom safe area
+      with content scrolling above.
+- [ ] **Onboarding flow polish:** unify the two Skip behaviours on the Account step; reveal
+      credit-card cycle/due/minimum-due and loan EMI/tenure fields inline when those types
+      are selected; add failed-account-save recovery/"add later" guidance where possible.
+- [ ] **Calendar visual:** use three clearly separated heatmap intensity steps; make legend
+      swatches legible with outline/contrast; explain or remove the zero-spend event dot; add
+      a quiet "Tap a day to see its entries." hint; make the ripple shape match the rounded
+      cell; keep the day sheet and today ring.
+- [ ] **Row & chart polish:** omit the duplicated category in the support line when
+      `title == category`; mute/move the Account edit pencil away from the balance and add a
+      clearer ledger affordance; use shared ledger precision and label running balance
+      ("Bal.") or show it only where useful; show >100% budget overage explicitly instead of
+      clamping silently; fix quick-action icon semantics (no ↗ for Add expense), replace the
+      trash-like travel tag glyph, and align icon optical weights.
+- [ ] **200% / narrow layout:** allow two-line account/Upcoming names and wrap/shorten Home
+      range labels instead of "Cust…"/"HDFC …"; keep 2×2 quick actions at large text; ensure
+      the dock active state is not colour-only.
+
+Tests first (TDD)
+
+- `theme_selection_row_exposes_radio_semantics`
+- `dock_exposes_selected_tab_semantics_and_fits_each_active_label_at_360dp`
+- `onboarding_account_step_reveals_credit_card_and_loan_fields`
+- `onboarding_cta_stays_reachable_and_does_not_wrap_lone_chips`
+- `privacy_eye_exists_on_every_money_screen` (also covered in Phase 12; confirm visual
+  presence in previews)
+- `over_budget_bar_exposes_overage_above_100_percent`
+- `large_text_home_range_and_upcoming_names_do_not_truncate`
+- Preview/screenshot checks for dock destinations, onboarding, calendar, and dark/200%
+  variants (matrix completed in Phase 16)
+
+Exit criteria
+
+- A first-viewport visual pass on Home/Budgets/Flow/Calendar/Welcome reads as one statement-
+  like product, not stacked cards.
+- Only the FAB is filled primary accent; active dock destination is quieter and clearly
+  selected; each active label fits at 360dp.
+- Money outranks labels everywhere; Plex ramp and 14sp body floor are consistent; no
+  truncation at 200% on key labels.
+- Welcome shows sparrow-C + Chiu; onboarding uses one selection grammar, bottom-anchored
+  CTAs, one Skip, and inline card/loan setup.
+- Calendar heatmap passes grayscale/contrast checks; no silent overage clamping; row/card
+  cleanups complete.
+
+- [ ] Phase 13 complete
+
+## Phase 14 — Motion, navigation & state resilience
+
+**Goal:** motion explains state change in ≤240ms, Android back/predictive back behave
+natively, sheets/forms are keyboard and rotation safe, and UI state survives lock, rotation,
+and process death.
+
+Deliverables
+
+- [ ] **Motion tokens:** add one semantic `ChiuMotion` object: `snap 0ms`, `micro 100–120ms`,
+      `inline 180ms`, `screenIn 220ms` / `screenOut 160ms`, `tab 120ms or 0ms`, `max 240ms`;
+      two curves only (`Enter` 0.16,1,0.30,1; `Exit` 0.40,0,1,1); no bounce/overshoot;
+      critically damped springs only for gesture-driven surfaces settling ≤220ms; distances
+      `8dp`/`24dp`, never fractions of screen width. Use standard motion for recurring
+      interactions; reserve expressive/hero moments only for rare thresholds (month/year
+      change, import/reconcile completion), never routine visits.
+- [ ] **Navigation 3 transitions:** replace the default 700ms fade on push/pop/tab with
+      explicit specs: push fade + ≤24dp shift (220/160ms), pop/predictive-pop share the same
+      target spec, dock tab switch 120ms crossfade or instant swap (no directional slide);
+      onboarding/calendar shifts ≤24dp + fade; calendar direction retained.
+- [ ] **Motion consistency:** make category bars/budget bars/Vico use one change-only rule
+      (≤200ms, ease-out, snap first frame); animate "More details" expansion at 180ms; animate
+      "one thing" per change; verify Vico doesn't run a longer default; keep unlock fade-in
+      only; route all motion through Compose animation APIs so system scale applies; remove
+      hardcoded `delay()` state sequencing.
+- [ ] **System/predictive back:** add `BackHandler` for onboarding steps 2–4; make system back
+      on non-Home tabs return Home (or push drill-downs so they pop to Home); add
+      `android:enableOnBackInvokedCallback="true"`; guard dirty edits on back with
+      preview/discard confirmation; move/remove `<application>` `windowSoftInputMode` to the
+      activity or remove it.
+- [ ] **Sheet continuity:** route programmatic closes through `sheetState.hide()` before
+      clearing form state so Save/Delete/close animate like gesture dismissal; let Calendar
+      day sheet hide before opening edit sheet; avoid invisible/hidden modal surfaces;
+      never block snackbar/state commit on animation.
+- [ ] **Onboarding transition guard:** disable/guard CTA while `AnimatedContent` transition is
+      running so double-tap cannot skip steps; simplify/remove `SizeTransform` height
+      animation; show inline saving progress and disabled labels; keep one Skip outcome
+      (coordinated with Phase 13).
+- [ ] **Focus & IME:** clear focus after saved-entry chips and before opening date/tag
+      pickers; request amount focus once per sheet opening (settle/event-driven, no 300ms/120ms
+      magic delays); do not re-open keyboard after rotation or lock/unlock.
+- [ ] **Filter & form sheets:** give `TransactionFilterSheet` `imePadding()` + sticky action
+      row; make filter draft/min/max `rememberSaveable` or ViewModel state; apply sticky
+      footer/IME to remaining forms; make add-sheet date/tag/new-category/date-picker
+      visibility, settings dialogs, calendar day sheet, selection mode, and filter sheets
+      saveable across rotation.
+- [ ] **ViewModel restoration:** move in-progress transaction entry, onboarding step/fields,
+      and transaction search/filter state into `SavedStateHandle` so process death restores
+      the draft and active filters.
+- [ ] **Snackbar insets:** apply `navigationBarsPadding().imePadding()`; anchor above the
+      measured dock height/shared token; ensure detail screens don't put Undo under 3-button
+      nav/gesture bar; dismiss/replace stale save confirmations so Undo never targets stale
+      state.
+- [ ] **Dock interaction:** animate one moving active indicator instead of instant collapse +
+      expand; give each destination `Role.Tab` + `selected` semantics with merged label;
+      make the active tab clickable (scroll-to-top/today); keep 48dp targets.
+- [ ] **Reduced motion & no-animation audit:** test `MotionDurationScale` 0 and 0.5; verify
+      money values, privacy hide, lock, theme changes, tab slides, list insert/remove/reorder,
+      errors/snackbars, charts on visit, scroll/overscroll physics, Glance widgets, and system
+      surfaces are not animated; keep `Confirm` haptic only on successful persistence.
+
+Tests first (TDD)
+
+- `onboarding_system_back_steps_back_without_finishing_activity`
+- `back_from_non_home_tab_returns_home`
+- `onboarding_double_tap_during_transition_does_not_skip_a_step`
+- `lock_unlock_restores_navigation_filters_and_sheet_without_refocusing_keyboard`
+- `filter_sheet_draft_survives_rotation`
+- `saved_chip_clears_focus_and_date_picker_does_not_leave_keyboard_open`
+- `snackbar_respects_navigation_bar_and_dock_insets`
+- `dock_selected_tab_semantics_and_moving_indicator_are_present`
+- `reduced_motion_snaps_all_transitions`
+- `dismissing_add_sheet_during_save_is_blocked_and_failure_remains_visible` (cross-check
+  with Phase 12)
+- `overlapping_delete_undo_and_failed_undo_are_safe` (cross-check with Phase 12)
+- Existing `FloatingDockTest`, `OnboardingScreenTest`, `LockScreenTest` extended to cover
+  semantics/back/cancel/spinner/360dp.
+
+Exit criteria
+
+- No routine transition exceeds 240ms; predictive-back preview and pop settle are
+  continuous; tab switches feel immediate.
+- System back follows Android conventions on onboarding, tabs, and drill-downs.
+- Rotation and process death preserve in-progress forms/filters/sheets where specified.
+- Sheets close consistently whether swiped, back-pressed, saved, deleted, or programmatically
+  closed; focus/IME doesn't pop unexpectedly.
+- Reduced-motion test mode snaps everything with no state sequencing broken; no forbidden
+  animations remain.
+
+- [ ] Phase 14 complete
+
+## Phase 15 — Language, journeys & depth
+
+**Goal:** make Chiu speak like a careful Indian-money clerk rather than a bank circular,
+tighten the core journeys, make local-only visible, and add depth without generic AI
+patterns.
+
+Deliverables
+
+- [ ] **Vocabulary pass:** "P2P transfer" → "Sent to a person (UPI)" with hint "Money sent
+      to a person isn't counted as spending"; "Reconcile account" → "Match to bank balance";
+      "Edit/Pause series" → "Edit/Pause bill"; explain or rename "Committed" ("Bills &
+      set-asides" / show components); "Flow" → "Income → spending"; keep "P2P" only in
+      exports/help.
+- [ ] **Copy cleanup:** remove spec/backend instructions from UI; move hardcoded English
+      summary construction from `ReportCalculator` / `BudgetCalculator` to string resources/UI;
+      remove dead strings; enforce careful-clerk tone (no shame, exclamation marks, emoji,
+      mascots, streaks, fake urgency); review all new copy for period/account context.
+- [ ] **Transactions journey:** remove permanent tag-chip row (tags already in Filters);
+      shorten search placeholder to "Search transactions"; keep Select visible without
+      eating search width; when filters active replace "Spent this month" with filtered
+      context header ("Food · Nov 2026 · ₹X across N transactions · Clear"); give selected
+      rows a quiet sage wash + `selected` semantics; reset list to top on criteria change;
+      make transfer rows open a read-only transfer sheet with Delete transfer + Undo (both
+      legs atomic) or show a clear non-editable marker; add bulk-categorize confirmation,
+      success/failure feedback, Undo, and select-all if needed; name filter context in delete
+      snackbar.
+- [ ] **Add-sheet journey:** default to most recently used account; move Category directly
+      under Amount/Type; move P2P classification out of the default path into More details or
+      a human-worded "Paid a person" toggle; ensure date/account context is visible at a
+      glance; keep saved chips focus-clearing from Phase 14.
+- [ ] **Bills journey:** add Indian starter presets (Rent, SIP, Credit card bill, Broadband,
+      Mobile recharge, DTH, Electricity) prefilling cadence/day; replace free-text day/month
+      fields with pickers (1–31, last day where needed; month names) and inline validation;
+      keep sticky Save/IME from Phase 12; one mark-paid action/undo from Phase 12.
+- [ ] **Calendar journey:** add "Add expense on {date}" in the day sheet opening the add
+      sheet with that date; draw future bill occurrences as hollow markers and list them
+      under "Due" in the day sheet; give empty day/month states an action.
+- [ ] **Settings organisation:** add a "Manage" group near the top for Categories/Tags/Bills;
+      move Number-grouping Preview directly under the grouping control; collapse Lock-after
+      unless biometric lock is on; move Data/Export near Security or a top shortcut; show
+      explicit "Saved to <file>" after export.
+- [ ] **Local-only contract:** make on-device trust visible in Settings → Data and
+      export/backup surfaces ("On this device", last export time/location, no fake cloud/sync
+      icons or spinners; state plainly what any SMS import reads and that nothing leaves the
+      device); keep export/restore first-class when restore ships.
+- [ ] **Net Worth & Flow depth:** replace raw enum names with localized labels; make Net
+      Worth account rows tappable into Ledger; replace definition takeaway with real trend
+      ("Up ₹X since Jan"); confirm Flow controls/table drill-down from Phase 12.
+- [ ] **Depth — Needs review queue:** scope and add an exception queue for uncategorized
+      entries (define duplicate/pending/unsettled/missing-cash cases; one-tap review stack
+      with why-this-is-here + single resolve action; surface count on Home); add schema/ADR
+      if new persisted states are needed.
+- [ ] **Depth — UPI receipt vocabulary:** scope/implement optional VPA/UTR/reference,
+      status (Success/Pending/Failed as local states, never claiming PSP confirmation), and
+      instrument (All / UPI / Card) filter, following NPCI receipt vocabulary without copying
+      its brand/celebration; add migration/ADR if fields are added.
+- [ ] **Depth — saved scopes/"Track from":** allow starting at a recent date and persist
+      period/account/filter scope across Ledger/Insights with one period definition; review
+      first-class repeat-entry/saved-favourites discoverability and credit-card cycle detail
+      (statement, due, minimum due, unbilled) on the account ledger.
+- [ ] **Depth — ledger row peek & chart grammar:** evaluate a press-and-hold/peek or explicit
+      row-detail surface for source (manual/import), account, notes, tags and UPI reference +
+      2–3 quick actions, always with a visible affordance and accessibility action (no hidden
+      gesture-only core actions); keep one small chart grammar (ordered bars, trend line/
+      column, budget deviation/progress, Flow waterfall or Sankey drill-down only) — evaluate
+      a waterfall for salary → rent/SIP/EMI → spending → saved; no chart zoo, dual axes, 3D,
+      or rainbow/emerald-ramp categories; same color means same variable and captions/table
+      data remain available.
+- [ ] **Guardrails check:** document and verify no AI assistant tab/mascot/orb/personality;
+      no financial-health score/mood/streak/coaching card; no autopilot ledger writes;
+      suggestions (if any) are staged with source, visible diff, explicit confirmation and
+      undo; deterministic on-device rules; no hidden network; no fake urgency.
+- [ ] **Live Updates policy:** if import/backup/export/restore/monthly reconciliation jobs
+      exist, evaluate Android 16 Live Updates only for those finite jobs (named milestones,
+      completion alert, dismissible); never for insights/recommendations.
+
+Tests first (TDD)
+
+- `filtered_transaction_header_reports_criteria_count_and_filtered_total`
+- `selected_transaction_row_exposes_selected_semantics_and_wash`
+- `transfer_row_opens_read_only_sheet_and_deletes_both_legs_with_undo`
+- `bulk_categorize_shows_confirmation_and_undo`
+- `add_sheet_defaults_to_most_recent_account_and_places_category_under_amount`
+- `bill_editor_presets_and_day_month_pickers_validate_inline`
+- `calendar_day_sheet_add_expense_uses_selected_date`
+- `calendar_shows_future_bill_markers_and_due_rows`
+- `settings_preview_is_next_to_number_grouping_and_manage_group_is_first`
+- `local_only_contract_and_last_export_time_are_visible`
+- `net_worth_uses_localized_type_labels_and_opens_ledger`
+- Tests/ADRs for Needs review queue, UPI metadata, and saved scopes when scoped.
+
+Exit criteria
+
+- User-visible copy passes the vocabulary check; no developer/spec sentences or bank
+  circular terms remain in primary paths.
+- Transactions and add/entry journeys have clear filtered context, visible selection,
+  editable/read-only transfer handling, and error/undo paths.
+- Bills/Calendar day actions, presets, and pickers work without hidden keyboard or invalid
+  free-text traps.
+- Settings is organised around manage/data controls; local-only contract is visible.
+- Depth items are either implemented with tests/migrations or explicitly deferred with an
+  ADR/Issue; guardrails are verified.
+
+- [ ] Phase 15 complete
+
+## Phase 16 — Design QA, screenshots & release
+
+**Goal:** prove the design/UX program visually and accessibly, close the screenshot matrix,
+and ship without regressions.
+
+Deliverables
+
+- [ ] **Preview truth:** make standard previews render real values (privacy off) and add
+      dedicated privacy variants; fix onboarding Currency preview smudge; add missing matrix
+      cases: 200% for Onboarding, Settings, Budgets, Flow, Calendar; dark for onboarding
+      steps 2–4 and Accounts; dock for every active destination at normal and narrow widths
+      (plus 200% active state).
+- [ ] **Screenshot matrix / Roborazzi:** establish or extend automated screenshot goldens
+      for light / dark / privacy / empty variants of every screen (Home, Flow, Budgets,
+      Transactions, Calendar, Accounts, Settings, onboarding steps, widget/quick-add);
+      update `SCREENSHOT_MATRIX.md` and archive the reviewed preview set.
+- [ ] **Accessibility verification:** 200% font scale, 320dp width, landscape, split-screen/
+      foldable/resizable layouts, TalkBack pass on changed flows, touch targets ≥48dp,
+      content descriptions, selected/disabled/error semantics, live-region validation, chart
+      text alternatives; check text/labels in Indian scripts (Tamil, Gujarati, Kannada,
+      Malayalam, Odia, Telugu) and `elegantTextHeight` changes on API 36; record whether
+      TalkBack was user-skipped or passed.
+- [ ] **Visual QA:** 5-second test, squint test, grayscale test on Home/Budgets/Flow/
+      Calendar/Welcome; contrast AA for text and 3:1 non-text in light/dark; no truncated
+      money, no overlapping labels, no colour-only meaning.
+- [ ] **Test coverage audit:** add/extend tests missing from earlier phases: dock selected
+      semantics/360dp, onboarding system back/step guard, lock error/cancel/spinner, tab
+      back→Home, lock/unlock retention, dismiss-while-saving, overlapping-delete undo,
+      filter-draft rotation, reduced-motion snap, snackbar insets, widget account/zero-account/
+      theme, mark-paid due date/undo, bulk undo, filtered header, calendar add-on-day.
+- [ ] **Full verification:** `./gradlew testDebugUnitTest` green, `./gradlew lintDebug` 0
+      errors, no new warnings, release build if in scope; update `progress.md` evidence,
+      `CHANGELOG.md`, `versionName`/`versionCode` (decide next release version), and release
+      docs/checklists.
+- [ ] **Release smoke & publish (if releasing):** user/device smoke checklist for the new
+      build; signed APK/AAB verification; tag/release notes.
+
+Tests first (TDD)
+
+- `every_screen_has_light_dark_privacy_and_empty_screenshots`
+- `every_money_screen_has_privacy_and_200_percent_preview`
+- `all_design_regressions_have_a_reproducing_test`
+- Full suite green, lint 0 errors.
+
+Exit criteria
+
+- Preview matrix is truthful, complete for the new states, and checked into the repo.
+- Accessibility/contrast/large-text checks pass or have documented user-approved deferrals.
+- All Phase 12–15 exit criteria pass; full test suite and lint green.
+- Release docs/version/artifacts updated if shipping the phase set.
+
+- [ ] Phase 16 complete
 
 ---
 
@@ -976,3 +1462,10 @@ A phase is done only when all of these are true:
     ADR-0011). The 1.0.0 build was plaintext; the first launch of this build migrates it.
 16. **Visual direction:** visualization-first and premium/refined/scannable, governed by `docs/DESIGN.md` and ADR-0004. Charts are first-class, not decoration.
 16. **Design:** visualization-first, premium and scannable. Charts are product, not decoration; every chart has a takeaway and an accessible text equivalent. See "Design system & visualization".
+17. **Design/UX program (2026-12-15):** adopt the 2026-12-14 specialist recommendations in
+    `docs/DESIGN_RECOMMENDATIONS.md` and Phases 12–16: "a statement, not a dashboard";
+    four dock destinations with Budgets renamed **Plan**; Home hero **Spent this period**;
+    emerald reserved for action/focus/selection/confirmation/resolved with direction carried
+    by +/− and labels; hide-privacy snaps in one frame; standard previews show real values;
+    widget shows a brief Saved·Undo; no AI mascot/assistant tab, financial-health score,
+    mood/streak, or autopilot ledger writes.

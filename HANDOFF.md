@@ -39,7 +39,12 @@ Read in this order:
 | 8.6 — Category & tag catalog | **Done (code)**. Optional categories, managed tags, icons/colours, v12 migration, history marks. |
 | 9 — Platform polish | **Done (code).** TalkBack sweep skipped by user; automated screenshots/device smoke moved to Phase 10. |
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
-| 11 — Deferred backlog | Post-1.0. |
+| 11 — Deferred backlog | Post-1.0, unscheduled. |
+| 12 — Truth, hierarchy & trust | **Not started — next active phase.** Detailed checklist in `docs/Chiu.md`. |
+| 13 — Statement surface & identity | Not started. |
+| 14 — Motion, navigation & state resilience | Not started. |
+| 15 — Language, journeys & depth | Not started. |
+| 16 — Design QA, screenshots & release | Not started. |
 
 **Tests:** **495 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on
 the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21, compileSdk 36). Room schemas 1–13
@@ -89,21 +94,26 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next — design/UX pass (planned 2026-12-15)
+## What to do next — Phase 12 (scheduled 2026-12-15)
 
-1. Read [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md) and inspect the
-   preserved previews under `docs/design-review-2026-12-14/previews/`. Start with **Pass 1 —
-   truth, hierarchy, trust**: Home first viewport, Budgets honesty/double-count, Flow Sankey,
-   dark hero, undo/mark-paid/save-dismiss/lock-state bugs, error states, onboarding brand,
-   privacy snap, 200% labels, and preview truth.
-2. Follow the recommended decisions/open calls in §9 before starting: keep four tabs and
-   rename Budgets → Plan; make Spent the Home hero; preserve shell state behind lock unless
-   reset is chosen as policy; keep FAB as the sole filled dock accent; standard previews show
-   real values.
-3. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
+1. Read [`docs/Chiu.md`](docs/Chiu.md) Phases 12–16 and the detail/evidence in
+   [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md); inspect the preserved
+   previews under `docs/design-review-2026-12-14/previews/`.
+2. Expand **Phase 12 — Truth, hierarchy & trust** into task-level red→green steps (per the
+   repo rule: only the active phase is expanded) and start with the tests-first list in
+   Phase 12. Scope: answer-first Home, Budgets honesty/double-count, Flow Sankey rebuild, dark
+   hero, undo/mark-paid/save-dismiss/lock-state fixes, shared error states, progress/privacy
+   correctness, widget account/undo handling.
+3. Follow the adopted decisions in Phases 12–16 / `DESIGN_RECOMMENDATIONS.md` §9: keep four
+   tabs and rename Budgets → Plan; Spent is the Home hero; preserve shell state behind lock
+   unless reset is chosen; FAB is the sole filled dock accent; standard previews show real
+   values; widget shows Saved·Undo.
+4. After Phase 12, work Phases 13–16 in order. Preserve evidence and update `progress.md` at
+   each milestone.
+5. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
    https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
-4. Back up the keystore and its four signing values outside this Codespace.
-5. Play Console upload remains out of scope for now.
+6. Back up the keystore and its four signing values outside this Codespace. Play Console
+   upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
