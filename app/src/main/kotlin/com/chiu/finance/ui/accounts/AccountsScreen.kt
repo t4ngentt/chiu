@@ -36,6 +36,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -352,28 +356,29 @@ internal fun AccountFormSheet(
 ) {
   val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
-  ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .imePadding()
-          .padding(horizontal = 24.dp)
-          .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      Text(
-        text = stringResource(if (state.isEditing) R.string.edit_account else R.string.add_account),
-        style = MaterialTheme.typography.headlineSmall,
-      )
+  ModalBottomSheet(onDismissRequest = { if (!state.isSaving) onDismiss() }) {
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        Text(
+          text =
+            stringResource(if (state.isEditing) R.string.edit_account else R.string.add_account),
+          style = MaterialTheme.typography.headlineSmall,
+        )
 
-      OutlinedTextField(
-        value = state.name,
-        onValueChange = onNameChange,
-        label = { Text(stringResource(R.string.account_name)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
+        OutlinedTextField(
+          value = state.name,
+          onValueChange = onNameChange,
+          label = { Text(stringResource(R.string.account_name)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
 
       Text(stringResource(R.string.account_type), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -516,35 +521,41 @@ internal fun AccountFormSheet(
         )
       }
 
-      state.error?.let { error ->
-        Text(
-          text = stringResource(errorRes(error)),
-          color = MaterialTheme.colorScheme.error,
-          style = MaterialTheme.typography.bodySmall,
-        )
       }
-
-      Button(
-        onClick = onSave,
-        enabled = !state.isSaving,
-        modifier = Modifier.fillMaxWidth(),
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text(stringResource(R.string.save))
-      }
-
-      if (state.isEditing) {
-        OutlinedButton(
-          onClick = onStartReconcile,
+        state.error?.let { error ->
+          Text(
+            text = stringResource(errorRes(error)),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+          )
+        }
+        Button(
+          onClick = onSave,
           enabled = !state.isSaving,
           modifier = Modifier.fillMaxWidth(),
         ) {
-          Text(stringResource(R.string.reconcile))
+          Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
         }
-        TextButton(onClick = onArchive, enabled = !state.isSaving) {
-          Text(
-            text = stringResource(R.string.archive_account),
-            color = MaterialTheme.colorScheme.error,
-          )
+        if (state.isEditing) {
+          OutlinedButton(
+            onClick = onStartReconcile,
+            enabled = !state.isSaving,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(stringResource(R.string.reconcile))
+          }
+          TextButton(onClick = onArchive, enabled = !state.isSaving) {
+            Text(
+              text = stringResource(R.string.archive_account),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
         }
       }
     }

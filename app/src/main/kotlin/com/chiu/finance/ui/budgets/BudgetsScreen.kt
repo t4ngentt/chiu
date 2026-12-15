@@ -37,6 +37,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +77,7 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.budget.BudgetAlert
 import com.chiu.finance.domain.budget.BudgetAlertKind
@@ -84,7 +89,9 @@ import com.chiu.finance.domain.budget.SavingsGoal
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.SectionHeading
+import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import java.time.Instant
@@ -97,13 +104,22 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BudgetsScreen(viewModel: BudgetsViewModel, modifier: Modifier = Modifier) {
+fun BudgetsScreen(
+  viewModel: BudgetsViewModel,
+  modifier: Modifier = Modifier,
+  onAddAccount: () -> Unit = {},
+) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
 
   Scaffold(
     modifier = modifier,
-    topBar = { TopAppBar(title = { Text(stringResource(R.string.dock_budgets)) }) },
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(R.string.dock_budgets)) },
+        actions = { PrivacyToggleButton() },
+      )
+    },
     containerColor = MaterialTheme.colorScheme.background,
   ) { padding ->
     when (val state = uiState) {
@@ -112,13 +128,14 @@ fun BudgetsScreen(viewModel: BudgetsViewModel, modifier: Modifier = Modifier) {
           CircularProgressIndicator()
         }
       BudgetsUiState.Empty ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(
-            text = stringResource(R.string.dashboard_empty_body),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(32.dp),
-          )
-        }
+        ChiuEmptyState(
+          icon = ChiuIcons.accounts,
+          title = stringResource(R.string.budgets_empty_title),
+          body = stringResource(R.string.budgets_empty_body),
+          actionLabel = stringResource(R.string.add_account),
+          onAction = onAddAccount,
+          modifier = Modifier.padding(padding).fillMaxSize(),
+        )
       BudgetsUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
           Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
@@ -217,10 +234,6 @@ private fun BudgetsContent(
       OverallBudgetCard(state.monthly, state.currency, onEditPlan)
     }
 
-    if (state.monthly.alerts.isNotEmpty()) {
-      item(key = "alerts") { AlertsCard(state.monthly.alerts) }
-    }
-
     item(key = "budgets-header") {
       Row(verticalAlignment = Alignment.CenterVertically) {
         SectionHeading(
@@ -249,10 +262,6 @@ private fun BudgetsContent(
       items(state.monthly.categories, key = { it.budget.id }) { progress ->
         BudgetProgressRow(progress, onClick = { onEditBudget(progress) })
       }
-    }
-
-    item(key = "plan") {
-      MonthlyPlanCard(state.monthly, state.currency, onEditPlan)
     }
 
     item(key = "goals-header") {
@@ -311,6 +320,33 @@ private fun BudgetBar(fraction: Float, color: Color) {
 @Composable
 private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditPlan: () -> Unit) {
   val negative = LocalChiuColors.current.negative
+  if (budget.capMinorUnits == 0L) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+          stringResource(R.string.safe_to_spend),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          stringResource(R.string.budgets_set_cap_title),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+          stringResource(R.string.budgets_set_cap_body),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+          onClick = onEditPlan,
+          contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+        ) {
+          Text(stringResource(R.string.edit_plan))
+        }
+      }
+    }
+    return
+  }
   Card(modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
@@ -334,68 +370,55 @@ private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditP
         Text(stringResource(R.string.of_cap), style = MaterialTheme.typography.bodySmall)
         AmountText(budget.capMinorUnits, currency, style = MaterialTheme.typography.bodySmall)
       }
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-          stringResource(R.string.committed_recurring),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        AmountText(
-          budget.committedRecurringMinorUnits,
-          currency,
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
+      PlanBreakdownRow(
+        label = stringResource(R.string.committed_recurring),
+        amountMinorUnits = budget.committedRecurringMinorUnits,
+        currency = currency,
+      )
+      PlanBreakdownRow(
+        label = stringResource(R.string.bills_this_month),
+        amountMinorUnits = budget.upcomingBillsMinorUnits,
+        currency = currency,
+      )
+      PlanBreakdownRow(
+        label = stringResource(R.string.loan_emis),
+        amountMinorUnits = budget.upcomingDuesMinorUnits,
+        currency = currency,
+      )
       if (budget.upcomingDuesMinorUnits > 0) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(
-            stringResource(R.string.loan_emis),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          AmountText(
-            budget.upcomingDuesMinorUnits,
-            currency,
-            style = MaterialTheme.typography.bodySmall,
-          )
-        }
         Text(
           text = stringResource(R.string.loan_emis_hint),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      TextButton(onClick = onEditPlan) { Text(stringResource(R.string.edit_plan)) }
+      TextButton(
+        onClick = onEditPlan,
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+      ) {
+        Text(stringResource(R.string.edit_plan))
+      }
     }
   }
 }
 
 @Composable
-private fun AlertsCard(alerts: List<BudgetAlert>) {
-  val negative = LocalChiuColors.current.negative
-  val warning = LocalChiuColors.current.warning
-  Card(modifier = Modifier.fillMaxWidth()) {
-    Column(
-      Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      Text(
-        text = stringResource(R.string.budget_alerts),
-        style = MaterialTheme.typography.titleSmall,
-        color = if (alerts.any { it.isOver }) negative else warning,
-      )
-      alerts.forEach { alert ->
-        Text(
-          text =
-            "${alert.label} · ${(alert.fraction * 100).toInt()}% · " +
-              stringResource(
-                if (alert.isOver) R.string.over_budget else R.string.near_limit
-              ),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
+private fun PlanBreakdownRow(label: String, amountMinorUnits: Long, currency: Currency) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Text(
+      label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    AmountText(
+      amountMinorUnits,
+      currency,
+      style = MaterialTheme.typography.bodySmall,
+    )
   }
 }
 
@@ -445,58 +468,6 @@ private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> U
           style = MaterialTheme.typography.labelSmall,
           color = color,
         )
-      }
-    }
-  }
-}
-
-@Composable
-private fun MonthlyPlanCard(budget: MonthlyBudget, currency: Currency, onEdit: () -> Unit) {
-  Card(modifier = Modifier.fillMaxWidth()) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          stringResource(R.string.monthly_plan),
-          style = MaterialTheme.typography.titleMedium,
-          modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = onEdit) { Text(stringResource(R.string.edit_plan)) }
-      }
-      Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column {
-          Text(
-            stringResource(R.string.monthly_cap),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          AmountText(budget.capMinorUnits, currency, style = MaterialTheme.typography.titleSmall)
-        }
-        Column {
-          Text(
-            stringResource(R.string.committed_recurring),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          AmountText(
-            budget.committedRecurringMinorUnits,
-            currency,
-            style = MaterialTheme.typography.titleSmall,
-          )
-        }
-        if (budget.upcomingDuesMinorUnits > 0) {
-          Column {
-            Text(
-              stringResource(R.string.loan_emis),
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AmountText(
-              budget.upcomingDuesMinorUnits,
-              currency,
-              style = MaterialTheme.typography.titleSmall,
-            )
-          }
-        }
       }
     }
   }
@@ -568,6 +539,24 @@ private fun GoalProgressRow(
   }
 }
 
+private val BudgetSheetState.isSaving: Boolean
+  get() =
+    when (this) {
+      is BudgetSheetState.CategoryBudgetForm -> isSaving
+      is BudgetSheetState.PlanForm -> isSaving
+      is BudgetSheetState.GoalForm -> isSaving
+      is BudgetSheetState.ContributionForm -> isSaving
+    }
+
+private val BudgetSheetState.error: BudgetFormError?
+  get() =
+    when (this) {
+      is BudgetSheetState.CategoryBudgetForm -> error
+      is BudgetSheetState.PlanForm -> error
+      is BudgetSheetState.GoalForm -> error
+      is BudgetSheetState.ContributionForm -> error
+    }
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun BudgetSheetHost(
@@ -576,22 +565,61 @@ private fun BudgetSheetHost(
   currency: Currency,
   viewModel: BudgetsViewModel,
 ) {
-  ModalBottomSheet(onDismissRequest = viewModel::dismissSheet) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .imePadding()
-          .padding(horizontal = 24.dp)
-          .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      when (state) {
-        is BudgetSheetState.CategoryBudgetForm ->
-          CategoryBudgetForm(state, categories, currency, viewModel)
-        is BudgetSheetState.PlanForm -> PlanForm(state, currency, viewModel)
-        is BudgetSheetState.GoalForm -> GoalForm(state, currency, viewModel)
-        is BudgetSheetState.ContributionForm -> ContributionForm(state, currency, viewModel)
+  ModalBottomSheet(onDismissRequest = { if (!state.isSaving) viewModel.dismissSheet() }) {
+    Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+      Column(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        when (state) {
+          is BudgetSheetState.CategoryBudgetForm ->
+            CategoryBudgetForm(state, categories, currency, viewModel)
+          is BudgetSheetState.PlanForm -> PlanForm(state, currency, viewModel)
+          is BudgetSheetState.GoalForm -> GoalForm(state, currency, viewModel)
+          is BudgetSheetState.ContributionForm -> ContributionForm(state, currency, viewModel)
+        }
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        state.error?.let { ErrorText(it) }
+        when (state) {
+          is BudgetSheetState.CategoryBudgetForm ->
+            if (state.isEditing) {
+              TextButton(
+                onClick = viewModel::deleteCategoryBudget,
+                enabled = !state.isSaving,
+              ) {
+                Text(
+                  stringResource(R.string.delete_budget),
+                  color = MaterialTheme.colorScheme.error,
+                )
+              }
+            }
+          is BudgetSheetState.GoalForm ->
+            if (state.isEditing) {
+              TextButton(onClick = viewModel::archiveGoal, enabled = !state.isSaving) {
+                Text(
+                  stringResource(R.string.archive_goal),
+                  color = MaterialTheme.colorScheme.error,
+                )
+              }
+            }
+          is BudgetSheetState.PlanForm, is BudgetSheetState.ContributionForm -> Unit
+        }
+        Button(
+          onClick = viewModel::saveSheet,
+          enabled = !state.isSaving,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
+        }
       }
     }
   }
@@ -626,23 +654,8 @@ private fun CategoryBudgetForm(
     onValueChange = viewModel::onLimitChange,
     label = stringResource(R.string.monthly_limit),
     currency = currency,
+    isError = state.error == BudgetFormError.InvalidAmount,
   )
-  state.error?.let { ErrorText(it) }
-  Button(
-    onClick = viewModel::saveSheet,
-    enabled = !state.isSaving,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Text(stringResource(R.string.save))
-  }
-  if (state.isEditing) {
-    TextButton(onClick = viewModel::deleteCategoryBudget, enabled = !state.isSaving) {
-      Text(
-        stringResource(R.string.delete_budget),
-        color = MaterialTheme.colorScheme.error,
-      )
-    }
-  }
 }
 
 @Composable
@@ -657,26 +670,20 @@ private fun PlanForm(
     onValueChange = viewModel::onCapChange,
     label = stringResource(R.string.monthly_cap),
     currency = currency,
+    isError = state.error == BudgetFormError.InvalidAmount,
   )
   MoneyField(
     value = state.committedInput,
     onValueChange = viewModel::onCommittedChange,
     label = stringResource(R.string.committed_recurring),
     currency = currency,
+    isError = state.error == BudgetFormError.InvalidAmount,
   )
   Text(
     stringResource(R.string.committed_recurring_hint),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
-  state.error?.let { ErrorText(it) }
-  Button(
-    onClick = viewModel::saveSheet,
-    enabled = !state.isSaving,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Text(stringResource(R.string.save))
-  }
 }
 
 @Composable
@@ -694,6 +701,7 @@ private fun GoalForm(
     value = state.name,
     onValueChange = viewModel::onGoalNameChange,
     label = { Text(stringResource(R.string.goal_name)) },
+    isError = state.error == BudgetFormError.NameRequired,
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
   )
@@ -702,6 +710,7 @@ private fun GoalForm(
     onValueChange = viewModel::onGoalTargetChange,
     label = stringResource(R.string.target_amount),
     currency = currency,
+    isError = state.error == BudgetFormError.InvalidAmount,
   )
   OutlinedButton(
     onClick = { showDatePicker = true },
@@ -712,19 +721,6 @@ private fun GoalForm(
         state.targetDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
           ?: stringResource(R.string.target_date_optional)
     )
-  }
-  state.error?.let { ErrorText(it) }
-  Button(
-    onClick = viewModel::saveSheet,
-    enabled = !state.isSaving,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Text(stringResource(R.string.save))
-  }
-  if (state.isEditing) {
-    TextButton(onClick = viewModel::archiveGoal, enabled = !state.isSaving) {
-      Text(stringResource(R.string.archive_goal), color = MaterialTheme.colorScheme.error)
-    }
   }
   if (showDatePicker) {
     val pickerState =
@@ -774,6 +770,7 @@ private fun ContributionForm(
     onValueChange = viewModel::onContributionAmountChange,
     label = stringResource(R.string.contribution_amount),
     currency = currency,
+    isError = state.error == BudgetFormError.InvalidAmount,
   )
   OutlinedButton(
     onClick = { showDatePicker = true },
@@ -783,14 +780,6 @@ private fun ContributionForm(
       text =
         state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     )
-  }
-  state.error?.let { ErrorText(it) }
-  Button(
-    onClick = viewModel::saveSheet,
-    enabled = !state.isSaving,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Text(stringResource(R.string.save))
   }
   if (showDatePicker) {
     val pickerState =
@@ -828,6 +817,7 @@ private fun MoneyField(
   onValueChange: (String) -> Unit,
   label: String,
   currency: Currency,
+  isError: Boolean = false,
 ) {
   val grouping = effectiveGrouping(currency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
@@ -836,6 +826,7 @@ private fun MoneyField(
     onValueChange = { onValueChange(AmountInput.sanitize(it, currency.minorUnits)) },
     label = { Text(label) },
     prefix = { Text(currency.symbol) },
+    isError = isError,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     visualTransformation = amountVisual,
     singleLine = true,
@@ -858,6 +849,7 @@ private fun ErrorText(error: BudgetFormError) {
       ),
     color = MaterialTheme.colorScheme.error,
     style = MaterialTheme.typography.bodySmall,
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
   )
 }
 

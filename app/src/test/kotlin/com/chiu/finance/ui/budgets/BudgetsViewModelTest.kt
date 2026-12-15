@@ -11,11 +11,15 @@ import com.chiu.finance.domain.budget.GoalContribution
 import com.chiu.finance.domain.budget.SavingsGoal
 import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringCadence
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeBudgetRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeGoalRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeRecurringBillRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -204,6 +208,51 @@ class BudgetsViewModelTest {
     val state = content()
     assertEquals(25_000L, state.monthly.upcomingDuesMinorUnits)
     assertEquals(47_000L, state.monthly.safeToSpendMinorUnits)
+  }
+
+  @Test
+  fun upcoming_bills_are_exposed_and_subtracted_once_from_safe_to_spend() = runTest(dispatcher) {
+    val recurring = FakeRecurringBillRepository()
+    val bank = bank()
+    val bill =
+      RecurringBill(
+        id = "rent",
+        name = "Rent",
+        accountId = bank.id,
+        amountMinorUnits = 15_000,
+        type = TransactionType.EXPENSE,
+        cadence = RecurringCadence.MONTHLY,
+        dayOfMonth = 15,
+        startDate = LocalDate.of(2026, 12, 1),
+      )
+    recurring.bills.value = listOf(bill)
+    recurring.occurrences.value =
+      listOf(
+        RecurringOccurrence(
+          id = "rent-dec",
+          billId = bill.id,
+          dueDate = LocalDate.of(2026, 12, 15),
+          amountMinorUnits = 15_000,
+        )
+      )
+    viewModel =
+      BudgetsViewModel(
+        accounts,
+        transactions,
+        categories,
+        budgets,
+        goals,
+        recurring,
+        preferences,
+        clock,
+        dispatcher,
+      )
+    advanceUntilIdle()
+
+    val monthly = content().monthly
+    assertEquals(15_000L, monthly.upcomingBillsMinorUnits)
+    assertEquals(20_000L, monthly.committedRecurringMinorUnits)
+    assertEquals(57_000L, monthly.safeToSpendMinorUnits)
   }
 
   @Test

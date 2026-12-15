@@ -197,7 +197,15 @@ fun MainNavigation(
                 onBack = { backStack.removeLastOrNull() },
               )
             }
-            entry<Budgets> { BudgetsScreen(viewModel = budgetsViewModel) }
+            entry<Budgets> {
+              BudgetsScreen(
+                viewModel = budgetsViewModel,
+                onAddAccount = {
+                  accountsViewModel.startAdd()
+                  backStack.add(Accounts)
+                },
+              )
+            }
             entry<Calendar> { key ->
               CalendarScreen(
                 viewModel = calendarViewModel,
