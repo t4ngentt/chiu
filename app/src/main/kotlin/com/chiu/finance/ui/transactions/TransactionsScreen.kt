@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,10 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,6 +39,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -55,6 +59,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
@@ -76,9 +84,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,6 +102,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.LocalGrouping
@@ -98,7 +110,6 @@ import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.components.CategoryMark
-import com.chiu.finance.ui.components.TagMark
 import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -109,6 +120,7 @@ import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.navigation.DockMetrics
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
@@ -120,6 +132,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.math.BigDecimal
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,17 +149,79 @@ fun TransactionsScreen(
   val filter by viewModel.filter.collectAsStateWithLifecycle()
   val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
   val availableTags by viewModel.availableTags.collectAsStateWithLifecycle()
-  val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
   val filters by viewModel.filters.collectAsStateWithLifecycle()
   val availableAccounts by viewModel.availableAccounts.collectAsStateWithLifecycle()
   val availableCategories by viewModel.availableCategories.collectAsStateWithLifecycle()
   val spendingThisMonth by viewModel.spendingThisMonth.collectAsStateWithLifecycle()
+  val allTransactions by addTransactionViewModel.allTransactions.collectAsStateWithLifecycle()
   var showCategorizeDialog by rememberSaveable { mutableStateOf(false) }
+  var pendingCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+  var selectedTransferGroupId by rememberSaveable { mutableStateOf<String?>(null) }
   var showFilters by rememberSaveable { mutableStateOf(false) }
   var selectionMode by rememberSaveable { mutableStateOf(false) }
   val listState = rememberLazyListState()
+  val resources = LocalResources.current
+  val undoLabel = stringResource(R.string.undo)
+  val snackbarHostState = remember { SnackbarHostState() }
+  val screenScope = rememberCoroutineScope()
   LaunchedEffect(query, filter, filters, scrollToTopSignal) { listState.scrollToItem(0) }
+  LaunchedEffect(viewModel, resources, undoLabel) {
+    viewModel.bulkEvents.collect { event ->
+      when (event) {
+        is BulkCategorizeEvent.Success -> {
+          selectionMode = false
+          val message =
+            resources.getQuantityString(
+              R.plurals.bulk_categorized,
+              event.count,
+              event.count,
+              event.categoryName,
+            )
+          snackbarHostState.currentSnackbarData?.dismiss()
+          val result =
+            snackbarHostState.showSnackbar(
+              message = message,
+              actionLabel = undoLabel,
+              duration = SnackbarDuration.Long,
+            )
+          if (result == SnackbarResult.ActionPerformed) viewModel.undoBulkCategorize(event.items)
+        }
+        is BulkCategorizeEvent.Undone -> {
+          snackbarHostState.showSnackbar(
+            resources.getQuantityString(
+              R.plurals.bulk_categories_restored,
+              event.count,
+              event.count,
+            )
+          )
+        }
+        is BulkCategorizeEvent.Failed -> {
+          snackbarHostState.currentSnackbarData?.dismiss()
+          snackbarHostState.showSnackbar(
+            resources.getString(
+              if (event.undoing) R.string.bulk_categorize_undo_failed
+              else R.string.bulk_categorize_failed
+            )
+          )
+        }
+      }
+    }
+  }
   val addCategories by addTransactionViewModel.categories.collectAsStateWithLifecycle()
+  val contentRows =
+    (uiState as? TransactionsUiState.Content)?.days?.flatMap { it.rows }.orEmpty()
+  val hasCriteria =
+    query.isNotBlank() || filter != TransactionFilter.ALL || filters.activeCount > 0
+  val criteriaLabel =
+    filteredCriteriaLabel(
+      query = query,
+      filter = filter,
+      filters = filters,
+      accounts = availableAccounts,
+      categories = availableCategories,
+      tags = availableTags,
+    )
+  val filteredTotals = filteredTotalsFor(contentRows)
   val selectedRows =
     (uiState as? TransactionsUiState.Content)
       ?.days
@@ -165,6 +240,13 @@ fun TransactionsScreen(
 
   Scaffold(
     modifier = modifier,
+    snackbarHost = {
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier =
+          Modifier.navigationBarsPadding().imePadding().padding(bottom = DockMetrics.clearance),
+      )
+    },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.transactions_title)) },
@@ -249,28 +331,51 @@ fun TransactionsScreen(
         }
       }
 
-      if (filters.activeCount > 0) {
-        Row(
+      if (hasCriteria) {
+        FlowRow(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-          verticalAlignment = Alignment.CenterVertically,
+          verticalArrangement = Arrangement.Center,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-          AssistChip(
-            onClick = { viewModel.clearFilters() },
-            label = {
-              Text(
-                pluralStringResource(
-                  R.plurals.active_filters,
-                  filters.activeCount,
-                  filters.activeCount,
-                )
-              )
-            },
-            trailingIcon = { Icon(Icons.Default.Close, contentDescription = null) },
+          Text(
+            text = criteriaLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          Text(
+            text = "·",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          filteredTotals.forEach { total ->
+            AmountText(
+              amountMinorUnits = total.totalMinorUnits,
+              currency = total.currency,
+              style = MaterialTheme.typography.titleSmall,
+            )
+          }
+          Text(
+            text =
+              pluralStringResource(
+                R.plurals.filtered_across_transactions,
+                contentRows.size,
+                contentRows.size,
+              ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          TextButton(
+            onClick = {
+              viewModel.onQueryChange("")
+              viewModel.onFilterChange(TransactionFilter.ALL)
+              viewModel.onFiltersChange(TransactionFilters())
+            }
+          ) {
+            Text(stringResource(R.string.clear_filters))
+          }
         }
-      }
-
-      if (spendingThisMonth.isNotEmpty()) {
+      } else if (spendingThisMonth.isNotEmpty()) {
         Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
@@ -286,31 +391,6 @@ fun TransactionsScreen(
               amountMinorUnits = total.totalMinorUnits,
               currency = total.currency,
               style = MaterialTheme.typography.titleSmall,
-            )
-          }
-        }
-      }
-
-      if (availableTags.isNotEmpty()) {
-        LazyRow(
-          contentPadding = PaddingValues(horizontal = 16.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          item(key = "all-tags") {
-            FilterChip(
-              selected = tagFilter == null,
-              onClick = { viewModel.onTagFilterChange(null) },
-              label = { Text(stringResource(R.string.all_tags)) },
-            )
-          }
-          items(availableTags, key = { it.id }) { tag ->
-            FilterChip(
-              selected = tagFilter == tag.id,
-              onClick = {
-                viewModel.onTagFilterChange(if (tagFilter == tag.id) null else tag.id)
-              },
-              label = { Text(tag.name) },
-              leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
             )
           }
         }
@@ -398,6 +478,7 @@ fun TransactionsScreen(
             selectionMode = selecting,
             onToggle = viewModel::toggleSelection,
             onEdit = addTransactionViewModel::openEdit,
+            onOpenTransfer = { groupId -> selectedTransferGroupId = groupId },
           )
       }
     }
@@ -425,9 +506,8 @@ fun TransactionsScreen(
             .forEach { category ->
             TextButton(
               onClick = {
-                viewModel.bulkCategorize(category.id)
+                pendingCategoryId = category.id
                 showCategorizeDialog = false
-                selectionMode = false
               },
               modifier = Modifier.fillMaxWidth(),
             ) {
@@ -442,6 +522,106 @@ fun TransactionsScreen(
         }
       },
     )
+  }
+
+  val pendingCategory = pendingCategoryId?.let { id -> addCategories.firstOrNull { it.id == id } }
+  if (pendingCategory != null) {
+    AlertDialog(
+      onDismissRequest = { pendingCategoryId = null },
+      title = {
+        Text(
+          pluralStringResource(
+            R.plurals.categorize_confirm_title,
+            selectedIds.size,
+            selectedIds.size,
+            pendingCategory.name,
+          )
+        )
+      },
+      text = { Text(stringResource(R.string.categorize_confirm_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pendingCategoryId = null
+            viewModel.bulkCategorize(pendingCategory.id)
+          }
+        ) {
+          Text(stringResource(R.string.categorize_confirm_action))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { pendingCategoryId = null }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
+  }
+
+  selectedTransferGroupId?.let { groupId ->
+    val legs =
+      allTransactions.filter { it.transferGroupId == groupId && it.isTransferLeg }
+    val outLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_OUT }
+    val inLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_IN }
+    val from = outLeg?.let { leg -> availableAccounts.firstOrNull { it.id == leg.accountId } }
+    val to = inLeg?.let { leg -> availableAccounts.firstOrNull { it.id == leg.accountId } }
+    if (outLeg != null && inLeg != null && from != null && to != null) {
+      val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+      ModalBottomSheet(
+        onDismissRequest = { selectedTransferGroupId = null },
+        sheetState = sheetState,
+      ) {
+        Column(
+          modifier =
+            Modifier.fillMaxWidth()
+              .padding(horizontal = 24.dp)
+              .padding(bottom = 32.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.transfer_details_title),
+            style = MaterialTheme.typography.headlineSmall,
+          )
+          AmountText(
+            amountMinorUnits = outLeg.amountMinorUnits,
+            currency = from.currency,
+            style = MaterialTheme.typography.headlineMedium,
+          )
+          TransferDetailRow(stringResource(R.string.transfer_from), from.name)
+          TransferDetailRow(stringResource(R.string.transfer_to), to.name)
+          TransferDetailRow(
+            stringResource(R.string.transaction_date),
+            outLeg.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+          )
+          if (!outLeg.note.isNullOrBlank()) {
+            TransferDetailRow(stringResource(R.string.note_optional), outLeg.note)
+          }
+          Text(
+            text = stringResource(R.string.transfer_read_only_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Button(
+            onClick = {
+              screenScope.launch {
+                runCatching { sheetState.hide() }
+                selectedTransferGroupId = null
+                addTransactionViewModel.deleteTransfer(groupId)
+              }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors =
+              ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+              ),
+          ) {
+            Text(stringResource(R.string.delete_transfer))
+          }
+        }
+      }
+    } else {
+      LaunchedEffect(groupId) { selectedTransferGroupId = null }
+    }
   }
 
   if (showFilters) {
@@ -668,6 +848,82 @@ private fun DateFilterField(
   }
 }
 
+private data class FilteredTotal(val currency: Currency, val totalMinorUnits: Long)
+
+private fun filteredTotalsFor(rows: List<TransactionRowUi>): List<FilteredTotal> =
+  rows
+    .groupBy { it.currency }
+    .map { (currency, group) ->
+      val expenses =
+        group
+          .filter {
+            it.transaction.type == TransactionType.EXPENSE ||
+              it.transaction.type == TransactionType.TRANSFER_OUT
+          }
+          .sumOf { it.transaction.amountMinorUnits }
+      val income =
+        group
+          .filter {
+            it.transaction.type == TransactionType.INCOME ||
+              it.transaction.type == TransactionType.TRANSFER_IN
+          }
+          .sumOf { it.transaction.amountMinorUnits }
+      val total =
+        when {
+          expenses > 0L && income == 0L -> expenses
+          income > 0L && expenses == 0L -> income
+          else -> income - expenses
+        }
+      FilteredTotal(currency, total)
+    }
+    .sortedBy { it.currency.code }
+
+@Composable
+private fun filteredCriteriaLabel(
+  query: String,
+  filter: TransactionFilter,
+  filters: TransactionFilters,
+  accounts: List<Account>,
+  categories: List<Category>,
+  tags: List<Tag>,
+): String {
+  val parts = buildList {
+    filters.categoryId?.let { id -> categories.firstOrNull { it.id == id }?.name?.let(::add) }
+    filters.accountId?.let { id -> accounts.firstOrNull { it.id == id }?.name?.let(::add) }
+    filters.tagId?.let { id -> tags.firstOrNull { it.id == id }?.name?.let(::add) }
+    if (filter != TransactionFilter.ALL) add(filterLabel(filter))
+    datePeriodLabel(filters.startDate, filters.endDate)?.let(::add)
+    if (query.isNotBlank()) add("\"${query.trim()}\"")
+  }
+  return if (parts.isEmpty()) stringResource(R.string.filters) else parts.joinToString(" · ")
+}
+
+private fun datePeriodLabel(start: LocalDate?, end: LocalDate?): String? {
+  if (start == null && end == null) return null
+  val monthFormat = DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())
+  val dayFormat = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+  return when {
+    start != null && end != null && start.yearMonth() == end.yearMonth() -> start.format(monthFormat)
+    start != null && end != null -> "${start.format(dayFormat)} – ${end.format(dayFormat)}"
+    start != null -> "From ${start.format(dayFormat)}"
+    else -> "Until ${end!!.format(dayFormat)}"
+  }
+}
+
+private fun LocalDate.yearMonth(): java.time.YearMonth = java.time.YearMonth.from(this)
+
+@Composable
+private fun TransferDetailRow(label: String, value: String) {
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = value, style = MaterialTheme.typography.bodyMedium)
+  }
+}
+
 private val TransactionFiltersSaver =
   mapSaver(
     save = { filters ->
@@ -722,6 +978,7 @@ private fun TransactionList(
   selectionMode: Boolean,
   onToggle: (String) -> Unit,
   onEdit: (Transaction) -> Unit,
+  onOpenTransfer: (String) -> Unit,
 ) {
   LazyColumn(
     state = listState,
@@ -737,10 +994,17 @@ private fun TransactionList(
           selected = row.transaction.id in selectedIds,
           selectionMode = selectionMode,
           onClick = {
-            if (selectionMode) onToggle(row.transaction.id)
-            else onEdit(row.transaction)
+            val transaction = row.transaction
+            when {
+              selectionMode && !transaction.isTransferLeg -> onToggle(transaction.id)
+              !selectionMode && transaction.isTransferLeg ->
+                transaction.transferGroupId?.let(onOpenTransfer)
+              !selectionMode -> onEdit(transaction)
+            }
           },
-          onLongClick = { onToggle(row.transaction.id) },
+          onLongClick = {
+            if (!row.transaction.isTransferLeg) onToggle(row.transaction.id)
+          },
         )
       }
     }
@@ -788,17 +1052,26 @@ private fun TransactionRow(
     stringResource(
       if (selected) R.string.deselect_transaction else R.string.select_transaction
     )
+  val rowColor = if (selected) LocalChiuColors.current.sage else Color.Transparent
   Row(
     modifier =
       Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(8.dp))
+        .background(rowColor)
+        .semantics(mergeDescendants = true) { this.selected = selected }
         .combinedClickable(
-          enabled = !isTransfer,
-          onClickLabel = if (selectionMode) selectLabel else stringResource(R.string.edit_transaction),
+          enabled = true,
+          onClickLabel =
+            when {
+              selectionMode && !isTransfer -> selectLabel
+              isTransfer -> stringResource(R.string.view_transfer)
+              else -> stringResource(R.string.edit_transaction)
+            },
           onLongClickLabel = selectLabel,
           onClick = onClick,
           onLongClick = onLongClick,
         )
-        .padding(vertical = 8.dp),
+        .padding(horizontal = 4.dp, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (selectionMode && !isTransfer) {

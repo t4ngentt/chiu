@@ -16,6 +16,7 @@ import com.chiu.finance.testing.FakeBudgetRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakeGoalRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeRecurringBillRepository
 import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeSavedTransactionRepository
 import com.chiu.finance.testing.FakeTransactionRepository
@@ -84,7 +85,7 @@ class CalendarEmptyNavigationTest {
         Dispatchers.Unconfined,
       )
     val calendarViewModel =
-      CalendarViewModel(accounts, transactions, categories, tags, preferences, clock, Dispatchers.Unconfined)
+      CalendarViewModel(accounts, transactions, categories, tags, preferences, FakeRecurringBillRepository(), clock, Dispatchers.Unconfined)
     val settingsViewModel = SettingsViewModel(preferences, FakeLocalDataRepository(), com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     val billsViewModel =
       BillsViewModel(

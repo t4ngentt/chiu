@@ -1,7 +1,6 @@
 package com.chiu.finance.domain.report
 
 import com.chiu.finance.core.money.Currency
-import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
@@ -35,8 +34,6 @@ data class FlowReport(
   val expenseNodes: List<FlowNode>,
   val links: List<FlowLink>,
   val rows: List<FlowRow>,
-  /** Plain-language takeaway; charts also expose [rows] as the data table. */
-  val summary: String,
 )
 
 /**
@@ -86,7 +83,6 @@ object FlowCalculator {
         expenseNodes = emptyList(),
         links = emptyList(),
         rows = emptyList(),
-        summary = "No money moved in ${period.label}.",
       )
     }
 
@@ -136,13 +132,6 @@ object FlowCalculator {
       }
     }
 
-    val biggest = sinks.filter { it.id != "saved" }.maxByOrNull { it.amountMinorUnits }
-    val summary =
-      "In ${period.label}, ${MoneyFormatter.format(totalIn, currency)} came in and " +
-        "${MoneyFormatter.format(totalOut, currency)} went out." +
-        (biggest?.let { " Biggest outflow: ${it.label} ${MoneyFormatter.format(it.amountMinorUnits, currency)}." }
-          ?: "")
-
     return FlowReport(
       currency = currency,
       totalInMinorUnits = totalIn,
@@ -161,7 +150,6 @@ object FlowCalculator {
             toId = it.toId,
           )
         },
-      summary = summary,
     )
   }
 

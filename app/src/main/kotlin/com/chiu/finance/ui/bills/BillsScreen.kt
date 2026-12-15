@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -87,7 +89,9 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.Month
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -196,6 +200,7 @@ fun BillsScreen(
         onAccountChange = viewModel::onAccountChange,
         onCategoryChange = viewModel::onCategoryChange,
         onCadenceChange = viewModel::onCadenceChange,
+        onApplyPreset = viewModel::applyPreset,
         onDayOfMonthChange = viewModel::onDayOfMonthChange,
         onDayOfWeekChange = viewModel::onDayOfWeekChange,
         onMonthOfYearChange = viewModel::onMonthOfYearChange,
@@ -555,6 +560,7 @@ private fun BillEditorSheet(
   onAccountChange: (String) -> Unit,
   onCategoryChange: (String?) -> Unit,
   onCadenceChange: (RecurringCadence) -> Unit,
+  onApplyPreset: (String, RecurringCadence, Int?) -> Unit,
   onDayOfMonthChange: (String) -> Unit,
   onDayOfWeekChange: (DayOfWeek) -> Unit,
   onMonthOfYearChange: (String) -> Unit,
@@ -587,13 +593,29 @@ private fun BillEditorSheet(
           text = stringResource(if (form.isEditing) R.string.bills_edit else R.string.bills_add),
           style = MaterialTheme.typography.headlineSmall,
         )
+        if (!form.isEditing) {
+          Text(
+            text = stringResource(R.string.bills_presets_label),
+            style = MaterialTheme.typography.labelLarge,
+          )
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            starterPresets.forEach { preset ->
+              val label = stringResource(preset.labelRes)
+              AssistChip(
+                onClick = { onApplyPreset(label, preset.cadence, preset.dayOfMonth) },
+                label = { Text(label) },
+                modifier = Modifier.testTag("bill-preset-${preset.key}"),
+              )
+            }
+          }
+        }
         OutlinedTextField(
           value = form.name,
           onValueChange = onNameChange,
           label = { Text(stringResource(R.string.bills_name)) },
           isError = form.error == BillFormError.NameRequired,
           singleLine = true,
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().testTag("bill-name"),
         )
         OutlinedTextField(
           value = form.amountInput,
@@ -658,13 +680,11 @@ private fun BillEditorSheet(
       }
       when (form.cadence) {
         RecurringCadence.MONTHLY ->
-          OutlinedTextField(
+          DayOfMonthPicker(
             value = form.dayOfMonthInput,
-            onValueChange = onDayOfMonthChange,
-            label = { Text(stringResource(R.string.bills_day_of_month)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            isError = form.error == BillFormError.InvalidDay,
+            onChange = onDayOfMonthChange,
+            modifier = Modifier.fillMaxWidth().testTag("bill-day"),
           )
         RecurringCadence.WEEKLY -> {
           Text(stringResource(R.string.bills_day_of_week), style = MaterialTheme.typography.labelLarge)
@@ -673,29 +693,33 @@ private fun BillEditorSheet(
               FilterChip(
                 selected = form.dayOfWeek == day,
                 onClick = { onDayOfWeekChange(day) },
-                label = { Text(day.name.take(3)) },
+                label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
               )
             }
           }
         }
         RecurringCadence.YEARLY -> {
-          OutlinedTextField(
+          MonthOfYearPicker(
             value = form.monthOfYearInput,
-            onValueChange = onMonthOfYearChange,
-            label = { Text(stringResource(R.string.bills_month_of_year)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            isError = form.error == BillFormError.InvalidDay,
+            onChange = onMonthOfYearChange,
+            modifier = Modifier.fillMaxWidth().testTag("bill-month"),
           )
-          OutlinedTextField(
+          DayOfMonthPicker(
             value = form.dayOfMonthInput,
-            onValueChange = onDayOfMonthChange,
-            label = { Text(stringResource(R.string.bills_day_of_month)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            isError = form.error == BillFormError.InvalidDay,
+            onChange = onDayOfMonthChange,
+            modifier = Modifier.fillMaxWidth().testTag("bill-day"),
           )
         }
+      }
+      if (form.error == BillFormError.InvalidDay) {
+        Text(
+          text = billErrorText(BillFormError.InvalidDay),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.error,
+          modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
       }
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BillDateField(
@@ -736,7 +760,7 @@ private fun BillEditorSheet(
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        form.error?.let { error ->
+        form.error?.takeIf { it != BillFormError.InvalidDay }?.let { error ->
           Text(
             text = billErrorText(error),
             style = MaterialTheme.typography.bodySmall,
@@ -756,6 +780,120 @@ private fun BillEditorSheet(
         ) {
           Text(stringResource(if (form.isSaving) R.string.saving else R.string.bills_save))
         }
+      }
+    }
+  }
+}
+
+private data class StarterBillPreset(
+  val key: String,
+  val labelRes: Int,
+  val cadence: RecurringCadence = RecurringCadence.MONTHLY,
+  val dayOfMonth: Int,
+)
+
+private val starterPresets =
+  listOf(
+    StarterBillPreset("rent", R.string.bill_preset_rent, dayOfMonth = 1),
+    StarterBillPreset("savings", R.string.bill_preset_savings, dayOfMonth = 5),
+    StarterBillPreset("credit-card", R.string.bill_preset_credit_card, dayOfMonth = 15),
+    StarterBillPreset("broadband", R.string.bill_preset_broadband, dayOfMonth = 10),
+    StarterBillPreset("mobile", R.string.bill_preset_mobile, dayOfMonth = 15),
+    StarterBillPreset("tv", R.string.bill_preset_tv, dayOfMonth = 20),
+    StarterBillPreset("electricity", R.string.bill_preset_electricity, dayOfMonth = 5),
+  )
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DayOfMonthPicker(
+  value: String,
+  isError: Boolean,
+  onChange: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var expanded by rememberSaveable { mutableStateOf(false) }
+  val label =
+    when {
+      value.isBlank() -> stringResource(R.string.bills_choose_day)
+      value == "31" -> stringResource(R.string.bills_last_day)
+      else -> stringResource(R.string.bills_day_selected, value)
+    }
+  Box(Modifier.fillMaxWidth()) {
+    OutlinedButton(
+      onClick = { expanded = true },
+      modifier = modifier.fillMaxWidth(),
+      colors =
+        if (isError) {
+          androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.error
+          )
+        } else {
+          androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
+        },
+    ) {
+      Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      (1..30).forEach { day ->
+        DropdownMenuItem(
+          text = { Text(day.toString()) },
+          onClick = {
+            onChange(day.toString())
+            expanded = false
+          },
+        )
+      }
+      DropdownMenuItem(
+        text = { Text(stringResource(R.string.bills_last_day)) },
+        onClick = {
+          onChange("31")
+          expanded = false
+        },
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MonthOfYearPicker(
+  value: String,
+  isError: Boolean,
+  onChange: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var expanded by rememberSaveable { mutableStateOf(false) }
+  val selectedMonth = value.toIntOrNull()?.takeIf { it in 1..12 }
+  val display =
+    selectedMonth?.let {
+      Month.of(it).getDisplayName(TextStyle.FULL, Locale.getDefault())
+    } ?: stringResource(R.string.bills_choose_month)
+  Box(Modifier.fillMaxWidth()) {
+    OutlinedButton(
+      onClick = { expanded = true },
+      modifier = modifier.fillMaxWidth(),
+      colors =
+        if (isError) {
+          androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.error
+          )
+        } else {
+          androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
+        },
+    ) {
+      Text(display, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      (1..12).forEach { month ->
+        DropdownMenuItem(
+          text = {
+            Text(Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault()))
+          },
+          onClick = {
+            onChange(month.toString())
+            expanded = false
+          },
+        )
       }
     }
   }

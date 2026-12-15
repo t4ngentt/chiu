@@ -75,6 +75,11 @@ constructor(
       .observeRecentMerchants()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+  val allTransactions: StateFlow<List<Transaction>> =
+    transactionRepository
+      .observeAll()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
   val savedTransactions: StateFlow<List<SavedTransaction>> =
     savedRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -104,6 +109,8 @@ constructor(
   val deletedEvents = _deletedEvents.receiveAsFlow()
   private val _undoFailure = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
   val undoFailure = _undoFailure.asSharedFlow()
+  private val _actionFailure = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  val actionFailure = _actionFailure.asSharedFlow()
 
   private val _lastSaved = MutableStateFlow<Transaction?>(null)
   val lastSaved: StateFlow<Transaction?> = _lastSaved.asStateFlow()
@@ -115,7 +122,7 @@ constructor(
   val saved = _saved.asSharedFlow()
 
   fun open() {
-    openForAccount(accounts.value.firstOrNull()?.id)
+    openForAccount(null)
   }
 
   fun openQuickAdd() {
@@ -125,21 +132,41 @@ constructor(
       if (loaded.isEmpty()) {
         _quickAddNoAccounts.value = true
       } else if (_formState.value == null) {
-        openForAccount(loaded.first().id)
+        val selected = chooseAccount(loaded, requestedId = null)
+        openNew(selected?.id, LocalDate.now(clock), loaded)
       }
     }
   }
 
   fun openForAccount(accountId: String?) {
-    val selected = accounts.value.firstOrNull { it.id == accountId } ?: accounts.value.firstOrNull()
+    openNew(accountId, LocalDate.now(clock), accounts.value)
+  }
+
+  /** Calendar day-sheet entry: opens a fresh entry on the selected date. */
+  fun openForDate(date: LocalDate) {
+    openNew(null, date, accounts.value)
+  }
+
+  private fun openNew(accountId: String?, date: LocalDate, availableAccounts: List<Account>) {
+    val selected = chooseAccount(availableAccounts, accountId)
     _lastSaved.value = null
     setForm(
       AddTransactionForm(
         accountId = selected?.id,
         categoryId = null,
-        date = LocalDate.now(clock),
+        date = date,
       )
     )
+  }
+
+  private fun chooseAccount(availableAccounts: List<Account>, requestedId: String?): Account? {
+    val active = availableAccounts.filterNot { it.archived }.ifEmpty { availableAccounts }
+    active.firstOrNull { it.id == requestedId }?.let { return it }
+    val recentId =
+      allTransactions.value
+        .maxWithOrNull(compareBy<Transaction> { it.date }.thenBy { it.id })
+        ?.accountId
+    return active.firstOrNull { it.id == recentId } ?: active.firstOrNull()
   }
 
   fun openEdit(transaction: Transaction) {
@@ -315,16 +342,48 @@ constructor(
     }
   }
 
+  /** Deletes both legs of a transfer atomically and exposes them to the shared Undo snackbar. */
+  fun deleteTransfer(groupId: String) {
+    viewModelScope.launch {
+      try {
+        val transactions =
+          allTransactions.value.ifEmpty { transactionRepository.observeAll().first() }
+        val legs = transactions.filter { it.transferGroupId == groupId && it.isTransferLeg }
+        val outLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_OUT } ?: return@launch
+        val inLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_IN } ?: return@launch
+        transactionRepository.deleteTransfer(groupId)
+        pendingDeleted.update { it + (outLeg.id to outLeg) + (inLeg.id to inLeg) }
+        _lastDeleted.value = outLeg
+        _deletedEvents.trySend(outLeg)
+      } catch (_: Exception) {
+        _actionFailure.tryEmit(Unit)
+      }
+    }
+  }
+
   fun undoDelete(transactionId: String? = null) {
     val transaction =
       transactionId?.let { pendingDeleted.value[it] } ?: _lastDeleted.value ?: return
     viewModelScope.launch {
       try {
-        transactionRepository.save(transaction)
-        pendingDeleted.update { it - transaction.id }
-        if (_lastDeleted.value?.id == transaction.id) _lastDeleted.value = null
+        if (transaction.isTransferLeg) {
+          val groupId = transaction.transferGroupId ?: return@launch
+          val legs =
+            pendingDeleted.value.values.filter {
+              it.transferGroupId == groupId && it.isTransferLeg
+            }
+          val outLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_OUT } ?: return@launch
+          val inLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_IN } ?: return@launch
+          transactionRepository.saveTransfer(outLeg, inLeg)
+          pendingDeleted.update { it - outLeg.id - inLeg.id }
+          if (_lastDeleted.value?.id == transaction.id) _lastDeleted.value = null
+        } else {
+          transactionRepository.save(transaction)
+          pendingDeleted.update { it - transaction.id }
+          if (_lastDeleted.value?.id == transaction.id) _lastDeleted.value = null
+        }
       } catch (_: Exception) {
-        // Keep the pending transaction so Undo can be retried and report the failure.
+        // Keep the pending transaction(s) so Undo can be retried and report the failure.
         _undoFailure.tryEmit(Unit)
       }
     }
@@ -335,7 +394,15 @@ constructor(
       pendingDeleted.value = emptyMap()
       _lastDeleted.value = null
     } else {
-      pendingDeleted.update { it - transactionId }
+      val target = pendingDeleted.value[transactionId]
+      val groupId = target?.takeIf { it.isTransferLeg }?.transferGroupId
+      pendingDeleted.update { current ->
+        if (groupId == null) {
+          current - transactionId
+        } else {
+          current.filterValues { it.transferGroupId != groupId }
+        }
+      }
       if (_lastDeleted.value?.id == transactionId) _lastDeleted.value = null
     }
   }

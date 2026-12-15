@@ -41,3 +41,21 @@ enum class TransactionFilter {
   EXPENSE,
   INCOME,
 }
+
+
+data class CategorizedTransaction(
+  val transactionId: String,
+  val previousCategoryId: String?,
+)
+
+sealed interface BulkCategorizeEvent {
+  data class Success(
+    val count: Int,
+    val categoryName: String,
+    val items: List<CategorizedTransaction>,
+  ) : BulkCategorizeEvent
+
+  data class Undone(val count: Int) : BulkCategorizeEvent
+
+  data class Failed(val undoing: Boolean = false) : BulkCategorizeEvent
+}

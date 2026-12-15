@@ -139,6 +139,65 @@ class AddTransactionViewModelTest {
     }
 
   @Test
+  fun add_sheet_defaults_to_the_most_recently_used_account() = runTest(dispatcher) {
+    accounts.accounts.value =
+      listOf(
+        Account("bank-1", "Bank 1", AccountType.BANK, Currencies.INR, 0),
+        Account("bank-2", "Bank 2", AccountType.BANK, Currencies.INR, 0),
+      )
+    transactions.transactions.value =
+      listOf(
+        existingTransaction().copy(id = "older", accountId = "bank-1", date = LocalDate.of(2026, 12, 1)),
+        existingTransaction().copy(id = "newer", accountId = "bank-2", date = LocalDate.of(2026, 12, 8)),
+      )
+    advanceUntilIdle()
+
+    viewModel.open()
+
+    assertEquals("bank-2", viewModel.formState.value?.accountId)
+  }
+
+  @Test
+  fun opening_for_a_calendar_date_keeps_that_date() = runTest(dispatcher) {
+    advanceUntilIdle()
+
+    viewModel.openForDate(LocalDate.of(2026, 12, 20))
+
+    assertEquals(LocalDate.of(2026, 12, 20), viewModel.formState.value?.date)
+    assertEquals("bank-1", viewModel.formState.value?.accountId)
+  }
+
+  @Test
+  fun deleting_a_transfer_removes_both_legs_and_undo_restores_them() = runTest(dispatcher) {
+    val out =
+      existingTransaction().copy(
+        id = "out",
+        type = TransactionType.TRANSFER_OUT,
+        transferGroupId = "group",
+        categoryId = null,
+      )
+    val incoming =
+      existingTransaction().copy(
+        id = "in",
+        type = TransactionType.TRANSFER_IN,
+        transferGroupId = "group",
+        categoryId = null,
+      )
+    transactions.transactions.value = listOf(out, incoming)
+    advanceUntilIdle()
+
+    viewModel.deleteTransfer("group")
+    advanceUntilIdle()
+    assertTrue(transactions.transactions.value.isEmpty())
+    assertEquals(listOf("group"), transactions.deletedTransferGroups)
+
+    viewModel.undoDelete("out")
+    advanceUntilIdle()
+    assertEquals(2, transactions.transactions.value.size)
+    assertTrue(transactions.transactions.value.all { it.transferGroupId == "group" })
+  }
+
+  @Test
   fun switching_type_drops_a_category_of_the_other_kind() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.open()

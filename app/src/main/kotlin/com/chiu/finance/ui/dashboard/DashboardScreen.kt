@@ -107,6 +107,7 @@ import com.chiu.finance.ui.charts.KpiCard
 import com.chiu.finance.ui.charts.Sparkline
 import com.chiu.finance.ui.charts.TrendChart
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.report.currencyReportSummary
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
@@ -263,6 +264,7 @@ private fun DashboardContent(
   }
   val selected = state.selected
   val period = state.report.period
+  val selectedSummary = currencyReportSummary(period.label, selected)
   val negative = LocalChiuColors.current.negative
   val accounts =
     state.report.accounts.filter { it.account.currency == selected.currency }
@@ -434,7 +436,7 @@ private fun DashboardContent(
       val hidden = LocalPrivacy.current
       ChartCard(
         title = stringResource(R.string.spending_trend),
-        takeaway = if (hidden) stringResource(R.string.amounts_hidden) else selected.summary,
+        takeaway = if (hidden) stringResource(R.string.amounts_hidden) else selectedSummary,
       ) {
         if (selected.trend.all { it.amountMinorUnits == 0L }) {
           EmptyChart(
@@ -442,7 +444,7 @@ private fun DashboardContent(
             body = stringResource(R.string.no_spending_body),
           )
         } else {
-          TrendChart(points = selected.trend, summary = selected.summary)
+          TrendChart(points = selected.trend, summary = selectedSummary)
           DataTable(
             rows = listOf(DataTableRow(stringResource(R.string.period_total), selected.spendingMinorUnits)),
             currency = selected.currency,
@@ -1222,7 +1224,6 @@ private fun DashboardContentPreview() {
       trend = trend,
       topMerchants =
         listOf(MerchantTotal("Cafe Coffee Day", 2_40_000), MerchantTotal("BigBasket", 1_80_000)),
-      summary = "You spent ₹28,000 this month, 12% more than last month.",
     )
   val bank =
     Account(
@@ -1276,7 +1277,6 @@ private fun DashboardContentPreview() {
           FlowRow("Salary", "Food", 9_50_000),
           FlowRow("Salary", "Saved", 25_50_000),
         ),
-      summary = "In Dec 2026, ₹50,000 came in and ₹24,500 went out.",
     )
 
   ChiuTheme {

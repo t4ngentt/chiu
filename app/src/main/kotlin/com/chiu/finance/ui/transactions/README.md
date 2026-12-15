@@ -25,3 +25,11 @@ Quick-add transaction entry and history.
   `observeAllAccounts`.
 - Categories and tags come from their Room catalogs; income/expense switches the visible
   category set. Tags used by history remain filterable even after archiving.
+
+- Phase 15: search placeholder is “Search transactions”; tag chips live in Filters; active
+  criteria show a context header with total/count/Clear; selected rows get a sage wash and
+  selected semantics. Transfer rows open a read-only sheet whose Delete removes both legs
+  atomically with Undo. Bulk categorize confirms, reports success/failure, and restores
+  original categories on Undo. Add defaults to the most recently used active account, puts
+  Category directly under Amount/Type, keeps date/account context visible, and moves
+  classification into More details.

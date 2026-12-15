@@ -15,6 +15,7 @@ Append-only. Supersede an old record; never rewrite one.
 | [0009](0009-budgets-goals.md) | Per-currency recurring budgets, safe-to-spend, and goal contributions |
 | [0010](0010-tag-catalog.md) | Tag catalog with joins, optional categories, and mark rules |
 | [0011](0011-database-encryption.md) | SQLCipher at rest with a Keystore-wrapped random passphrase |
+| [0012](0012-phase-15-global-copy-depth-guardrails.md) | Global-neutral copy (localized vocabulary deferred), Phase 15 depth deferrals, guardrails, Live Updates policy |
 
 Write an ADR before changing a locked decision, adding a dependency or permission, changing
 the money representation, or choosing database encryption.

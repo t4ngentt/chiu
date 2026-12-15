@@ -22,13 +22,16 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -307,6 +310,36 @@ class TransactionsViewModelTest {
       assertEquals(setOf("expense", "transport"), transactions.recategorizedIds.toSet())
       assertEquals("rent", transactions.recategorizedTo)
       assertEquals(emptySet<String>(), viewModel.selectedIds.value)
+    }
+
+  @Test
+  fun bulk_categorize_emits_confirmation_data_and_undo_restores_original_categories() =
+    runTest(dispatcher) {
+      val events = mutableListOf<BulkCategorizeEvent>()
+      val job =
+        launch(UnconfinedTestDispatcher(testScheduler)) {
+          viewModel.bulkEvents.collect { events += it }
+        }
+      viewModel.toggleSelection("expense")
+      viewModel.toggleSelection("transport")
+
+      viewModel.bulkCategorize("rent")
+      advanceUntilIdle()
+      val success = events.filterIsInstance<BulkCategorizeEvent.Success>().single()
+      assertEquals(2, success.count)
+      assertEquals("Rent", success.categoryName)
+      assertEquals(setOf("food", "transport"), success.items.map { it.previousCategoryId }.toSet())
+
+      viewModel.undoBulkCategorize(success.items)
+      advanceUntilIdle()
+
+      assertEquals("food", transactions.transactions.value.first { it.id == "expense" }.categoryId)
+      assertEquals(
+        "transport",
+        transactions.transactions.value.first { it.id == "transport" }.categoryId,
+      )
+      assertTrue(events.any { it is BulkCategorizeEvent.Undone })
+      job.cancel()
     }
 
   @Test

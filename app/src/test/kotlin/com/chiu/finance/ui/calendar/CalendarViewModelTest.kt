@@ -10,6 +10,7 @@ import com.chiu.finance.domain.preferences.UserPreferences
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeRecurringBillRepository
 import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import java.time.Clock
@@ -64,7 +65,7 @@ class CalendarViewModelTest {
           SpendClass.P2P,
         ),
       )
-    viewModel = CalendarViewModel(accounts, transactions, categories, tags, preferences, clock, dispatcher)
+    viewModel = CalendarViewModel(accounts, transactions, categories, tags, preferences, FakeRecurringBillRepository(), clock, dispatcher)
   }
 
   @After
@@ -124,6 +125,7 @@ class CalendarViewModelTest {
         categories,
         tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
+        FakeRecurringBillRepository(),
         clock,
         dispatcher,
       )
@@ -143,6 +145,7 @@ class CalendarViewModelTest {
         categories,
         tags,
         FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.USD)),
+        FakeRecurringBillRepository(),
         clock,
         dispatcher,
       )

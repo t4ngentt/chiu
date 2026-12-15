@@ -21,6 +21,7 @@ import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,6 +74,47 @@ class AddTransactionSheetTest {
     compose.onNodeWithText("Note (optional)").assertDoesNotExist()
     compose.onNodeWithText("More details").performScrollTo().performClick()
     compose.onNodeWithText("Note (optional)").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun add_sheet_places_category_under_amount_and_hides_classification_in_more_details() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = "food"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    val categoryTop = compose.onNodeWithText("Category").fetchSemanticsNode().boundsInRoot.top
+    val accountTop = compose.onNodeWithText("Account").fetchSemanticsNode().boundsInRoot.top
+    assertTrue(categoryTop < accountTop)
+    compose.onNodeWithText("P2P transfer").assertDoesNotExist()
+    compose.onNodeWithText("More details").performScrollTo().performClick()
+    compose.onNodeWithText("P2P transfer").performScrollTo().assertIsDisplayed()
   }
 
   @Test

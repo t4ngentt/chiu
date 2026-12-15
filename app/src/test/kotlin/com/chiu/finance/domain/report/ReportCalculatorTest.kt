@@ -205,14 +205,14 @@ class ReportCalculatorTest {
   }
 
   @Test
-  fun every_chart_has_an_accessible_text_summary() {
+  fun report_exposes_the_numbers_needed_for_the_accessible_summary() {
     val report =
       build(listOf(tx("food", 10_000, TransactionType.EXPENSE, LocalDate.of(2026, 12, 2), "food")))
         .currencies
         .single()
 
-    assertTrue(report.summary.contains("Dec 2026"))
-    assertTrue(report.summary.contains("₹100"))
+    assertEquals(10_000L, report.spendingMinorUnits)
+    assertEquals(-10_000L, report.netMinorUnits)
     assertTrue(report.categories.isNotEmpty())
   }
 
@@ -229,9 +229,8 @@ class ReportCalculatorTest {
       )
 
     assertEquals("Dec 2026", drilldown.periodLabel)
+    assertEquals(Currencies.INR, drilldown.currency)
     assertEquals(12_300L, drilldown.totalMinorUnits)
-    assertTrue(drilldown.summary.contains("Dec 2026"))
-    assertTrue(drilldown.summary.contains("₹123"))
   }
 
   @Test

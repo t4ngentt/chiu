@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,7 +23,11 @@ import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.testing.FakeAccountRepository
 import com.chiu.finance.testing.FakeCategoryRepository
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringCadence
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import com.chiu.finance.testing.FakePreferencesRepository
+import com.chiu.finance.testing.FakeRecurringBillRepository
 import com.chiu.finance.testing.FakeTagRepository
 import com.chiu.finance.testing.FakeTransactionRepository
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -47,6 +52,7 @@ class CalendarScreenTest {
 
   private val accounts = FakeAccountRepository()
   private val transactions = FakeTransactionRepository()
+  private val recurring = FakeRecurringBillRepository()
   private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)
   private lateinit var viewModel: CalendarViewModel
 
@@ -75,6 +81,7 @@ class CalendarScreenTest {
         FakeCategoryRepository(),
         FakeTagRepository(),
         FakePreferencesRepository(),
+        recurring,
         clock,
         Dispatchers.Unconfined,
       )
@@ -193,6 +200,73 @@ class CalendarScreenTest {
       compose.onAllNodesWithText("August 2026").fetchSemanticsNodes().isNotEmpty()
     }
     compose.onNodeWithTag("calendar-day-2026-08-31").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun calendar_day_sheet_add_expense_uses_selected_date() {
+    var selectedDate: LocalDate? = null
+    compose.setContent {
+      ChiuTheme {
+        CalendarScreen(
+          viewModel,
+          onOpenAccounts = {},
+          onAddExpense = { selectedDate = it },
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("December 2026").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("calendar-day-2026-12-02").performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Add expense on 2 December").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Add expense on 2 December").performClick()
+
+    compose.waitUntil(5_000) { selectedDate != null }
+    org.junit.Assert.assertEquals(LocalDate.of(2026, 12, 2), selectedDate)
+  }
+
+  @Test
+  fun calendar_shows_future_bill_markers_and_due_rows() {
+    recurring.bills.value =
+      listOf(
+        RecurringBill(
+          id = "bill-rent",
+          name = "Rent",
+          accountId = "bank",
+          amountMinorUnits = 1_00_000,
+          type = TransactionType.EXPENSE,
+          cadence = RecurringCadence.MONTHLY,
+          dayOfMonth = 20,
+          startDate = LocalDate.of(2026, 12, 1),
+        )
+      )
+    recurring.occurrences.value =
+      listOf(
+        RecurringOccurrence(
+          id = "occ-rent",
+          billId = "bill-rent",
+          dueDate = LocalDate.of(2026, 12, 20),
+          amountMinorUnits = 1_00_000,
+        )
+      )
+    setScreen()
+
+    compose.waitUntil(5_000) {
+      compose
+        .onAllNodesWithContentDescription("Bill due", substring = true)
+        .fetchSemanticsNodes()
+        .isNotEmpty()
+    }
+    compose
+      .onNodeWithContentDescription("Bill due", substring = true)
+      .assertExists()
+    compose.onNodeWithTag("calendar-day-2026-12-20").performScrollTo().performClick()
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Due").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Rent").assertExists()
   }
 
   private fun setScreen() {

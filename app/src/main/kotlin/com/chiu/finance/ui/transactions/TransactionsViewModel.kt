@@ -21,9 +21,11 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -112,6 +114,9 @@ constructor(
 
   private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
   val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
+
+  private val _bulkEvents = MutableSharedFlow<BulkCategorizeEvent>(extraBufferCapacity = 4)
+  val bulkEvents = _bulkEvents.asSharedFlow()
 
   private val repository = transactionRepository
   private val retryTrigger = MutableStateFlow(0)
@@ -244,10 +249,33 @@ constructor(
         if (selected.size != ids.size) return@launch
         val income = category.kind == CategoryKind.INCOME
         if (selected.any { (it.type == TransactionType.INCOME) != income }) return@launch
+        val items = selected.map { CategorizedTransaction(it.id, it.categoryId) }
         repository.categorize(ids, categoryId)
         _selectedIds.value = emptySet()
+        _bulkEvents.tryEmit(
+          BulkCategorizeEvent.Success(ids.size, category.name, items)
+        )
       } catch (_: Exception) {
         // Keep the selection so the user can retry.
+        _bulkEvents.tryEmit(BulkCategorizeEvent.Failed())
+      }
+    }
+  }
+
+  fun undoBulkCategorize(items: List<CategorizedTransaction>) {
+    if (items.isEmpty()) return
+    viewModelScope.launch {
+      try {
+        val current =
+          transactionFeed.value.ifEmpty { repository.observeAll().first() }.associateBy { it.id }
+        items.forEach { item ->
+          val transaction =
+            current[item.transactionId] ?: repository.getById(item.transactionId) ?: return@forEach
+          repository.save(transaction.copy(categoryId = item.previousCategoryId))
+        }
+        _bulkEvents.tryEmit(BulkCategorizeEvent.Undone(items.size))
+      } catch (_: Exception) {
+        _bulkEvents.tryEmit(BulkCategorizeEvent.Failed(undoing = true))
       }
     }
   }

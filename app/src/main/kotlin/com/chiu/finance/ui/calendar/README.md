@@ -19,3 +19,7 @@ transaction.
 - Previews:
   - `com.chiu.finance.ui.calendar.CalendarScreenKt.CalendarContentPreview` (light + dark)
   - `com.chiu.finance.ui.calendar.CalendarScreenKt.CalendarDaySheetPreview`
+
+- Phase 15: the day sheet exposes “Add expense on {date}” (hides before opening Add on that
+  date) and open bill occurrences in the month/currency appear as hollow day markers plus
+  “Due” rows; empty days keep the add action.

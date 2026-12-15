@@ -166,6 +166,12 @@
     <string name="widget_add_expense">Add expense</string>
     <string name="quick_add_no_accounts_title">Add an account in Chiu first</string>
     <string name="data_section_hint">Everything stays on this device.</string>
+    <string name="manage_section">Manage</string>
+    <string name="manage_section_hint">Categories, tags, and bills.</string>
+    <string name="local_only_title">On this device</string>
+    <string name="local_only_body">Your accounts, transactions, and budgets live only on this device. Chiu has no cloud account, bank connection, or SMS reading, and nothing is sent anywhere.</string>
+    <string name="last_export_never">No export yet.</string>
+    <string name="last_export_at">Last export: %1$s</string>
     <string name="delete_all_data">Delete all data</string>
     <string name="delete_all_data_hint">Accounts, transactions, categories, tags, budgets, goals, and preferences.</string>
     <string name="delete_all_dialog_title">Delete everything?</string>
@@ -220,20 +226,15 @@
     <string name="transaction_date">Date</string>
     <string name="merchant_optional">Merchant (optional)</string>
     <string name="note_optional">Note (optional)</string>
-    <string name="select_date">Select date</string>
     <string name="error_invalid_amount">Enter an amount greater than zero</string>
     <string name="error_account_required">Choose an account</string>
     <string name="error_category_required">Choose a category</string>
     <string name="error_transaction_save_failed">Could not save transaction</string>
     <string name="transactions_title">Transactions</string>
-    <string name="search_transactions">Search merchant, note, category, account</string>
+    <string name="search_transactions">Search transactions</string>
     <string name="filter_all">All</string>
     <string name="filter_expense">Expense</string>
     <string name="filter_income">Income</string>
-    <plurals name="active_filters">
-        <item quantity="one">Clear %d filter</item>
-        <item quantity="other">Clear %d filters</item>
-    </plurals>
     <string name="filters">Filters</string>
     <string name="filter_account">Account</string>
     <string name="filter_category">Category</string>
@@ -259,7 +260,9 @@
     <string name="deselect_transaction">Deselect transaction</string>
     <string name="delete_transaction">Delete transaction</string>
     <string name="transaction_deleted">Transaction deleted</string>
+    <string name="transaction_deleted_named">Deleted %1$s</string>
     <string name="transaction_restore_failed">Could not restore the transaction. Try again.</string>
+    <string name="transaction_delete_failed">Could not delete the transaction. Try again.</string>
     <string name="undo">Undo</string>
     <string name="ledger_title">Ledger</string>
     <string name="balance_short">Bal.</string>
@@ -299,6 +302,33 @@
     </plurals>
     <string name="mixed_selection_hint">Select one type to categorize</string>
     <string name="categorize">Categorize</string>
+    <string name="clear_filters">Clear</string>
+    <plurals name="filtered_across_transactions">
+        <item quantity="one">across %1$d transaction</item>
+        <item quantity="other">across %1$d transactions</item>
+    </plurals>
+    <plurals name="categorize_confirm_title">
+        <item quantity="one">Categorize %1$d transaction as %2$s?</item>
+        <item quantity="other">Categorize %1$d transactions as %2$s?</item>
+    </plurals>
+    <string name="categorize_confirm_body">This replaces the selected transactions\' categories. You can undo right after.</string>
+    <string name="categorize_confirm_action">Apply category</string>
+    <string name="bulk_categorize_failed">Could not categorize. Try again.</string>
+    <string name="bulk_categorize_undo_failed">Could not restore categories. Try again.</string>
+    <plurals name="bulk_categorized">
+        <item quantity="one">%1$d transaction categorized as %2$s</item>
+        <item quantity="other">%1$d transactions categorized as %2$s</item>
+    </plurals>
+    <plurals name="bulk_categories_restored">
+        <item quantity="one">%1$d category restored</item>
+        <item quantity="other">%1$d categories restored</item>
+    </plurals>
+    <string name="transfer_details_title">Transfer</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_read_only_hint">Transfers can\'t be edited. Delete and re-enter to change.</string>
+    <string name="delete_transfer">Delete transfer</string>
+    <string name="view_transfer">View transfer</string>
     <string name="more_details">More details</string>
     <string name="more_details_added">More details · added</string>
     <string name="expanded">Expanded</string>
@@ -307,7 +337,6 @@
     <string name="new_category">New category</string>
     <string name="create">Create</string>
     <string name="tags_optional">Tags (optional)</string>
-    <string name="all_tags">All</string>
     <string name="saved_entries">Saved</string>
     <string name="save_as_favourite">Save as favourite</string>
     <string name="favourite_name_optional">Favourite name (optional)</string>
@@ -322,7 +351,6 @@
     <string name="dock_budgets">Plan</string>
     <string name="dock_calendar">Calendar</string>
     <string name="quick_add">Quick add</string>
-    <string name="home_title">Chiu</string>
     <string name="home_greeting">Your money</string>
     <string name="home_subtitle_period">A clear view of %1$s.</string>
     <string name="spent_period_label">Spent · %1$s</string>
@@ -336,6 +364,10 @@
     <string name="net_worth_empty_body">Add an account to see your net worth.</string>
     <string name="net_worth_breakdown">Breakdown</string>
     <string name="net_worth_trend">Last 12 months</string>
+    <string name="net_worth_trend_up">Up %1$s since %2$s</string>
+    <string name="net_worth_trend_down">Down %1$s since %2$s</string>
+    <string name="net_worth_trend_flat">No change since %1$s</string>
+    <string name="net_worth_trend_empty">Add activity to see a trend.</string>
     <string name="bills_title">Bills</string>
     <string name="bills_settings_hint">Recurring monthly, weekly, and yearly bills.</string>
     <string name="bills_upcoming">Upcoming bills</string>
@@ -367,9 +399,7 @@
     <string name="bills_monthly">Monthly</string>
     <string name="bills_weekly">Weekly</string>
     <string name="bills_yearly">Yearly</string>
-    <string name="bills_day_of_month">Day of month</string>
     <string name="bills_day_of_week">Day of week</string>
-    <string name="bills_month_of_year">Month (1–12)</string>
     <string name="bills_start_date">Start date</string>
     <string name="bills_end_date">End date (optional)</string>
     <string name="bills_clear_end_date">Clear end date</string>
@@ -382,6 +412,18 @@
     <string name="bills_error_account">Choose an account.</string>
     <string name="bills_error_day">Check the day and month values.</string>
     <string name="bills_error_save">Could not save the bill. Try again.</string>
+    <string name="bills_presets_label">Start from</string>
+    <string name="bill_preset_rent">Rent</string>
+    <string name="bill_preset_savings">Savings</string>
+    <string name="bill_preset_credit_card">Credit card bill</string>
+    <string name="bill_preset_broadband">Broadband</string>
+    <string name="bill_preset_mobile">Mobile recharge</string>
+    <string name="bill_preset_tv">TV</string>
+    <string name="bill_preset_electricity">Electricity</string>
+    <string name="bills_choose_day">Choose day</string>
+    <string name="bills_day_selected">Day %1$s</string>
+    <string name="bills_last_day">Last day</string>
+    <string name="bills_choose_month">Choose month</string>
     <string name="delta_up">↑</string>
     <string name="delta_down">↓</string>
     <string name="vs_previous">vs previous period</string>
@@ -417,11 +459,15 @@
     <string name="flow_heading">Income → spending</string>
     <string name="flow_empty">No flow to show for this period</string>
     <string name="flow_table_title">Data table</string>
+    <string name="report_summary">In %1$s you spent %2$s; net cash flow was %3$s.</string>
+    <string name="report_drilldown_summary">%1$s: %2$s in %3$s.</string>
+    <string name="flow_summary">In %1$s, %2$s came in and %3$s went out.</string>
+    <string name="flow_summary_biggest"> Biggest outflow: %1$s %2$s.</string>
+    <string name="flow_summary_empty">No money moved in %1$s.</string>
     <string name="budgets_empty_title">No accounts yet</string>
     <string name="budgets_empty_body">Add an account, then set a monthly cap to plan your spending.</string>
     <string name="budgets_set_cap_title">Set a monthly cap to see what\'s safe to spend</string>
     <string name="budgets_set_cap_body">Add a cap and any other commitments. Bills and EMIs are reserved automatically.</string>
-    <string name="chart_empty_body">No data for this chart yet.</string>
     <string name="safe_to_spend">Safe to spend</string>
     <string name="spent_of_cap">Spent</string>
     <string name="of_cap">of</string>
@@ -454,7 +500,6 @@
     <string name="archive_goal">Archive goal</string>
     <string name="contribute">Contribute</string>
     <string name="contribution_amount">Contribution amount</string>
-    <string name="contribution_date">Contribution date</string>
     <string name="goal_complete">Goal reached</string>
     <string name="no_goals_title">No savings goals yet</string>
     <string name="no_goals_body">Add a target and track contributions here.</string>
@@ -517,6 +562,9 @@
     <string name="calendar_spent">Spent</string>
     <string name="calendar_net">Net</string>
     <string name="calendar_no_transactions">No transactions on this day.</string>
+    <string name="calendar_bill_due">Bill due</string>
+    <string name="calendar_due_heading">Due</string>
+    <string name="calendar_add_expense">Add expense on %1$s</string>
     <string name="calendar_empty_title">No accounts in %1$s</string>
     <string name="calendar_empty_body">Add an account to see its days here.</string>
     <string name="calendar_day_with_spend">%1$s: spent %2$s</string>

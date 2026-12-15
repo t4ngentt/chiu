@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -115,6 +116,7 @@ fun CalendarScreen(
   modifier: Modifier = Modifier,
   initialMonth: YearMonth? = null,
   onEditTransaction: (Transaction) -> Unit = {},
+  onAddExpense: (LocalDate) -> Unit = {},
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -162,6 +164,7 @@ fun CalendarScreen(
           onNext = viewModel::next,
           onToday = viewModel::today,
           onEditTransaction = onEditTransaction,
+          onAddExpense = onAddExpense,
           modifier = Modifier.padding(padding),
         )
     }
@@ -177,6 +180,7 @@ private fun CalendarContent(
   onToday: () -> Unit,
   modifier: Modifier = Modifier,
   onEditTransaction: (Transaction) -> Unit = {},
+  onAddExpense: (LocalDate) -> Unit = {},
 ) {
   var selectedEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
   val selectedDay = selectedEpochDay?.let(LocalDate::ofEpochDay)
@@ -216,6 +220,7 @@ private fun CalendarContent(
         month = month,
         today = state.today,
         locale = locale,
+        dueByDay = state.dueByDay,
         onDayClick = { selectedEpochDay = it.toEpochDay() },
         modifier = Modifier.padding(horizontal = 8.dp),
       )
@@ -237,12 +242,20 @@ private fun CalendarContent(
           date = selected.date,
           day = selected,
           rows = state.rowsByDay[selected.date].orEmpty(),
+          due = state.dueByDay[selected.date].orEmpty(),
           currency = state.month.currency,
           onOpen = { row ->
             scope.launch {
               runCatching { sheetState.hide() }
               selectedEpochDay = null
               onEditTransaction(row.transaction)
+            }
+          },
+          onAddExpense = {
+            scope.launch {
+              runCatching { sheetState.hide() }
+              selectedEpochDay = null
+              onAddExpense(selected.date)
             }
           },
         )
@@ -369,6 +382,7 @@ private fun MonthCard(
   locale: Locale,
   onDayClick: (LocalDate) -> Unit,
   modifier: Modifier = Modifier,
+  dueByDay: Map<LocalDate, List<CalendarDue>> = emptyMap(),
 ) {
   val weekStart = WeekFields.of(locale).firstDayOfWeek
   val weekdays = (0..6).map { weekStart.plus(it.toLong()) }
@@ -407,6 +421,7 @@ private fun MonthCard(
                 maxDaySpendMinorUnits = month.maxDaySpendMinorUnits,
                 currency = month.currency,
                 isToday = day.date == today,
+                hasDue = dueByDay[day.date].orEmpty().isNotEmpty(),
                 onClick = { onDayClick(day.date) },
               )
             }
@@ -423,6 +438,7 @@ private fun RowScope.DayCell(
   maxDaySpendMinorUnits: Long,
   currency: Currency,
   isToday: Boolean,
+  hasDue: Boolean = false,
   onClick: () -> Unit,
 ) {
   val locale = LocalConfiguration.current.locales[0]
@@ -451,6 +467,10 @@ private fun RowScope.DayCell(
           day.eventCount,
         )
       )
+      if (hasDue) {
+        append(", ")
+        append(stringResource(R.string.calendar_bill_due))
+      }
     }
 
   Box(
@@ -481,6 +501,16 @@ private fun RowScope.DayCell(
         text = day.date.dayOfMonth.toString(),
         style = MaterialTheme.typography.bodyMedium,
       )
+      if (hasDue) {
+        Box(
+          modifier =
+            Modifier.align(Alignment.BottomCenter)
+              .padding(bottom = 4.dp)
+              .size(5.dp)
+              .border(1.dp, primary, CircleShape)
+              .testTag("calendar-due-${day.date}"),
+        )
+      }
     }
   }
 }
@@ -492,7 +522,9 @@ internal fun DaySheetContent(
   rows: List<CalendarRow>,
   currency: Currency,
   modifier: Modifier = Modifier,
+  due: List<CalendarDue> = emptyList(),
   onOpen: (CalendarRow) -> Unit = {},
+  onAddExpense: (() -> Unit)? = null,
 ) {
   val locale = LocalConfiguration.current.locales[0]
   val net = rows.sumOf { signedMinorUnits(it.transaction) }
@@ -513,6 +545,45 @@ internal fun DaySheetContent(
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
       DayStat(stringResource(R.string.calendar_spent), day.spendMinorUnits, currency)
       DayStat(stringResource(R.string.calendar_net), net, currency)
+    }
+    if (onAddExpense != null) {
+      Button(
+        onClick = onAddExpense,
+        modifier = Modifier.fillMaxWidth().testTag("day-add-expense"),
+      ) {
+        Text(
+          stringResource(
+            R.string.calendar_add_expense,
+            date.format(DateTimeFormatter.ofPattern("d MMMM", locale)),
+          )
+        )
+      }
+    }
+    if (due.isNotEmpty()) {
+      Text(
+        text = stringResource(R.string.calendar_due_heading),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      due.forEach { item ->
+        Row(
+          modifier = Modifier.fillMaxWidth().testTag("calendar-due-row-${item.occurrence.id}"),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(item.bill.name, style = MaterialTheme.typography.titleSmall)
+            Text(
+              item.account.name,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          AmountText(
+            amountMinorUnits = item.occurrence.amountMinorUnits,
+            currency = item.account.currency,
+            style = MaterialTheme.typography.moneyRow,
+          )
+        }
+      }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     if (rows.isEmpty()) {

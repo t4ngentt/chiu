@@ -53,7 +53,7 @@ class SettingsScreenTest {
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("Appearance").fetchSemanticsNodes().isNotEmpty()
     }
-    compose.onNodeWithText("Dark").performClick()
+    compose.onNodeWithText("Dark").performScrollTo().performClick()
     compose.waitUntil(5_000) { repository.themeChanges.contains(ThemeMode.DARK) }
   }
 
@@ -218,6 +218,8 @@ class SettingsScreenTest {
 
   @Test
   fun security_toggles_write_their_preferences() {
+    repository.preferences.value =
+      repository.preferences.value.copy(biometricLock = true)
     val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
     compose.setContent {
       ChiuTheme {
@@ -259,6 +261,85 @@ class SettingsScreenTest {
     compose.onNodeWithTag("notifications").performScrollTo().performClick()
 
     compose.waitUntil(5_000) { repository.notificationChanges.contains(true) }
+  }
+
+  @Test
+  fun settings_preview_is_next_to_number_grouping_and_manage_group_is_first() {
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Manage").fetchSemanticsNodes().isNotEmpty()
+    }
+    val manageTop = compose.onNodeWithText("Manage").fetchSemanticsNode().positionInRoot.y
+    val appearanceTop = compose.onNodeWithText("Appearance").fetchSemanticsNode().positionInRoot.y
+    val groupingTop = compose.onNodeWithText("Number grouping").fetchSemanticsNode().positionInRoot.y
+    val previewTop = compose.onNodeWithText("Preview").fetchSemanticsNode().positionInRoot.y
+    val widgetTop = compose.onNodeWithText("Quick-add widget").fetchSemanticsNode().positionInRoot.y
+    assertTrue("manage=$manageTop appearance=$appearanceTop", manageTop < appearanceTop)
+    assertTrue(groupingTop < previewTop)
+    assertTrue(previewTop < widgetTop)
+  }
+
+  @Test
+  fun local_only_contract_and_last_export_time_are_visible() {
+    repository.preferences.value =
+      repository.preferences.value.copy(
+        lastBackupAtEpochMillis = java.time.Instant.parse("2026-12-14T10:00:00Z").toEpochMilli()
+      )
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithTag("local-only-card").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithTag("local-only-card").performScrollTo().assertExists()
+    compose.onNodeWithText("On this device").assertExists()
+    compose.onNodeWithText("Last export:", substring = true).assertExists()
+    compose
+      .onNodeWithText("no cloud account, bank connection, or SMS reading", substring = true)
+      .assertExists()
+  }
+
+  @Test
+  fun lock_after_collapses_until_biometric_lock_is_enabled() {
+    val viewModel = SettingsViewModel(repository, resetter, com.chiu.finance.testing.FakeDataExporter(), com.chiu.finance.testing.FakeReminderScheduler())
+    compose.setContent {
+      ChiuTheme {
+        SettingsScreen(
+          viewModel = viewModel,
+          onOpenCategories = {},
+          onOpenTags = {},
+          onBack = {},
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Manage").fetchSemanticsNodes().isNotEmpty()
+    }
+    assertTrue(compose.onAllNodesWithText("Lock after").fetchSemanticsNodes().isEmpty())
+
+    repository.preferences.value = repository.preferences.value.copy(biometricLock = true)
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Lock after").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Lock after").assertExists()
   }
 
   @Test

@@ -75,6 +75,7 @@ import com.chiu.finance.ui.charts.EmptyChart
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
+import com.chiu.finance.ui.report.flowReportSummary
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 
@@ -153,6 +154,7 @@ private fun FlowContent(
   val blockHeight = with(density) { 12.sp.toDp() * 2 + 10.dp }
   val diagramHeight = maxOf(340.dp, blockHeight * maxNodes + 24.dp)
   val tableState = stringResource(if (tableExpanded) R.string.expanded else R.string.collapsed)
+  val summary = flowReportSummary(periodLabel, report)
 
   Column(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -192,7 +194,7 @@ private fun FlowContent(
           }
         }
         Text(
-          text = if (hidden) stringResource(R.string.amounts_hidden) else report.summary,
+          text = if (hidden) stringResource(R.string.amounts_hidden) else summary,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -217,7 +219,7 @@ private fun FlowContent(
             body = stringResource(R.string.no_spending_body),
           )
         } else {
-          SankeyDiagram(report, Modifier.fillMaxWidth().height(diagramHeight))
+          SankeyDiagram(report, summary, Modifier.fillMaxWidth().height(diagramHeight))
         }
       }
     }
@@ -289,7 +291,7 @@ private fun FlowTotal(label: String, amountMinorUnits: Long, currency: Currency)
  * fallback and drill-down surface.
  */
 @Composable
-private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
+private fun SankeyDiagram(report: FlowReport, summary: String, modifier: Modifier) {
   val primary = MaterialTheme.colorScheme.primary
   val labelColor = MaterialTheme.colorScheme.onSurface
   val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -297,7 +299,7 @@ private fun SankeyDiagram(report: FlowReport, modifier: Modifier) {
   val typeface = ResourcesCompat.getFont(LocalContext.current, R.font.ibm_plex_sans_medium)
   val total = report.totalMinorUnits.coerceAtLeast(1)
   val hidden = LocalPrivacy.current
-  val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else report.summary
+  val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
   val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
   val categoryIds =
     report.expenseNodes.filter { it.id != "saved" && it.id != "deficit" }.map { it.id }.sorted()
@@ -553,7 +555,6 @@ private fun FlowContentPreview() {
           FlowRow("Salary", "Shopping", 2_30_000),
           FlowRow("Salary", "Saved", 20_00_000),
         ),
-      summary = "In Dec 2026, ₹50,000 came in and ₹30,000 went out. Biggest outflow: Rent ₹15,000.",
     )
   ChiuTheme {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {

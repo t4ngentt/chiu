@@ -272,55 +272,7 @@ fun AddTransactionSheet(
           )
         }
 
-        if (!form.isTransfer && form.type == TransactionType.EXPENSE) {
-          Text(stringResource(R.string.classification), style = MaterialTheme.typography.labelLarge)
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-              selected = form.spendClass == SpendClass.SPEND,
-              onClick = { onSpendClassChange(SpendClass.SPEND) },
-              label = { Text(stringResource(R.string.spending)) },
-            )
-            FilterChip(
-              selected = form.spendClass == SpendClass.P2P,
-              onClick = { onSpendClassChange(SpendClass.P2P) },
-              label = { Text(stringResource(R.string.p2p_transfer)) },
-            )
-          }
-          if (form.spendClass == SpendClass.P2P) {
-            Text(
-              text = stringResource(R.string.p2p_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-
-        Text(
-          stringResource(if (form.isTransfer) R.string.from_account else R.string.account),
-          style = MaterialTheme.typography.labelLarge,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          accounts.forEach { account ->
-            FilterChip(
-              selected = form.accountId == account.id,
-              onClick = { onAccountChange(account.id) },
-              label = { Text(account.name) },
-            )
-          }
-        }
-
-        if (form.isTransfer) {
-          Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            accounts.filter { it.id != form.accountId }.forEach { account ->
-              FilterChip(
-                selected = form.destinationAccountId == account.id,
-                onClick = { onDestinationChange(account.id) },
-                label = { Text(account.name) },
-              )
-            }
-          }
-        } else {
+        if (!form.isTransfer) {
           Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AssistChip(
@@ -341,6 +293,54 @@ fun AddTransactionSheet(
               )
             }
           }
+        }
+
+        Text(
+          stringResource(if (form.isTransfer) R.string.from_account else R.string.account),
+          style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          accounts.forEach { account ->
+            FilterChip(
+              selected = form.accountId == account.id,
+              onClick = { onAccountChange(account.id) },
+              label = { Text(account.name) },
+            )
+          }
+        }
+        if (selectedAccount != null) {
+          Text(
+            text = selectedAccount.name,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        if (form.isTransfer) {
+          Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            accounts.filter { it.id != form.accountId }.forEach { account ->
+              FilterChip(
+                selected = form.destinationAccountId == account.id,
+                onClick = { onDestinationChange(account.id) },
+                label = { Text(account.name) },
+              )
+            }
+          }
+        }
+
+        OutlinedButton(
+          onClick = {
+            focusManager.clearFocus(force = true)
+            showDatePicker = true
+          },
+          modifier = Modifier.fillMaxWidth().testTag("add-date"),
+        ) {
+          Text(
+            text =
+              "${stringResource(R.string.transaction_date)} · " +
+                form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+          )
         }
 
         if (!form.isTransfer) {
@@ -372,40 +372,36 @@ fun AddTransactionSheet(
           }
         }
 
-        if (form.isTransfer) {
-          OutlinedButton(
-            onClick = {
-              focusManager.clearFocus(force = true)
-              showDatePicker = true
-            },
-            modifier = Modifier.fillMaxWidth().testTag("add-date"),
-          ) {
-            Text(
-              text =
-                "${stringResource(R.string.transaction_date)} · " +
-                  form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-            )
-          }
-        }
-
         AnimatedVisibility(
           visible = !form.isTransfer && showDetails,
           enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
           exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
         ) {
           Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            OutlinedButton(
-              onClick = {
-                focusManager.clearFocus(force = true)
-                showDatePicker = true
-              },
-              modifier = Modifier.fillMaxWidth().testTag("add-date"),
-            ) {
+            if (form.type == TransactionType.EXPENSE) {
               Text(
-                text =
-                  "${stringResource(R.string.transaction_date)} · " +
-                    form.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+                stringResource(R.string.classification),
+                style = MaterialTheme.typography.labelLarge,
               )
+              FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                  selected = form.spendClass == SpendClass.SPEND,
+                  onClick = { onSpendClassChange(SpendClass.SPEND) },
+                  label = { Text(stringResource(R.string.spending)) },
+                )
+                FilterChip(
+                  selected = form.spendClass == SpendClass.P2P,
+                  onClick = { onSpendClassChange(SpendClass.P2P) },
+                  label = { Text(stringResource(R.string.p2p_transfer)) },
+                )
+              }
+              if (form.spendClass == SpendClass.P2P) {
+                Text(
+                  text = stringResource(R.string.p2p_hint),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
             }
             Text(stringResource(R.string.tags_optional), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

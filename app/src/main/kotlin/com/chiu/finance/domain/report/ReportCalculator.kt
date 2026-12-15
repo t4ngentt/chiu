@@ -1,6 +1,5 @@
 package com.chiu.finance.domain.report
 
-import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.BalanceCalculator
 import com.chiu.finance.domain.account.SpendingCalculator
@@ -59,7 +58,6 @@ object ReportCalculator {
           categories = categoryTotals(period, inPeriod, categoriesById),
           trend = spendingTrend(period, inPeriod),
           topMerchants = topMerchants(inPeriod),
-          summary = summary(period, currency, spending, net),
         )
       }
 
@@ -90,14 +88,12 @@ object ReportCalculator {
         .filter { it.categoryId == categoryId }
         .filter(SpendingCalculator::isSpending)
         .sumOf { it.amountMinorUnits }
-    val formatted = MoneyFormatter.format(total, currency)
     return CategoryDrilldown(
       categoryId = categoryId,
       categoryName = categoryName,
       periodLabel = period.label,
       currency = currency,
       totalMinorUnits = total,
-      summary = "$categoryName: $formatted in ${period.label}.",
     )
   }
 
@@ -228,16 +224,5 @@ object ReportCalculator {
         .map { month -> TrendPoint(month.atDay(1), amountsByDate.filterKeys { YearMonth.from(it) == month }.values.sum()) }
         .toList()
     }
-  }
-
-  private fun summary(
-    period: ReportPeriod,
-    currency: com.chiu.finance.core.money.Currency,
-    spending: Long,
-    net: Long,
-  ): String {
-    val spent = MoneyFormatter.format(spending, currency)
-    val netted = MoneyFormatter.format(net, currency)
-    return "In ${period.label} you spent $spent; net cash flow was $netted."
   }
 }

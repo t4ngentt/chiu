@@ -66,6 +66,20 @@ class BillsViewModelTest {
   }
 
   @Test
+  fun applying_a_preset_prefills_the_name_cadence_and_day() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startAdd()
+
+    viewModel.applyPreset("Rent", RecurringCadence.MONTHLY, 1)
+
+    val form = viewModel.sheet.value as BillSheetState.Form
+    assertEquals("Rent", form.name)
+    assertEquals(RecurringCadence.MONTHLY, form.cadence)
+    assertEquals("1", form.dayOfMonthInput)
+    assertEquals("", form.monthOfYearInput)
+  }
+
+  @Test
   fun marking_paid_creates_a_transaction_and_closes_the_occurrence() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.startAdd()

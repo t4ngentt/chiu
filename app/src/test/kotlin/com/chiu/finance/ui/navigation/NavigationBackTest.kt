@@ -95,6 +95,7 @@ class NavigationBackTest {
         categories,
         tags,
         preferences,
+        FakeRecurringBillRepository(),
         clock,
         Dispatchers.Unconfined,
       )

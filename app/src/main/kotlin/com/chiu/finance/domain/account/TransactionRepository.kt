@@ -23,4 +23,7 @@ interface TransactionRepository {
   suspend fun categorize(ids: List<String>, categoryId: String)
 
   suspend fun delete(id: String)
+
+  /** Removes both legs of one transfer atomically; either both disappear or neither does. */
+  suspend fun deleteTransfer(groupId: String)
 }

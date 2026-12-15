@@ -34,8 +34,6 @@ data class CurrencyReport(
   val categories: List<CategoryTotal>,
   val trend: List<TrendPoint>,
   val topMerchants: List<MerchantTotal>,
-  /** Plain-language takeaway used as the chart's accessible text equivalent. */
-  val summary: String,
 ) {
   val spendingDeltaMinorUnits: Long?
     get() = previousSpendingMinorUnits?.let { spendingMinorUnits - it }
@@ -54,5 +52,4 @@ data class CategoryDrilldown(
   val periodLabel: String,
   val currency: Currency,
   val totalMinorUnits: Long,
-  val summary: String,
 )

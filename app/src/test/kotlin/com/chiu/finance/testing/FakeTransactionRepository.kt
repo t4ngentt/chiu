@@ -13,6 +13,7 @@ class FakeTransactionRepository : TransactionRepository {
   val transactions = MutableStateFlow<List<Transaction>>(emptyList())
   val saved = mutableListOf<Transaction>()
   val deleted = mutableListOf<String>()
+  val deletedTransferGroups = mutableListOf<String>()
   val recategorizedIds = mutableListOf<String>()
   var recategorizedTo: String? = null
 
@@ -74,5 +75,10 @@ class FakeTransactionRepository : TransactionRepository {
   override suspend fun delete(id: String) {
     deleted += id
     transactions.value = transactions.value.filterNot { it.id == id }
+  }
+
+  override suspend fun deleteTransfer(groupId: String) {
+    deletedTransferGroups += groupId
+    transactions.value = transactions.value.filterNot { it.transferGroupId == groupId }
   }
 }

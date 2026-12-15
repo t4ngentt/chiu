@@ -13,6 +13,9 @@ import com.chiu.finance.domain.calendar.CalendarMonth
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.preferences.PreferencesRepository
+import com.chiu.finance.domain.recurring.RecurringBill
+import com.chiu.finance.domain.recurring.RecurringBillRepository
+import com.chiu.finance.domain.recurring.RecurringOccurrence
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,8 +48,15 @@ sealed interface CalendarUiState {
     val rowsByDay: Map<LocalDate, List<CalendarRow>>,
     val isCurrentMonth: Boolean,
     val today: LocalDate,
+    val dueByDay: Map<LocalDate, List<CalendarDue>> = emptyMap(),
   ) : CalendarUiState
 }
+
+data class CalendarDue(
+  val occurrence: RecurringOccurrence,
+  val bill: RecurringBill,
+  val account: Account,
+)
 
 /** One transaction as the day sheet needs it, with its account and category resolved. */
 data class CalendarRow(
@@ -66,6 +76,7 @@ constructor(
   categoryRepository: CategoryRepository,
   tagRepository: TagRepository,
   preferencesRepository: PreferencesRepository,
+  private val recurringBillRepository: RecurringBillRepository,
   private val clock: Clock,
   @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -87,50 +98,72 @@ constructor(
       categories to tags
     }
 
+  private val baseData =
+    combine(
+      accountRepository.observeAllAccounts(),
+      transactionRepository.observeAll(),
+      catalog,
+    ) { accounts, transactions, catalogs -> Triple(accounts, transactions, catalogs) }
+
+  private val recurringData =
+    combine(
+      recurringBillRepository.observeBills(),
+      recurringBillRepository.observeOccurrences(),
+    ) { bills, occurrences -> bills to occurrences }
+
   val uiState: StateFlow<CalendarUiState> =
     retryTrigger
       .flatMapLatest {
-    combine(
-        accountRepository.observeAllAccounts(),
-        transactionRepository.observeAll(),
-        catalog,
-        month,
-        currency,
-      ) { accounts, transactions, catalogs, month, currency ->
-        val (categories, tags) = catalogs
-        if (currency == null) {
-          CalendarUiState.Loading
-        } else {
-          val currencyAccounts = accounts.filter { it.currency == currency }
-          if (currencyAccounts.isEmpty()) {
-            CalendarUiState.Empty(currency)
+        combine(baseData, recurringData, month, currency) { base, recurring, month, currency ->
+          val (accounts, transactions, catalogs) = base
+          val (bills, occurrences) = recurring
+          val (categories, tags) = catalogs
+          if (currency == null) {
+            CalendarUiState.Loading
           } else {
-            val accountById = currencyAccounts.associateBy { it.id }
-            val categoriesById = categories.associateBy { it.id }
-            val tagsById = tags.associateBy { it.id }
-            val rowsByDay =
-              transactions
-                .filter { it.accountId in accountById && YearMonth.from(it.date) == month }
-                .groupBy { it.date }
-                .mapValues { (_, rows) ->
-                  rows.map {
-                    CalendarRow(
-                      transaction = it,
-                      account = accountById.getValue(it.accountId),
-                      category = it.categoryId?.let(categoriesById::get),
-                      tags = it.tagIds.mapNotNull(tagsById::get),
-                    )
+            val currencyAccounts = accounts.filter { it.currency == currency }
+            if (currencyAccounts.isEmpty()) {
+              CalendarUiState.Empty(currency)
+            } else {
+              val accountById = currencyAccounts.associateBy { it.id }
+              val categoriesById = categories.associateBy { it.id }
+              val tagsById = tags.associateBy { it.id }
+              val rowsByDay =
+                transactions
+                  .filter { it.accountId in accountById && YearMonth.from(it.date) == month }
+                  .groupBy { it.date }
+                  .mapValues { (_, rows) ->
+                    rows.map {
+                      CalendarRow(
+                        transaction = it,
+                        account = accountById.getValue(it.accountId),
+                        category = it.categoryId?.let(categoriesById::get),
+                        tags = it.tagIds.mapNotNull(tagsById::get),
+                      )
+                    }
                   }
-                }
-            CalendarUiState.Content(
-              month = CalendarCalculator.build(month, currency, accounts, transactions),
-              rowsByDay = rowsByDay,
-              isCurrentMonth = month == YearMonth.now(clock),
-              today = LocalDate.now(clock),
-            )
+              val billsById = bills.associateBy { it.id }
+              val dueByDay =
+                occurrences
+                  .mapNotNull { occurrence ->
+                    val bill = billsById[occurrence.billId] ?: return@mapNotNull null
+                    if (!bill.active || !occurrence.isOpen) return@mapNotNull null
+                    val account = accountById[bill.accountId] ?: return@mapNotNull null
+                    val dueDate = occurrence.effectiveDueDate
+                    if (YearMonth.from(dueDate) != month) return@mapNotNull null
+                    dueDate to CalendarDue(occurrence, bill, account)
+                  }
+                  .groupBy({ it.first }, { it.second })
+              CalendarUiState.Content(
+                month = CalendarCalculator.build(month, currency, accounts, transactions),
+                rowsByDay = rowsByDay,
+                isCurrentMonth = month == YearMonth.now(clock),
+                today = LocalDate.now(clock),
+                dueByDay = dueByDay,
+              )
+            }
           }
         }
-      }
           .catch { emit(CalendarUiState.Error) }
       }
       .flowOn(computationDispatcher)

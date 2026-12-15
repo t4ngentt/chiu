@@ -156,6 +156,18 @@ constructor(
   fun onCadenceChange(cadence: RecurringCadence) =
     updateForm { it.copy(cadence = cadence, error = null) }
 
+  fun applyPreset(name: String, cadence: RecurringCadence, dayOfMonth: Int?) =
+    updateForm {
+      it.copy(
+        name = name,
+        cadence = cadence,
+        dayOfMonthInput = dayOfMonth?.toString().orEmpty(),
+        dayOfWeek = null,
+        monthOfYearInput = "",
+        error = null,
+      )
+    }
+
   fun onDayOfMonthChange(value: String) =
     updateForm { it.copy(dayOfMonthInput = value, error = null) }
 

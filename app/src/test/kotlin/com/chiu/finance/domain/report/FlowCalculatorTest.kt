@@ -68,7 +68,7 @@ class FlowCalculatorTest {
 
     assertTrue(report.rows.isNotEmpty())
     assertEquals(report.totalMinorUnits, report.rows.sumOf { it.amountMinorUnits })
-    assertTrue(report.summary.contains("Dec 2026"))
+    assertEquals(Currencies.INR, report.currency)
   }
 
   @Test

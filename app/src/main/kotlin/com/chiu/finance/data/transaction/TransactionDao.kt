@@ -43,4 +43,10 @@ interface TransactionDao {
 
   @Query("DELETE FROM transactions WHERE id = :id")
   suspend fun deleteById(id: String)
+
+  @Query("SELECT id FROM transactions WHERE transferGroupId = :groupId")
+  suspend fun idsForTransferGroup(groupId: String): List<String>
+
+  @Query("DELETE FROM transactions WHERE transferGroupId = :groupId")
+  suspend fun deleteByTransferGroup(groupId: String)
 }

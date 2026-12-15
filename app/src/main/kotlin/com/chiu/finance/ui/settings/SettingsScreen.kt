@@ -82,8 +82,11 @@ import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.widget.WidgetRefresh
+import java.time.Instant
 import java.time.LocalDate
-import kotlinx.coroutines.delay
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,12 +122,6 @@ fun SettingsScreen(
   val themeMode = (state as? SettingsUiState.Content)?.preferences?.themeMode
   LaunchedEffect(widgetUseTheme, themeMode) {
     if (widgetUseTheme != null) WidgetRefresh.refresh(context)
-  }
-  LaunchedEffect(exportState) {
-    if (exportState == ExportState.Done || exportState == ExportState.Error) {
-      delay(4_000)
-      viewModel.resetExportState()
-    }
   }
 
   Scaffold(
@@ -296,9 +293,41 @@ private fun SettingsContent(
 ) {
   Column(
     modifier =
-      modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+      modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 20.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(28.dp),
   ) {
+    SettingsSection(
+      title = stringResource(R.string.manage_section),
+      hint = stringResource(R.string.manage_section_hint),
+    ) {
+      Column(modifier = Modifier.testTag("manage-group")) {
+        OrganizingCard(
+          icon = Icons.Rounded.Category,
+          title = stringResource(R.string.categories_title),
+          hint = stringResource(R.string.categories_hint),
+          onClick = onOpenCategories,
+          modifier = Modifier.testTag("categories-card"),
+        )
+        OrganizingCard(
+          icon = Icons.Rounded.Sell,
+          title = stringResource(R.string.tags_title),
+          hint = stringResource(R.string.tags_hint),
+          onClick = onOpenTags,
+          modifier = Modifier.testTag("tags-card"),
+        )
+        OrganizingCard(
+          icon = Icons.Rounded.EventRepeat,
+          title = stringResource(R.string.bills_title),
+          hint = stringResource(R.string.bills_settings_hint),
+          onClick = onOpenBills,
+          modifier = Modifier.testTag("bills-card"),
+        )
+      }
+    }
+
     SettingsSection(
       title = stringResource(R.string.appearance),
       hint = stringResource(R.string.appearance_hint),
@@ -323,115 +352,6 @@ private fun SettingsContent(
       }
     }
 
-    SettingsSection(
-      title = stringResource(R.string.widget_section),
-      hint = stringResource(R.string.widget_section_hint),
-    ) {
-      SettingsGroup {
-        ToggleRow(
-          title = stringResource(R.string.widget_theme_toggle),
-          hint = stringResource(R.string.widget_theme_hint),
-          checked = preferences.widgetUseThemeColors,
-          onCheckedChange = onWidgetThemeChange,
-          modifier = Modifier.testTag("widget-theme"),
-        )
-      }
-    }
-
-    SettingsSection(
-      title = stringResource(R.string.default_currency),
-      hint = stringResource(R.string.default_currency_hint),
-    ) {
-      SettingsGroup {
-        Column {
-          Currencies.all.forEachIndexed { index, currency ->
-            ChoiceRow(
-              title = currencyName(currency),
-              subtitle = "${currency.code} · ${currency.symbol}",
-              selected = preferences.defaultCurrency == currency,
-              onClick = { onCurrencyChange(currency) },
-            )
-            if (index < Currencies.all.lastIndex) {
-              HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-              )
-            }
-          }
-        }
-      }
-    }
-
-    SettingsSection(
-      title = stringResource(R.string.number_grouping),
-      hint = stringResource(R.string.number_grouping_hint),
-    ) {
-      SettingsGroup {
-        Column {
-          listOf<Grouping?>(null, Grouping.INDIAN, Grouping.WESTERN).forEachIndexed {
-            index,
-            option ->
-            ChoiceRow(
-              title = groupingTitle(option),
-              subtitle = groupingSubtitle(option),
-              selected = preferences.groupingOverride == option,
-              onClick = { onGroupingChange(option) },
-            )
-            if (index < 2) {
-              HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-              )
-            }
-          }
-        }
-      }
-    }
-
-    OrganizingCard(
-      icon = Icons.Rounded.Category,
-      title = stringResource(R.string.categories_title),
-      hint = stringResource(R.string.categories_hint),
-      onClick = onOpenCategories,
-      modifier = Modifier.testTag("categories-card"),
-    )
-
-    OrganizingCard(
-      icon = Icons.Rounded.Sell,
-      title = stringResource(R.string.tags_title),
-      hint = stringResource(R.string.tags_hint),
-      onClick = onOpenTags,
-      modifier = Modifier.testTag("tags-card"),
-    )
-
-    OrganizingCard(
-      icon = Icons.Rounded.EventRepeat,
-      title = stringResource(R.string.bills_title),
-      hint = stringResource(R.string.bills_settings_hint),
-      onClick = onOpenBills,
-      modifier = Modifier.testTag("bills-card"),
-    )
-
-    Card(modifier = Modifier.fillMaxWidth()) {
-      Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        Text(
-          text = stringResource(R.string.preview),
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        AmountText(
-          amountMinorUnits = 1_23_45_678_90,
-          currency = preferences.defaultCurrency,
-          showMinorUnits = true,
-          grouping =
-            effectiveGrouping(preferences.defaultCurrency, preferences.groupingOverride),
-          style = MaterialTheme.typography.displaySmall,
-        )
-      }
-    }
     SettingsSection(
       title = stringResource(R.string.security_section),
       hint = stringResource(R.string.security_section_hint),
@@ -478,28 +398,178 @@ private fun SettingsContent(
             onCheckedChange = onRequireAuthChange,
             modifier = Modifier.testTag("sensitive-auth"),
           )
-          HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant,
-          )
-          Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+          if (preferences.biometricLock) {
+            HorizontalDivider(
+              modifier = Modifier.padding(horizontal = 16.dp),
+              color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+              Text(
+                text = stringResource(R.string.lock_after),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Text(
+                text = stringResource(R.string.lock_after_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            LockTimeout.entries.forEachIndexed { index, timeout ->
+              ChoiceRow(
+                title = lockTimeoutTitle(timeout),
+                selected = preferences.lockTimeout == timeout,
+                onClick = { onLockTimeoutChange(timeout) },
+              )
+              if (index < LockTimeout.entries.lastIndex) {
+                HorizontalDivider(
+                  modifier = Modifier.padding(horizontal = 16.dp),
+                  color = MaterialTheme.colorScheme.outlineVariant,
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.data_section),
+      hint = stringResource(R.string.data_section_hint),
+    ) {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(modifier = Modifier.fillMaxWidth().testTag("local-only-card")) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-              text = stringResource(R.string.lock_after),
+              text = stringResource(R.string.local_only_title),
               style = MaterialTheme.typography.titleSmall,
             )
             Text(
-              text = stringResource(R.string.lock_after_hint),
+              text = stringResource(R.string.local_only_body),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+              text = lastExportLabel(preferences.lastBackupAtEpochMillis),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
-          LockTimeout.entries.forEachIndexed { index, timeout ->
-            ChoiceRow(
-              title = lockTimeoutTitle(timeout),
-              selected = preferences.lockTimeout == timeout,
-              onClick = { onLockTimeoutChange(timeout) },
+        }
+        if (crashLog != null) {
+          Card(
+            onClick = onShareCrashLog,
+            modifier = Modifier.testTag("share-crash-log"),
+          ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = stringResource(R.string.crash_log),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Text(
+                text = stringResource(R.string.crash_log_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+        }
+        Card(
+          onClick = onExportCsv,
+          enabled = exportState != ExportState.Exporting,
+          modifier = Modifier.testTag("export-csv"),
+        ) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                text =
+                  when (exportState) {
+                    ExportState.Exporting -> stringResource(R.string.exporting)
+                    ExportState.Done ->
+                      exportFileName?.let { stringResource(R.string.export_saved_to, it) }
+                        ?: stringResource(R.string.export_done)
+                    ExportState.Error -> stringResource(R.string.export_failed)
+                    ExportState.Idle -> stringResource(R.string.export_csv)
+                  },
+                style = MaterialTheme.typography.titleSmall,
+              )
+              if (exportState == ExportState.Exporting) {
+                CircularProgressIndicator(
+                  modifier = Modifier.size(18.dp),
+                  strokeWidth = 2.dp,
+                )
+              }
+            }
+            Text(
+              text = stringResource(R.string.export_csv_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (index < LockTimeout.entries.lastIndex) {
+          }
+        }
+        Card(
+          onClick = onDeleteAll,
+          enabled = dataResetState != DataResetState.Deleting,
+          modifier = Modifier.testTag("delete-all-data"),
+          colors =
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        ) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                text =
+                  if (dataResetState == DataResetState.Deleting) {
+                    stringResource(R.string.deleting)
+                  } else {
+                    stringResource(R.string.delete_all_data)
+                  },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+              )
+              if (dataResetState == DataResetState.Deleting) {
+                CircularProgressIndicator(
+                  modifier = Modifier.size(18.dp),
+                  strokeWidth = 2.dp,
+                  color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+              }
+            }
+            Text(
+              text = stringResource(R.string.delete_all_data_hint),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+          }
+        }
+        if (dataResetState == DataResetState.Error) {
+          Text(
+            text = stringResource(R.string.delete_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.default_currency),
+      hint = stringResource(R.string.default_currency_hint),
+    ) {
+      SettingsGroup {
+        Column {
+          Currencies.all.forEachIndexed { index, currency ->
+            ChoiceRow(
+              title = currencyName(currency),
+              subtitle = "${currency.code} · ${currency.symbol}",
+              selected = preferences.defaultCurrency == currency,
+              onClick = { onCurrencyChange(currency) },
+            )
+            if (index < Currencies.all.lastIndex) {
               HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
@@ -507,6 +577,69 @@ private fun SettingsContent(
             }
           }
         }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.number_grouping),
+      hint = stringResource(R.string.number_grouping_hint),
+    ) {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsGroup {
+          Column {
+            listOf<Grouping?>(null, Grouping.INDIAN, Grouping.WESTERN).forEachIndexed {
+              index,
+              option ->
+              ChoiceRow(
+                title = groupingTitle(option),
+                subtitle = groupingSubtitle(option),
+                selected = preferences.groupingOverride == option,
+                onClick = { onGroupingChange(option) },
+              )
+              if (index < 2) {
+                HorizontalDivider(
+                  modifier = Modifier.padding(horizontal = 16.dp),
+                  color = MaterialTheme.colorScheme.outlineVariant,
+                )
+              }
+            }
+          }
+        }
+        Card(modifier = Modifier.fillMaxWidth().testTag("grouping-preview")) {
+          Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Text(
+              text = stringResource(R.string.preview),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AmountText(
+              amountMinorUnits = 1_23_45_678_90,
+              currency = preferences.defaultCurrency,
+              showMinorUnits = true,
+              grouping =
+                effectiveGrouping(preferences.defaultCurrency, preferences.groupingOverride),
+              style = MaterialTheme.typography.displaySmall,
+            )
+          }
+        }
+      }
+    }
+
+    SettingsSection(
+      title = stringResource(R.string.widget_section),
+      hint = stringResource(R.string.widget_section_hint),
+    ) {
+      SettingsGroup {
+        ToggleRow(
+          title = stringResource(R.string.widget_theme_toggle),
+          hint = stringResource(R.string.widget_theme_hint),
+          checked = preferences.widgetUseThemeColors,
+          onCheckedChange = onWidgetThemeChange,
+          modifier = Modifier.testTag("widget-theme"),
+        )
       }
     }
 
@@ -524,112 +657,19 @@ private fun SettingsContent(
         )
       }
     }
-
-    SettingsSection(
-      title = stringResource(R.string.data_section),
-      hint = stringResource(R.string.data_section_hint),
-    ) {
-      if (crashLog != null) {
-        Card(
-          onClick = onShareCrashLog,
-          modifier = Modifier.testTag("share-crash-log"),
-        ) {
-          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-              text = stringResource(R.string.crash_log),
-              style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-              text = stringResource(R.string.crash_log_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-      }
-      Card(
-        onClick = onExportCsv,
-        enabled = exportState != ExportState.Exporting,
-        modifier = Modifier.testTag("export-csv"),
-      ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text(
-              text =
-                when (exportState) {
-                  ExportState.Exporting -> stringResource(R.string.exporting)
-                  ExportState.Done ->
-                    exportFileName?.let { stringResource(R.string.export_saved_to, it) }
-                      ?: stringResource(R.string.export_done)
-                  ExportState.Error -> stringResource(R.string.export_failed)
-                  ExportState.Idle -> stringResource(R.string.export_csv)
-                },
-              style = MaterialTheme.typography.titleSmall,
-            )
-            if (exportState == ExportState.Exporting) {
-              CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
-              )
-            }
-          }
-          Text(
-            text = stringResource(R.string.export_csv_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-      Card(
-        onClick = onDeleteAll,
-        enabled = dataResetState != DataResetState.Deleting,
-        modifier = Modifier.testTag("delete-all-data"),
-        colors =
-          CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-      ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text(
-              text =
-                if (dataResetState == DataResetState.Deleting) {
-                  stringResource(R.string.deleting)
-                } else {
-                  stringResource(R.string.delete_all_data)
-                },
-              style = MaterialTheme.typography.titleSmall,
-              color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            if (dataResetState == DataResetState.Deleting) {
-              CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-              )
-            }
-          }
-          Text(
-            text = stringResource(R.string.delete_all_data_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-          )
-        }
-      }
-      if (dataResetState == DataResetState.Error) {
-        Text(
-          text = stringResource(R.string.delete_failed),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.error,
-        )
-      }
-    }
   }
 }
+
+@Composable
+private fun lastExportLabel(epochMillis: Long?): String =
+  if (epochMillis == null) {
+    stringResource(R.string.last_export_never)
+  } else {
+    val formatter =
+      DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+        .withZone(ZoneId.systemDefault())
+    stringResource(R.string.last_export_at, formatter.format(Instant.ofEpochMilli(epochMillis)))
+  }
 
 @Composable
 private fun OrganizingCard(

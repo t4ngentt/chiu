@@ -1,7 +1,6 @@
 package com.chiu.finance.domain.budget
 
 import com.chiu.finance.core.money.Currency
-import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.SpendingCalculator
 import com.chiu.finance.domain.account.Transaction
@@ -119,9 +118,4 @@ object BudgetCalculator {
       daysLeft = goal.targetDate?.let { ChronoUnit.DAYS.between(today, it) },
     )
   }
-
-  fun summary(budget: MonthlyBudget): String =
-    "Spent ${MoneyFormatter.format(budget.spendingMinorUnits, budget.currency)} of " +
-      "${MoneyFormatter.format(budget.capMinorUnits, budget.currency)}; " +
-      "${MoneyFormatter.format(budget.safeToSpendMinorUnits, budget.currency)} safe to spend."
 }

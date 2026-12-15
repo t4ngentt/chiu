@@ -72,6 +72,13 @@ constructor(
     }
   }
 
+  override suspend fun deleteTransfer(groupId: String) {
+    database.withTransaction {
+      dao.idsForTransferGroup(groupId).forEach { id -> tagDao.deleteForTransaction(id) }
+      dao.deleteByTransferGroup(groupId)
+    }
+  }
+
   private suspend fun replaceLinks(transactionId: String, tagIds: List<String>) {
     tagDao.deleteForTransaction(transactionId)
     if (tagIds.isNotEmpty()) {

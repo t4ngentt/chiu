@@ -98,7 +98,9 @@ fun MainNavigation(
   val snackbarHostState = remember { SnackbarHostState() }
   val savedMessage = stringResource(R.string.transaction_saved)
   val deletedMessage = stringResource(R.string.transaction_deleted)
+  val deletedNamedFormat = stringResource(R.string.transaction_deleted_named)
   val restoreFailedMessage = stringResource(R.string.transaction_restore_failed)
+  val deleteFailedMessage = stringResource(R.string.transaction_delete_failed)
   val undoLabel = stringResource(R.string.undo)
   var homeScrollSignal by remember { mutableIntStateOf(0) }
   var transactionsScrollSignal by remember { mutableIntStateOf(0) }
@@ -110,14 +112,17 @@ fun MainNavigation(
       snackbarHostState.showSnackbar(savedMessage, duration = SnackbarDuration.Short)
     }
   }
-  LaunchedEffect(addTransactionViewModel, deletedMessage, undoLabel) {
+  LaunchedEffect(addTransactionViewModel, deletedMessage, deletedNamedFormat, undoLabel) {
     addTransactionViewModel.deletedEvents.collectLatest { deleted ->
       snackbarHostState.currentSnackbarData?.dismiss()
+      val label = deleted.merchant?.takeIf { it.isNotBlank() } ?: deleted.note?.takeIf { it.isNotBlank() }
+      val message =
+        if (label != null) String.format(deletedNamedFormat, label) else deletedMessage
       var handled = false
       try {
         val result =
           snackbarHostState.showSnackbar(
-            message = deletedMessage,
+            message = message,
             actionLabel = undoLabel,
             duration = SnackbarDuration.Long,
           )
@@ -134,6 +139,12 @@ fun MainNavigation(
     addTransactionViewModel.undoFailure.collectLatest {
       snackbarHostState.currentSnackbarData?.dismiss()
       snackbarHostState.showSnackbar(restoreFailedMessage)
+    }
+  }
+  LaunchedEffect(addTransactionViewModel, deleteFailedMessage) {
+    addTransactionViewModel.actionFailure.collectLatest {
+      snackbarHostState.currentSnackbarData?.dismiss()
+      snackbarHostState.showSnackbar(deleteFailedMessage)
     }
   }
 
@@ -286,6 +297,7 @@ fun MainNavigation(
               NetWorthScreen(
                 viewModel = dashboardViewModel,
                 onBack = { backStack.removeLastOrNull() },
+                onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
               )
             }
             entry<Bills> {
@@ -317,6 +329,7 @@ fun MainNavigation(
                 onEditTransaction = { transaction ->
                   addTransactionViewModel.openEdit(transaction)
                 },
+                onAddExpense = { date -> addTransactionViewModel.openForDate(date) },
               )
             }
             entry<Settings> {
