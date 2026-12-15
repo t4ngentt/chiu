@@ -57,7 +57,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 12 | Truth, hierarchy & trust | Not started | Answer-first Home, honest Budgets, Flow rebuild, dark hero, state/privacy correctness |
 | 13 | Statement surface & identity | Not started | Two-tier surfaces, dock/type hierarchy, onboarding brand, calendar/row polish, 200% fixes |
 | 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
-| 15 | Language, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
+| 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 
 ---
@@ -579,7 +579,7 @@ back handlers, sheet hide continuity, onboarding transition guard, focus/IME fix
 form sheet saveability, SavedStateHandle restoration, snackbar/dock insets, dock moving
 indicator/semantics, reduced-motion tests.
 
-### Phase 15 — Language, journeys & depth
+### Phase 15 — Copy, journeys & depth
 
 **Status: Not started.** Vocabulary/copy pass, Transactions chrome/context/selection/transfer/
 bulk feedback, add-sheet ordering/defaults, Bills presets/pickers, Calendar add-on-day/bills,
@@ -606,8 +606,11 @@ and evidence.
   Saved·Undo; "statement, not a dashboard" + guardrails.
 - Aligned `docs/DESIGN.md` tokens/rules (type ramp, colour discipline, two-tier surfaces,
   Plan label, motion tokens, careful-clerk copy) and Phase 9 privacy note (snap hide).
-- Updated `progress.md` phase overview/next actions and Phase 12 as next active phase. No
-  app code changed yet.
+- Updated `progress.md` phase overview/next actions and Phase 12 as next active phase.
+- Removed regional/Indian-language, locale, and additional currency/region expansion tasks
+  from Phases 12–16; deferred them to Phase 11 post-1.0 ideas. Renamed Phase 15 to
+  "Copy, journeys & depth" to make clear it covers copy/vocabulary only. No app code changed
+  yet.
 
 ### 2026-12-14 — Design, UX, and motion research pass
 

@@ -141,7 +141,7 @@ All of these are confirmed. The authoritative list is **Decisions (locked)** at 
 | 12 | Truth, hierarchy & trust | Answer-first Home, honest Budgets, legible Flow, dark hero, state/privacy correctness |
 | 13 | Statement surface & identity | Two-tier surfaces, dock/type hierarchy, brand onboarding, calendar/row polish, 200% fixes |
 | 14 | Motion, navigation & state resilience | Motion tokens, Nav3/predictive back, sheet/IME/focus, lock/rotation/process restoration |
-| 15 | Language, journeys & depth | Indian-money vocabulary, Transactions/Add/Bills/Calendar/Settings/Net Worth polish, local-only contract, depth candidates |
+| 15 | Copy, journeys & depth | Indian-money vocabulary, Transactions/Add/Bills/Calendar/Settings/Net Worth polish, local-only contract, depth candidates |
 | 16 | Design QA, screenshots & release | Preview truth, screenshot matrix, accessibility/contrast checks, full verification and release docs |
 
 Phases are ordered by dependency, not by excitement. Each phase must leave the app **buildable, runnable, and usable** — no phase ends with a half-migrated database or a dead screen.
@@ -661,6 +661,11 @@ design/UX program from the 2026-12-14 specialist review lives in Phases 12–16 
 - Receipt photos (#6), GST/business tagging (#20), RuPay credit card (#19).
 - Cloud sync / shared family access (#43).
 - Home-screen summary widget (#42).
+- Regional/Indian-language UI localisation (Hindi, Tamil, Gujarati, Kannada, Malayalam,
+  Odia, Telugu, etc.) and region-specific presets — deferred; current UI ships English-first
+  and no language/region expansion is scheduled in Phases 12–16.
+- Additional currencies beyond the current INR/USD data-driven registry — deferred; no new
+  currency support or region/currency presets are scheduled in Phases 12–16.
 - Tag merge/reassign, bulk tag edit, and name-based icon suggestions.
 - Recurring bill auto-detection, transfers, subscription audit, and ICS export (v1 is manual
   monthly/weekly/yearly series).
@@ -988,7 +993,7 @@ Exit criteria
 
 - [ ] Phase 14 complete
 
-## Phase 15 — Language, journeys & depth
+## Phase 15 — Copy, journeys & depth
 
 **Goal:** make Chiu speak like a careful Indian-money clerk rather than a bank circular,
 tighten the core journeys, make local-only visible, and add depth without generic AI
@@ -1033,9 +1038,9 @@ Deliverables
       export/backup surfaces ("On this device", last export time/location, no fake cloud/sync
       icons or spinners; state plainly what any SMS import reads and that nothing leaves the
       device); keep export/restore first-class when restore ships.
-- [ ] **Net Worth & Flow depth:** replace raw enum names with localized labels; make Net
-      Worth account rows tappable into Ledger; replace definition takeaway with real trend
-      ("Up ₹X since Jan"); confirm Flow controls/table drill-down from Phase 12.
+- [ ] **Net Worth & Flow depth:** replace raw enum names with string-resource labels; make
+      Net Worth account rows tappable into Ledger; replace definition takeaway with real
+      trend ("Up ₹X since Jan"); confirm Flow controls/table drill-down from Phase 12.
 - [ ] **Depth — Needs review queue:** scope and add an exception queue for uncategorized
       entries (define duplicate/pending/unsettled/missing-cash cases; one-tap review stack
       with why-this-is-here + single resolve action; surface count on Home); add schema/ADR
@@ -1076,7 +1081,7 @@ Tests first (TDD)
 - `calendar_shows_future_bill_markers_and_due_rows`
 - `settings_preview_is_next_to_number_grouping_and_manage_group_is_first`
 - `local_only_contract_and_last_export_time_are_visible`
-- `net_worth_uses_localized_type_labels_and_opens_ledger`
+- `net_worth_uses_string_resource_type_labels_and_opens_ledger`
 - Tests/ADRs for Needs review queue, UPI metadata, and saved scopes when scoped.
 
 Exit criteria
@@ -1112,9 +1117,7 @@ Deliverables
 - [ ] **Accessibility verification:** 200% font scale, 320dp width, landscape, split-screen/
       foldable/resizable layouts, TalkBack pass on changed flows, touch targets ≥48dp,
       content descriptions, selected/disabled/error semantics, live-region validation, chart
-      text alternatives; check text/labels in Indian scripts (Tamil, Gujarati, Kannada,
-      Malayalam, Odia, Telugu) and `elegantTextHeight` changes on API 36; record whether
-      TalkBack was user-skipped or passed.
+      text alternatives; record whether TalkBack was user-skipped or passed.
 - [ ] **Visual QA:** 5-second test, squint test, grayscale test on Home/Budgets/Flow/
       Calendar/Welcome; contrast AA for text and 3:1 non-text in light/dark; no truncated
       money, no overlapping labels, no colour-only meaning.

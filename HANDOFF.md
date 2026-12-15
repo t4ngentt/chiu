@@ -43,7 +43,7 @@ Read in this order:
 | 12 — Truth, hierarchy & trust | **Not started — next active phase.** Detailed checklist in `docs/Chiu.md`. |
 | 13 — Statement surface & identity | Not started. |
 | 14 — Motion, navigation & state resilience | Not started. |
-| 15 — Language, journeys & depth | Not started. |
+| 15 — Copy, journeys & depth | Not started. |
 | 16 — Design QA, screenshots & release | Not started. |
 
 **Tests:** **495 JVM/Compose tests, 0 failures** on 2026-12-14. **Build:** debug APK green on

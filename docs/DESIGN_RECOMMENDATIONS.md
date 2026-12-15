@@ -23,7 +23,7 @@ research — each reviewing the rendered screens plus the relevant source and de
 | 12 — Truth, hierarchy & trust | Home answer-first, Budgets honesty/double-count, Flow Sankey rebuild, dark hero, undo/mark-paid/save-dismiss/lock-state bugs, error/progress/privacy correctness, widget account/undo | §4 P0, §5 V-H1–V-H3, §6 U-H1–U-H8/M-M6–M-M8, §7 M-H3–M-H6 |
 | 13 — Statement surface & identity | Two-tier surfaces, remove repeated dash, dock accent/Plan rename/fit, money hierarchy/type ramp/colour discipline, onboarding brand/selection/CTA/fields, calendar heatmap, row polish, 200% fixes | §4 P1, §5 V-H4/V-M1–V-M7/V-L1–V-L4, §6 U-M1–U-M4/U-M12/U-M13/U-L1–U-L5 |
 | 14 — Motion, navigation & state resilience | Motion tokens, Nav3/predictive-back specs, system back, sheet continuity, transition guard, focus/IME, saveable filters/forms/ViewModels, snackbar/dock insets, dock indicator/semantics, reduced motion | §4 P2, §7 M-H1/M-H2/M-M1–M-M5/M-M9–M-M11/M-L1–M-L6 |
-| 15 — Language, journeys & depth | Vocabulary/copy, Transactions context/chrome/transfers/bulk undo, add-sheet ordering/defaults, Bills/Calendar/Settings/Net Worth journeys, local-only contract, depth candidates/guardrails | §6 U-H5–U-H7/U-M5–U-M12/U-L3–U-L6, §8 five decisions, §9 decisions |
+| 15 — Copy, journeys & depth | Vocabulary/copy, Transactions context/chrome/transfers/bulk undo, add-sheet ordering/defaults, Bills/Calendar/Settings/Net Worth journeys, local-only contract, depth candidates/guardrails | §6 U-H5–U-H7/U-M5–U-M12/U-L3–U-L6, §8 five decisions, §9 decisions |
 | 16 — Design QA, screenshots & release | Preview truth/matrix, Roborazzi goldens, accessibility/contrast/grayscale/5-second checks, test audit, full suite/lint, release docs/smoke | §4 P1 preview, §5 V-L3, §7 M-L7, §10–§11 |
 
 ---
@@ -620,9 +620,9 @@ and allow Upcoming names two lines as account card does.
   unlabelled (`281-285`). Use shared default and “Bal.” cue or only show balance where it
   aids reconciliation.
 - **U-L6. Domain builds English sentences:** `ReportCalculator.kt:233-242` and
-  `BudgetCalculator.kt:123-126` return hardcoded English summaries; violates strings
-  externalisation and blocks localisation. Dead `budgets_placeholder` remains
-  (`strings.xml:415`). Move summary construction to resources/UI.
+  `BudgetCalculator.kt:123-126` return hardcoded English summaries; violates the
+  strings-externalised rule. Dead `budgets_placeholder` remains (`strings.xml:415`). Move
+  summary construction to resources/UI (English-first; no localisation work scheduled).
 - **U-L7. Active tab semantics:** active pill is non-clickable Surface, icon
   `contentDescription = null` (`FloatingDock.kt:75-119`), so TalkBack exposes no “selected”
   tab. Add `selected` semantics.
@@ -1116,12 +1116,11 @@ editorial chart rules, and Android state-change mechanics.
    - URL: https://developer.android.com/about/versions/16/behavior-changes-16
    - **Borrow:** edge-to-edge and adaptive from start. API 36 ignores orientation/resizability/
      aspect-ratio restrictions on displays ≥600dp; predictive back animations on by default;
-     edge-to-edge opt-out removed; `elegantTextHeight` ignored; test layouts in Tamil,
-     Gujarati, Kannada, Malayalam, Odia, Telugu and other scripts.
+     edge-to-edge opt-out removed; explicit text-height guidance.
    - **Don't copy:** portrait-locked, fixed-height tables, temporary opt-outs. API 36
      orientation/resizability opt-out won't apply targeting API 37.
-   - **Fit:** dense finance rows overfit portrait phones. Flexible rows/labels now avoid
-     rewrite for regional languages, split-screen, foldables, large text.
+   - **Fit:** dense finance rows overfit portrait phones. Flexible rows/labels now avoid a
+     rewrite for split-screen, foldables, and large text.
 
 8. **Android 16 Live Updates**
    - URL: https://developer.android.com/design/ui/mobile/guides/home-screen/live-updates
@@ -1217,8 +1216,8 @@ editorial chart rules, and Android state-change mechanics.
    with default lining figures; verify shipped cut with `111111` over `666666` rather than
    assuming `tnum`. Exact amounts in ledger/detail; abbreviate only axis ticks/headline
    (`₹1.2L`). Indian grouping + ₹. Plex Mono only identifiers (UTR/UPI ref/account last-four/
-   import filename). Ramp survives 200% font scale and Indian scripts; no fixed-height rows
-   or single-line clipping labels.
+   import filename). Ramp survives 200% font scale and long labels; no fixed-height rows or
+   single-line clipping labels.
 5. **Personality — the careful clerk; local-only visible.** Declarative, sourced,
    non-judgmental. No exclamation marks, emoji, mascots, streaks, “Oops!”. Examples:
    “₹6,200 on food across 14 entries. ₹900 above your three-month median.” / “3 entries need
@@ -1304,7 +1303,7 @@ editorial chart rules, and Android state-change mechanics.
 7. Snackbar insets + stale dismissal; loading/error/disabled feedback; state restoration
    (`rememberSaveable`/`SavedStateHandle`).
 
-### Pass 3 — Motion, language, and depth
+### Pass 3 — Motion, copy, and depth
 
 1. Motion tokens + explicit Nav3 transition/pop/predictive specs; system back handlers +
    manifest predictive-back opt-in; sheet hide-before-close continuity; onboarding slide
