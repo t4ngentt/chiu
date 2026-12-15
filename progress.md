@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-15 (1.1.0 released)
+**Last updated:** 2026-12-15 (Phase 14 complete)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -56,7 +56,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 11 | Deferred backlog | Not started | Post-1.0, unscheduled |
 | 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
 | 13 | Statement surface & identity | **Done (code)** | Plan dock/quiet accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16 |
-| 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
+| 14 | Motion, navigation & state resilience | **Done (code)** | ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet hide continuity, transition guard, focus/IME/draft restoration, snackbar/dock insets, moving dock indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16 |
 | 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 
@@ -178,10 +178,11 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Expand **Phase 14 — Motion, navigation & state resilience** into task-level red→green
-   steps and start it (see `docs/Chiu.md` Phase 14).
-2. Then work Phases 15–16 in order; detailed checklists, tests, and exit criteria live in
-   `docs/Chiu.md`.
+1. Start **Phase 15 — Copy, journeys & depth** from `docs/Chiu.md` (vocabulary/UPI wording,
+   copy cleanup, Transactions/Add/Bills/Calendar journeys, Settings/local-only contract,
+   Net Worth/Flow labels, depth candidates).
+2. Then work Phase 16 (design QA, screenshot matrix, release verification); detailed
+   checklists, tests, and exit criteria live in `docs/Chiu.md`.
 3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; ktlint/detekt and Play upload remain
    deferred release/engineering operations.
 
@@ -585,10 +586,25 @@ remain Phase 16.
 
 ### Phase 14 — Motion, navigation & state resilience
 
-**Status: Not started.** Motion token system, explicit Nav3/predictive-back specs, system
-back handlers, sheet hide continuity, onboarding transition guard, focus/IME fixes, filter/
-form sheet saveability, SavedStateHandle restoration, snackbar/dock insets, dock moving
-indicator/semantics, reduced-motion tests.
+**Status: Done (code), 2026-12-15.** Added `ChiuMotion` tokens (`snap 0`, `micro 120`,
+`inline 180`, `screenIn 220`, `screenOut 160`, `tab 120`, ceiling 240ms; Enter/Exit curves;
+8dp/24dp shifts). Explicit Nav3 push/pop/predictive-pop specs and 120ms root-tab crossfade;
+system back walks onboarding steps, returns non-Home tabs to Home, and dirty add-entry back
+shows discard confirmation; manifest opts into predictive back and moves IME mode to the
+activity. Onboarding transition guard + inline saving progress; sheets hide before state is
+dropped, calendar day sheet hides before edit opens; filter sheet is IME-safe with sticky
+actions and saveable draft; Tag/Category editors use sticky footers; add-sheet pickers,
+settings dialogs, selection mode and calendar day are saveable. `SavedStateHandle` restores
+onboarding drafts, in-progress transaction entry, and transaction search/filters after process
+death. Focus clears on saved chips/date/tag pickers and amount focus runs once after sheet
+settle without delay; lock clears focus and unlock does not refocus. Snackbars respect
+navigation/IME insets and dismiss stale Undo/save confirmations. Dock has one measured moving
+indicator, merged tab/selected semantics, active reselect (scroll-top/today), and 48dp
+targets. Charts/bars use change-only 180ms animation, Vico animates in change-only without
+first-frame draw, and reduced motion is tested at 0 and 0.5 scales.
+**Verification:** **554 tests, 0 failures**; `lintDebug` **0 errors / 29 warnings** (28 prior
++ expected API-33 `enableOnBackInvokedCallback` attribute warning). Device-only checks
+(predictive-back feel, IME/rotation/process death on hardware) remain Phase 16.
 
 ### Phase 15 — Copy, journeys & depth
 
@@ -606,6 +622,27 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — Phase 14 complete
+
+- Implemented `ui/motion/ChiuMotion` + explicit Navigation 3 push/pop/predictive-pop/tab
+  specs, onboarding/calendar ≤24dp+fade transitions, chart/budget/Vico change-only motion,
+  and reduced-motion (`MotionDurationScale` 0 and 0.5) tests.
+- System/predictive back: onboarding steps 2–4, non-Home root tabs → Home, dirty add-sheet
+  discard confirmation; `enableOnBackInvokedCallback=true`; IME mode moved to activity.
+- Sheet/state resilience: hide-before-clear in add sheet and filter apply; calendar day sheet
+  hides before edit; onboarding CTA transition guard + saving spinners; focus/IME cleanup;
+  sticky filter/editor footers; saveable pickers/dialogs/selection/day/filter draft;
+  `SavedStateHandle` restoration for onboarding, add-entry draft, and transactions
+  search/filters; lock clears focus without refocus on unlock; snackbar insets + stale
+  confirmation dismissal; moving dock indicator with tab/selected semantics and active
+  reselect.
+- Verification: **554 tests, 0 failures**; `lintDebug` **0 errors / 29 warnings**; tests added
+  for system back, tab back, onboarding back/double-tap guard, filter rotation, saved-chip
+  focus/date picker, process-death drafts/filters, snackbar contract, moving dock indicator,
+  and reduced motion. Device-only QA remains Phase 16.
+- Freed workspace space before starting: removed the unused root `.venv` (1.4 GB) and
+  regenerable build caches.
 
 ### 2026-12-15 — 1.1.0 release
 

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Motion, navigation & state resilience — Phase 14
+- Added `ChiuMotion` tokens (0/120/180/220/160/120ms, 240ms ceiling; Enter/Exit curves;
+  8dp/24dp shifts) and routed onboarding/calendar/chart/Vico/lock/amount transitions through
+  them. “More details” expands at 180ms; category/budget bars and Vico animate data changes
+  only; reduced motion at scale 0/0.5 is tested.
+- Explicit Navigation 3 push/pop/predictive-pop transitions (220/160ms, ≤24dp shift) and
+  120ms root-tab crossfades. System back walks onboarding steps, returns non-Home root tabs to
+  Home, and dirty add-entry back asks before discarding; predictive back is opted in on the
+  manifest and IME mode moved to the activity.
+- Onboarding transition guard + saving spinners; add/filter/calendar sheets hide before state
+  changes; focus clears on saved chips/date/tag pickers and amount focus runs once per opening;
+  lock clears focus without refocus after unlock.
+- Saveable add-sheet pickers, settings dialogs, calendar day sheet, transaction selection/filter
+  dialogs and filter draft; sticky IME-safe filter and tag/category editor footers.
+- `SavedStateHandle` restores onboarding drafts, in-progress transaction entry, and transactions
+  search/type/advanced filters after process death.
+- Snackbar host respects navigation/IME insets and dock clearance, replaces stale save
+  confirmations, and passes the delete id through Undo. Dock uses one measured moving active
+  pill, merged tab/selected semantics, 48dp targets, and active-tab reselect (scroll-top/today).
+
 ## [1.1.0] - 2026-12-15
 
 ### Design — Phase 13 statement surface & identity

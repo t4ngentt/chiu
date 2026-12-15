@@ -925,54 +925,54 @@ and process death.
 
 Deliverables
 
-- [ ] **Motion tokens:** add one semantic `ChiuMotion` object: `snap 0ms`, `micro 100–120ms`,
+- [x] **Motion tokens:** add one semantic `ChiuMotion` object: `snap 0ms`, `micro 100–120ms`,
       `inline 180ms`, `screenIn 220ms` / `screenOut 160ms`, `tab 120ms or 0ms`, `max 240ms`;
       two curves only (`Enter` 0.16,1,0.30,1; `Exit` 0.40,0,1,1); no bounce/overshoot;
       critically damped springs only for gesture-driven surfaces settling ≤220ms; distances
       `8dp`/`24dp`, never fractions of screen width. Use standard motion for recurring
       interactions; reserve expressive/hero moments only for rare thresholds (month/year
       change, import/reconcile completion), never routine visits.
-- [ ] **Navigation 3 transitions:** replace the default 700ms fade on push/pop/tab with
+- [x] **Navigation 3 transitions:** replace the default 700ms fade on push/pop/tab with
       explicit specs: push fade + ≤24dp shift (220/160ms), pop/predictive-pop share the same
       target spec, dock tab switch 120ms crossfade or instant swap (no directional slide);
       onboarding/calendar shifts ≤24dp + fade; calendar direction retained.
-- [ ] **Motion consistency:** make category bars/budget bars/Vico use one change-only rule
+- [x] **Motion consistency:** make category bars/budget bars/Vico use one change-only rule
       (≤200ms, ease-out, snap first frame); animate "More details" expansion at 180ms; animate
       "one thing" per change; verify Vico doesn't run a longer default; keep unlock fade-in
       only; route all motion through Compose animation APIs so system scale applies; remove
       hardcoded `delay()` state sequencing.
-- [ ] **System/predictive back:** add `BackHandler` for onboarding steps 2–4; make system back
+- [x] **System/predictive back:** add `BackHandler` for onboarding steps 2–4; make system back
       on non-Home tabs return Home (or push drill-downs so they pop to Home); add
       `android:enableOnBackInvokedCallback="true"`; guard dirty edits on back with
       preview/discard confirmation; move/remove `<application>` `windowSoftInputMode` to the
       activity or remove it.
-- [ ] **Sheet continuity:** route programmatic closes through `sheetState.hide()` before
+- [x] **Sheet continuity:** route programmatic closes through `sheetState.hide()` before
       clearing form state so Save/Delete/close animate like gesture dismissal; let Calendar
       day sheet hide before opening edit sheet; avoid invisible/hidden modal surfaces;
       never block snackbar/state commit on animation.
-- [ ] **Onboarding transition guard:** disable/guard CTA while `AnimatedContent` transition is
+- [x] **Onboarding transition guard:** disable/guard CTA while `AnimatedContent` transition is
       running so double-tap cannot skip steps; simplify/remove `SizeTransform` height
       animation; show inline saving progress and disabled labels; keep one Skip outcome
       (coordinated with Phase 13).
-- [ ] **Focus & IME:** clear focus after saved-entry chips and before opening date/tag
+- [x] **Focus & IME:** clear focus after saved-entry chips and before opening date/tag
       pickers; request amount focus once per sheet opening (settle/event-driven, no 300ms/120ms
       magic delays); do not re-open keyboard after rotation or lock/unlock.
-- [ ] **Filter & form sheets:** give `TransactionFilterSheet` `imePadding()` + sticky action
+- [x] **Filter & form sheets:** give `TransactionFilterSheet` `imePadding()` + sticky action
       row; make filter draft/min/max `rememberSaveable` or ViewModel state; apply sticky
       footer/IME to remaining forms; make add-sheet date/tag/new-category/date-picker
       visibility, settings dialogs, calendar day sheet, selection mode, and filter sheets
       saveable across rotation.
-- [ ] **ViewModel restoration:** move in-progress transaction entry, onboarding step/fields,
+- [x] **ViewModel restoration:** move in-progress transaction entry, onboarding step/fields,
       and transaction search/filter state into `SavedStateHandle` so process death restores
       the draft and active filters.
-- [ ] **Snackbar insets:** apply `navigationBarsPadding().imePadding()`; anchor above the
+- [x] **Snackbar insets:** apply `navigationBarsPadding().imePadding()`; anchor above the
       measured dock height/shared token; ensure detail screens don't put Undo under 3-button
       nav/gesture bar; dismiss/replace stale save confirmations so Undo never targets stale
       state.
-- [ ] **Dock interaction:** animate one moving active indicator instead of instant collapse +
+- [x] **Dock interaction:** animate one moving active indicator instead of instant collapse +
       expand; give each destination `Role.Tab` + `selected` semantics with merged label;
       make the active tab clickable (scroll-to-top/today); keep 48dp targets.
-- [ ] **Reduced motion & no-animation audit:** test `MotionDurationScale` 0 and 0.5; verify
+- [x] **Reduced motion & no-animation audit:** test `MotionDurationScale` 0 and 0.5; verify
       money values, privacy hide, lock, theme changes, tab slides, list insert/remove/reorder,
       errors/snackbars, charts on visit, scroll/overscroll physics, Glance widgets, and system
       surfaces are not animated; keep `Confirm` haptic only on successful persistence.
@@ -1005,7 +1005,13 @@ Exit criteria
 - Reduced-motion test mode snaps everything with no state sequencing broken; no forbidden
   animations remain.
 
-- [ ] Phase 14 complete
+- [x] Phase 14 complete
+
+> Completed 2026-12-15. Verification: **554 tests, 0 failures**;
+> `lintDebug` **0 errors / 29 warnings** (the one new warning is the expected
+> `enableOnBackInvokedCallback` API 33+ attribute). Device-only checks
+> (predictive-back smoothing, IME/rotation/process death on a physical device) remain
+> Phase 16.
 
 ## Phase 15 — Copy, journeys & depth
 
