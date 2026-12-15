@@ -41,7 +41,7 @@ Read in this order:
 | 10 — Hardening & release | **Done (release).** Signed 1.0.0 APK/AAB; user reported a clean smoke run on 2026-12-14. Play upload is external. |
 | 11 — Deferred backlog | Post-1.0, unscheduled. |
 | 12 — Truth, hierarchy & trust | **Done (code).** 520 tests green, lint 0/28; updated previews reviewed. Device QA in Phase 16. |
-| 13 — Statement surface & identity | **In progress.** Plan dock, headings, money hierarchy, calendar/row polish, onboarding brand/selection/CTA landed; remaining two-tier/onboarding fields/QA. |
+| 13 — Statement surface & identity | **Done (code).** Plan dock/tonal accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16. |
 | 14 — Motion, navigation & state resilience | Not started. |
 | 15 — Copy, journeys & depth | Not started. |
 | 16 — Design QA, screenshots & release | Not started. |
@@ -94,20 +94,19 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 
 ---
 
-## What to do next — Phase 13
+## What to do next — Phase 14
 
-1. Read [`docs/Chiu.md`](docs/Chiu.md) Phase 13 and the detail/evidence in
-   [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md); inspect the rendered
-   Phase 12 evidence under `docs/design-review-2026-12-15/previews/` and the original
-   specialist set under `docs/design-review-2026-12-14/previews/`.
-2. Expand **Phase 13 — Statement surface & identity** into task-level red→green steps (per the
-   repo rule: only the active phase is expanded) and start with its tests/preview checks.
-   Scope: two-tier surfaces, remove repeated emerald dash, dock Plan rename/accent/icon/fit,
-   money hierarchy and type ramp, onboarding brand/selection/CTA/fields, calendar heatmap,
-   row polish, and 200% label fixes.
-3. Then work Phases 14–16 in order. Follow the adopted decisions in
-   `DESIGN_RECOMMENDATIONS.md` §9: four tabs with Budgets → Plan; FAB is the sole filled dock
-   accent; standard previews show real values; privacy hide snaps.
+1. Read [`docs/Chiu.md`](docs/Chiu.md) Phase 14 and the detail/evidence in
+   [`docs/DESIGN_RECOMMENDATIONS.md`](docs/DESIGN_RECOMMENDATIONS.md); inspect the Phase 13
+   evidence in `docs/design-review-2026-12-15/phase13-previews/` and earlier sets under
+   `docs/design-review-2026-12-14/previews/` and `docs/design-review-2026-12-15/previews/`.
+2. Expand **Phase 14 — Motion, navigation & state resilience** into task-level red→green steps
+   and start with its tests-first list. Scope: motion tokens, explicit Nav3/predictive-back
+   specs, system back, sheet hide continuity, onboarding transition guard, focus/IME, saveable
+   filters/forms/ViewModels, snackbar/dock insets, dock indicator/semantics, reduced motion.
+3. Follow the adopted decisions in `DESIGN_RECOMMENDATIONS.md` §9 and `docs/Chiu.md` Phases
+   12–16: four tabs with Budgets → Plan; FAB the sole filled dock accent; standard previews
+   show real values; privacy hide snaps.
 4. The 1.0.2 build is signed, tagged `v1.0.2`, and published:
    https://github.com/t4ngentt/chiu/releases/tag/v1.0.2
 5. Back up the keystore and its four signing values outside this Codespace. Play Console

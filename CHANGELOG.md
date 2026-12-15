@@ -7,22 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Design — Phase 13 statement surface & identity (in progress)
+### Design — Phase 13 statement surface & identity
 - Dock destination renamed **Plan** with a StackedBarChart glyph; FAB is the only filled
   accent; active tab is a quiet tonal pill with tab/selected semantics; large-text dock uses
   icon-only plus a persistent active dot instead of clipping labels.
-- Section headings lose the repeated emerald tick; secondary settings groups and budget rows
-  move onto paper with hairlines.
+- Section headings lose the repeated emerald tick; secondary settings groups, organizing rows,
+  and budget rows move onto paper with hairlines.
 - Added SemiBold `moneyRow`/`moneyInline` styles for ledger amounts; body floor raised to
   14sp; ledger running balance labelled “Bal.”; account edit pencil muted.
 - Onboarding Welcome/Lock use the sparrow-C mark; theme/currency/account/grouping use one
   radio-style selection grammar with visible marks; CTAs anchor in a bottom footer; duplicate
-  Account-step top Skip removed.
+  Account-step top Skip removed; credit-card cycle/due/minimum-due and loan EMI/tenure/EMI-day
+  fields appear inline with validation and a skip-for-now retry hint on save failure.
 - Calendar heatmap uses three stronger levels, outlined legend, tap hint, rounded ripple and
   48dp cells; removed unexplained zero-spend dot.
 - Row/chart polish: minus/plus quick-action icons, better travel glyph, no duplicated category
   in support lines, explicit over-budget percentages, two-line range/Upcoming labels.
-- Persistent dock rule documented as root-only with `DockMetrics.clearance`.
+- Persistent dock rule documented as root-only with `DockMetrics.clearance`; typography,
+  tabular-figure, and dock-contrast tests added; 200% previews for onboarding/settings/calendar.
 
 ### Design — Phase 12 truth, hierarchy & trust
 - Home now leads with **Spent this period**, shows Where it went above the fold, uses a

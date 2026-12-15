@@ -817,18 +817,18 @@ Exit criteria
 
 ## Phase 13 — Statement surface & identity
 
-> **In progress 2026-12-15.** First slices landed: Plan dock, quiet dock accents,
-> section-heading cleanup, money-row hierarchy, calendar readability, row polish,
-> onboarding brand/selection/CTA anchoring, and 200% label fixes. Remaining: full two-tier
-> surfaces, onboarding card/loan inline fields, typography/colour verification, final
-> preview matrix and device checks (Phase 16).
+> **Complete 2026-12-15.** Plan dock/quiet accent, plain headings, money-row hierarchy,
+> two-tier surfaces, onboarding brand/selection/bottom CTA/inline card-loan fields, calendar
+> readability, row polish, typography/contrast tests, and 200%/dark previews are in.
+> Verification: **535 tests, 0 failures**; `lintDebug` **0 errors / 28 warnings**. Device-only
+> checks remain Phase 16.
 
 **Goal:** make the app feel like a typeset statement from a careful clerk — one clear
 answer, quiet chrome, unmistakable Chiu identity.
 
 Deliverables
 
-- [ ] **Two-tier surfaces:** cards only for real objects, charts, and the hero; settings
+- [x] **Two-tier surfaces:** cards only for real objects, charts, and the hero; settings
       groups and secondary sections sit on paper with whitespace and a single hairline;
       remove card-for-every-section and nested-card patterns.
 - [x] **Remove the repeated emerald dash:** stop painting the 16×2dp dash above every
@@ -851,11 +851,11 @@ Deliverables
       Label 11–12/16 Medium. Amounts are SemiBold tabular (or one step larger) and outrank
       merchant/category titles across rows, day sheet, account cards, and budget rows; always
       right-align.
-- [ ] **Typography checks:** verify the shipped Plex cut's figures are tabular with a
+- [x] **Typography checks:** verify the shipped Plex cut's figures are tabular with a
       `111111` over `666666` alignment test; do not add Plex Mono for amounts/body (only
       identifiers if introduced); keep body paragraphs ≥14sp (fix multi-line `bodySmall`);
       keep ₹ and Indian grouping native.
-- [ ] **Colour discipline:** paper/ink carry ≥90% of each screen and emerald stays under
+- [x] **Colour discipline:** paper/ink carry ≥90% of each screen and emerald stays under
       ~10%; emerald means action/focus/selection/confirmation/resolved; show direction with
       +/−, labels, weight and alignment; red only for errors/destructive/over-budget with
       words; keep dark mode a warm-black ledger with non-glowing emerald; no green-on-green
@@ -868,7 +868,7 @@ Deliverables
       radio/check; ThemeCard uses `selectable`/`Role.RadioButton`); avoid lone-chip wraps
       (grouping rows or segmented control); anchor primary CTAs near the bottom safe area
       with content scrolling above.
-- [ ] **Onboarding flow polish:** unify the two Skip behaviours on the Account step; reveal
+- [x] **Onboarding flow polish:** unify the two Skip behaviours on the Account step; reveal
       credit-card cycle/due/minimum-due and loan EMI/tenure fields inline when those types
       are selected; add failed-account-save recovery/"add later" guidance where possible.
 - [x] **Calendar visual:** use three clearly separated heatmap intensity steps; make legend
@@ -911,7 +911,11 @@ Exit criteria
 - Calendar heatmap passes grayscale/contrast checks; no silent overage clamping; row/card
   cleanups complete.
 
-- [ ] Phase 13 complete
+- [x] Phase 13 complete
+
+> Completed 2026-12-15. Verification: **535 tests, 0 failures**;
+> `lintDebug` **0 errors / 28 warnings**; Phase 13 previews preserved under
+> `docs/design-review-2026-12-15/phase13-previews/`. Device-only checks remain Phase 16.
 
 ## Phase 14 — Motion, navigation & state resilience
 
@@ -1117,7 +1121,7 @@ Deliverables
 
 - [ ] **Preview truth:** make standard previews render real values (privacy off) and add
       dedicated privacy variants; fix onboarding Currency preview smudge; add missing matrix
-      cases: 200% for Onboarding, Settings, Budgets, Flow, Calendar; dark for onboarding
+      casesf: 200% for Onboarding, Settings, Budgets, Flow, Calendar; dark for onboarding
       steps 2–4 and Accounts; dock for every active destination at normal and narrow widths
       (plus 200% active state).
 - [ ] **Screenshot matrix / Roborazzi:** establish or extend automated screenshot goldens

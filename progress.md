@@ -55,7 +55,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 10 | Hardening & release | **Done (release)** | Signed 1.0.0 APK/AAB, crash log, 5k pass; user-reported smoke clean; Play upload external |
 | 11 | Deferred backlog | Not started | Post-1.0, unscheduled |
 | 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
-| 13 | Statement surface & identity | **In progress** | Plan dock/quiet accent, plain headings, money hierarchy, calendar/row polish, onboarding brand/selection/CTA, 200% fixes; 525 tests, lint 0/29; remaining two-tier/onboarding fields/QA |
+| 13 | Statement surface & identity | **Done (code)** | Plan dock/quiet accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16 |
 | 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
 | 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
@@ -178,9 +178,9 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Expand **Phase 13 — Statement surface & identity** into task-level red→green steps and
-   start it (see `docs/Chiu.md` Phase 13).
-2. Then work Phases 14–16 in order; detailed checklists, tests, and exit criteria live in
+1. Expand **Phase 14 — Motion, navigation & state resilience** into task-level red→green
+   steps and start it (see `docs/Chiu.md` Phase 14).
+2. Then work Phases 15–16 in order; detailed checklists, tests, and exit criteria live in
    `docs/Chiu.md`.
 3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; ktlint/detekt and Play upload remain
    deferred release/engineering operations.
@@ -571,16 +571,17 @@ previews in `docs/design-review-2026-12-15/previews/`. Device QA remains in Phas
 
 ### Phase 13 — Statement surface & identity
 
-**Status: In progress, 2026-12-15.** Landed: Budgets → Plan dock rename, FAB-only filled
+**Status: Done (code), 2026-12-15.** Landed: Budgets → Plan dock rename, FAB-only filled
 accent, quiet tonal active pill, StackedBarChart Plan glyph, tab/selected semantics, 360dp/
 1.3×/200% dock behavior, plain section headings (no repeated emerald dash), money-row
-hierarchy (`moneyRow`/`moneyInline`), 14sp body floor, calendar 3-step heatmap/legend/hint/
-rounded 48dp cells, row/chart polish, onboarding sparrow-C mark + wordmark, one radio-style
-selection grammar, bottom-anchored CTA footer, duplicate Skip cleanup, settings/budget two-tier
-group cleanup, and 200% label fixes.
-**Verification:** **525 tests, 0 failures**; `lintDebug` **0 errors / 29 warnings**.
-Still open: full two-tier surface pass, inline credit-card/loan fields in onboarding,
-tabular/colour verification, final preview matrix/device QA.
+hierarchy (`moneyRow`/`moneyInline`), 14sp body floor, settings/budget flat groups with
+hairlines, ledger-native icons, calendar 3-step heatmap/legend/hint/rounded cells, onboarding
+sparrow-C mark + wordmark, one radio/check selection grammar, bottom-anchored CTA footer,
+single Skip behavior, inline credit-card cycle/due/minimum-due and loan EMI/tenure fields with
+validation and save-failure retry hint, 200% label wrapping, and typography/contrast tests.
+**Verification:** **535 tests, 0 failures**; `lintDebug` **0 errors / 28 warnings**; final
+previews preserved in `docs/design-review-2026-12-15/phase13-previews/`. Device-only checks
+remain Phase 16.
 
 ### Phase 14 — Motion, navigation & state resilience
 
@@ -605,6 +606,27 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — Phase 13 complete
+
+- **Dock/Plan:** Budgets → **Plan**; FAB only filled accent; quiet tonal active pill;
+  StackedBarChart Plan glyph; `Role.Tab` + selected semantics; active destination clickable;
+  icon-only + persistent active dot at ≥1.3× with full content descriptions; 360dp/1.3×/200%
+  previews reviewed.
+- **Chrome/type:** removed repeated emerald heading dash; 2×2 quick-action/minus-plus and
+  travel icon cleanup; flat settings groups, organizing rows, and budget rows with a single
+  closing hairline; `moneyRow`/`moneyInline` SemiBold styles; 14sp body floor; ledger
+  running-balance “Bal.” label; muted account edit pencil.
+- **Onboarding:** sparrow-C mark + “Chiu” on Welcome/Lock; one radio/check grammar across
+  theme/currency/grouping/account; bottom-anchored CTA footer; duplicate Account Skip removed;
+  inline credit-card credit-limit/statement/due/minimum-due and loan EMI/tenure/EMI-day fields
+  with validation and save-failure retry hint.
+- **Calendar/rows:** three stronger heat levels, outlined legend, tap hint, rounded ripple
+  with 48dp cells, zero-spend dot removed; duplicate category removed from support lines;
+  explicit over-budget percentages; large-text range/Upcoming wrapping.
+- **Verification:** **535 JVM/Compose tests, 0 failures**; `lintDebug` **0 errors / 28
+  warnings**; typography/tabular/contrast tests added; Phase 13 previews in
+  `docs/design-review-2026-12-15/phase13-previews/`. Device-only checks remain Phase 16.
 
 ### 2026-12-15 — Phase 13 started
 

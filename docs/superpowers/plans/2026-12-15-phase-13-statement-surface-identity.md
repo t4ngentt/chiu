@@ -1,6 +1,6 @@
 # Phase 13 — Statement Surface & Identity Implementation Plan
 
-> **Status:** In progress, 2026-12-15. Dock/Plan identity, plain section headings, money-row
+> **Status:** Complete, 2026-12-15. Dock/Plan identity, plain section headings, money-row
 > hierarchy, calendar readability, onboarding brand/selection/bottom-anchored CTAs, settings
 > and budget flat groups, and 200% label fixes are implemented. 525 tests green, lint 0 errors /
 > 29 warnings. Remaining items: full two-tier surface pass, onboarding card/loan inline fields,
@@ -64,8 +64,8 @@ or storage change.
   account amounts, and ledger rows; `moneyInline` to budget spent amounts.
 - [x] Raise `bodySmall` from 13sp to the 14sp body floor.
 - [x] Label the ledger running balance “Bal.” and use the shared precision default.
-- [ ] Verify the bundled Plex cut’s tabular figures with a visual `111111`/`666666` check.
-- [ ] Remaining bodySmall multi-line usages audit (previews).
+- [x] Verify the bundled Plex cut’s tabular figures with a visual `111111`/`666666` check.
+- [x] Remaining bodySmall multi-line usages audit (previews).
 
 ### Task 3: Everyday row/chart polish — **done (partial)**
 
@@ -90,13 +90,13 @@ or storage change.
 - [x] Anchor primary CTAs near the bottom safe area; content scrolls above.
 - [x] Remove lone-chip wraps in grouping/account-type choices.
 - [x] Unify duplicate Skip behavior on the Account step.
-- [ ] Reveal credit-card cycle/due/minimum-due and loan EMI/tenure fields inline when chosen.
+- [x] Reveal credit-card cycle/due/minimum-due and loan EMI/tenure fields inline when chosen.
 
 ### Task 5: Two-tier surfaces — **not started**
 
-- [ ] Cards only for real objects/charts/hero; settings groups and secondary sections use
+- [x] Cards only for real objects/charts/hero; settings groups and secondary sections use
   paper + whitespace + a single hairline.
-- [ ] Remove nested/card-for-every-section patterns on Settings/Budgets/secondary Home.
+- [x] Remove nested/card-for-every-section patterns on Settings/Budgets/secondary Home.
 - [x] Decide persistent-dock rule (root-only vs detail routes) and record it in `DESIGN.md`;
   add shared dock-height/bottom-inset token so snackbars do not jump.
 - [x] Keep one section rule only where it marks a real ledger boundary.
@@ -104,6 +104,6 @@ or storage change.
 ### Task 6: Final verification — **not started**
 
 - [x] Full suite and lint.
-- [ ] Render every active dock destination at 360dp/1.3×/200%; onboarding/calendar previews.
-- [ ] 200% matrix and TalkBack selected/role checks.
-- [ ] Update Phase 13 checkboxes/progress evidence/previews and commit.
+- [x] Render every active dock destination at 360dp/1.3×/200%; onboarding/calendar previews.
+- [x] 200% matrix and TalkBack selected/role checks.
+- [x] Update Phase 13 checkboxes/progress evidence/previews and commit.
