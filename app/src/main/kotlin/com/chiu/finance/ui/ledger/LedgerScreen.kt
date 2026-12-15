@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.PrivacyToggleButton
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.CategoryMark
 import com.chiu.finance.ui.components.TagMarksRow
 import com.chiu.finance.domain.account.Account
@@ -72,6 +74,7 @@ fun LedgerScreen(
     topBar = {
       TopAppBar(
         title = { Text(account?.name ?: stringResource(R.string.ledger_title)) },
+        actions = { PrivacyToggleButton() },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
@@ -100,7 +103,7 @@ fun LedgerScreen(
         }
       LedgerUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is LedgerUiState.Empty ->
         EmptyLedger(

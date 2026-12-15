@@ -1,7 +1,7 @@
 package com.chiu.finance.core.ui
 
 import android.os.Build
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +10,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -68,6 +68,13 @@ fun amountBlurRadius(fontSizeSp: Float, fontScale: Float): Float =
 fun maskedAmountLabel(currency: Currency): String = "${currency.symbol}••••"
 
 /**
+ * Privacy hide must land on the same frame; only reveal may ease in. This pure helper keeps
+ * the hide path independent of animation progress so tests can pin it.
+ */
+fun amountBlurRadiusAt(targetRadius: Float, hidden: Boolean, revealProgress: Float): Float =
+  if (hidden) targetRadius else targetRadius * (1f - revealProgress.coerceIn(0f, 1f))
+
+/**
  * The only component allowed to render money. It delegates formatting to
  * [MoneyFormatter] and hides the value in privacy mode.
  */
@@ -101,15 +108,22 @@ fun AmountText(
       Modifier
     }
   // Starts at the target on first composition, so a cold start with privacy on is
-  // blurred immediately; only later changes animate.
+  // blurred immediately. Hiding snaps in the same frame; only revealing may fade in.
   val density = LocalDensity.current
   val fontSizeSp = if (style.fontSize.isSpecified) style.fontSize.value else 16f
   val targetRadius = amountBlurRadius(fontSizeSp, density.fontScale)
-  val blurRadius by
-    animateFloatAsState(
-      targetValue = if (content.blurred) targetRadius else 0f,
-      animationSpec = tween(durationMillis = 180),
-      label = "amountBlur",
+  val reveal = remember { Animatable(if (content.blurred) 0f else 1f) }
+  LaunchedEffect(content.blurred) {
+    if (!content.blurred) {
+      reveal.snapTo(0f)
+      reveal.animateTo(1f, animationSpec = tween(durationMillis = 120))
+    }
+  }
+  val blurRadius =
+    amountBlurRadiusAt(
+      targetRadius = targetRadius,
+      hidden = content.blurred,
+      revealProgress = reveal.value,
     )
   val blur =
     if (blurRadius > 0.01f) {

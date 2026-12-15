@@ -83,6 +83,7 @@ class CalendarScreenTest {
   @Test
   fun tapping_a_day_opens_that_days_transactions() {
     setScreen()
+    compose.onNodeWithContentDescription("Show amounts").assertExists()
     compose.onNodeWithTag("calendar-day-2026-12-02").performClick()
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("Cafe Coffee Day").fetchSemanticsNodes().isNotEmpty()

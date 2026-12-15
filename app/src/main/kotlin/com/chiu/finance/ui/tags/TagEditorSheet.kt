@@ -22,6 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.domain.tag.Tag
@@ -78,6 +81,8 @@ fun TagEditorSheet(
         value = state.name,
         onValueChange = onNameChange,
         label = { Text(stringResource(R.string.tag_name)) },
+        isError =
+          state.error == TagFormError.NameRequired || state.error == TagFormError.DuplicateName,
         singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("tag-name"),
       )
@@ -93,6 +98,7 @@ fun TagEditorSheet(
           text = stringResource(tagErrorRes(error)),
           color = MaterialTheme.colorScheme.error,
           style = MaterialTheme.typography.bodySmall,
+          modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
       }
 
@@ -101,7 +107,7 @@ fun TagEditorSheet(
         enabled = !state.isSaving,
         modifier = Modifier.fillMaxWidth().testTag("tag-save"),
       ) {
-        Text(stringResource(R.string.save))
+        Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
       }
 
       if (state.isEditing && onArchive != null) {

@@ -81,6 +81,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -165,7 +166,11 @@ fun AccountsScreen(
           onAction = viewModel::startAdd,
           modifier = Modifier.padding(padding),
         )
-      AccountsUiState.Error -> ErrorState(Modifier.padding(padding))
+      AccountsUiState.Error ->
+        ChiuErrorState(
+          modifier = Modifier.padding(padding).fillMaxSize(),
+          onRetry = viewModel::retry,
+        )
       is AccountsUiState.Content ->
         AccountList(
           accounts = state.accounts,
@@ -213,17 +218,6 @@ fun AccountsScreen(
 @Composable
 private fun LoadingState(modifier: Modifier) {
   Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-}
-
-@Composable
-private fun ErrorState(modifier: Modifier) {
-  Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-    Text(
-      text = stringResource(R.string.error_load_failed),
-      style = MaterialTheme.typography.bodyLarge,
-      textAlign = TextAlign.Center,
-    )
-  }
 }
 
 @Composable
@@ -376,6 +370,7 @@ internal fun AccountFormSheet(
           value = state.name,
           onValueChange = onNameChange,
           label = { Text(stringResource(R.string.account_name)) },
+          isError = state.error == AccountFormError.NameRequired,
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -408,6 +403,7 @@ internal fun AccountFormSheet(
         onValueChange = { onOpeningBalanceChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
         label = { Text(stringResource(R.string.opening_balance)) },
         prefix = { Text(state.currency.symbol) },
+        isError = state.error == AccountFormError.InvalidOpeningBalance,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         visualTransformation = amountVisual,
@@ -420,6 +416,7 @@ internal fun AccountFormSheet(
           onValueChange = { onCreditLimitChange(AmountInput.sanitize(it, state.currency.minorUnits)) },
           label = { Text(stringResource(R.string.credit_limit)) },
           prefix = { Text(state.currency.symbol) },
+          isError = state.error == AccountFormError.InvalidCreditLimit,
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           visualTransformation = amountVisual,

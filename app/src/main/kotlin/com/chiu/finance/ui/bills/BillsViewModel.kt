@@ -20,6 +20,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,11 +29,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BillsViewModel
 @Inject
@@ -44,7 +47,11 @@ constructor(
   @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
+  private val retryTrigger = MutableStateFlow(0)
+
   val uiState: StateFlow<BillsUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(
         accountRepository.observeAllAccounts(),
         categoryRepository.observeAll(),
@@ -75,9 +82,14 @@ constructor(
           )
         }
       }
-      .catch { emit(BillsUiState.Error) }
+          .catch { emit(BillsUiState.Error) }
+      }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.Eagerly, BillsUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   private val _sheet = MutableStateFlow<BillSheetState?>(null)
   val sheet: StateFlow<BillSheetState?> = _sheet.asStateFlow()

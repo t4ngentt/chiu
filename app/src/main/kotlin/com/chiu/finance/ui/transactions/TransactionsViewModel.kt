@@ -18,6 +18,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,12 +28,14 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TransactionsViewModel
 @Inject
@@ -103,6 +106,7 @@ constructor(
   val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
 
   private val repository = transactionRepository
+  private val retryTrigger = MutableStateFlow(0)
 
   private data class Criteria(
     val query: String,
@@ -117,6 +121,8 @@ constructor(
     }
 
   val uiState: StateFlow<TransactionsUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(
         accountRepository.observeAllAccounts(),
         transactionFeed,
@@ -159,9 +165,14 @@ constructor(
           )
         }
       }
-      .catch { emit(TransactionsUiState.Error) }
+          .catch { emit(TransactionsUiState.Error) }
+      }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionsUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   fun onQueryChange(value: String) {
     _query.value = value

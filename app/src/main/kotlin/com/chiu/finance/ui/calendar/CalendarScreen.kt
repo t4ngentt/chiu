@@ -72,6 +72,7 @@ import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.maskedAmountLabel
 import com.chiu.finance.ui.components.CategoryMark
 import com.chiu.finance.ui.components.TagMarksRow
@@ -90,6 +91,7 @@ import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -122,7 +124,12 @@ fun CalendarScreen(
 
   Scaffold(
     modifier = modifier,
-    topBar = { TopAppBar(title = { Text(stringResource(R.string.dock_calendar)) }) },
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(R.string.dock_calendar)) },
+        actions = { PrivacyToggleButton() },
+      )
+    },
     containerColor = MaterialTheme.colorScheme.background,
   ) { padding ->
     when (val current = state) {
@@ -132,7 +139,7 @@ fun CalendarScreen(
         }
       CalendarUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is CalendarUiState.Empty ->
         ChiuEmptyState(

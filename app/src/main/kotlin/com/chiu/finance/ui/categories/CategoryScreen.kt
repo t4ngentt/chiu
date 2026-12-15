@@ -66,7 +66,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +79,7 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.icons.CategoryIconChoices
 import com.chiu.finance.ui.icons.ChiuIcons
 
@@ -122,7 +125,7 @@ fun CategoryScreen(
         }
       CategoryUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is CategoryUiState.Content ->
         CategoryList(
@@ -276,6 +279,7 @@ private fun CategoryFormSheet(
         value = state.name,
         onValueChange = onNameChange,
         label = { Text(stringResource(R.string.category_name)) },
+        isError = state.error == CategoryFormError.NameRequired,
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )
@@ -402,6 +406,7 @@ private fun CategoryFormSheet(
           text = stringResource(categoryErrorRes(error)),
           color = MaterialTheme.colorScheme.error,
           style = MaterialTheme.typography.bodySmall,
+          modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
       }
 
@@ -410,7 +415,7 @@ private fun CategoryFormSheet(
         enabled = !state.isSaving,
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Text(stringResource(R.string.save))
+        Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
       }
 
       if (state.isEditing) {

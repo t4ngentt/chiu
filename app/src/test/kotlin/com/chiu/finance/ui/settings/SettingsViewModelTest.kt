@@ -120,6 +120,17 @@ class SettingsViewModelTest {
   }
 
   @Test
+  fun export_state_can_be_reset_after_the_result_is_shown() = runTest(dispatcher) {
+    viewModel.export("content://test/export.zip")
+    advanceUntilIdle()
+    assertEquals(ExportState.Done, viewModel.exportState.value)
+
+    viewModel.resetExportState()
+
+    assertEquals(ExportState.Idle, viewModel.exportState.value)
+  }
+
+  @Test
   fun widget_theme_choice_delegates_to_the_repository() = runTest(dispatcher) {
     viewModel.setWidgetUseThemeColors(true)
     advanceUntilIdle()

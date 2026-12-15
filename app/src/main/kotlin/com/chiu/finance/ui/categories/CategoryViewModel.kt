@@ -9,21 +9,25 @@ import com.chiu.finance.domain.category.CategoryRepository
 import com.chiu.finance.domain.tag.TagPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CategoryViewModel @Inject constructor(private val repository: CategoryRepository) :
   ViewModel() {
 
   private var active: List<Category> = emptyList()
+  private val retryTrigger = MutableStateFlow(0)
 
   init {
     viewModelScope.launch {
@@ -32,6 +36,8 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
   }
 
   val uiState: StateFlow<CategoryUiState> =
+    retryTrigger
+      .flatMapLatest {
     repository
       .observeActive()
       .map<List<Category>, CategoryUiState> { categories ->
@@ -54,8 +60,13 @@ class CategoryViewModel @Inject constructor(private val repository: CategoryRepo
           }
         )
       }
-      .catch { emit(CategoryUiState.Error) }
+          .catch { emit(CategoryUiState.Error) }
+      }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoryUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   private val _formState = MutableStateFlow<CategoryFormState?>(null)
   val formState: StateFlow<CategoryFormState?> = _formState.asStateFlow()

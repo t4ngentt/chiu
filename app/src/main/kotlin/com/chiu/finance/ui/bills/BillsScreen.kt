@@ -79,6 +79,7 @@ import com.chiu.finance.domain.recurring.RecurringBill
 import com.chiu.finance.domain.recurring.RecurringCadence
 import com.chiu.finance.domain.recurring.RecurringOccurrenceStatus
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.icons.ChiuIcons
 import java.time.DayOfWeek
@@ -153,13 +154,15 @@ fun BillsScreen(
         }
       BillsUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed))
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       BillsUiState.Empty ->
         ChiuEmptyState(
           icon = ChiuIcons.budgets,
           title = stringResource(R.string.bills_empty_title),
           body = stringResource(R.string.bills_empty_body),
+          actionLabel = stringResource(R.string.bills_add),
+          onAction = viewModel::startAdd,
           modifier = Modifier.padding(padding).fillMaxSize(),
         )
       is BillsUiState.Content ->

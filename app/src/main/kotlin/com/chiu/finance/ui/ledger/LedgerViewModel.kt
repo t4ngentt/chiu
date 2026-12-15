@@ -12,11 +12,13 @@ import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.stateIn
  * screens in this app, so a navigation argument enters through [open] rather than a new
  * instance.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class LedgerViewModel
 @Inject
@@ -37,12 +40,15 @@ constructor(
 ) : ViewModel() {
 
   private val accountId = MutableStateFlow<String?>(null)
+  private val retryTrigger = MutableStateFlow(0)
 
   fun open(id: String) {
     accountId.value = id
   }
 
   val uiState: StateFlow<LedgerUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(
         accountId,
         accountRepository.observeAllAccounts(),
@@ -77,7 +83,12 @@ constructor(
           LedgerUiState.Content(account, balance, days)
         }
       }
-      .catch { emit(LedgerUiState.Error) }
+          .catch { emit(LedgerUiState.Error) }
+      }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LedgerUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 }

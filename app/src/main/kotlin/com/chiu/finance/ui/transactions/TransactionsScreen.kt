@@ -101,6 +101,7 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
 import java.time.Instant
@@ -371,7 +372,7 @@ fun TransactionsScreen(
           )
         TransactionsUiState.Error ->
           Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+            ChiuErrorState(onRetry = viewModel::retry)
           }
         is TransactionsUiState.Content ->
           TransactionList(

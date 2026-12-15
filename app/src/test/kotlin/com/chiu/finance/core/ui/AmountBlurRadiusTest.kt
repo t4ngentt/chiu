@@ -31,4 +31,12 @@ class AmountBlurRadiusTest {
     assertEquals("₹••••", maskedAmountLabel(Currencies.INR))
     assertEquals("\$••••", maskedAmountLabel(Currencies.USD))
   }
+
+  @Test
+  fun hiding_snaps_to_the_target_radius_regardless_of_reveal_progress() {
+    assertEquals(24f, amountBlurRadiusAt(24f, hidden = true, revealProgress = 1f), 0.001f)
+    assertEquals(24f, amountBlurRadiusAt(24f, hidden = true, revealProgress = 0f), 0.001f)
+    assertEquals(12f, amountBlurRadiusAt(24f, hidden = false, revealProgress = 0.5f), 0.001f)
+    assertEquals(0f, amountBlurRadiusAt(24f, hidden = false, revealProgress = 1f), 0.001f)
+  }
 }

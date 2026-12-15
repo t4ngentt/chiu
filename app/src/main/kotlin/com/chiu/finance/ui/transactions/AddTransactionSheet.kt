@@ -44,6 +44,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
@@ -201,6 +203,7 @@ fun AddTransactionSheet(
           },
           label = { Text(stringResource(R.string.amount)) },
           prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
+          isError = form.error == AddTransactionError.InvalidAmount,
           textStyle = MaterialTheme.typography.headlineMedium,
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -417,6 +420,7 @@ fun AddTransactionSheet(
             text = stringResource(transactionErrorRes(error)),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
         }
         if (form.isEditing) {
@@ -432,7 +436,7 @@ fun AddTransactionSheet(
           enabled = !form.isSaving && !form.isCreatingCategory,
           modifier = Modifier.fillMaxWidth(),
         ) {
-          Text(stringResource(R.string.save))
+          Text(stringResource(if (form.isSaving) R.string.saving else R.string.save))
         }
       }
     }

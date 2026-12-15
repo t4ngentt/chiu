@@ -90,6 +90,7 @@ import com.chiu.finance.domain.category.Categories
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -138,7 +139,7 @@ fun BudgetsScreen(
         )
       BudgetsUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is BudgetsUiState.Content ->
         BudgetsContent(

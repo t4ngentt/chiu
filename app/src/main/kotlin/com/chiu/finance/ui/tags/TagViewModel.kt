@@ -8,20 +8,24 @@ import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.domain.tag.TagRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TagViewModel @Inject constructor(private val repository: TagRepository) : ViewModel() {
 
   private var allTags: List<Tag> = emptyList()
+  private val retryTrigger = MutableStateFlow(0)
 
   init {
     viewModelScope.launch {
@@ -30,6 +34,8 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
   }
 
   val uiState: StateFlow<TagUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(repository.observeAll(), repository.observeUsageCounts()) { tags, counts ->
       val rows =
         tags
@@ -40,8 +46,13 @@ class TagViewModel @Inject constructor(private val repository: TagRepository) : 
         archived = rows.filter { it.tag.archived },
       ) as TagUiState
     }
-      .catch { emit(TagUiState.Error) }
+          .catch { emit(TagUiState.Error) }
+      }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TagUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   private val _formState = MutableStateFlow<TagFormState?>(null)
   val formState: StateFlow<TagFormState?> = _formState.asStateFlow()

@@ -31,17 +31,20 @@ import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetsViewModel
 @Inject
@@ -59,6 +62,7 @@ constructor(
 
   private val month = MutableStateFlow(YearMonth.now(clock))
   private val currencyCode = MutableStateFlow<String?>(null)
+  private val retryTrigger = MutableStateFlow(0)
 
   init {
     viewModelScope.launch {
@@ -113,6 +117,8 @@ constructor(
     }
 
   val uiState: StateFlow<BudgetsUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(data, recurringData, goalData, month, currencyCode) { data, recurring, goalData, month, code ->
       if (data.accounts.isEmpty()) {
         BudgetsUiState.Empty
@@ -171,8 +177,13 @@ constructor(
       }
     }
       .catch { emit(BudgetsUiState.Error) }
+      }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.Eagerly, BudgetsUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   private val _sheet = MutableStateFlow<BudgetSheetState?>(null)
   val sheet: StateFlow<BudgetSheetState?> = _sheet.asStateFlow()

@@ -479,7 +479,7 @@ private fun AccountStep(
       enabled = !content.isSaving,
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Text(stringResource(R.string.onboarding_add_account))
+      Text(stringResource(if (content.isSaving) R.string.saving else R.string.onboarding_add_account))
     }
     TextButton(onClick = onSkipAccount, modifier = Modifier.fillMaxWidth()) {
       Text(stringResource(R.string.onboarding_skip_for_now))
@@ -581,7 +581,11 @@ private fun ReadyStep(
       enabled = !content.isSaving,
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Text(stringResource(R.string.onboarding_start_tracking))
+      Text(
+        stringResource(
+          if (content.isSaving) R.string.saving else R.string.onboarding_start_tracking
+        )
+      )
     }
   }
 }

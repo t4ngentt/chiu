@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -74,10 +75,12 @@ import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.widget.WidgetRefresh
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,6 +100,7 @@ fun SettingsScreen(
   var showDeleteDialog by remember { mutableStateOf(false) }
   var biometricUnavailable by remember { mutableStateOf(false) }
   var notificationsDenied by remember { mutableStateOf(false) }
+  var exportFileName by remember { mutableStateOf<String?>(null) }
   val context = LocalContext.current
   val crashLog = remember { CrashLogger.read(context) }
   val notificationPermissionLauncher =
@@ -112,6 +116,12 @@ fun SettingsScreen(
   val themeMode = (state as? SettingsUiState.Content)?.preferences?.themeMode
   LaunchedEffect(widgetUseTheme, themeMode) {
     if (widgetUseTheme != null) WidgetRefresh.refresh(context)
+  }
+  LaunchedEffect(exportState) {
+    if (exportState == ExportState.Done || exportState == ExportState.Error) {
+      delay(4_000)
+      viewModel.resetExportState()
+    }
   }
 
   Scaffold(
@@ -138,7 +148,7 @@ fun SettingsScreen(
         }
       SettingsUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed))
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is SettingsUiState.Content ->
         SettingsContent(
@@ -183,12 +193,15 @@ fun SettingsScreen(
           },
           onExportCsv = {
             onSensitiveAction {
-              exportLauncher.launch("chiu-export-${LocalDate.now()}.zip")
+              val name = "chiu-export-${LocalDate.now()}.zip"
+              exportFileName = name
+              exportLauncher.launch(name)
             }
           },
           crashLog = crashLog,
           onShareCrashLog = { crashLog?.let { shareText(context, it) } },
           exportState = exportState,
+          exportFileName = exportFileName,
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
@@ -274,6 +287,7 @@ private fun SettingsContent(
   crashLog: String?,
   onShareCrashLog: () -> Unit,
   exportState: ExportState,
+  exportFileName: String?,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
@@ -532,19 +546,33 @@ private fun SettingsContent(
       }
       Card(
         onClick = onExportCsv,
+        enabled = exportState != ExportState.Exporting,
         modifier = Modifier.testTag("export-csv"),
       ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(
-            text =
-              when (exportState) {
-                ExportState.Exporting -> stringResource(R.string.exporting)
-                ExportState.Done -> stringResource(R.string.export_done)
-                ExportState.Error -> stringResource(R.string.export_failed)
-                ExportState.Idle -> stringResource(R.string.export_csv)
-              },
-            style = MaterialTheme.typography.titleSmall,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text =
+                when (exportState) {
+                  ExportState.Exporting -> stringResource(R.string.exporting)
+                  ExportState.Done ->
+                    exportFileName?.let { stringResource(R.string.export_saved_to, it) }
+                      ?: stringResource(R.string.export_done)
+                  ExportState.Error -> stringResource(R.string.export_failed)
+                  ExportState.Idle -> stringResource(R.string.export_csv)
+                },
+              style = MaterialTheme.typography.titleSmall,
+            )
+            if (exportState == ExportState.Exporting) {
+              CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+              )
+            }
+          }
           Text(
             text = stringResource(R.string.export_csv_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -554,21 +582,34 @@ private fun SettingsContent(
       }
       Card(
         onClick = onDeleteAll,
+        enabled = dataResetState != DataResetState.Deleting,
         modifier = Modifier.testTag("delete-all-data"),
         colors =
           CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
       ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(
-            text =
-              if (dataResetState == DataResetState.Deleting) {
-                stringResource(R.string.deleting)
-              } else {
-                stringResource(R.string.delete_all_data)
-              },
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text =
+                if (dataResetState == DataResetState.Deleting) {
+                  stringResource(R.string.deleting)
+                } else {
+                  stringResource(R.string.delete_all_data)
+                },
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            if (dataResetState == DataResetState.Deleting) {
+              CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+              )
+            }
+          }
           Text(
             text = stringResource(R.string.delete_all_data_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -804,6 +845,7 @@ private fun SettingsContentPreview() {
           crashLog = null,
           onShareCrashLog = {},
           exportState = ExportState.Idle,
+          exportFileName = null,
           dataResetState = DataResetState.Idle,
           modifier = Modifier.fillMaxSize(),
         )

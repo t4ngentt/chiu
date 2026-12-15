@@ -21,11 +21,13 @@ import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -54,6 +56,7 @@ data class CalendarRow(
   val tags: List<Tag> = emptyList(),
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CalendarViewModel
 @Inject
@@ -69,6 +72,7 @@ constructor(
 
   private val month = MutableStateFlow(YearMonth.now(clock))
   private val currency = MutableStateFlow<Currency?>(null)
+  private val retryTrigger = MutableStateFlow(0)
 
   init {
     viewModelScope.launch {
@@ -84,6 +88,8 @@ constructor(
     }
 
   val uiState: StateFlow<CalendarUiState> =
+    retryTrigger
+      .flatMapLatest {
     combine(
         accountRepository.observeAllAccounts(),
         transactionRepository.observeAll(),
@@ -125,9 +131,14 @@ constructor(
           }
         }
       }
-      .catch { emit(CalendarUiState.Error) }
+          .catch { emit(CalendarUiState.Error) }
+      }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   /** Applies the month carried by navigation. New entries may open different months. */
   fun openMonth(yearMonth: YearMonth) {

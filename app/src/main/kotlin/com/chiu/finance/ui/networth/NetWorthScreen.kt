@@ -41,6 +41,7 @@ import com.chiu.finance.domain.report.NetWorthSnapshot
 import com.chiu.finance.ui.charts.ChartCard
 import com.chiu.finance.ui.charts.TrendChart
 import com.chiu.finance.ui.components.ChiuEmptyState
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.icons.ChiuIcons
@@ -78,7 +79,7 @@ fun NetWorthScreen(
         }
       DashboardUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed))
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       DashboardUiState.Empty ->
         ChiuEmptyState(

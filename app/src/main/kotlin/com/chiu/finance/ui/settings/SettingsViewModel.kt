@@ -13,11 +13,13 @@ import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,11 +56,21 @@ constructor(
   private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
 
+  private val retryTrigger = MutableStateFlow(0)
+
+  @OptIn(ExperimentalCoroutinesApi::class)
   val uiState: StateFlow<SettingsUiState> =
-    repository.preferences
-      .map<UserPreferences, SettingsUiState>(SettingsUiState::Content)
-      .catch { emit(SettingsUiState.Error) }
+    retryTrigger
+      .flatMapLatest {
+        repository.preferences
+          .map<UserPreferences, SettingsUiState>(SettingsUiState::Content)
+          .catch { emit(SettingsUiState.Error) }
+      }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState.Loading)
+
+  fun retry() {
+    retryTrigger.value = retryTrigger.value + 1
+  }
 
   fun setDefaultCurrency(currency: Currency) {
     viewModelScope.launch { repository.setDefaultCurrency(currency) }

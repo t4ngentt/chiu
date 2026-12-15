@@ -21,8 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +49,7 @@ import com.chiu.finance.ui.onboarding.OnboardingViewModel
 import com.chiu.finance.ui.security.AppLockState
 import com.chiu.finance.ui.security.BiometricGate
 import com.chiu.finance.ui.security.LockScreen
+import com.chiu.finance.ui.security.LockShell
 import com.chiu.finance.ui.settings.SettingsUiState
 import com.chiu.finance.ui.settings.SettingsViewModel
 import com.chiu.finance.ui.tags.TagViewModel
@@ -178,69 +177,50 @@ class MainActivity : FragmentActivity() {
             }
           }
         } else {
-          Box(Modifier.fillMaxSize()) {
-            Box(
-              modifier =
-                Modifier.fillMaxSize().then(
-                  if (locked) {
-                    Modifier.clearAndSetSemantics {}
-                  } else {
-                    Modifier
-                  }
-                )
-            ) {
-              CompositionLocalProvider(LocalPrivacy provides privacyMode) {
-                when (onboarding) {
-                  OnboardingUiState.Loading ->
-                    Surface(
-                      modifier = Modifier.fillMaxSize(),
-                      color = MaterialTheme.colorScheme.background,
-                    ) {}
-                  is OnboardingUiState.Show ->
-                    OnboardingScreen(
-                      viewModel = onboardingViewModel,
-                      onRequestBiometric = ::requestBiometricChange,
-                    )
-                  OnboardingUiState.App ->
-                    Surface(
-                      modifier = Modifier.fillMaxSize(),
-                      color = MaterialTheme.colorScheme.background,
-                    ) {
-                      MainNavigation(
-                        accountsViewModel,
-                        addTransactionViewModel,
-                        transactionsViewModel,
-                        ledgerViewModel,
-                        categoryViewModel,
-                        dashboardViewModel,
-                        budgetsViewModel,
-                        calendarViewModel,
-                        settingsViewModel,
-                        tagViewModel,
-                        billsViewModel,
-                        onSensitiveAction = ::requestSensitiveAction,
-                        onBiometricAuth = { action -> requestBiometricChange(action) },
-                      )
-                    }
-                }
-              }
-            }
-            if (locked) {
-              Box(
-                modifier =
-                  Modifier.fillMaxSize().pointerInput(Unit) {
-                    awaitPointerEventScope {
-                      while (true) {
-                        awaitPointerEvent().changes.forEach { it.consume() }
-                      }
-                    }
-                  }
-              )
+          LockShell(
+            locked = locked,
+            lockContent = {
               LockScreen(
                 isAuthenticating = isAuthenticating,
                 error = lockError,
                 onUnlock = ::authenticate,
               )
+            },
+          ) {
+            CompositionLocalProvider(LocalPrivacy provides privacyMode) {
+              when (onboarding) {
+                OnboardingUiState.Loading ->
+                  Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                  ) {}
+                is OnboardingUiState.Show ->
+                  OnboardingScreen(
+                    viewModel = onboardingViewModel,
+                    onRequestBiometric = ::requestBiometricChange,
+                  )
+                OnboardingUiState.App ->
+                  Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                  ) {
+                    MainNavigation(
+                      accountsViewModel,
+                      addTransactionViewModel,
+                      transactionsViewModel,
+                      ledgerViewModel,
+                      categoryViewModel,
+                      dashboardViewModel,
+                      budgetsViewModel,
+                      calendarViewModel,
+                      settingsViewModel,
+                      tagViewModel,
+                      billsViewModel,
+                      onSensitiveAction = ::requestSensitiveAction,
+                      onBiometricAuth = { action -> requestBiometricChange(action) },
+                    )
+                  }
+              }
             }
           }
           LaunchedEffect(locked) {

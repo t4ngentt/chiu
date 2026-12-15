@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.TagMark
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +88,7 @@ fun TagScreen(
         }
       TagUiState.Error ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          Text(stringResource(R.string.error_load_failed), textAlign = TextAlign.Center)
+          ChiuErrorState(onRetry = viewModel::retry)
         }
       is TagUiState.Content ->
         TagList(

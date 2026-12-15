@@ -3,8 +3,10 @@ package com.chiu.finance.ui.budgets
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
@@ -95,6 +97,7 @@ class BudgetsScreenTest {
     }
 
     compose.onNodeWithText("Safe to spend").assertExists()
+    compose.onNodeWithContentDescription("Show amounts").assertExists()
     compose.onNodeWithTag("budgets-list").performScrollToNode(hasText("Food"))
     compose.onNodeWithText("Food").assertExists()
     compose.onNodeWithTag("budgets-list").performScrollToNode(hasText("Emergency fund"))
@@ -221,6 +224,33 @@ class BudgetsScreenTest {
       "Separate Monthly plan card should be removed",
       compose.onAllNodesWithText("Monthly plan").fetchSemanticsNodes().isEmpty(),
     )
+  }
+
+  @Test
+  fun budgets_empty_state_offers_add_account_action() {
+    val accounts = FakeAccountRepository()
+    val viewModel =
+      BudgetsViewModel(
+        accounts,
+        FakeTransactionRepository(),
+        FakeCategoryRepository(),
+        FakeBudgetRepository(),
+        FakeGoalRepository(),
+        FakeRecurringBillRepository(),
+        FakePreferencesRepository(UserPreferences(defaultCurrency = Currencies.INR)),
+        Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC),
+        Dispatchers.Unconfined,
+      )
+    var added = false
+
+    compose.setContent {
+      ChiuTheme { BudgetsScreen(viewModel, onAddAccount = { added = true }) }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("No accounts yet").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Add account").performClick()
+    assertTrue(added)
   }
 
   private val clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC)

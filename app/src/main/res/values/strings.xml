@@ -84,11 +84,7 @@
     <string name="error_invalid_emi_amount">EMI must be a positive amount.</string>
     <string name="error_invalid_tenure">Tenure must be 1–600 months.</string>
     <string name="error_invalid_emi_day">EMI day must be 1–31.</string>
-    <string name="upcoming">Upcoming</string>
-    <string name="due_on">Due %1$s</string>
-    <string name="emi_on">EMI %1$s</string>
     <string name="overdue">Overdue</string>
-    <string name="more_dues">+%1$d more</string>
     <string name="loan_emis">Loan EMIs</string>
     <string name="loan_emis_hint">EMIs are already set aside.</string>
     <string name="save">Save</string>
@@ -109,7 +105,6 @@
     <string name="error_invalid_reconcile_balance">Enter a valid balance</string>
     <string name="error_save_failed">Could not save account</string>
     <string name="error_archive_failed">Could not archive account</string>
-    <string name="error_load_failed">Could not load accounts</string>
     <string name="error_load_title">Couldn’t load this right now</string>
     <string name="error_load_body">Your data is still on this device. Try loading it again.</string>
     <string name="retry">Retry</string>
@@ -153,6 +148,7 @@
     <string name="export_csv_hint">Save accounts, transactions, categories, tags, budgets, and goals as a zip of CSV files. The export is unencrypted — store or share it yourself.</string>
     <string name="exporting">Exporting…</string>
     <string name="export_done">Export saved.</string>
+    <string name="export_saved_to">Saved to %1$s</string>
     <string name="export_failed">Could not export. Nothing was written.</string>
     <string name="crash_log">Share last crash log</string>
     <string name="crash_log_hint">A local diagnostic from the last crash. Nothing is uploaded automatically.</string>
@@ -327,12 +323,10 @@
     <string name="quick_add">Quick add</string>
     <string name="home_title">Chiu</string>
     <string name="home_greeting">Your money</string>
-    <string name="home_subtitle">A clear view of this month.</string>
     <string name="home_subtitle_period">A clear view of %1$s.</string>
     <string name="spent_period_label">Spent · %1$s</string>
     <string name="coming_up">Coming up</string>
     <string name="all_caught_up">All caught up this month</string>
-    <string name="net_cash_flow">Net cash flow</string>
     <string name="net_worth">Net worth</string>
     <string name="net_worth_hint">What you own minus what you owe.</string>
     <string name="net_worth_assets">Assets</string>
@@ -387,14 +381,12 @@
     <string name="bills_error_account">Choose an account.</string>
     <string name="bills_error_day">Check the day and month values.</string>
     <string name="bills_error_save">Could not save the bill. Try again.</string>
-    <string name="spent_label">Spent</string>
     <string name="delta_up">↑</string>
     <string name="delta_down">↓</string>
     <string name="vs_previous">vs previous period</string>
     <string name="no_comparison">no previous period to compare</string>
     <string name="in_label">In</string>
     <string name="out_label">Out</string>
-    <string name="p2p_excluded">P2P excluded</string>
     <string name="add_expense">Add expense</string>
     <string name="add_income">Add income</string>
     <string name="where_it_went">Where it went</string>
@@ -461,9 +453,6 @@
     <string name="goal_complete">Goal reached</string>
     <string name="no_goals_title">No savings goals yet</string>
     <string name="no_goals_body">Add a target and track contributions here.</string>
-    <string name="budget_alerts">Budget alerts</string>
-    <string name="delete_budget_confirm">Delete this category budget?</string>
-    <string name="budget_of">of</string>
     <string name="target_date_passed">Target date passed</string>
     <plurals name="days_left">
         <item quantity="one">%1$d day left</item>
