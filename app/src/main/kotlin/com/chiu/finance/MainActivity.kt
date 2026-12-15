@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,7 +106,7 @@ class MainActivity : FragmentActivity() {
     val widgetQuickAdd = QuickAdd.consume(this, intent)
     quickAddOnly =
       widgetQuickAdd || (savedInstanceState?.getBoolean(KEY_QUICK_ADD_ONLY) == true)
-    preferencesReady = widgetQuickAdd
+    preferencesReady = false
     // The widget never unlocks the app. It renders only the quick-add sheet and closes after
     // saving, so a widget tap can never expose balances or navigation without authentication.
     lockState.lock(true)
@@ -125,9 +127,11 @@ class MainActivity : FragmentActivity() {
       } else {
         biometricEnabled = true
       }
-      if (!widgetQuickAdd) preferencesReady = true
+      preferencesReady = true
 
       preferencesRepository.preferences.collect { preferences ->
+        startupTheme = preferences.themeMode
+        startupPrivacy = bootstrapPrivacyMode(preferences.privacyMode)
         biometricEnabled = preferences.biometricLock
         lockTimeout = preferences.lockTimeout
         requireSensitiveAuth = preferences.requireAuthForSensitiveActions
@@ -173,57 +177,81 @@ class MainActivity : FragmentActivity() {
               )
             }
           }
-        } else if (locked) {
-          LockScreen(
-            isAuthenticating = isAuthenticating,
-            error = lockError,
-            onUnlock = ::authenticate,
-          )
+        } else {
+          Box(Modifier.fillMaxSize()) {
+            Box(
+              modifier =
+                Modifier.fillMaxSize().then(
+                  if (locked) {
+                    Modifier.clearAndSetSemantics {}
+                  } else {
+                    Modifier
+                  }
+                )
+            ) {
+              CompositionLocalProvider(LocalPrivacy provides privacyMode) {
+                when (onboarding) {
+                  OnboardingUiState.Loading ->
+                    Surface(
+                      modifier = Modifier.fillMaxSize(),
+                      color = MaterialTheme.colorScheme.background,
+                    ) {}
+                  is OnboardingUiState.Show ->
+                    OnboardingScreen(
+                      viewModel = onboardingViewModel,
+                      onRequestBiometric = ::requestBiometricChange,
+                    )
+                  OnboardingUiState.App ->
+                    Surface(
+                      modifier = Modifier.fillMaxSize(),
+                      color = MaterialTheme.colorScheme.background,
+                    ) {
+                      MainNavigation(
+                        accountsViewModel,
+                        addTransactionViewModel,
+                        transactionsViewModel,
+                        ledgerViewModel,
+                        categoryViewModel,
+                        dashboardViewModel,
+                        budgetsViewModel,
+                        calendarViewModel,
+                        settingsViewModel,
+                        tagViewModel,
+                        billsViewModel,
+                        onSensitiveAction = ::requestSensitiveAction,
+                        onBiometricAuth = { action -> requestBiometricChange(action) },
+                      )
+                    }
+                }
+              }
+            }
+            if (locked) {
+              Box(
+                modifier =
+                  Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitPointerEventScope {
+                      while (true) {
+                        awaitPointerEvent().changes.forEach { it.consume() }
+                      }
+                    }
+                  }
+              )
+              LockScreen(
+                isAuthenticating = isAuthenticating,
+                error = lockError,
+                onUnlock = ::authenticate,
+              )
+            }
+          }
           LaunchedEffect(locked) {
             if (locked) authenticate()
-          }
-        } else {
-          CompositionLocalProvider(LocalPrivacy provides privacyMode) {
-            when (onboarding) {
-              OnboardingUiState.Loading ->
-                Surface(
-                  modifier = Modifier.fillMaxSize(),
-                  color = MaterialTheme.colorScheme.background,
-                ) {}
-              is OnboardingUiState.Show ->
-                OnboardingScreen(
-                  viewModel = onboardingViewModel,
-                  onRequestBiometric = ::requestBiometricChange,
-                )
-              OnboardingUiState.App ->
-                Surface(
-                  modifier = Modifier.fillMaxSize(),
-                  color = MaterialTheme.colorScheme.background,
-                ) {
-                  MainNavigation(
-                    accountsViewModel,
-                    addTransactionViewModel,
-                    transactionsViewModel,
-                    ledgerViewModel,
-                    categoryViewModel,
-                    dashboardViewModel,
-                    budgetsViewModel,
-                    calendarViewModel,
-                    settingsViewModel,
-                    tagViewModel,
-                    billsViewModel,
-                    onSensitiveAction = ::requestSensitiveAction,
-                    onBiometricAuth = { action -> requestBiometricChange(action) },
-                  )
-                }
-            }
           }
         }
       }
     }
 
     if (quickAddOnly && addTransactionViewModel.formState.value == null) {
-      window.decorView.post { addTransactionViewModel.open() }
+      addTransactionViewModel.openQuickAdd()
     }
   }
 
@@ -233,7 +261,7 @@ class MainActivity : FragmentActivity() {
     if (QuickAdd.consume(this, intent)) {
       // Keep the lock state untouched: a widget tap gets the one sheet it asked for.
       if (lockState.locked.value) quickAddOnly = true
-      addTransactionViewModel.open()
+      addTransactionViewModel.openQuickAdd()
     }
   }
 
@@ -284,6 +312,10 @@ class MainActivity : FragmentActivity() {
         lockState.onAuthenticationFailed()
         lockError = getString(R.string.lock_failed)
       },
+      onCancel = {
+        isAuthenticating = false
+        lockError = null
+      },
     )
   }
 
@@ -300,6 +332,7 @@ class MainActivity : FragmentActivity() {
         onAuthorized()
       },
       onFailure = { isAuthenticating = false },
+      onCancel = { isAuthenticating = false },
     )
   }
 
@@ -313,6 +346,10 @@ class MainActivity : FragmentActivity() {
         onAuthorized()
       },
       onFailure = {
+        isAuthenticating = false
+        onFailure()
+      },
+      onCancel = {
         isAuthenticating = false
         onFailure()
       },

@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -154,7 +156,14 @@ fun AddTransactionSheet(
     }
   }
 
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val savingState = rememberUpdatedState(form.isSaving)
+  val sheetState =
+    rememberModalBottomSheetState(
+      skipPartiallyExpanded = true,
+      confirmValueChange = remember {
+        { value -> !(savingState.value && value == SheetValue.Hidden) }
+      },
+    )
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(

@@ -2,6 +2,7 @@ package com.chiu.finance.testing
 
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -17,6 +18,12 @@ class FakeTransactionRepository : TransactionRepository {
 
   /** Simulates a failed atomic write so rollback behaviour can be tested. */
   var failSaveTransfer = false
+
+  /** Simulates a failed save/undo write. */
+  var failSave = false
+
+  /** Optional gate to hold a save in flight while testing UI state. */
+  var saveGate: CompletableDeferred<Unit>? = null
 
   override fun observeAll(): Flow<List<Transaction>> = transactions
 
@@ -42,6 +49,8 @@ class FakeTransactionRepository : TransactionRepository {
     transactions.value.firstOrNull { it.id == id }
 
   override suspend fun save(transaction: Transaction) {
+    saveGate?.await()
+    if (failSave) throw IllegalStateException("Simulated save failure")
     saved += transaction
     transactions.value =
       transactions.value.filterNot { it.id == transaction.id } + transaction

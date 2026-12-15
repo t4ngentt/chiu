@@ -1,35 +1,160 @@
 package com.chiu.finance.ui.transactions
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chiu.finance.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Hosts the quick-add sheet once, above navigation, so every screen (including placeholder
  * dock destinations) can open it. Screens only call [AddTransactionViewModel.open].
  *
  * [quickAddOnly] is the widget path: the sheet is the entire surface, there is no navigation
- * underneath it, and the activity closes as soon as the entry is saved or dismissed.
+ * underneath it, and the activity closes after the user accepts the saved confirmation or
+ * chooses Undo.
  */
 @Composable
 fun AddTransactionHost(
   viewModel: AddTransactionViewModel,
   quickAddOnly: Boolean = false,
+  autoFinishDelayMillis: Long = 1_500,
   onQuickAddFinished: () -> Unit = {},
 ) {
   val form by viewModel.formState.collectAsStateWithLifecycle()
+  val noAccounts by viewModel.quickAddNoAccounts.collectAsStateWithLifecycle()
   val haptics = LocalHapticFeedback.current
+  val scope = rememberCoroutineScope()
+  var showSavedConfirmation by remember { mutableStateOf(false) }
+  var undoFailed by remember { mutableStateOf(false) }
 
-  LaunchedEffect(viewModel) {
-    viewModel.saved.collect { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+  LaunchedEffect(viewModel, quickAddOnly) {
+    viewModel.saved.collect {
+      haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+      if (quickAddOnly) {
+        undoFailed = false
+        showSavedConfirmation = true
+      }
+    }
   }
 
-  if (quickAddOnly) {
-    LaunchedEffect(viewModel) {
-      viewModel.saved.collect { onQuickAddFinished() }
+  LaunchedEffect(quickAddOnly, showSavedConfirmation, undoFailed, autoFinishDelayMillis) {
+    if (quickAddOnly && showSavedConfirmation && !undoFailed) {
+      delay(autoFinishDelayMillis)
+      if (showSavedConfirmation) {
+        showSavedConfirmation = false
+        onQuickAddFinished()
+      }
+    }
+  }
+
+  if (quickAddOnly && showSavedConfirmation) {
+    Surface(
+      modifier = Modifier.fillMaxSize(),
+      color = MaterialTheme.colorScheme.background,
+    ) {
+      Column(
+        modifier = Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Text(
+          text = stringResource(R.string.transaction_saved),
+          style = MaterialTheme.typography.headlineSmall,
+          textAlign = TextAlign.Center,
+        )
+        if (undoFailed) {
+          Text(
+            text = stringResource(R.string.transaction_restore_failed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp),
+          )
+        }
+        Row(
+          modifier = Modifier.padding(top = 24.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          TextButton(
+            onClick = {
+              showSavedConfirmation = false
+              scope.launch {
+                if (viewModel.undoLastSaved()) {
+                  onQuickAddFinished()
+                } else {
+                  undoFailed = true
+                  showSavedConfirmation = true
+                }
+              }
+            }
+          ) {
+            Text(stringResource(R.string.undo))
+          }
+          Button(
+            onClick = {
+              showSavedConfirmation = false
+              onQuickAddFinished()
+            }
+          ) {
+            Text(stringResource(R.string.done))
+          }
+        }
+      }
+    }
+  } else if (quickAddOnly && form == null) {
+    if (noAccounts) {
+      Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+      ) {
+        Column(
+          modifier = Modifier.fillMaxSize().padding(32.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+        ) {
+          Text(
+            text = stringResource(R.string.quick_add_no_accounts_title),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+          )
+          Button(
+            onClick = onQuickAddFinished,
+            modifier = Modifier.padding(top = 24.dp),
+          ) {
+            Text(stringResource(R.string.done))
+          }
+        }
+      }
+    } else {
+      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+      }
     }
   }
 
@@ -47,13 +172,9 @@ fun AddTransactionHost(
       merchantSuggestions = merchants,
       savedTransactions = saved,
       onDismiss = {
-        if (quickAddOnly) {
-          if (!state.isSaving) {
-            viewModel.close()
-            onQuickAddFinished()
-          }
-        } else {
+        if (viewModel.formState.value?.isSaving != true) {
           viewModel.close()
+          if (quickAddOnly) onQuickAddFinished()
         }
       },
       onAmountChange = viewModel::onAmountChange,

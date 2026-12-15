@@ -33,6 +33,12 @@ sealed interface BillsUiState {
   data object Error : BillsUiState
 }
 
+sealed interface BillsActionEvent {
+  data class Paid(val occurrenceId: String) : BillsActionEvent
+
+  data object Failed : BillsActionEvent
+}
+
 enum class BillFormError {
   NameRequired,
   InvalidAmount,

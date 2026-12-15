@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.transactions
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.chiu.finance.core.money.Currencies
@@ -16,6 +17,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -60,7 +62,7 @@ class AddTransactionHostTest {
   }
 
   @Test
-  fun widget_quick_add_finishes_as_soon_as_the_entry_is_saved() {
+  fun widget_quick_add_shows_saved_confirmation_before_finishing() {
     val clock = Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
     val accounts = FakeAccountRepository()
     accounts.accounts.value =
@@ -87,13 +89,100 @@ class AddTransactionHostTest {
         AddTransactionHost(
           viewModel = viewModel,
           quickAddOnly = true,
+          autoFinishDelayMillis = 60_000,
           onQuickAddFinished = { finished = true },
         )
       }
     }
     compose.onNodeWithText("Save").performClick()
 
+    compose.waitUntil(5_000) { transactions.saved.isNotEmpty() }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Transaction saved").fetchSemanticsNodes().isNotEmpty()
+    }
+    assertFalse(finished)
+    compose.onNodeWithText("Undo").assertExists()
+    compose.onNodeWithText("Done").performClick()
     compose.waitUntil(5_000) { finished }
-    assertTrue(transactions.saved.isNotEmpty())
+  }
+
+  @Test
+  fun widget_quick_add_undo_removes_the_saved_transaction_before_finishing() {
+    val clock = Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    accounts.accounts.value =
+      listOf(
+        Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0),
+      )
+    val transactions = FakeTransactionRepository()
+    val viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        FakeTagRepository(),
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+      )
+    viewModel.openForAccount("bank")
+    viewModel.onAmountChange("250")
+    var finished = false
+
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionHost(
+          viewModel = viewModel,
+          quickAddOnly = true,
+          autoFinishDelayMillis = 60_000,
+          onQuickAddFinished = { finished = true },
+        )
+      }
+    }
+    compose.onNodeWithText("Save").performClick()
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Undo").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Undo").performClick()
+    compose.waitUntil(5_000) { finished }
+
+    assertTrue(transactions.deleted.isNotEmpty())
+    assertTrue(transactions.transactions.value.isEmpty())
+  }
+
+  @Test
+  fun widget_quick_add_shows_a_no_account_state_instead_of_a_dead_end() {
+    val clock = Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    val transactions = FakeTransactionRepository()
+    val viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        FakeTagRepository(),
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+      )
+    viewModel.openQuickAdd()
+    var finished = false
+
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionHost(
+          viewModel = viewModel,
+          quickAddOnly = true,
+          onQuickAddFinished = { finished = true },
+        )
+      }
+    }
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Add an account in Chiu first").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Add an account in Chiu first").assertExists()
+    compose.onNodeWithText("Done").performClick()
+    compose.waitUntil(5_000) { finished }
   }
 }

@@ -20,6 +20,9 @@ interface RecurringBillRepository {
   /** Creates the ledger transaction and links the occurrence in one Room transaction. */
   suspend fun markPaid(occurrenceId: String, transaction: Transaction)
 
+  /** Removes the linked transaction and reopens the occurrence in one Room transaction. */
+  suspend fun unmarkPaid(occurrenceId: String)
+
   suspend fun skip(occurrenceId: String)
 
   suspend fun snooze(occurrenceId: String, until: LocalDate)

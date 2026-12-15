@@ -368,6 +368,79 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun undo_restores_the_transaction_named_by_the_snackbar_when_deletes_overlap() =
+    runTest(dispatcher) {
+      val first = existingTransaction()
+      val second = existingTransaction().copy(id = "tx-2", note = "Second")
+      transactions.transactions.value = listOf(first, second)
+      advanceUntilIdle()
+      viewModel.openEdit(first)
+      viewModel.delete()
+      advanceUntilIdle()
+      viewModel.openEdit(second)
+      viewModel.delete()
+      advanceUntilIdle()
+
+      viewModel.undoDelete("tx")
+      advanceUntilIdle()
+
+      assertTrue(transactions.transactions.value.any { it.id == "tx" })
+      assertFalse(transactions.transactions.value.any { it.id == "tx-2" })
+
+      viewModel.undoDelete("tx-2")
+      advanceUntilIdle()
+      assertTrue(transactions.transactions.value.any { it.id == "tx-2" })
+    }
+
+  @Test
+  fun failed_undo_keeps_transaction_available_and_reports_error() = runTest(dispatcher) {
+    val failures = mutableListOf<Unit>()
+    val job =
+      launch(UnconfinedTestDispatcher(testScheduler)) {
+        viewModel.undoFailure.collect { failures += it }
+      }
+    transactions.transactions.value = listOf(existingTransaction())
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+    viewModel.delete()
+    advanceUntilIdle()
+    transactions.failSave = true
+
+    viewModel.undoDelete()
+    advanceUntilIdle()
+
+    assertEquals(1, failures.size)
+    assertEquals("tx", viewModel.lastDeleted.value?.id)
+    assertFalse(transactions.transactions.value.any { it.id == "tx" })
+
+    transactions.failSave = false
+    viewModel.undoDelete()
+    advanceUntilIdle()
+    assertTrue(transactions.transactions.value.any { it.id == "tx" })
+    assertNull(viewModel.lastDeleted.value)
+    job.cancel()
+  }
+
+  @Test
+  fun closing_while_saving_is_ignored_and_failure_stays_visible() = runTest(dispatcher) {
+    transactions.saveGate = kotlinx.coroutines.CompletableDeferred()
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.save()
+    advanceUntilIdle()
+    assertTrue(viewModel.formState.value?.isSaving == true)
+
+    viewModel.close()
+    assertTrue(viewModel.formState.value?.isSaving == true)
+
+    transactions.failSave = true
+    transactions.saveGate?.complete(Unit)
+    advanceUntilIdle()
+    assertEquals(AddTransactionError.SaveFailed, viewModel.formState.value?.error)
+  }
+
+  @Test
   fun open_for_an_account_prefills_the_source() = runTest(dispatcher) {
     accounts.accounts.value = listOf(bank(), cash())
     viewModel =

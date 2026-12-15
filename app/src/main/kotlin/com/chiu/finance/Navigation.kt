@@ -81,23 +81,30 @@ fun MainNavigation(
   val snackbarHostState = remember { SnackbarHostState() }
   val savedMessage = stringResource(R.string.transaction_saved)
   val deletedMessage = stringResource(R.string.transaction_deleted)
+  val restoreFailedMessage = stringResource(R.string.transaction_restore_failed)
   val undoLabel = stringResource(R.string.undo)
 
   LaunchedEffect(addTransactionViewModel, savedMessage) {
     addTransactionViewModel.saved.collect { snackbarHostState.showSnackbar(savedMessage) }
   }
   LaunchedEffect(addTransactionViewModel, deletedMessage, undoLabel) {
-    addTransactionViewModel.lastDeleted.collect { deleted ->
-      if (deleted != null) {
-        val result =
-          snackbarHostState.showSnackbar(
-            message = deletedMessage,
-            actionLabel = undoLabel,
-            duration = SnackbarDuration.Long,
-          )
-        if (result == SnackbarResult.ActionPerformed) addTransactionViewModel.undoDelete()
-        addTransactionViewModel.clearLastDeleted()
+    addTransactionViewModel.deletedEvents.collect { deleted ->
+      val result =
+        snackbarHostState.showSnackbar(
+          message = deletedMessage,
+          actionLabel = undoLabel,
+          duration = SnackbarDuration.Long,
+        )
+      if (result == SnackbarResult.ActionPerformed) {
+        addTransactionViewModel.undoDelete(deleted.id)
+      } else {
+        addTransactionViewModel.clearLastDeleted(deleted.id)
       }
+    }
+  }
+  LaunchedEffect(addTransactionViewModel, restoreFailedMessage) {
+    addTransactionViewModel.undoFailure.collect {
+      snackbarHostState.showSnackbar(restoreFailedMessage)
     }
   }
 

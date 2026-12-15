@@ -20,9 +20,11 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -79,6 +81,9 @@ constructor(
 
   private val _sheet = MutableStateFlow<BillSheetState?>(null)
   val sheet: StateFlow<BillSheetState?> = _sheet.asStateFlow()
+
+  private val _events = MutableSharedFlow<BillsActionEvent>(extraBufferCapacity = 4)
+  val events = _events.asSharedFlow()
 
   fun startAdd() {
     val content = contentOrNull() ?: return
@@ -217,7 +222,6 @@ constructor(
   }
 
   fun markPaid(row: BillOccurrenceUi) {
-    val today = LocalDate.now(clock)
     val transaction =
       Transaction(
         id = UuidV7.generate(),
@@ -225,7 +229,7 @@ constructor(
         categoryId = row.bill.categoryId,
         amountMinorUnits = row.occurrence.amountMinorUnits,
         type = row.bill.type,
-        date = today,
+        date = row.occurrence.effectiveDueDate,
         note = row.bill.note ?: row.bill.name,
         merchant = row.bill.name,
         spendClass = SpendClass.SPEND,
@@ -233,11 +237,25 @@ constructor(
     viewModelScope.launch {
       try {
         repository.markPaid(row.occurrence.id, transaction)
+        _events.tryEmit(BillsActionEvent.Paid(row.occurrence.id))
       } catch (_: Exception) {
         // Keep the occurrence open so the user can retry.
+        _events.tryEmit(BillsActionEvent.Failed)
       }
     }
   }
+
+  fun unmarkPaid(occurrenceId: String) {
+    viewModelScope.launch {
+      try {
+        repository.unmarkPaid(occurrenceId)
+      } catch (_: Exception) {
+        _events.tryEmit(BillsActionEvent.Failed)
+      }
+    }
+  }
+
+  fun unmarkPaid(row: BillOccurrenceUi) = unmarkPaid(row.occurrence.id)
 
   fun skip(row: BillOccurrenceUi) {
     viewModelScope.launch {

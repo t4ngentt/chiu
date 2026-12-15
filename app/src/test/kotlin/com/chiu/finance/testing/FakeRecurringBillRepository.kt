@@ -68,6 +68,25 @@ class FakeRecurringBillRepository : RecurringBillRepository {
       }
   }
 
+  override suspend fun unmarkPaid(occurrenceId: String) {
+    val target = occurrences.value.firstOrNull { it.id == occurrenceId } ?: return
+    target.paidTransactionId?.let { paidId ->
+      paidTransactions.removeAll { it.id == paidId }
+    }
+    occurrences.value =
+      occurrences.value.map {
+        if (it.id == occurrenceId) {
+          it.copy(
+            status = RecurringOccurrenceStatus.DUE,
+            paidTransactionId = null,
+            snoozedUntil = null,
+          )
+        } else {
+          it
+        }
+      }
+  }
+
   override suspend fun skip(occurrenceId: String) {
     occurrences.value =
       occurrences.value.map {

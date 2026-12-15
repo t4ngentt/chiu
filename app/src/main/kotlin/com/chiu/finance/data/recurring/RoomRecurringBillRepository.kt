@@ -69,6 +69,15 @@ constructor(
     }
   }
 
+  override suspend fun unmarkPaid(occurrenceId: String) {
+    database.withTransaction {
+      val occurrence = dao.getOccurrence(occurrenceId) ?: return@withTransaction
+      if (occurrence.status != "PAID") return@withTransaction
+      occurrence.paidTransactionId?.let { transactionDao.deleteById(it) }
+      dao.reopenPaid(occurrenceId)
+    }
+  }
+
   override suspend fun skip(occurrenceId: String) {
     dao.skip(occurrenceId)
   }

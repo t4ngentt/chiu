@@ -81,10 +81,34 @@ class BillsViewModelTest {
 
     assertEquals(1, recurring.paidTransactions.size)
     assertEquals(1_00_000L, recurring.paidTransactions.single().amountMinorUnits)
+    assertEquals(row.occurrence.effectiveDueDate, recurring.paidTransactions.single().date)
     assertEquals(
       RecurringOccurrenceStatus.PAID,
       recurring.occurrences.value.first { it.id == row.occurrence.id }.status,
     )
+  }
+
+  @Test
+  fun undoing_mark_paid_reopens_the_occurrence_and_removes_the_transaction() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startAdd()
+    viewModel.onNameChange("Rent")
+    viewModel.onAmountChange("1000")
+    viewModel.onDayOfMonthChange("1")
+    viewModel.save()
+    advanceUntilIdle()
+
+    val row = content().occurrences.first()
+    viewModel.markPaid(row)
+    advanceUntilIdle()
+    assertEquals(RecurringOccurrenceStatus.PAID, content().occurrences.first().occurrence.status)
+
+    viewModel.unmarkPaid(row.occurrence.id)
+    advanceUntilIdle()
+
+    val reopened = content().occurrences.first { it.occurrence.id == row.occurrence.id }
+    assertEquals(RecurringOccurrenceStatus.DUE, reopened.occurrence.status)
+    assertTrue(recurring.paidTransactions.isEmpty())
   }
 
   @Test

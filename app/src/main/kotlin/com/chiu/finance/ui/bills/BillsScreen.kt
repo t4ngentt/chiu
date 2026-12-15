@@ -39,11 +39,16 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,9 +98,31 @@ fun BillsScreen(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
   var pendingDelete by remember { mutableStateOf<RecurringBill?>(null) }
+  val snackbarHostState = remember { SnackbarHostState() }
+  val paidMessage = stringResource(R.string.bills_mark_paid_confirmation)
+  val failedMessage = stringResource(R.string.bills_mark_paid_failed)
+  val undoLabel = stringResource(R.string.undo)
+
+  LaunchedEffect(viewModel, paidMessage, failedMessage, undoLabel) {
+    viewModel.events.collect { event ->
+      when (event) {
+        is BillsActionEvent.Paid -> {
+          val result =
+            snackbarHostState.showSnackbar(
+              message = paidMessage,
+              actionLabel = undoLabel,
+              duration = SnackbarDuration.Long,
+            )
+          if (result == SnackbarResult.ActionPerformed) viewModel.unmarkPaid(event.occurrenceId)
+        }
+        BillsActionEvent.Failed -> snackbarHostState.showSnackbar(failedMessage)
+      }
+    }
+  }
 
   Scaffold(
     modifier = modifier,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.bills_title)) },
@@ -139,6 +166,7 @@ fun BillsScreen(
         BillsContent(
           content = current,
           onMarkPaid = viewModel::markPaid,
+          onUndoPaid = viewModel::unmarkPaid,
           onSkip = viewModel::skip,
           onSnooze = viewModel::snooze,
           onEdit = viewModel::startEdit,
@@ -248,6 +276,7 @@ fun BillsSummaryCard(
 private fun BillsContent(
   content: BillsUiState.Content,
   onMarkPaid: (BillOccurrenceUi) -> Unit,
+  onUndoPaid: (BillOccurrenceUi) -> Unit,
   onSkip: (BillOccurrenceUi) -> Unit,
   onSnooze: (BillOccurrenceUi) -> Unit,
   onEdit: (RecurringBill) -> Unit,
@@ -342,6 +371,7 @@ private fun BillsContent(
         BillOccurrenceRow(
           row = row,
           onMarkPaid = {},
+          onUndoPaid = { onUndoPaid(row) },
           onSkip = {},
           onSnooze = {},
           onEdit = { onEdit(row.bill) },
@@ -369,6 +399,7 @@ private fun BillsContent(
 private fun BillOccurrenceRow(
   row: BillOccurrenceUi,
   onMarkPaid: () -> Unit,
+  onUndoPaid: (() -> Unit)? = null,
   onSkip: () -> Unit,
   onSnooze: () -> Unit,
   onEdit: () -> Unit,
@@ -418,6 +449,10 @@ private fun BillOccurrenceRow(
           TextButton(onClick = onMarkPaid) {
             Text(stringResource(R.string.bills_mark_paid))
           }
+        } else if (row.occurrence.status == RecurringOccurrenceStatus.PAID && onUndoPaid != null) {
+          TextButton(onClick = onUndoPaid) {
+            Text(stringResource(R.string.bills_undo_paid))
+          }
         }
       }
       Box {
@@ -426,13 +461,6 @@ private fun BillOccurrenceRow(
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
           if (row.occurrence.isOpen) {
-            DropdownMenuItem(
-              text = { Text(stringResource(R.string.bills_mark_paid)) },
-              onClick = {
-                menu = false
-                onMarkPaid()
-              },
-            )
             DropdownMenuItem(
               text = { Text(stringResource(R.string.bills_skip)) },
               onClick = {

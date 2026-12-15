@@ -27,12 +27,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -93,6 +96,17 @@ constructor(
 
   private val _lastDeleted = MutableStateFlow<Transaction?>(null)
   val lastDeleted: StateFlow<Transaction?> = _lastDeleted.asStateFlow()
+  private val pendingDeleted = MutableStateFlow<Map<String, Transaction>>(emptyMap())
+  private val _deletedEvents = Channel<Transaction>(Channel.UNLIMITED)
+  val deletedEvents = _deletedEvents.receiveAsFlow()
+  private val _undoFailure = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  val undoFailure = _undoFailure.asSharedFlow()
+
+  private val _lastSaved = MutableStateFlow<Transaction?>(null)
+  val lastSaved: StateFlow<Transaction?> = _lastSaved.asStateFlow()
+
+  private val _quickAddNoAccounts = MutableStateFlow(false)
+  val quickAddNoAccounts: StateFlow<Boolean> = _quickAddNoAccounts.asStateFlow()
 
   private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
   val saved = _saved.asSharedFlow()
@@ -101,8 +115,21 @@ constructor(
     openForAccount(accounts.value.firstOrNull()?.id)
   }
 
+  fun openQuickAdd() {
+    _quickAddNoAccounts.value = false
+    viewModelScope.launch {
+      val loaded = accountRepository.observeActiveAccounts().first()
+      if (loaded.isEmpty()) {
+        _quickAddNoAccounts.value = true
+      } else if (_formState.value == null) {
+        openForAccount(loaded.first().id)
+      }
+    }
+  }
+
   fun openForAccount(accountId: String?) {
     val selected = accounts.value.firstOrNull { it.id == accountId } ?: accounts.value.firstOrNull()
+    _lastSaved.value = null
     _formState.value =
       AddTransactionForm(
         accountId = selected?.id,
@@ -114,6 +141,7 @@ constructor(
   fun openEdit(transaction: Transaction) {
     if (transaction.isTransferLeg) return
     val account = accounts.value.firstOrNull { it.id == transaction.accountId } ?: return
+    _lastSaved.value = null
     _formState.value =
       AddTransactionForm(
         transactionId = transaction.id,
@@ -130,6 +158,7 @@ constructor(
   }
 
   fun close() {
+    if (_formState.value?.isSaving == true) return
     _formState.value = null
   }
 
@@ -271,28 +300,51 @@ constructor(
           return@launch
         }
         transactionRepository.delete(id)
+        pendingDeleted.update { it + (existing.id to existing) }
         _lastDeleted.value = existing
         _formState.value = null
+        _deletedEvents.trySend(existing)
       } catch (_: Exception) {
         setError(AddTransactionError.SaveFailed)
       }
     }
   }
 
-  fun undoDelete() {
-    val transaction = _lastDeleted.value ?: return
+  fun undoDelete(transactionId: String? = null) {
+    val transaction =
+      transactionId?.let { pendingDeleted.value[it] } ?: _lastDeleted.value ?: return
     viewModelScope.launch {
       try {
         transactionRepository.save(transaction)
-        _lastDeleted.value = null
+        pendingDeleted.update { it - transaction.id }
+        if (_lastDeleted.value?.id == transaction.id) _lastDeleted.value = null
       } catch (_: Exception) {
-        // Keep the deleted transaction so Undo can be retried.
+        // Keep the pending transaction so Undo can be retried and report the failure.
+        _undoFailure.tryEmit(Unit)
       }
     }
   }
 
-  fun clearLastDeleted() {
-    _lastDeleted.value = null
+  fun clearLastDeleted(transactionId: String? = null) {
+    if (transactionId == null) {
+      pendingDeleted.value = emptyMap()
+      _lastDeleted.value = null
+    } else {
+      pendingDeleted.update { it - transactionId }
+      if (_lastDeleted.value?.id == transactionId) _lastDeleted.value = null
+    }
+  }
+
+  suspend fun undoLastSaved(): Boolean {
+    val transaction = _lastSaved.value ?: return false
+    return try {
+      transactionRepository.delete(transaction.id)
+      _lastSaved.value = null
+      true
+    } catch (_: Exception) {
+      _undoFailure.tryEmit(Unit)
+      false
+    }
   }
 
   fun save() {
@@ -312,7 +364,7 @@ constructor(
     _formState.update { it?.copy(isSaving = true, error = null) }
     viewModelScope.launch {
       try {
-        transactionRepository.save(
+        val transaction =
           Transaction(
             id = form.transactionId ?: UuidV7.generate(),
             accountId = account.id,
@@ -325,7 +377,8 @@ constructor(
             tagIds = form.tagIds,
             spendClass = form.spendClass,
           )
-        )
+        transactionRepository.save(transaction)
+        _lastSaved.value = transaction
         if (form.saveAsFavourite && !form.isEditing && !form.isTransfer) {
           savedRepository.save(
             SavedTransaction(

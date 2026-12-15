@@ -18,11 +18,17 @@ class BiometricGate(private val activity: FragmentActivity) {
 
   private var onSuccess: (() -> Unit)? = null
   private var onFailure: (() -> Unit)? = null
+  private var onCancel: (() -> Unit)? = null
   private var prompt: BiometricPrompt? = null
 
-  fun authenticate(onSuccess: () -> Unit, onFailure: () -> Unit) {
+  fun authenticate(
+    onSuccess: () -> Unit,
+    onFailure: () -> Unit,
+    onCancel: () -> Unit = {},
+  ) {
     this.onSuccess = onSuccess
     this.onFailure = onFailure
+    this.onCancel = onCancel
     val builder =
       BiometricPrompt.PromptInfo.Builder()
         .setTitle(activity.getString(R.string.lock_title))
@@ -48,13 +54,10 @@ class BiometricGate(private val activity: FragmentActivity) {
           }
 
           override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-            if (
-              errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS ||
-                errorCode == BiometricPrompt.ERROR_HW_NOT_PRESENT
-            ) {
-              deviceCredential()
-            } else {
-              fail()
+            when (biometricErrorOutcome(errorCode)) {
+              BiometricOutcome.FALLBACK_DEVICE_CREDENTIAL -> deviceCredential()
+              BiometricOutcome.CANCEL -> cancelled()
+              BiometricOutcome.FAILURE -> fail()
             }
           }
         },
@@ -78,7 +81,11 @@ class BiometricGate(private val activity: FragmentActivity) {
   /** Returns true when the result belongs to the device-credential fallback. */
   fun handleActivityResult(requestCode: Int, resultCode: Int): Boolean {
     if (requestCode != DEVICE_CREDENTIAL_REQUEST) return false
-    if (resultCode == Activity.RESULT_OK) succeed() else fail()
+    when (resultCode) {
+      Activity.RESULT_OK -> succeed()
+      Activity.RESULT_CANCELED -> cancelled()
+      else -> fail()
+    }
     return true
   }
 
@@ -112,9 +119,17 @@ class BiometricGate(private val activity: FragmentActivity) {
     callback?.invoke()
   }
 
+  private fun cancelled() {
+    val callback = onCancel
+    prompt = null
+    clear()
+    callback?.invoke()
+  }
+
   private fun clear() {
     onSuccess = null
     onFailure = null
+    onCancel = null
   }
 
   private fun biometricPolicy(): BiometricMode =

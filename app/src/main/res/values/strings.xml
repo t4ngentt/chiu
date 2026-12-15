@@ -168,6 +168,7 @@
     <string name="widget_description">Quickly add an expense.</string>
     <string name="widget_quick_expense">Quick expense</string>
     <string name="widget_add_expense">Add expense</string>
+    <string name="quick_add_no_accounts_title">Add an account in Chiu first</string>
     <string name="data_section_hint">Everything stays on this device.</string>
     <string name="delete_all_data">Delete all data</string>
     <string name="delete_all_data_hint">Accounts, transactions, categories, tags, budgets, goals, and preferences.</string>
@@ -262,6 +263,7 @@
     <string name="deselect_transaction">Deselect transaction</string>
     <string name="delete_transaction">Delete transaction</string>
     <string name="transaction_deleted">Transaction deleted</string>
+    <string name="transaction_restore_failed">Could not restore the transaction. Try again.</string>
     <string name="undo">Undo</string>
     <string name="ledger_title">Ledger</string>
     <string name="ledger_empty_title">No transactions in this account</string>
@@ -351,6 +353,9 @@
     <string name="bills_paid">Paid</string>
     <string name="bills_paused">Paused series</string>
     <string name="bills_mark_paid">Mark paid</string>
+    <string name="bills_mark_paid_confirmation">Bill marked paid</string>
+    <string name="bills_mark_paid_failed">Could not update the bill. Try again.</string>
+    <string name="bills_undo_paid">Undo paid</string>
     <string name="bills_skip">Skip this one</string>
     <string name="bills_snooze">Snooze 3 days</string>
     <string name="bills_edit">Edit series</string>
