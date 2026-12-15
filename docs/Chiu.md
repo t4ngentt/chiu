@@ -705,77 +705,77 @@ honest and reconcilable, and the trust-critical state bugs are gone.
 
 Deliverables
 
-- [ ] **Home — answer first:** make **Spent · {period}** the hero with delta + sparkline;
+- [x] **Home — answer first:** make **Spent · {period}** the hero with delta + sparkline;
       replace the net-cash-flow hero with a compact In / Out line; keep net-flow detail in
       Flow (`DashboardScreen.kt`).
-- [ ] **Home — Where it went above the fold:** move category bars directly under the
+- [x] **Home — Where it went above the fold:** move category bars directly under the
       hero/quick context so they appear within a ~900dp viewport; keep one hero surface.
-- [ ] **Home — quiet quick actions:** collapse the four equal sage quick-action tiles into a
+- [x] **Home — quiet quick actions:** collapse the four equal sage quick-action tiles into a
       quieter slim inline row; retain Expense, Income, Transfer, Reconcile and the 2×2
       large-text reflow.
-- [ ] **Home — conditional Net worth:** hide the Home Net worth card until there is a
+- [x] **Home — conditional Net worth:** hide the Home Net worth card until there is a
       liability or more than one account; keep Net worth reachable from Accounts.
-- [ ] **Home — Coming up:** merge card/loan Upcoming and Bills into one date-ordered
+- [x] **Home — Coming up:** merge card/loan Upcoming and Bills into one date-ordered
       **Coming up** section; keep it visible when bills exist even if all are
       paid/skipped/paused ("All caught up this month"); make rows actionable.
-- [ ] **Home — copy:** make the subtitle period-aware; remove the fixed "A clear view of
+- [x] **Home — copy:** make the subtitle period-aware; remove the fixed "A clear view of
       this month." when Year/Custom/other periods are selected.
-- [ ] **Budgets — no guilt before opt-in:** when no monthly cap exists, replace the red
+- [x] **Budgets — no guilt before opt-in:** when no monthly cap exists, replace the red
       negative safe-to-spend card with "Set a monthly cap to see what's safe to spend" +
       Edit plan.
-- [ ] **Budgets — honest arithmetic:** show a reconcilable breakdown (Spent, Committed,
+- [x] **Budgets — honest arithmetic:** show a reconcilable breakdown (Spent, Committed,
       Loan EMIs, Upcoming bills → Safe to spend); stop subtracting manual Committed and
       recurring bills twice — auto-compute from active bills or display both components.
-- [ ] **Budgets — remove duplication:** delete the Budget alerts card and separate Monthly
+- [x] **Budgets — remove duplication:** delete the Budget alerts card and separate Monthly
       plan card; show status inline on category rows; keep one content-edge-aligned Edit
       plan; rewrite the loan hint as "EMIs are already set aside."; cover goal empty/
       target-date-passed states; remove dead `budgets_placeholder`.
-- [ ] **Planning forms — keyboard safe:** apply the sticky-footer + `imePadding()` pattern
+- [x] **Planning forms — keyboard safe:** apply the sticky-footer + `imePadding()` pattern
       from `AddTransactionSheet` to `BillEditorSheet` first, then budget/plan/goal/
       contribution and account forms.
-- [ ] **Flow — rebuild the Sankey:** reserve label gutters outside bands; space two-line
+- [x] **Flow — rebuild the Sankey:** reserve label gutters outside bands; space two-line
       labels by their full height; stop labels colliding or sitting inside bands; use
       on-surface ink over bands with ≥4.5:1 captions; assign stable category colors (never
       list-index colors); make dark bands legible; aggregate beyond 5–6 categories into
       Other.
-- [ ] **Flow — controls and accessibility:** put the data table behind a disclosure; make
+- [x] **Flow — controls and accessibility:** put the data table behind a disclosure; make
       table rows tappable into filtered Transactions; add prev/next period controls, privacy
       eye, a distinct error state (not "No flow"), and a 200% preview.
-- [ ] **Dark hero:** give dark mode a visibly distinct hero surface (`ForestDark #102A24` or
+- [x] **Dark hero:** give dark mode a visibly distinct hero surface (`ForestDark #102A24` or
       equivalent), so the cash-flow hero beats secondary cards in the squint test; do not
       solve by lightening regular cards.
-- [ ] **Delete / Undo correctness:** pass the specific deleted transaction through the
+- [x] **Delete / Undo correctness:** pass the specific deleted transaction through the
       snackbar/action result; suspend undo before clearing state; surface restore failure;
       fix overlapping deletes so A's Undo can never restore B.
-- [ ] **Mark bill paid:** use the occurrence's due date (not today); keep one primary action
+- [x] **Mark bill paid:** use the occurrence's due date (not today); keep one primary action
       instead of row + overflow duplicates; surface failures; emit success snackbar with
       Undo that deletes the created transaction and reopens the occurrence; allow Undo paid
       / un-pay from a Paid row.
-- [ ] **Save dismissal:** block add-sheet dismissal while `isSaving` in both normal and
+- [x] **Save dismissal:** block add-sheet dismissal while `isSaving` in both normal and
       widget paths; never clear/close the form until save resolves; preserve/show failure
       error instead of silently dropping it.
-- [ ] **Lock state & biometric errors:** preserve the navigation/saveable shell across the
+- [x] **Lock state & biometric errors:** preserve the navigation/saveable shell across the
       lock overlay (or explicitly document reset as policy); never re-trigger keyboard focus
       when the sheet re-enters; map biometric user cancellation to non-error idle; make
       errors a live region; add only a ≤120–150 ms content fade-in after unlock (never fade
       content out when locking).
-- [ ] **Shared error/empty states:** create one `ChiuErrorState` ("Couldn't load this right
+- [x] **Shared error/empty states:** create one `ChiuErrorState` ("Couldn't load this right
       now" + Retry) and use it on every load failure; fix Flow error-not-empty; give
       Budgets its own empty copy + Add account action; ensure both Bills empty branches offer
       an action; keep the existing notifications-denied/biometric-unavailable dialogs as the
       pattern for blocked states.
-- [ ] **Cold-start theme:** eliminate the system-to-stored theme flash on cold start and
+- [x] **Cold-start theme:** eliminate the system-to-stored theme flash on cold start and
       widget quick-add (show a neutral/loading surface until the preference resolves or apply
       the stored theme consistently).
-- [ ] **Progress & validation feedback:** Export card shows progress/disabled state,
+- [x] **Progress & validation feedback:** Export card shows progress/disabled state,
       "Saved to <file>" confirmation, resets after acknowledgment; Delete-all disables
       re-opening the dialog while deleting; Save/Create/Delete buttons show inline progress/
       disabled labels; invalid fields carry `isError` and inline errors use live-region
       semantics.
-- [ ] **Privacy correctness:** hiding money applies the mask in one frame (snap, no blur
+- [x] **Privacy correctness:** hiding money applies the mask in one frame (snap, no blur
       transition); reveal may use ≤120 ms fade-in; add the privacy eye to Budgets, Calendar,
       Flow, and Ledger (and confirm every money screen has it).
-- [ ] **Widget quick-add:** wait for accounts to load or backfill the default account;
+- [x] **Widget quick-add:** wait for accounts to load or backfill the default account;
       provide a no-account state ("Add an account in Chiu first") instead of a dead end;
       render the stored theme on first frame; show a brief **Saved · Undo** state before
       finishing.
@@ -809,7 +809,11 @@ Exit criteria
 - All trust/state regression tests above pass; no silent ledger writes or failures.
 - Privacy hides in one frame; every money screen has an eye toggle.
 
-- [ ] Phase 12 complete
+- [x] Phase 12 complete
+
+> Completed 2026-12-15. Verification: **520 tests, 0 failures**;
+> `lintDebug` **0 errors / 28 warnings**; updated Home, Budgets, Flow, Calendar, and
+> Settings previews rendered and reviewed. Device-only checks remain in Phase 16.
 
 ## Phase 13 — Statement surface & identity
 

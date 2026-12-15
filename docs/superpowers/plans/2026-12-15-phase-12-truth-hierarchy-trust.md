@@ -1,5 +1,9 @@
 # Phase 12 — Truth, Hierarchy & Trust Implementation Plan
 
+> **Status:** Complete 2026-12-15. Verified with **520 tests, 0 failures**; `lintDebug`
+> **0 errors / 28 warnings**. Updated previews are in
+> `docs/design-review-2026-12-15/previews/`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use
 > checkbox (`- [ ]`) syntax for tracking.

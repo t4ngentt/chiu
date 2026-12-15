@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Design — Phase 12 truth, hierarchy & trust
+- Home now leads with **Spent this period**, shows Where it went above the fold, uses a
+  quieter inline quick-action row, hides Net worth until it is meaningful, and merges
+  card/loan dues plus bills into one date-ordered **Coming up** section that stays visible
+  even when everything is paid.
+- Budgets no longer shows a red negative before a cap exists; it now shows a cap setup state
+  and a reconcilable **Spent / Other commitments / Bills this month / Loan EMIs / Safe to
+  spend** breakdown, with duplicate alerts and monthly-plan cards removed.
+- Planning sheets (bills, budgets, goals, contributions, accounts) keep their Save action
+  above the keyboard and show inline saving/disabled feedback.
+- Flow Sankey labels live in reserved gutters, category colours are stable, >6 categories
+  fold into Other, the data table is a disclosure with tappable transaction drill-down, and
+  Flow gains period controls, a privacy eye, a 200% preview, and a Retry error state.
+
+### Fixed
+- Overlapping deletes/Undo now restore the transaction named by the snackbar; failed undos
+  keep the transaction and show an error instead of silently losing it.
+- Marking a bill paid uses the occurrence due date, has one primary action, and supports
+  Undo/un-pay that removes the created transaction and reopens the occurrence.
+- The add sheet cannot be dismissed mid-save in normal or widget flows; failures stay visible.
+- Locking preserves navigation/UI state with a blocking lock overlay; biometric user cancel
+  returns to idle instead of showing an error.
+- Widget quick-add waits for accounts, handles the no-account case, renders the stored theme,
+  and shows a saved confirmation with Undo before closing.
+- All load failures use a shared retry state; Budgets/Bills empty states offer an action;
+  export/delete show progress and reset safely.
+- Privacy hiding snaps in one frame; Budgets, Calendar, Flow, and Ledger now expose the eye,
+  and invalid form fields/errors are marked and announced.
+- Removed unused strings left by the old Home/Flow/Budget surfaces; lint warnings are down to
+  28 with 0 errors.
+
 ## [1.0.2] - 2026-12-14
 
 ### Added

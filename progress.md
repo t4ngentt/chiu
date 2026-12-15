@@ -54,7 +54,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 9 | Platform polish | **Done (code)** | Privacy, delete-all, biometrics, widget, logo, motion; TalkBack skipped by user |
 | 10 | Hardening & release | **Done (release)** | Signed 1.0.0 APK/AAB, crash log, 5k pass; user-reported smoke clean; Play upload external |
 | 11 | Deferred backlog | Not started | Post-1.0, unscheduled |
-| 12 | Truth, hierarchy & trust | Not started | Answer-first Home, honest Budgets, Flow rebuild, dark hero, state/privacy correctness |
+| 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
 | 13 | Statement surface & identity | Not started | Two-tier surfaces, dock/type hierarchy, onboarding brand, calendar/row polish, 200% fixes |
 | 14 | Motion, navigation & state resilience | Not started | Motion tokens, Nav3/predictive back, sheets/IME/focus, state restoration |
 | 15 | Copy, journeys & depth | Not started | Vocabulary, journey polish, local-only contract, depth candidates |
@@ -178,9 +178,9 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Expand **Phase 12 — Truth, hierarchy & trust** into task-level red→green steps and start
-   it (see `docs/Chiu.md` Phase 12).
-2. Then work Phases 13–16 in order; detailed checklists, tests, and exit criteria live in
+1. Expand **Phase 13 — Statement surface & identity** into task-level red→green steps and
+   start it (see `docs/Chiu.md` Phase 13).
+2. Then work Phases 14–16 in order; detailed checklists, tests, and exit criteria live in
    `docs/Chiu.md`.
 3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; ktlint/detekt and Play upload remain
    deferred release/engineering operations.
@@ -561,10 +561,13 @@ list, and exit criteria there.
 
 ### Phase 12 — Truth, hierarchy & trust
 
-**Status: Not started.** Answer-first Home (Spent hero, Where it went above fold, Coming up),
-Budget honest arithmetic/cap-unset state/dedup, Flow Sankey rebuild, dark hero, undo/mark-paid/
-save-dismiss/lock-state fixes, shared error states, progress/validation feedback, privacy snap
-and eye coverage, widget account/undo handling.
+**Status: Done (code), 2026-12-15.** Answer-first Home (Spent hero, Where it went above fold,
+Coming up merge, conditional Net worth), Budget cap-unset/honest breakdown/dedup, Flow Sankey
+rebuild with stable colours and disclosure drill-down, distinct dark hero, undo/mark-paid/
+save-dismiss/lock-shell fixes, shared error states with retry, progress/validation feedback,
+privacy snap and eye coverage, widget account/no-account/undo handling.
+**Evidence:** **520 tests, 0 failures**; `lintDebug` **0 errors / 28 warnings**; updated
+previews in `docs/design-review-2026-12-15/previews/`. Device QA remains in Phase 16.
 
 ### Phase 13 — Statement surface & identity
 
@@ -595,6 +598,29 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-15 — Phase 12 complete
+
+- **Home:** Spent hero, In/Out context, Where it went above the fold, slim quick-action row,
+  conditional Net worth, date-ordered Coming up (stays visible when all paid), period-aware
+  subtitle, distinct dark hero.
+- **Budgets:** cap-unset setup state, full reconcilable breakdown (Other commitments + Bills
+  this month + Loan EMIs), removed alerts/monthly-plan duplicates, one Edit plan, keyboard-safe
+  sticky footers across bill/budget/goal/account forms.
+- **Flow:** label gutters with non-overlapping two-line blocks, stable unique category colours,
+  readable dark bands, >6 categories → Other, data-table disclosure with tappable drill-down,
+  prev/next controls, privacy eye, 200% preview, Retry error state.
+- **Trust:** overlapping-delete Undo fixed with per-transaction events/failure reporting;
+  mark-paid dates on occurrence due date with Undo/un-pay and visible failures; add-sheet
+  dismissal blocked while saving; lock shell preserves state and blocks touches/semantics;
+  biometric user cancel is idle, not an error; cold-start waits for stored theme; widget
+  waits for accounts, handles zero accounts, renders saved confirmation with Undo.
+- **Shared states:** `ChiuErrorState` with Retry across all screens; Budgets/Bills empty
+  actions; export/delete progress + reset; inline saving labels, field errors and live-region
+  validation; privacy hide snaps in one frame and Budgets/Calendar/Flow/Ledger have eyes.
+- **Verification:** **520 tests, 0 failures**; `lintDebug` **0 errors / 28 warnings**; Home,
+  Budgets, Flow, Calendar, Settings previews rendered and reviewed. Preserved under
+  `docs/design-review-2026-12-15/previews/`. Device-only checks remain Phase 16.
 
 ### 2026-12-15 — Design/UX recommendations integrated into phases 12–16
 
