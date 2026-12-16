@@ -5,12 +5,16 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -18,12 +22,15 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
@@ -75,6 +82,16 @@ fun amountBlurRadiusAt(targetRadius: Float, hidden: Boolean, revealProgress: Flo
   if (hidden) targetRadius else targetRadius * (1f - revealProgress.coerceIn(0f, 1f))
 
 /**
+ * Privacy reveal may ease in only when the value was genuinely hidden before. A visible amount
+ * composed for the first time (screen entry, lazy row scroll, sheet open) must stay sharp.
+ */
+fun shouldAnimateAmountReveal(wasHidden: Boolean, hidden: Boolean): Boolean =
+  wasHidden && !hidden
+
+/** Test-visible blur state for [AmountText]; ignored by accessibility services. */
+val AmountBlurred = SemanticsPropertyKey<Boolean>("AmountBlurred")
+
+/**
  * The only component allowed to render money. It delegates formatting to
  * [MoneyFormatter] and hides the value in privacy mode.
  */
@@ -101,23 +118,24 @@ fun AmountText(
       )
     }
   val hiddenDescription = stringResource(R.string.amount_hidden)
-  val privacy =
-    if (hidden) {
-      Modifier.clearAndSetSemantics { contentDescription = hiddenDescription }
-    } else {
-      Modifier
-    }
   // Starts at the target on first composition, so a cold start with privacy on is
-  // blurred immediately. Hiding snaps in the same frame; only revealing may fade in.
+  // blurred immediately. Hiding snaps in the same frame; only a real hidden -> visible
+  // transition may fade in. Visible amounts are never blurred on first composition or scroll.
   val density = LocalDensity.current
-  val fontSizeSp = if (style.fontSize.isSpecified) style.fontSize.value else 16f
-  val targetRadius = amountBlurRadius(fontSizeSp, density.fontScale)
+  val baseFontSizeSp = if (style.fontSize.isSpecified) style.fontSize.value else 16f
+  val targetRadius = amountBlurRadius(baseFontSizeSp, density.fontScale)
   val reveal = remember { Animatable(if (content.blurred) 0f else 1f) }
+  var wasHidden by remember { mutableStateOf(content.blurred) }
   LaunchedEffect(content.blurred) {
-    if (!content.blurred) {
-      reveal.snapTo(0f)
-      reveal.animateTo(1f, animationSpec = ChiuMotion.micro())
+    when {
+      shouldAnimateAmountReveal(wasHidden, content.blurred) -> {
+        reveal.snapTo(0f)
+        reveal.animateTo(1f, animationSpec = ChiuMotion.micro())
+      }
+      content.blurred -> reveal.snapTo(0f)
+      else -> reveal.snapTo(1f)
     }
+    wasHidden = content.blurred
   }
   val blurRadius =
     amountBlurRadiusAt(
@@ -131,12 +149,31 @@ fun AmountText(
     } else {
       Modifier
     }
+  val isBlurred = blurRadius > 0.01f
+  val semantics =
+    if (hidden) {
+      Modifier.clearAndSetSemantics {
+        contentDescription = hiddenDescription
+        this[AmountBlurred] = isBlurred
+      }
+    } else {
+      Modifier.semantics { this[AmountBlurred] = isBlurred }
+    }
+  val minFontSize = amountFitMinFontSize(baseFontSizeSp)
 
   Text(
     text = content.text,
-    modifier = modifier.then(privacy).then(blur),
+    modifier = modifier.then(blur).then(semantics),
     style = style,
     color = color,
+    maxLines = 2,
+    softWrap = true,
+    autoSize =
+      TextAutoSize.StepBased(
+        minFontSize = minFontSize.sp,
+        maxFontSize = baseFontSizeSp.sp,
+        stepSize = 0.5.sp,
+      ),
   )
 }
 
