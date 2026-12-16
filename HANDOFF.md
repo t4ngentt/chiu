@@ -19,6 +19,10 @@ Read in this order:
    suggested pass order.
 6. [`docs/FEATURE_ANALYSIS_2026.md`](docs/FEATURE_ANALYSIS_2026.md) — the Sure/market
    analysis and the prioritized 1.0/1.1 menu.
+7. [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](docs/DESIGN_RECOMMENDATIONS_2026-12-16.md) —
+   latest six-specialist production-polish review (art, type/icons, motion, UX/a11y, Android
+   craft, external research) with proposed Phase 17 slices A–E. No app code changed; awaiting
+   approval.
 
 ---
 

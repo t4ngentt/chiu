@@ -636,6 +636,22 @@ and evidence.
 
 ## Session log
 
+### 2026-12-16 — Six-specialist production polish review
+
+- Dispatched six read-only design specialists (art direction/anti-generic, typography/iconography,
+  motion/interaction, UX/accessibility, production Android craft, external research). Evidence:
+  Phase 13 renders + current source at `00fc876`; no device/SDK; no app code changed.
+- Reports saved in `docs/design-review-2026-12-16/01..06-*.md`; consolidated brief in
+  [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](docs/DESIGN_RECOMMENDATIONS_2026-12-16.md).
+- Highest-leverage findings: `AmountText` first-composition blur shimmer; lock overlay not covering
+  Compose Dialog/Sheet/Popup windows; privacy mode leaking chart/bar/heat geometry; rotation
+  re-locking/biometric prompts; incomplete sheet dismiss/save contracts; type ramp/money hierarchy
+  drift + 200% money fit; card-default Home/composition; mixed icon/selection grammar + colour-only
+  chips; undersized pickers/day cells; missing headings/live regions; silent failures/dead ends;
+  widget 1.5s Undo; no real-value preview matrix/design guards.
+- Proposed production-feel pass slices A–E in the recommendation doc; awaiting user approval before
+  code changes. Phase 15 remains complete/unreleased; latest published release is 1.1.1.
+
 ### 2026-12-16 — Remote continuity check
 
 - Verified local `main` matches `origin/main`, working tree is clean, tags include
