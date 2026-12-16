@@ -832,7 +832,8 @@ private fun DateFilterField(
               onDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
             }
             showPicker = false
-          }
+          },
+          enabled = state.selectedDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }

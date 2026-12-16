@@ -74,7 +74,10 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.ChiuSaveButton
+import com.chiu.finance.ui.components.SheetDismissDecision
 import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.components.sheetDismissDecision
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.tags.TagPickerSheet
 import java.time.Instant
@@ -119,13 +122,18 @@ fun AddTransactionSheet(
   var showNewCategory by rememberSaveable { mutableStateOf(false) }
   var newCategoryName by rememberSaveable { mutableStateOf("") }
   var showDiscard by rememberSaveable { mutableStateOf(false) }
-  val initialFields =
-    remember {
-      form.copy(isSaving = false, isCreatingCategory = false, error = null)
-    }
+  val initialSignature = rememberSaveable(form.transactionId) { mutableStateOf(form.dirtySignature()) }
   val isDirty =
     !form.isSaving &&
-      form.copy(isSaving = false, isCreatingCategory = false, error = null) != initialFields
+      !closing &&
+      form.dirtySignature() != initialSignature.value
+  val requestDismiss = {
+    when (sheetDismissDecision(isDirty, form.isSaving, closing)) {
+      SheetDismissDecision.Ignore -> Unit
+      SheetDismissDecision.ConfirmDiscard -> showDiscard = true
+      SheetDismissDecision.Dismiss -> onDismiss()
+    }
+  }
   var showDetails by
     rememberSaveable(form.transactionId) {
       mutableStateOf(
@@ -191,21 +199,18 @@ fun AddTransactionSheet(
       runCatching { newCategoryFocus.requestFocus() }
     }
   }
-  LaunchedEffect(closing) {
-    if (closing) {
-      runCatching { sheetState.hide() }
-      onHidden()
-    }
-  }
   BackHandler(enabled = isDirty && !form.isSaving && !closing) {
     showDiscard = true
   }
 
-  ChiuModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ChiuModalBottomSheet(
+    onDismissRequest = requestDismiss,
+    sheetState = sheetState,
+    isSaving = form.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     val focusManager = LocalFocusManager.current
-    BackHandler(enabled = isDirty && !form.isSaving && !closing) {
-      showDiscard = true
-    }
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -499,9 +504,10 @@ fun AddTransactionSheet(
             )
           }
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = form.isSaving,
+          enabled = !form.isCreatingCategory,
           onClick = onSave,
-          enabled = !form.isSaving && !form.isCreatingCategory,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (form.isSaving) R.string.saving else R.string.save))
@@ -561,7 +567,8 @@ fun AddTransactionSheet(
               onDateChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
             }
             showDatePicker = false
-          }
+          },
+          enabled = pickerState.selectedDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }
@@ -633,3 +640,20 @@ private fun transactionErrorRes(error: AddTransactionError): Int =
     AddTransactionError.CurrencyMismatch -> R.string.error_transfer_currency
     AddTransactionError.SaveFailed -> R.string.error_transaction_save_failed
   }
+
+private fun AddTransactionForm.dirtySignature(): String =
+  listOf(
+    amountInput.trim(),
+    type,
+    spendClass,
+    accountId.orEmpty(),
+    categoryId.orEmpty(),
+    date.toString(),
+    merchant.trim(),
+    note.trim(),
+    tagIds.sorted().joinToString(","),
+    isTransfer,
+    destinationAccountId.orEmpty(),
+    saveAsFavourite,
+    favouriteLabel.trim(),
+  ).joinToString("|")

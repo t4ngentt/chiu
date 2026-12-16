@@ -83,7 +83,9 @@ import com.chiu.finance.domain.recurring.RecurringCadence
 import com.chiu.finance.domain.recurring.RecurringOccurrenceStatus
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
+import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.SectionHeading
+import com.chiu.finance.ui.components.rememberRetainedSheetState
 import com.chiu.finance.ui.icons.ChiuIcons
 import java.time.DayOfWeek
 import java.time.Instant
@@ -103,6 +105,7 @@ fun BillsScreen(
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+  val retainedSheet = rememberRetainedSheetState(sheet)
   var pendingDelete by remember { mutableStateOf<RecurringBill?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
   val paidMessage = stringResource(R.string.bills_mark_paid_confirmation)
@@ -186,11 +189,13 @@ fun BillsScreen(
     }
   }
 
-  (sheet as? BillSheetState.Form)?.let { form ->
+  (retainedSheet.state as? BillSheetState.Form)?.let { form ->
     val content = state as? BillsUiState.Content
     if (content != null) {
       BillEditorSheet(
-        form = form,
+        form = if (retainedSheet.closing) form.copy(isSaving = false) else form,
+        closing = retainedSheet.closing,
+        onHidden = retainedSheet::clear,
         accounts = content.accounts,
         categories = content.categories,
         onDismiss = viewModel::dismissSheet,
@@ -570,6 +575,8 @@ private fun BillEditorSheet(
   onNoteChange: (String) -> Unit,
   onSave: () -> Unit,
   onDelete: () -> Unit,
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
   val selectedAccount = accounts.firstOrNull { it.id == form.accountId }
   val amountCurrency = selectedAccount?.currency ?: Currencies.INR
@@ -579,7 +586,12 @@ private fun BillEditorSheet(
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
 
-  ChiuModalBottomSheet(onDismissRequest = { if (!form.isSaving) onDismiss() }) {
+  ChiuModalBottomSheet(
+    onDismissRequest = onDismiss,
+    isSaving = form.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -773,9 +785,9 @@ private fun BillEditorSheet(
             Text(stringResource(R.string.bills_delete), color = MaterialTheme.colorScheme.error)
           }
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = form.isSaving,
           onClick = onSave,
-          enabled = !form.isSaving,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (form.isSaving) R.string.saving else R.string.bills_save))
@@ -930,7 +942,8 @@ private fun BillDateField(
               onDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
             }
             showPicker = false
-          }
+          },
+          enabled = state.selectedDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }

@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.ColorPicker
 import com.chiu.finance.ui.components.IconPicker
 import com.chiu.finance.ui.components.TagMark
@@ -43,8 +44,15 @@ fun TagEditorSheet(
   onColorChange: (String) -> Unit,
   onSave: () -> Unit,
   onArchive: (() -> Unit)? = null,
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
-  ChiuModalBottomSheet(onDismissRequest = onDismiss) {
+  ChiuModalBottomSheet(
+    onDismissRequest = onDismiss,
+    isSaving = state.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -107,9 +115,9 @@ fun TagEditorSheet(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = state.isSaving,
           onClick = onSave,
-          enabled = !state.isSaving,
           modifier = Modifier.fillMaxWidth().testTag("tag-save"),
         ) {
           Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))

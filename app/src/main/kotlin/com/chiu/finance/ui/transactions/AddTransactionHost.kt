@@ -171,7 +171,7 @@ fun AddTransactionHost(
     val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
     val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
     AddTransactionSheet(
-      form = state,
+      form = if (closing) state.copy(isSaving = false, isCreatingCategory = false) else state,
       accounts = accounts,
       categories = categories,
       tags = tags,

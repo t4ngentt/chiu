@@ -98,7 +98,9 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
+import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.SectionHeading
+import com.chiu.finance.ui.components.rememberRetainedSheetState
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -123,6 +125,7 @@ fun BudgetsScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+  val retainedSheet = rememberRetainedSheetState(sheet)
 
   Scaffold(
     modifier = modifier,
@@ -170,12 +173,14 @@ fun BudgetsScreen(
     }
   }
 
-  sheet?.let { state ->
+  retainedSheet.state?.let { state ->
     BudgetSheetHost(
-      state = state,
+      state = if (retainedSheet.closing) state.withSaving(false) else state,
       categories = (uiState as? BudgetsUiState.Content)?.categories.orEmpty(),
       currency = (uiState as? BudgetsUiState.Content)?.currency ?: return@let,
       viewModel = viewModel,
+      closing = retainedSheet.closing,
+      onHidden = retainedSheet::clear,
     )
   }
 }
@@ -576,6 +581,14 @@ private fun GoalProgressRow(
   }
 }
 
+private fun BudgetSheetState.withSaving(isSaving: Boolean): BudgetSheetState =
+  when (this) {
+    is BudgetSheetState.CategoryBudgetForm -> copy(isSaving = isSaving)
+    is BudgetSheetState.PlanForm -> copy(isSaving = isSaving)
+    is BudgetSheetState.GoalForm -> copy(isSaving = isSaving)
+    is BudgetSheetState.ContributionForm -> copy(isSaving = isSaving)
+  }
+
 private val BudgetSheetState.isSaving: Boolean
   get() =
     when (this) {
@@ -601,8 +614,15 @@ private fun BudgetSheetHost(
   categories: List<Category>,
   currency: Currency,
   viewModel: BudgetsViewModel,
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
-  ChiuModalBottomSheet(onDismissRequest = { if (!state.isSaving) viewModel.dismissSheet() }) {
+  ChiuModalBottomSheet(
+    onDismissRequest = viewModel::dismissSheet,
+    isSaving = state.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -650,9 +670,9 @@ private fun BudgetSheetHost(
             }
           is BudgetSheetState.PlanForm, is BudgetSheetState.ContributionForm -> Unit
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = state.isSaving,
           onClick = viewModel::saveSheet,
-          enabled = !state.isSaving,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))
@@ -776,7 +796,8 @@ private fun GoalForm(
               )
             }
             showDatePicker = false
-          }
+          },
+          enabled = pickerState.selectedDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }
@@ -834,7 +855,8 @@ private fun ContributionForm(
               )
             }
             showDatePicker = false
-          }
+          },
+          enabled = pickerState.selectedDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }

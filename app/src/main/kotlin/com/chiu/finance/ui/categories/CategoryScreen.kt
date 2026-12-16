@@ -81,6 +81,8 @@ import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.ui.components.CategoryMark
 import com.chiu.finance.ui.components.ChiuErrorState
+import com.chiu.finance.ui.components.ChiuSaveButton
+import com.chiu.finance.ui.components.rememberRetainedSheetState
 import com.chiu.finance.ui.icons.CategoryIconChoices
 import com.chiu.finance.ui.icons.ChiuIcons
 
@@ -93,6 +95,7 @@ fun CategoryScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val form by viewModel.formState.collectAsStateWithLifecycle()
+  val retainedForm = rememberRetainedSheetState(form)
 
   Scaffold(
     modifier = modifier,
@@ -110,7 +113,7 @@ fun CategoryScreen(
       )
     },
     floatingActionButton = {
-      if (form == null) {
+      if (retainedForm.state == null) {
         ExtendedFloatingActionButton(
           onClick = { viewModel.startAdd(CategoryKind.EXPENSE) },
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -138,13 +141,15 @@ fun CategoryScreen(
     }
   }
 
-  form?.let { state ->
+  retainedForm.state?.let { state ->
     CategoryFormSheet(
-      state = state,
+      state = if (retainedForm.closing) state.copy(isSaving = false) else state,
       active = (uiState as? CategoryUiState.Content)?.groups?.flatMap { group ->
         group.categories.flatMap { listOf(it.category) + it.children }
       }.orEmpty(),
       onDismiss = viewModel::dismissForm,
+      closing = retainedForm.closing,
+      onHidden = retainedForm::clear,
       onNameChange = viewModel::onNameChange,
       onKindChange = viewModel::onKindChange,
       onParentChange = viewModel::onParentChange,
@@ -257,8 +262,15 @@ private fun CategoryFormSheet(
   onColorChange: (String) -> Unit,
   onSave: () -> Unit,
   onArchive: () -> Unit,
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
-  ChiuModalBottomSheet(onDismissRequest = onDismiss) {
+  ChiuModalBottomSheet(
+    onDismissRequest = onDismiss,
+    isSaving = state.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -416,9 +428,9 @@ private fun CategoryFormSheet(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = state.isSaving,
           onClick = onSave,
-          enabled = !state.isSaving,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))

@@ -83,6 +83,8 @@ import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
+import com.chiu.finance.ui.components.ChiuSaveButton
+import com.chiu.finance.ui.components.rememberRetainedSheetState
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,6 +100,7 @@ fun AccountsScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val formState by viewModel.formState.collectAsStateWithLifecycle()
+  val retainedForm = rememberRetainedSheetState(formState)
   var menuOpen by remember { mutableStateOf(false) }
 
   Scaffold(
@@ -147,7 +150,7 @@ fun AccountsScreen(
       )
     },
     floatingActionButton = {
-      if (formState == null && uiState is AccountsUiState.Content) {
+      if (retainedForm.state == null && uiState is AccountsUiState.Content) {
         ExtendedFloatingActionButton(
           onClick = addTransactionViewModel::open,
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -182,10 +185,12 @@ fun AccountsScreen(
     }
   }
 
-  formState?.let { form ->
+  retainedForm.state?.let { form ->
     AccountFormSheet(
-      state = form,
+      state = if (retainedForm.closing) form.copy(isSaving = false) else form,
       onDismiss = viewModel::dismissForm,
+      closing = retainedForm.closing,
+      onHidden = retainedForm::clear,
       onNameChange = viewModel::onNameChange,
       onTypeChange = viewModel::onTypeChange,
       onCurrencyChange = viewModel::onCurrencyChange,
@@ -204,7 +209,7 @@ fun AccountsScreen(
       onStartReconcile = viewModel::startReconcile,
     )
 
-    if (form.isReconciling) {
+    if (!retainedForm.closing && form.isReconciling) {
       ReconcileDialog(
         state = form,
         onInputChange = viewModel::onReconcileInputChange,
@@ -350,10 +355,17 @@ internal fun AccountFormSheet(
   onSave: () -> Unit,
   onArchive: () -> Unit,
   onStartReconcile: () -> Unit,
+  closing: Boolean = false,
+  onHidden: () -> Unit = {},
 ) {
   val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
-  ChiuModalBottomSheet(onDismissRequest = { if (!state.isSaving) onDismiss() }) {
+  ChiuModalBottomSheet(
+    onDismissRequest = onDismiss,
+    isSaving = state.isSaving,
+    closing = closing,
+    onHidden = onHidden,
+  ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -535,9 +547,9 @@ internal fun AccountFormSheet(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
         }
-        Button(
+        ChiuSaveButton(
+          isSaving = state.isSaving,
           onClick = onSave,
-          enabled = !state.isSaving,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (state.isSaving) R.string.saving else R.string.save))

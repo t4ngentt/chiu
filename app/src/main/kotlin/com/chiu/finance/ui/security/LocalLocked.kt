@@ -7,8 +7,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
@@ -25,13 +28,36 @@ fun ChiuModalBottomSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
   sheetState: SheetState? = null,
+  isSaving: Boolean = false,
+  closing: Boolean = false,
+  onHidden: (() -> Unit)? = null,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   if (LocalLocked.current) return
+  val saving = rememberUpdatedState(isSaving)
+  val isClosing = rememberUpdatedState(closing)
+  val resolvedState =
+    sheetState
+      ?: rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { value ->
+          !(value == SheetValue.Hidden && saving.value && !isClosing.value)
+        },
+      )
+  if (onHidden != null) {
+    LaunchedEffect(closing) {
+      if (closing) {
+        runCatching { resolvedState.hide() }
+        onHidden()
+      }
+    }
+  }
   ModalBottomSheet(
-    onDismissRequest = onDismissRequest,
+    onDismissRequest = {
+      if (!saving.value && !isClosing.value) onDismissRequest()
+    },
     modifier = modifier,
-    sheetState = sheetState ?: rememberModalBottomSheetState(),
+    sheetState = resolvedState,
     content = content,
   )
 }

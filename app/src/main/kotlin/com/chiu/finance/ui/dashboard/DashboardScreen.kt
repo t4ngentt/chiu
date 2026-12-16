@@ -218,7 +218,10 @@ fun DashboardScreen(
               viewModel.setCustomRange(start.toLocalDate(), end.toLocalDate())
               showCustomRange = false
             }
-          }
+          },
+          enabled =
+            pickerState.selectedStartDateMillis != null &&
+              pickerState.selectedEndDateMillis != null,
         ) {
           Text(stringResource(R.string.confirm))
         }

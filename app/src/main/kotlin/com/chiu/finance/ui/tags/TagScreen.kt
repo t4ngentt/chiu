@@ -43,6 +43,7 @@ import com.chiu.finance.R
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.components.rememberRetainedSheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +54,7 @@ fun TagScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val form by viewModel.formState.collectAsStateWithLifecycle()
+  val retainedForm = rememberRetainedSheetState(form)
   var showArchived by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
@@ -71,7 +73,7 @@ fun TagScreen(
       )
     },
     floatingActionButton = {
-      if (form == null) {
+      if (retainedForm.state == null) {
         ExtendedFloatingActionButton(
           onClick = viewModel::startAdd,
           icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -102,10 +104,12 @@ fun TagScreen(
     }
   }
 
-  form?.let { state ->
+  retainedForm.state?.let { state ->
     TagEditorSheet(
-      state = state,
+      state = if (retainedForm.closing) state.copy(isSaving = false) else state,
       onDismiss = viewModel::dismissForm,
+      closing = retainedForm.closing,
+      onHidden = retainedForm::clear,
       onNameChange = viewModel::onNameChange,
       onIconChange = viewModel::onIconChange,
       onColorChange = viewModel::onColorChange,
