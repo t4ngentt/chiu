@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +32,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +85,7 @@ import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.moneyInline
 import com.chiu.finance.ui.theme.moneyRow
 
+import com.chiu.finance.ui.icons.ChiuIcons
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlowScreen(
@@ -97,18 +99,11 @@ fun FlowScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
-        title = {
-          Text(
-            text =
-              (uiState as? DashboardUiState.Content)
-                ?.let { "${stringResource(R.string.flow_title)} · ${it.report.period.label}" }
-                ?: stringResource(R.string.flow_title)
-          )
-        },
+      ChiuTopAppBar(
+        title = { Text(stringResource(R.string.flow_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+            Icon(ChiuIcons.back, contentDescription = stringResource(R.string.back))
           }
         },
         actions = { PrivacyToggleButton() },
@@ -228,15 +223,8 @@ private fun FlowContent(
         } else {
           SankeyDiagram(report, summary, Modifier.fillMaxWidth().height(diagramHeight))
         }
-      }
-    }
-
-    if (report.totalMinorUnits != 0L) {
-      Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-          modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-          verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
+        if (report.totalMinorUnits != 0L) {
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
           TextButton(
             onClick = { tableExpanded = !tableExpanded },
             modifier = Modifier.semantics { stateDescription = tableState },

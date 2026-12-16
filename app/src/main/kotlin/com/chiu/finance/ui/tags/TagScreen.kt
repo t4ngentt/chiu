@@ -25,7 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +45,7 @@ import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.TagMark
 import com.chiu.finance.ui.components.rememberRetainedSheetState
 
+import com.chiu.finance.ui.icons.ChiuIcons
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TagScreen(
@@ -60,12 +61,12 @@ fun TagScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.tags_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -76,7 +77,7 @@ fun TagScreen(
       if (retainedForm.state == null) {
         ExtendedFloatingActionButton(
           onClick = viewModel::startAdd,
-          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+          icon = { Icon(ChiuIcons.add, contentDescription = null) },
           text = { Text(stringResource(R.string.add_tag)) },
           modifier = Modifier.testTag("add-tag"),
         )

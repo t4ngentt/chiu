@@ -27,7 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -54,6 +54,7 @@ import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+import com.chiu.finance.ui.icons.ChiuIcons
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LedgerScreen(
@@ -73,13 +74,13 @@ fun LedgerScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(account?.name ?: stringResource(R.string.ledger_title)) },
         actions = { PrivacyToggleButton() },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -91,7 +92,7 @@ fun LedgerScreen(
       if (target != null && !target.archived) {
         ExtendedFloatingActionButton(
           onClick = { addTransactionViewModel.openForAccount(target.id) },
-          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+          icon = { Icon(ChiuIcons.add, contentDescription = null) },
           text = { Text(stringResource(R.string.add_transaction)) },
         )
       }

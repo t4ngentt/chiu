@@ -18,13 +18,13 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,12 +73,12 @@ fun NetWorthScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.net_worth)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -154,7 +154,7 @@ private fun NetWorthContent(
       item(key = "currencies") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           report.snapshots.forEach { option ->
-            FilterChip(
+            ChiuFilterChip(
               selected = option.currency.code == snapshot.currency.code,
               onClick = { currencyCode = option.currency.code },
               label = { Text("${option.currency.code} ${option.currency.symbol}") },

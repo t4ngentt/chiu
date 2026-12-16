@@ -85,7 +85,7 @@ fun CategoryMark(
 fun TagMark(
   tag: Tag,
   modifier: Modifier = Modifier,
-  size: Dp = 18.dp,
+  size: Dp = 20.dp,
   announce: Boolean = true,
 ) {
   val dark = isDarkMarkBackground(MaterialTheme.colorScheme.background)
@@ -106,7 +106,7 @@ fun TagMark(
       Icon(
         imageVector = ChiuIcons.category(tag.icon),
         contentDescription = null,
-        modifier = Modifier.size(size * 0.62f),
+        modifier = Modifier.size(size * 0.65f),
         tint = glyph,
       )
     }
@@ -119,13 +119,13 @@ fun TagMark(
           .background(markDiscColor(tag.color))
           .border(1.dp, glyph.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
           .then(semantics)
-          .widthIn(max = 96.dp)
+          .widthIn(max = 140.dp)
           .padding(horizontal = 5.dp, vertical = 1.dp),
       contentAlignment = Alignment.Center,
     ) {
       MarkText(
         text = tag.name,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
       )
     }
@@ -161,16 +161,13 @@ fun TagMarksRow(
 
 @Composable
 private fun MarkText(text: String, style: TextStyle, color: Color) {
-  val density = LocalDensity.current
-  CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
-    Text(
-      text = text,
-      style = style,
-      color = color,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
-  }
+  Text(
+    text = text,
+    style = style,
+    color = color,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+  )
 }
 
 private fun monogram(name: String): String {

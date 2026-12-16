@@ -24,7 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -86,6 +86,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+import com.chiu.finance.ui.icons.ChiuIcons
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddTransactionSheet(
@@ -260,17 +261,17 @@ fun AddTransactionSheet(
         )
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          FilterChip(
+          ChiuFilterChip(
             selected = !form.isTransfer && form.type == TransactionType.EXPENSE,
             onClick = { onTypeChange(TransactionType.EXPENSE) },
             label = { Text(stringResource(R.string.expense)) },
           )
-          FilterChip(
+          ChiuFilterChip(
             selected = !form.isTransfer && form.type == TransactionType.INCOME,
             onClick = { onTypeChange(TransactionType.INCOME) },
             label = { Text(stringResource(R.string.income)) },
           )
-          FilterChip(
+          ChiuFilterChip(
             selected = form.isTransfer,
             onClick = onTransferChange,
             label = { Text(stringResource(R.string.transfer)) },
@@ -283,15 +284,15 @@ fun AddTransactionSheet(
             AssistChip(
               onClick = { showNewCategory = true },
               label = { Text(stringResource(R.string.new_category)) },
-              leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+              leadingIcon = { Icon(ChiuIcons.add, contentDescription = null) },
             )
-            FilterChip(
+            ChiuFilterChip(
               selected = form.categoryId == null,
               onClick = { onCategoryChange(null) },
               label = { Text(stringResource(R.string.no_category)) },
             )
             visibleCategories.forEach { category ->
-              FilterChip(
+              ChiuFilterChip(
                 selected = form.categoryId == category.id,
                 onClick = { onCategoryChange(category.id) },
                 label = { Text(categoryLabel(category, categories)) },
@@ -308,7 +309,7 @@ fun AddTransactionSheet(
           accounts
             .filter { !it.archived || it.id == form.accountId }
             .forEach { account ->
-              FilterChip(
+              ChiuFilterChip(
                 selected = form.accountId == account.id,
                 onClick = { onAccountChange(account.id) },
                 label = { Text(account.name) },
@@ -327,7 +328,7 @@ fun AddTransactionSheet(
           Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             accounts.filter { it.id != form.accountId && !it.archived }.forEach { account ->
-              FilterChip(
+              ChiuFilterChip(
                 selected = form.destinationAccountId == account.id,
                 onClick = { onDestinationChange(account.id) },
                 label = { Text(account.name) },
@@ -391,12 +392,12 @@ fun AddTransactionSheet(
                 style = MaterialTheme.typography.labelLarge,
               )
               FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
+                ChiuFilterChip(
                   selected = form.spendClass == SpendClass.SPEND,
                   onClick = { onSpendClassChange(SpendClass.SPEND) },
                   label = { Text(stringResource(R.string.spending)) },
                 )
-                FilterChip(
+                ChiuFilterChip(
                   selected = form.spendClass == SpendClass.P2P,
                   onClick = { onSpendClassChange(SpendClass.P2P) },
                   label = { Text(stringResource(R.string.p2p_transfer)) },
@@ -417,7 +418,7 @@ fun AddTransactionSheet(
                 AssistChip(
                   onClick = { onTagToggle(tag.id) },
                   label = { Text(tag.name) },
-                  leadingIcon = { TagMark(tag = tag, size = 16.dp, announce = false) },
+                  leadingIcon = { TagMark(tag = tag, size = 18.dp, announce = false) },
                 )
               }
               AssistChip(
@@ -426,7 +427,7 @@ fun AddTransactionSheet(
                   showTagPicker = true
                 },
                 label = { Text(stringResource(R.string.add_tag)) },
-                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                leadingIcon = { Icon(ChiuIcons.add, contentDescription = null) },
                 modifier = Modifier.testTag("add-tag"),
               )
             }
@@ -466,7 +467,7 @@ fun AddTransactionSheet(
             )
 
             if (!form.isEditing) {
-              FilterChip(
+              ChiuFilterChip(
                 selected = form.saveAsFavourite,
                 onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
                 label = { Text(stringResource(R.string.save_as_favourite)) },

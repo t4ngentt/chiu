@@ -2,15 +2,13 @@ package com.chiu.finance.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -21,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -40,8 +39,8 @@ fun IconPicker(
 ) {
   FlowRow(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
     maxItemsInEachRow = 6,
   ) {
     IconChoiceCell(
@@ -71,35 +70,47 @@ fun ColorPicker(
 ) {
   FlowRow(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-    maxItemsInEachRow = 8,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    maxItemsInEachRow = 6,
   ) {
     TagPalette.colors.forEachIndexed { index, hex ->
       val isSelected = selected.equals(hex, ignoreCase = true)
       val label = paletteLabel(index)
       Box(
         modifier =
-          Modifier.size(36.dp)
+          Modifier.size(48.dp)
             .clip(CircleShape)
-            .background(swatchColor(hex))
-            .border(
-              width = if (isSelected) 3.dp else 0.dp,
-              color = MaterialTheme.colorScheme.onSurface,
-              shape = CircleShape,
+            .selectable(
+              selected = isSelected,
+              role = Role.RadioButton,
+              onClick = { onSelect(hex) },
             )
-            .clickable { onSelect(hex) }
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
       ) {
-        if (isSelected) {
-          val checkColor = if (swatchColor(hex).luminance() > 0.5f) Color.Black else Color.White
-          Icon(
-            imageVector = Icons.Rounded.Check,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = checkColor,
-          )
+        Box(
+          modifier =
+            Modifier.size(36.dp)
+              .clip(CircleShape)
+              .background(swatchColor(hex))
+              .border(
+                width = if (isSelected) 3.dp else 0.dp,
+                color = MaterialTheme.colorScheme.onSurface,
+                shape = CircleShape,
+              ),
+          contentAlignment = Alignment.Center,
+        ) {
+          if (isSelected) {
+            val checkColor =
+              if (swatchColor(hex).luminance() > 0.5f) Color.Black else Color.White
+            Icon(
+              imageVector = ChiuIcons.check,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+              tint = checkColor,
+            )
+          }
         }
       }
     }
@@ -115,31 +126,42 @@ private fun IconChoiceCell(
 ) {
   Box(
     modifier =
-      Modifier.size(44.dp)
+      Modifier.size(48.dp)
         .clip(CircleShape)
-        .background(
-          if (selected) MaterialTheme.colorScheme.primaryContainer
-          else MaterialTheme.colorScheme.surfaceVariant
+        .selectable(
+          selected = selected,
+          role = Role.RadioButton,
+          onClick = onClick,
         )
-        .border(
-          width = if (selected) 2.dp else 1.dp,
-          color =
-            if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outlineVariant,
-          shape = CircleShape,
-        )
-        .clickable(onClick = onClick)
         .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      modifier = Modifier.size(22.dp),
-      tint =
-        if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Box(
+      modifier =
+        Modifier.size(44.dp)
+          .clip(CircleShape)
+          .background(
+            if (selected) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant
+          )
+          .border(
+            width = if (selected) 2.dp else 1.dp,
+            color =
+              if (selected) MaterialTheme.colorScheme.primary
+              else MaterialTheme.colorScheme.outlineVariant,
+            shape = CircleShape,
+          ),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.size(22.dp),
+        tint =
+          if (selected) MaterialTheme.colorScheme.primary
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 

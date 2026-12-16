@@ -46,7 +46,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,7 +56,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -80,6 +80,8 @@ import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.tag.TagPalette
 import com.chiu.finance.ui.components.CategoryMark
+import com.chiu.finance.ui.components.ColorPicker
+import com.chiu.finance.ui.components.IconPicker
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.rememberRetainedSheetState
@@ -100,12 +102,12 @@ fun CategoryScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.categories_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -116,7 +118,7 @@ fun CategoryScreen(
       if (retainedForm.state == null) {
         ExtendedFloatingActionButton(
           onClick = { viewModel.startAdd(CategoryKind.EXPENSE) },
-          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+          icon = { Icon(ChiuIcons.add, contentDescription = null) },
           text = { Text(stringResource(R.string.add_category)) },
         )
       }
@@ -236,13 +238,13 @@ private fun CategoryRow(
     )
     IconButton(onClick = { onMove(category, true) }) {
       Icon(
-        imageVector = Icons.Default.KeyboardArrowUp,
+        imageVector = ChiuIcons.up,
         contentDescription = stringResource(R.string.move_up),
       )
     }
     IconButton(onClick = { onMove(category, false) }) {
       Icon(
-        imageVector = Icons.Default.KeyboardArrowDown,
+        imageVector = ChiuIcons.down,
         contentDescription = stringResource(R.string.move_down),
       )
     }
@@ -321,31 +323,12 @@ private fun CategoryFormSheet(
       }
 
       Text(stringResource(R.string.icon), style = MaterialTheme.typography.labelLarge)
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = 6,
-      ) {
-        IconChoiceCell(
-          selected = state.icon == null,
-          description = stringResource(R.string.icon_none),
-          icon = ChiuIcons.category(null),
-          onClick = { onIconChange(null) },
-        )
-        CategoryIconChoices.forEach { choice ->
-          IconChoiceCell(
-            selected = state.icon == choice.key,
-            description = stringResource(choice.labelRes),
-            icon = ChiuIcons.category(choice.key),
-            onClick = { onIconChange(choice.key) },
-          )
-        }
-      }
+      IconPicker(selected = state.icon, onSelect = onIconChange)
 
       Text(stringResource(R.string.category_kind), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CategoryKind.entries.forEach { kind ->
-          FilterChip(
+          ChiuFilterChip(
             selected = state.kind == kind,
             onClick = { onKindChange(kind) },
             label = {
@@ -361,7 +344,7 @@ private fun CategoryFormSheet(
 
       Text(stringResource(R.string.parent_category), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        ChiuFilterChip(
           selected = state.parentId == null,
           onClick = { onParentChange(null) },
           label = { Text(stringResource(R.string.no_parent)) },
@@ -369,7 +352,7 @@ private fun CategoryFormSheet(
         active
           .filter { it.kind == state.kind && it.parentId == null && it.id != state.categoryId }
           .forEach { parent ->
-            FilterChip(
+            ChiuFilterChip(
               selected = state.parentId == parent.id,
               onClick = { onParentChange(parent.id) },
               label = { Text(parent.name) },
@@ -378,42 +361,7 @@ private fun CategoryFormSheet(
       }
 
       Text(stringResource(R.string.color), style = MaterialTheme.typography.labelLarge)
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = 8,
-      ) {
-        TagPalette.colors.forEachIndexed { index, hex ->
-          val selected = state.color.equals(hex, ignoreCase = true)
-          val label = paletteLabel(index)
-          Box(
-            modifier =
-              Modifier.size(36.dp)
-                .clip(CircleShape)
-                .background(parseColor(hex))
-                .border(
-                  width = if (selected) 3.dp else 0.dp,
-                  color = MaterialTheme.colorScheme.onSurface,
-                  shape = CircleShape,
-                )
-                .clickable { onColorChange(hex) }
-                .semantics { contentDescription = label },
-            contentAlignment = Alignment.Center,
-          ) {
-            if (selected) {
-              val checkColor =
-                if (parseColor(hex).luminance() > 0.5f) Color.Black else Color.White
-              Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = checkColor,
-              )
-            }
-          }
-        }
-      }
-
+      ColorPicker(selected = state.color, onSelect = onColorChange)
       }
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       Column(
@@ -449,65 +397,12 @@ private fun CategoryFormSheet(
   }
 }
 
+
 private fun parseColor(hex: String?): Color =
   runCatching {
     Color(android.graphics.Color.parseColor(hex ?: "#5B616B"))
   }
     .getOrDefault(Color(0xFF5B616B))
-
-@Composable
-private fun IconChoiceCell(
-  selected: Boolean,
-  description: String,
-  icon: ImageVector,
-  onClick: () -> Unit,
-) {
-  Box(
-    modifier =
-      Modifier.size(44.dp)
-        .clip(CircleShape)
-        .background(
-          if (selected) MaterialTheme.colorScheme.primaryContainer
-          else MaterialTheme.colorScheme.surfaceVariant
-        )
-        .border(
-          width = if (selected) 2.dp else 1.dp,
-          color =
-            if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outlineVariant,
-          shape = CircleShape,
-        )
-        .clickable(onClick = onClick)
-        .semantics { contentDescription = description },
-    contentAlignment = Alignment.Center,
-  ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      modifier = Modifier.size(22.dp),
-      tint =
-        if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
-}
-
-@Composable
-private fun paletteLabel(index: Int): String =
-  stringResource(
-    when (index) {
-      0 -> R.string.palette_amber
-      1 -> R.string.palette_fern
-      2 -> R.string.palette_indigo
-      3 -> R.string.palette_coral
-      4 -> R.string.palette_rose
-      5 -> R.string.palette_orchid
-      6 -> R.string.palette_ember
-      7 -> R.string.palette_sky
-      8 -> R.string.palette_violet
-      else -> R.string.palette_mint
-    }
-  )
 
 private fun categoryIcon(icon: String?): ImageVector = ChiuIcons.category(icon)
 

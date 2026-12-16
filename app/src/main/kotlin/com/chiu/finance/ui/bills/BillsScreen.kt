@@ -32,7 +32,7 @@ import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import com.chiu.finance.ui.security.ChiuDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,7 +47,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -151,12 +151,12 @@ fun BillsScreen(
       )
     },
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.bills_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -165,7 +165,7 @@ fun BillsScreen(
           PrivacyToggleButton()
           IconButton(onClick = viewModel::startAdd) {
             Icon(
-              imageVector = Icons.Default.Add,
+              imageVector = ChiuIcons.add,
               contentDescription = stringResource(R.string.bills_add),
             )
           }
@@ -184,7 +184,7 @@ fun BillsScreen(
         }
       BillsUiState.Empty ->
         ChiuEmptyState(
-          icon = ChiuIcons.budgets,
+          icon = ChiuIcons.bills,
           title = stringResource(R.string.bills_empty_title),
           body = stringResource(R.string.bills_empty_body),
           actionLabel = stringResource(R.string.bills_add),
@@ -335,7 +335,7 @@ private fun BillsContent(
 
   if (content.bills.isEmpty()) {
     ChiuEmptyState(
-      icon = ChiuIcons.budgets,
+      icon = ChiuIcons.bills,
       title = stringResource(R.string.bills_empty_title),
       body = stringResource(R.string.bills_empty_body),
       actionLabel = stringResource(R.string.bills_add),
@@ -440,9 +440,9 @@ private fun BillOccurrenceRow(
 ) {
   var menu by remember { mutableStateOf(false) }
   val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-  Card(Modifier.fillMaxWidth()) {
+  Column(Modifier.fillMaxWidth()) {
     Row(
-      modifier = Modifier.padding(14.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -489,7 +489,7 @@ private fun BillOccurrenceRow(
       }
       Box {
         IconButton(onClick = { menu = true }) {
-          Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.bills_series))
+          Icon(ChiuIcons.more, contentDescription = stringResource(R.string.bills_series))
         }
         ChiuDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
           if (row.occurrence.isOpen) {
@@ -538,6 +538,7 @@ private fun BillOccurrenceRow(
         }
       }
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   }
 }
 
@@ -548,9 +549,9 @@ private fun PausedBillRow(
   onEdit: () -> Unit,
   onDelete: () -> Unit,
 ) {
-  Card(Modifier.fillMaxWidth()) {
+  Column(Modifier.fillMaxWidth()) {
     Row(
-      modifier = Modifier.padding(14.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -567,6 +568,7 @@ private fun PausedBillRow(
         Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
       }
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   }
 }
 
@@ -662,12 +664,12 @@ private fun BillEditorSheet(
         )
       Text(stringResource(R.string.bills_type), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        ChiuFilterChip(
           selected = form.type == TransactionType.EXPENSE,
           onClick = { onTypeChange(TransactionType.EXPENSE) },
           label = { Text(stringResource(R.string.expense)) },
         )
-        FilterChip(
+        ChiuFilterChip(
           selected = form.type == TransactionType.INCOME,
           onClick = { onTypeChange(TransactionType.INCOME) },
           label = { Text(stringResource(R.string.income)) },
@@ -676,7 +678,7 @@ private fun BillEditorSheet(
       Text(stringResource(R.string.account), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         accounts.forEach { account ->
-          FilterChip(
+          ChiuFilterChip(
             selected = form.accountId == account.id,
             onClick = { onAccountChange(account.id) },
             label = { Text(account.name) },
@@ -685,13 +687,13 @@ private fun BillEditorSheet(
       }
       Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        ChiuFilterChip(
           selected = form.categoryId == null,
           onClick = { onCategoryChange(null) },
           label = { Text(stringResource(R.string.no_category)) },
         )
         visibleCategories.forEach { category ->
-          FilterChip(
+          ChiuFilterChip(
             selected = form.categoryId == category.id,
             onClick = { onCategoryChange(category.id) },
             label = { Text(category.name) },
@@ -701,7 +703,7 @@ private fun BillEditorSheet(
       Text(stringResource(R.string.bills_cadence), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         RecurringCadence.entries.forEach { cadence ->
-          FilterChip(
+          ChiuFilterChip(
             selected = form.cadence == cadence,
             onClick = { onCadenceChange(cadence) },
             label = { Text(cadenceLabel(cadence)) },
@@ -720,7 +722,7 @@ private fun BillEditorSheet(
           Text(stringResource(R.string.bills_day_of_week), style = MaterialTheme.typography.labelLarge)
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DayOfWeek.entries.forEach { day ->
-              FilterChip(
+              ChiuFilterChip(
                 selected = form.dayOfWeek == day,
                 onClick = { onDayOfWeekChange(day) },
                 label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },

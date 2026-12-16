@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.chiu.finance.R
 
+import com.chiu.finance.ui.icons.ChiuIcons
 /**
  * Whether money values are masked app-wide.
  *
@@ -34,7 +35,7 @@ fun PrivacyToggleButton(
 ) {
   IconButton(onClick = onToggle, modifier = modifier) {
     Icon(
-      imageVector = if (hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+      imageVector = if (hidden) ChiuIcons.visibilityOff else ChiuIcons.visibility,
       contentDescription =
         stringResource(if (hidden) R.string.show_amounts else R.string.hide_amounts),
     )

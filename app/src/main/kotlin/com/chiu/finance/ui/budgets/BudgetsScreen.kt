@@ -38,7 +38,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +50,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -131,7 +131,7 @@ fun BudgetsScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.dock_budgets)) },
         actions = { PrivacyToggleButton() },
       )
@@ -244,7 +244,7 @@ private fun BudgetsContent(
         if (state.currencies.size > 1) {
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.currencies.forEach { currency ->
-              FilterChip(
+              ChiuFilterChip(
                 selected = currency == state.currency,
                 onClick = { onCurrencyChange(currency.code) },
                 label = { Text("${currency.code} ${currency.symbol}") },
@@ -700,7 +700,7 @@ private fun CategoryBudgetForm(
     categories
       .filter { it.kind == CategoryKind.EXPENSE }
       .forEach { category ->
-        FilterChip(
+        ChiuFilterChip(
           selected = state.categoryId == category.id,
           onClick = { viewModel.onCategoryChange(category.id) },
           label = { Text(category.name) },

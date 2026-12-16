@@ -88,6 +88,7 @@ import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.preferences.ThemeMode
+import com.chiu.finance.ui.components.ChiuChoiceRow
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -196,7 +197,7 @@ internal fun OnboardingLayout(
             } else {
               IconButton(onClick = onBack) {
                 Icon(
-                  imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                  imageVector = ChiuIcons.back,
                   contentDescription = stringResource(R.string.onboarding_back),
                 )
               }
@@ -536,36 +537,12 @@ private fun CurrencyStep(
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Currencies.all.forEach { currency ->
-        Surface(
-          shape = RoundedCornerShape(16.dp),
-          color =
-            if (content.currency == currency) LocalChiuColors.current.sage
-            else MaterialTheme.colorScheme.surface,
-          border =
-            androidx.compose.foundation.BorderStroke(
-              if (content.currency == currency) 1.5.dp else 1.dp,
-              if (content.currency == currency) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.outlineVariant,
-            ),
-          modifier =
-            Modifier.fillMaxWidth().selectable(
-              selected = content.currency == currency,
-              role = Role.RadioButton,
-              onClick = { onCurrencyChange(currency) },
-            ),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = "${currency.code} · ${currency.symbol}",
-              style = MaterialTheme.typography.titleMedium,
-              modifier = Modifier.weight(1f),
-            )
-            RadioButton(selected = content.currency == currency, onClick = null)
-          }
-        }
+        ChiuChoiceRow(
+          title = "${currency.code} · ${currency.symbol}",
+          selected = content.currency == currency,
+          onClick = { onCurrencyChange(currency) },
+          boxed = true,
+        )
       }
     }
     Text(stringResource(R.string.onboarding_grouping_title), style = MaterialTheme.typography.titleSmall)
@@ -607,31 +584,12 @@ private fun CurrencyStep(
 
 @Composable
 private fun GroupingChoice(label: String, selected: Boolean, onClick: () -> Unit) {
-  Surface(
-    shape = RoundedCornerShape(12.dp),
-    color =
-      if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
-    border =
-      androidx.compose.foundation.BorderStroke(
-        if (selected) 1.5.dp else 1.dp,
-        if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.outlineVariant,
-      ),
-    modifier =
-      Modifier.fillMaxWidth().selectable(
-        selected = selected,
-        role = Role.RadioButton,
-        onClick = onClick,
-      ),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-      RadioButton(selected = selected, onClick = null)
-    }
-  }
+  ChiuChoiceRow(
+    title = label,
+    selected = selected,
+    onClick = onClick,
+    boxed = true,
+  )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -670,36 +628,12 @@ private fun AccountStep(
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       AccountType.entries.forEach { type ->
-        val selected = content.type == type
-        Surface(
-          shape = RoundedCornerShape(12.dp),
-          color =
-            if (selected) LocalChiuColors.current.sage else MaterialTheme.colorScheme.surface,
-          border =
-            androidx.compose.foundation.BorderStroke(
-              if (selected) 1.5.dp else 1.dp,
-              if (selected) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.outlineVariant,
-            ),
-          modifier =
-            Modifier.fillMaxWidth().selectable(
-              selected = selected,
-              role = Role.RadioButton,
-              onClick = { onTypeChange(type) },
-            ),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = typeLabel(type),
-              style = MaterialTheme.typography.bodyMedium,
-              modifier = Modifier.weight(1f),
-            )
-            RadioButton(selected = selected, onClick = null)
-          }
-        }
+        ChiuChoiceRow(
+          title = typeLabel(type),
+          selected = content.type == type,
+          onClick = { onTypeChange(type) },
+          boxed = true,
+        )
       }
     }
     OutlinedTextField(

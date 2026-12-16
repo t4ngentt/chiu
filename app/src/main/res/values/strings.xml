@@ -55,6 +55,10 @@
     <string name="palette_violet">Violet</string>
     <string name="palette_mint">Mint</string>
     <string name="accounts_title">Accounts</string>
+    <plurals name="accounts_count">
+        <item quantity="one">%d account</item>
+        <item quantity="other">%d accounts</item>
+    </plurals>
     <string name="accounts_empty_title">No accounts yet</string>
     <string name="accounts_empty_body">Add your first account to start tracking.</string>
     <string name="add_account">Add account</string>

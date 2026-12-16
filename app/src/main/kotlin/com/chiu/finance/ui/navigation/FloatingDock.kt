@@ -62,7 +62,7 @@ import kotlinx.coroutines.launch
 enum class DockDestination(val icon: ImageVector, val labelRes: Int) {
   HOME(ChiuIcons.home, R.string.dock_home),
   TRANSACTIONS(ChiuIcons.transactions, R.string.dock_transactions),
-  BUDGETS(ChiuIcons.budgets, R.string.dock_budgets),
+  BUDGETS(ChiuIcons.plan, R.string.dock_budgets),
   CALENDAR(ChiuIcons.calendar, R.string.dock_calendar),
 }
 
@@ -147,14 +147,14 @@ fun FloatingDock(
                 contentDescription = label
               }
               .onGloballyPositioned { coordinates -> bounds[destination] = coordinates.boundsInParent() }
+              .clip(RoundedCornerShape(50))
               .clickable(role = Role.Tab) { onSelect(destination) }
           if (active) {
             Row(
               modifier =
                 itemModifier
                   .heightIn(min = 48.dp)
-                  .clip(RoundedCornerShape(50))
-                  .padding(horizontal = if (largeText) 14.dp else 6.dp)
+                  .padding(horizontal = if (largeText) 14.dp else 10.dp)
                   .testTag("dock-${destination.name}"),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.Center,
@@ -163,10 +163,10 @@ fun FloatingDock(
                 destination.icon,
                 contentDescription = null,
                 tint = accents.onDockActive,
-                modifier = Modifier.size(if (largeText) 20.dp else 18.dp),
+                modifier = Modifier.size(20.dp),
               )
               if (!largeText) {
-                Spacer(Modifier.width(3.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
                   text = label,
                   style = MaterialTheme.typography.labelMedium,
@@ -187,7 +187,7 @@ fun FloatingDock(
           } else {
             Box(
               modifier =
-                itemModifier.size(48.dp).clip(CircleShape).testTag("dock-${destination.name}"),
+                itemModifier.size(48.dp).testTag("dock-${destination.name}"),
               contentAlignment = Alignment.Center,
             ) {
               Icon(

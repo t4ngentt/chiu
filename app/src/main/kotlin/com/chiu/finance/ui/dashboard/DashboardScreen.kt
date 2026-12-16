@@ -36,7 +36,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -299,7 +299,7 @@ private fun DashboardContent(
         PrivacyToggleButton()
         IconButton(onClick = onOpenSettings) {
           Icon(
-            imageVector = Icons.Default.Settings,
+            imageVector = ChiuIcons.settings,
             contentDescription = stringResource(R.string.settings),
           )
         }
@@ -326,7 +326,7 @@ private fun DashboardContent(
       item(key = "currencies") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           state.report.currencies.forEach { report ->
-            FilterChip(
+            ChiuFilterChip(
               selected = report.currency == selected.currency,
               onClick = { onCurrencyChange(report.currency.code) },
               label = { Text("${report.currency.code} ${report.currency.symbol}") },
@@ -483,21 +483,22 @@ private fun DashboardContent(
     }
 
     item(key = "flow-card") {
-      Card(onClick = onOpenFlow, modifier = Modifier.fillMaxWidth()) {
-        Row(
-          modifier = Modifier.padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.view_flow), style = MaterialTheme.typography.titleMedium)
-            Text(
-              text = stringResource(R.string.view_flow_body, period.label),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable(onClick = onOpenFlow)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(stringResource(R.string.view_flow), style = MaterialTheme.typography.titleMedium)
+          Text(
+            text = stringResource(R.string.view_flow_body, period.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null)
       }
     }
   }
@@ -656,32 +657,30 @@ private fun QuickActionCompact(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = 48.dp),
-    shape = MaterialTheme.shapes.small,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+  Column(
+    modifier =
+      modifier
+        .heightIn(min = 48.dp)
+        .clip(MaterialTheme.shapes.small)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 2.dp, vertical = 6.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.Center,
   ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Center,
-    ) {
-      Icon(
-        icon,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-        tint = MaterialTheme.colorScheme.primary,
-      )
-      Spacer(Modifier.height(2.dp))
-      Text(
-        text = stringResource(labelRes),
-        style = MaterialTheme.typography.labelSmall,
-        textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
+    Icon(
+      icon,
+      contentDescription = null,
+      modifier = Modifier.size(18.dp),
+      tint = MaterialTheme.colorScheme.primary,
+    )
+    Spacer(Modifier.height(2.dp))
+    Text(
+      text = stringResource(labelRes),
+      style = MaterialTheme.typography.labelSmall,
+      textAlign = TextAlign.Center,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 
@@ -692,42 +691,7 @@ private fun QuickAction(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = 78.dp),
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-  ) {
-    Column(
-      modifier = Modifier.fillMaxSize().padding(8.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Center,
-    ) {
-      Box(
-        modifier =
-          Modifier.size(40.dp)
-            .clip(CircleShape)
-            .background(LocalChiuColors.current.sage),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          icon,
-          contentDescription = null,
-          modifier = Modifier.size(20.dp),
-          tint = MaterialTheme.colorScheme.primary,
-        )
-      }
-      Spacer(Modifier.height(6.dp))
-      Text(
-        text = stringResource(labelRes),
-        style = MaterialTheme.typography.labelSmall,
-        textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
-  }
+  QuickActionCompact(icon = icon, labelRes = labelRes, onClick = onClick, modifier = modifier.heightIn(min = 64.dp))
 }
 
 @Composable
@@ -782,7 +746,7 @@ private fun PeriodHeader(
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         DashboardRange.entries.forEach { option ->
-          FilterChip(
+          ChiuFilterChip(
             selected = option == range,
             onClick = { onRangeChange(option) },
             label = { Text(rangeLabel(option)) },
@@ -899,8 +863,7 @@ private fun ComingUpSection(
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionHeading(stringResource(R.string.coming_up))
     if (rows.isNotEmpty()) {
-      Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(vertical = 4.dp)) {
+      Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
           rows.forEachIndexed { index, row ->
             Row(
               modifier =
@@ -947,15 +910,12 @@ private fun ComingUpSection(
             }
           }
         }
-      }
     } else if (hasBills) {
-      Card(modifier = Modifier.fillMaxWidth()) {
-        Text(
-          text = stringResource(R.string.all_caught_up),
-          style = MaterialTheme.typography.titleSmall,
-          modifier = Modifier.padding(16.dp),
-        )
-      }
+      Text(
+        text = stringResource(R.string.all_caught_up),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(vertical = 8.dp),
+      )
     }
     if (hasBills) {
       TextButton(

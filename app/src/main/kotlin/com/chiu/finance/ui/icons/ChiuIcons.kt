@@ -1,6 +1,20 @@
 package com.chiu.finance.ui.icons
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.DonutLarge
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EventRepeat
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -121,6 +135,19 @@ object ChiuIcons {
   val accounts: ImageVector = Icons.Rounded.AccountBalanceWallet
   val home: ImageVector = Icons.Rounded.Home
   val transactions: ImageVector = Icons.Rounded.ReceiptLong
-  val budgets: ImageVector = Icons.Rounded.StackedBarChart
+  val plan: ImageVector = Icons.Rounded.DonutLarge
+  val bills: ImageVector = Icons.Rounded.EventRepeat
   val calendar: ImageVector = Icons.Rounded.CalendarMonth
+  val back: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack
+  val add: ImageVector = Icons.Rounded.Add
+  val edit: ImageVector = Icons.Rounded.Edit
+  val settings: ImageVector = Icons.Rounded.Settings
+  val more: ImageVector = Icons.Rounded.MoreVert
+  val search: ImageVector = Icons.Rounded.Search
+  val filter: ImageVector = Icons.Rounded.FilterList
+  val checklist: ImageVector = Icons.Rounded.Checklist
+  val up: ImageVector = Icons.Rounded.KeyboardArrowUp
+  val down: ImageVector = Icons.Rounded.KeyboardArrowDown
+  val visibility: ImageVector = Icons.Rounded.Visibility
+  val visibilityOff: ImageVector = Icons.Rounded.VisibilityOff
 }

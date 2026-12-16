@@ -47,7 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -81,6 +81,7 @@ import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.UserPreferences
+import com.chiu.finance.ui.components.ChiuChoiceRow
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -91,6 +92,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+import com.chiu.finance.ui.icons.ChiuIcons
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -148,12 +150,12 @@ fun SettingsScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.settings_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -320,7 +322,7 @@ private fun SettingsContent(
       modifier
         .fillMaxSize()
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = 20.dp, vertical = 12.dp),
+        .padding(horizontal = 16.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(28.dp),
   ) {
     SettingsSection(
@@ -329,21 +331,18 @@ private fun SettingsContent(
     ) {
       Column(modifier = Modifier.testTag("manage-group")) {
         OrganizingCard(
-          icon = Icons.Rounded.Category,
           title = stringResource(R.string.categories_title),
           hint = stringResource(R.string.categories_hint),
           onClick = onOpenCategories,
           modifier = Modifier.testTag("categories-card"),
         )
         OrganizingCard(
-          icon = Icons.Rounded.Sell,
           title = stringResource(R.string.tags_title),
           hint = stringResource(R.string.tags_hint),
           onClick = onOpenTags,
           modifier = Modifier.testTag("tags-card"),
         )
         OrganizingCard(
-          icon = Icons.Rounded.EventRepeat,
           title = stringResource(R.string.bills_title),
           hint = stringResource(R.string.bills_settings_hint),
           onClick = onOpenBills,
@@ -698,7 +697,6 @@ private fun lastExportLabel(epochMillis: Long?): String =
 
 @Composable
 private fun OrganizingCard(
-  icon: androidx.compose.ui.graphics.vector.ImageVector,
   title: String,
   hint: String,
   onClick: () -> Unit,
@@ -708,15 +706,9 @@ private fun OrganizingCard(
     modifier =
       modifier.fillMaxWidth()
         .clickable(onClick = onClick)
-        .padding(vertical = 12.dp),
+        .padding(horizontal = 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.primary,
-    )
-    Spacer(Modifier.width(16.dp))
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(title, style = MaterialTheme.typography.titleSmall)
       Text(
@@ -763,26 +755,12 @@ private fun ChoiceRow(
   selected: Boolean,
   onClick: () -> Unit,
 ) {
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    RadioButton(selected = selected, onClick = null)
-    Spacer(Modifier.width(12.dp))
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(text = title, style = MaterialTheme.typography.titleSmall)
-      if (subtitle != null) {
-        Text(
-          text = subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
-  }
+  ChiuChoiceRow(
+    title = title,
+    subtitle = subtitle,
+    selected = selected,
+    onClick = onClick,
+  )
 }
 
 @Composable

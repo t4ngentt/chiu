@@ -68,7 +68,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -249,13 +249,13 @@ fun TransactionsScreen(
       )
     },
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.transactions_title)) },
         navigationIcon = {
           if (onBack != null) {
             IconButton(onClick = onBack) {
               Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                imageVector = ChiuIcons.back,
                 contentDescription = stringResource(R.string.back),
               )
             }
@@ -276,7 +276,7 @@ fun TransactionsScreen(
           onValueChange = viewModel::onQueryChange,
           placeholder = { Text(stringResource(R.string.search_transactions)) },
           leadingIcon = {
-            Icon(imageVector = Icons.Default.Search, contentDescription = null)
+            Icon(imageVector = ChiuIcons.search, contentDescription = null)
           },
           singleLine = true,
           shape = CircleShape,
@@ -291,7 +291,7 @@ fun TransactionsScreen(
         ) {
           IconButton(onClick = { showFilters = true }) {
             Icon(
-              imageVector = Icons.Default.FilterList,
+              imageVector = ChiuIcons.filter,
               contentDescription = stringResource(R.string.filters),
             )
           }
@@ -307,7 +307,7 @@ fun TransactionsScreen(
           }
         ) {
           Icon(
-            imageVector = if (selecting) Icons.Default.Check else Icons.Default.Checklist,
+            imageVector = if (selecting) ChiuIcons.check else ChiuIcons.checklist,
             contentDescription =
               stringResource(
                 if (selecting) R.string.done else R.string.select_transactions

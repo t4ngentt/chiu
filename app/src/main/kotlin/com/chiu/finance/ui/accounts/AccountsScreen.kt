@@ -35,7 +35,7 @@ import com.chiu.finance.ui.security.ChiuDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
+import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,7 +46,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -109,12 +110,12 @@ fun AccountsScreen(
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      ChiuTopAppBar(
         title = { Text(stringResource(R.string.accounts_title)) },
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              imageVector = ChiuIcons.back,
               contentDescription = stringResource(R.string.back),
             )
           }
@@ -129,7 +130,7 @@ fun AccountsScreen(
           }
           IconButton(onClick = { menuOpen = true }) {
             Icon(
-              imageVector = Icons.Default.MoreVert,
+              imageVector = ChiuIcons.more,
               contentDescription = stringResource(R.string.more),
             )
           }
@@ -164,7 +165,7 @@ fun AccountsScreen(
       if (retainedForm.state == null && uiState is AccountsUiState.Content) {
         ExtendedFloatingActionButton(
           onClick = addTransactionViewModel::open,
-          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+          icon = { Icon(ChiuIcons.add, contentDescription = null) },
           text = { Text(stringResource(R.string.add_transaction)) },
         )
       }
@@ -244,11 +245,42 @@ private fun AccountList(
   onOpenLedger: (String) -> Unit,
   onEdit: (AccountUi) -> Unit,
 ) {
+  val totalsByCurrency = accounts.groupBy { it.account.currency }
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
+    item(key = "accounts-summary") {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Text(
+          text = pluralStringResource(R.plurals.accounts_count, accounts.size, accounts.size),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        totalsByCurrency.forEach { (currency, rows) ->
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = currency.code,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AmountText(
+              amountMinorUnits = rows.sumOf { it.balance.netMinorUnits },
+              currency = currency,
+              style = MaterialTheme.typography.moneyRow,
+            )
+          }
+        }
+      }
+    }
     items(accounts, key = { it.account.id }) { ui ->
       AccountCard(
         ui = ui,
@@ -264,19 +296,29 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
   val account = ui.account
   Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
     Row(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       TypeBadge(account.type)
       Spacer(Modifier.width(12.dp))
       Column(Modifier.weight(1f)) {
-        Text(
-          text = account.name,
-          style = MaterialTheme.typography.titleMedium,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            text = account.name,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+          )
+          IconButton(onClick = onEdit) {
+            Icon(
+              imageVector = ChiuIcons.edit,
+              contentDescription = stringResource(R.string.edit_account),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
         Text(
           text = "${typeLabel(account.type)} · ${account.currency.code}",
           style = MaterialTheme.typography.bodySmall,
@@ -284,15 +326,6 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
         )
       }
       Spacer(Modifier.width(8.dp))
-      IconButton(onClick = onEdit) {
-        Icon(
-          imageVector = Icons.Default.Edit,
-          contentDescription = stringResource(R.string.edit_account),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(20.dp),
-        )
-      }
-      Spacer(Modifier.width(4.dp))
       Column(horizontalAlignment = Alignment.End) {
         if (account.type.isLiability) {
           Text(
@@ -404,7 +437,7 @@ internal fun AccountFormSheet(
       Text(stringResource(R.string.account_type), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AccountType.entries.forEach { type ->
-          FilterChip(
+          ChiuFilterChip(
             selected = state.type == type,
             onClick = { onTypeChange(type) },
             label = { Text(typeLabel(type)) },
@@ -415,7 +448,7 @@ internal fun AccountFormSheet(
       Text(stringResource(R.string.account_currency), style = MaterialTheme.typography.labelLarge)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Currencies.all.forEach { currency ->
-          FilterChip(
+          ChiuFilterChip(
             selected = state.currency == currency,
             onClick = { onCurrencyChange(currency) },
             enabled = !state.isEditing,
