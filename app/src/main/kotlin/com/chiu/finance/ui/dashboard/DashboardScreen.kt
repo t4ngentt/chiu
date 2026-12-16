@@ -1101,14 +1101,14 @@ private fun AccountBadge(account: Account) {
     modifier =
       Modifier.size(40.dp)
         .clip(CircleShape)
-        .background(LocalChiuColors.current.sage),
+        .background(LocalChiuColors.current.infoDisc),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       imageVector = ChiuIcons.account(account.type),
       contentDescription = null,
       modifier = Modifier.size(20.dp),
-      tint = MaterialTheme.colorScheme.primary,
+      tint = LocalChiuColors.current.onInfoDisc,
     )
   }
 }

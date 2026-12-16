@@ -71,6 +71,27 @@ class ThemeContrastTest {
     assertContrast(dark.heroMuted, dark.heroSurface, 4.5)
   }
 
+  @Test
+  fun dark_tonal_ladder_and_neutral_info_discs_are_legible() {
+    assertTrue(ratio(SurfaceDark, PaperDark) >= 1.14)
+    assertTrue(ratio(SageDark, PaperDark) >= 1.30)
+    assertTrue(ratio(ForestDark, PaperDark) >= 1.35)
+    assertContrast(MutedInkDark, PaperDark, 4.5)
+    assertContrast(OnInfoDiscLight, InfoDiscLight, 4.5)
+    assertContrast(OnInfoDiscDark, InfoDiscDark, 4.5)
+    assertTrue(OnInfoDiscLight != EmeraldLight)
+  }
+
+  @Test
+  fun calendar_heat_steps_are_ordered_and_separated() {
+    assertTrue(HeatLowLight.luminance() > HeatMidLight.luminance())
+    assertTrue(HeatMidLight.luminance() > HeatHighLight.luminance())
+    assertTrue(HeatHighDark.luminance() > HeatMidDark.luminance())
+    assertTrue(HeatMidDark.luminance() > HeatLowDark.luminance())
+    assertTrue(ratio(HeatLowLight, HeatMidLight) >= 1.30)
+    assertTrue(ratio(HeatMidLight, HeatHighLight) >= 1.50)
+  }
+
   private fun assertContrast(a: Color, b: Color, minimum: Double) {
     val ratio = ratio(a, b)
     assertTrue("$a on $b was $ratio, wanted >= $minimum", ratio >= minimum)

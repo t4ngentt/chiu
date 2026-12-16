@@ -33,6 +33,11 @@ data class ChiuColors(
   val dockActive: Color,
   val onDockActive: Color,
   val todayRing: Color,
+  val infoDisc: Color,
+  val onInfoDisc: Color,
+  val heatLow: Color,
+  val heatMid: Color,
+  val heatHigh: Color,
 )
 
 val LocalChiuColors =
@@ -53,6 +58,11 @@ val LocalChiuColors =
       dockActive = ForestLight,
       onDockActive = OnForestLight,
       todayRing = ForestLight,
+      infoDisc = InfoDiscLight,
+      onInfoDisc = OnInfoDiscLight,
+      heatLow = HeatLowLight,
+      heatMid = HeatMidLight,
+      heatHigh = HeatHighLight,
     )
   }
 
@@ -162,6 +172,11 @@ internal fun chiuColors(darkTheme: Boolean): ChiuColors =
     dockActive = if (darkTheme) EmeraldContainerDark else SageLight,
     onDockActive = if (darkTheme) InkDark else InkLight,
     todayRing = if (darkTheme) EmeraldDark else ForestLight,
+    infoDisc = if (darkTheme) InfoDiscDark else InfoDiscLight,
+    onInfoDisc = if (darkTheme) OnInfoDiscDark else OnInfoDiscLight,
+    heatLow = if (darkTheme) HeatLowDark else HeatLowLight,
+    heatMid = if (darkTheme) HeatMidDark else HeatMidLight,
+    heatHigh = if (darkTheme) HeatHighDark else HeatHighLight,
   )
 
 @Composable

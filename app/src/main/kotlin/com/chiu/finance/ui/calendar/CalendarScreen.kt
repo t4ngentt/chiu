@@ -361,12 +361,16 @@ private fun MonthSummary(
         style = MaterialTheme.typography.labelSmall,
         color = muted,
       )
-      repeat(3) { index ->
+      listOf(
+        LocalChiuColors.current.heatLow,
+        LocalChiuColors.current.heatMid,
+        LocalChiuColors.current.heatHigh,
+      ).forEach { step ->
         Box(
           modifier =
             Modifier.size(12.dp)
               .clip(RoundedCornerShape(3.dp))
-              .background(primary.copy(alpha = heatAlpha(index + 1)))
+              .background(step)
               .border(
                 1.dp,
                 MaterialTheme.colorScheme.outlineVariant,
@@ -457,8 +461,16 @@ private fun RowScope.DayCell(
   val locale = LocalConfiguration.current.locales[0]
   val hidden = LocalPrivacy.current
   val heat = PrivacyGeometry.maskHeatLevel(heatLevel(day.spendMinorUnits, maxDaySpendMinorUnits), hidden)
+  val colors = LocalChiuColors.current
   val primary = MaterialTheme.colorScheme.primary
-  val todayRing = LocalChiuColors.current.todayRing
+  val todayRing = colors.todayRing
+  val heatColor =
+    when (heat) {
+      1 -> colors.heatLow
+      2 -> colors.heatMid
+      3 -> colors.heatHigh
+      else -> Color.Transparent
+    }
   val grouping = effectiveGrouping(currency, LocalGrouping.current)
   val dateLabel = day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale))
   val spendLabel =
@@ -504,7 +516,7 @@ private fun RowScope.DayCell(
     Box(
       modifier =
         Modifier.fillMaxSize()
-          .background(if (heat > 0) primary.copy(alpha = heatAlpha(heat)) else Color.Transparent)
+          .background(heatColor)
           .then(
             if (isToday) {
               Modifier.border(1.5.dp, todayRing, RoundedCornerShape(12.dp))

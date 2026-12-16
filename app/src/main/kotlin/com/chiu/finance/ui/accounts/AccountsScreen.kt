@@ -354,14 +354,14 @@ private fun AccountCard(ui: AccountUi, onClick: () -> Unit, onEdit: () -> Unit) 
 private fun TypeBadge(type: AccountType) {
   Box(
     modifier =
-      Modifier.size(40.dp).clip(CircleShape).background(LocalChiuColors.current.sage),
+      Modifier.size(40.dp).clip(CircleShape).background(LocalChiuColors.current.infoDisc),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       imageVector = ChiuIcons.account(type),
       contentDescription = null,
       modifier = Modifier.size(20.dp),
-      tint = MaterialTheme.colorScheme.primary,
+      tint = LocalChiuColors.current.onInfoDisc,
     )
   }
 }

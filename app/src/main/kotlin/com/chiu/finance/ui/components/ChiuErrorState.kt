@@ -42,14 +42,14 @@ fun ChiuErrorState(
   ) {
     Box(
       modifier =
-        Modifier.size(72.dp).clip(CircleShape).background(LocalChiuColors.current.sage),
+        Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.errorContainer),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector = Icons.Rounded.ErrorOutline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
-        tint = MaterialTheme.colorScheme.primary,
+        tint = MaterialTheme.colorScheme.onErrorContainer,
       )
     }
     Spacer(Modifier.height(20.dp))
