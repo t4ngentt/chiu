@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -230,7 +229,7 @@ fun FloatingDock(
           modifier = Modifier.size(48.dp),
         ) {
           Icon(
-            imageVector = Icons.Rounded.Add,
+            imageVector = ChiuIcons.add,
             contentDescription = stringResource(R.string.quick_add),
           )
         }

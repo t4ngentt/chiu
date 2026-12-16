@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -174,7 +173,7 @@ private fun FlowContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
           IconButton(onClick = onPrevious) {
             Icon(
-              imageVector = Icons.Rounded.ChevronLeft,
+              imageVector = ChiuIcons.chevronLeft,
               contentDescription = stringResource(R.string.previous_period),
             )
           }
@@ -194,7 +193,7 @@ private fun FlowContent(
           }
           IconButton(onClick = onNext) {
             Icon(
-              imageVector = Icons.Rounded.ChevronRight,
+              imageVector = ChiuIcons.chevronRight,
               contentDescription = stringResource(R.string.next_period),
             )
           }

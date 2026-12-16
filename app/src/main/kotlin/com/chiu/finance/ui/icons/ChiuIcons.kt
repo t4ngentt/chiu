@@ -4,6 +4,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EventRepeat
@@ -60,7 +63,6 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.StackedBarChart
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TrendingUp
@@ -150,4 +152,7 @@ object ChiuIcons {
   val down: ImageVector = Icons.Rounded.KeyboardArrowDown
   val visibility: ImageVector = Icons.Rounded.Visibility
   val visibilityOff: ImageVector = Icons.Rounded.VisibilityOff
+  val chevronLeft: ImageVector = Icons.Rounded.ChevronLeft
+  val chevronRight: ImageVector = Icons.Rounded.ChevronRight
+  val errorOutline: ImageVector = Icons.Rounded.ErrorOutline
 }

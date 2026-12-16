@@ -26,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -722,7 +721,7 @@ private fun OrganizingCard(
       )
     }
     Icon(
-      imageVector = Icons.Rounded.ChevronRight,
+      imageVector = ChiuIcons.chevronRight,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )

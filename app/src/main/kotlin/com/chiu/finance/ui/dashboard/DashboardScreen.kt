@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -498,7 +497,7 @@ private fun DashboardContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+        Icon(ChiuIcons.chevronRight, contentDescription = null)
       }
     }
   }
@@ -525,7 +524,7 @@ private fun NetWorthCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+        Icon(ChiuIcons.chevronRight, contentDescription = null)
       }
       AmountText(
         amountMinorUnits = snapshot.netMinorUnits,
@@ -707,7 +706,7 @@ private fun PeriodHeader(
     Row(verticalAlignment = Alignment.CenterVertically) {
       IconButton(onClick = onPrevious) {
         Icon(
-          imageVector = Icons.Rounded.ChevronLeft,
+          imageVector = ChiuIcons.chevronLeft,
           contentDescription = stringResource(R.string.previous_period),
         )
       }
@@ -733,7 +732,7 @@ private fun PeriodHeader(
       }
       IconButton(onClick = onNext) {
         Icon(
-          imageVector = Icons.Rounded.ChevronRight,
+          imageVector = ChiuIcons.chevronRight,
           contentDescription = stringResource(R.string.next_period),
         )
       }

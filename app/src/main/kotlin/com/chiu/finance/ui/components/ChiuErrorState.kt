@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.chiu.finance.R
 import com.chiu.finance.ui.theme.LocalChiuColors
 
+import com.chiu.finance.ui.icons.ChiuIcons
 /** The shared recoverable load-error state: title, explanation, and one retry action. */
 @Composable
 fun ChiuErrorState(
@@ -48,7 +48,7 @@ fun ChiuErrorState(
       contentAlignment = Alignment.Center,
     ) {
       Icon(
-        imageVector = Icons.Rounded.ErrorOutline,
+        imageVector = ChiuIcons.errorOutline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
         tint = MaterialTheme.colorScheme.onErrorContainer,

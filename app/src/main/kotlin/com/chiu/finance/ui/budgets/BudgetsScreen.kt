@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Button
@@ -216,7 +215,7 @@ private fun BudgetsContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
           IconButton(onClick = onPrevious) {
             Icon(
-              Icons.Rounded.ChevronLeft,
+              ChiuIcons.chevronLeft,
               contentDescription = stringResource(R.string.previous_period),
             )
           }
@@ -236,7 +235,7 @@ private fun BudgetsContent(
           }
           IconButton(onClick = onNext) {
             Icon(
-              Icons.Rounded.ChevronRight,
+              ChiuIcons.chevronRight,
               contentDescription = stringResource(R.string.next_period),
             )
           }

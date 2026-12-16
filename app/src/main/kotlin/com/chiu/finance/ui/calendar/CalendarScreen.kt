@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Button
@@ -328,7 +327,7 @@ private fun MonthHeader(monthLabel: String, onPrevious: () -> Unit, onNext: () -
   Row(verticalAlignment = Alignment.CenterVertically) {
     IconButton(onClick = onPrevious) {
       Icon(
-        imageVector = Icons.Rounded.ChevronLeft,
+        imageVector = ChiuIcons.chevronLeft,
         contentDescription = stringResource(R.string.previous_period),
       )
     }
@@ -350,7 +349,7 @@ private fun MonthHeader(monthLabel: String, onPrevious: () -> Unit, onNext: () -
     }
     IconButton(onClick = onNext) {
       Icon(
-        imageVector = Icons.Rounded.ChevronRight,
+        imageVector = ChiuIcons.chevronRight,
         contentDescription = stringResource(R.string.next_period),
       )
     }
