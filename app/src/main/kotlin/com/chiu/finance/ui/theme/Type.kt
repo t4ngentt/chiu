@@ -34,23 +34,34 @@ private fun style(
     fontFeatureSettings = "tnum",
   )
 
+/** Section headings outrank row titles; both outrank metadata. */
+val Typography.sectionTitle: TextStyle
+  get() = titleLarge
+
 /** Money is the typographic anchor in a ledger row, not the label beside it. */
 val Typography.moneyRow: TextStyle
   get() = titleMedium.copy(fontWeight = FontWeight.SemiBold)
 
+val Typography.moneySmall: TextStyle
+  get() = titleSmall.copy(fontWeight = FontWeight.SemiBold)
+
 val Typography.moneyInline: TextStyle
-  get() = bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+  get() = bodySmall.copy(fontWeight = FontWeight.SemiBold)
+
+/** One-line ledger metadata; prose stays at or above the 14sp body floor. */
+val Typography.meta: TextStyle
+  get() = bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp)
 
 val Typography =
   Typography(
-    displayLarge = style(42, FontWeight.SemiBold, 48),
+    displayLarge = style(40, FontWeight.SemiBold, 44),
     displayMedium = style(36, FontWeight.SemiBold, 42),
     displaySmall = style(30, FontWeight.SemiBold, 36),
-    headlineLarge = style(30, FontWeight.SemiBold, 36),
+    headlineLarge = style(28, FontWeight.SemiBold, 34),
     headlineMedium = style(26, FontWeight.SemiBold, 32),
     headlineSmall = style(22, FontWeight.SemiBold, 28),
     titleLarge = style(20, FontWeight.SemiBold, 26),
-    titleMedium = style(17, FontWeight.Medium, 24),
+    titleMedium = style(16, FontWeight.Medium, 22),
     titleSmall = style(15, FontWeight.Medium, 21),
     bodyLarge = style(16, lineHeight = 24),
     bodyMedium = style(15, lineHeight = 22),

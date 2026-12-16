@@ -54,6 +54,8 @@ import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.moneyRow
+import com.chiu.finance.ui.theme.moneySmall
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
@@ -227,7 +229,7 @@ private fun NetWorthContent(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(accountReport.account.name, style = MaterialTheme.typography.titleSmall)
+          Text(accountReport.account.name, style = MaterialTheme.typography.titleMedium)
           Text(
             text = accountTypeLabel(accountReport.account.type),
             style = MaterialTheme.typography.bodySmall,
@@ -239,7 +241,7 @@ private fun NetWorthContent(
             if (accountReport.account.type.isLiability) accountReport.balance.owedMinorUnits
             else accountReport.balance.netMinorUnits,
           currency = snapshot.currency,
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.moneyRow,
         )
         Icon(
           imageVector = Icons.Rounded.ChevronRight,
@@ -266,7 +268,7 @@ private fun Breakdown(
     AmountText(
       amountMinorUnits = amountMinorUnits,
       currency = snapshot.currency,
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.moneySmall,
     )
   }
 }

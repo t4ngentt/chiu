@@ -1,6 +1,7 @@
 package com.chiu.finance.ui.theme
 
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,4 +36,36 @@ class TypographyTest {
     assertEquals(FontWeight.SemiBold, Typography.moneyInline.fontWeight)
     assertTrue(Typography.moneyRow.fontSize.value > Typography.moneyInline.fontSize.value)
   }
+  @Test
+  fun documented_roles_have_the_agreed_sizes_and_weights() {
+    assertEquals(40f, Typography.displayLarge.fontSize.value)
+    assertEquals(44f, Typography.displayLarge.lineHeight.value)
+    assertEquals(FontWeight.SemiBold, Typography.displayLarge.fontWeight)
+
+    assertEquals(20f, Typography.sectionTitle.fontSize.value)
+    assertEquals(26f, Typography.sectionTitle.lineHeight.value)
+    assertEquals(FontWeight.SemiBold, Typography.sectionTitle.fontWeight)
+
+    assertEquals(16f, Typography.titleMedium.fontSize.value)
+    assertEquals(22f, Typography.titleMedium.lineHeight.value)
+    assertEquals(FontWeight.Medium, Typography.titleMedium.fontWeight)
+
+    assertEquals(16f, Typography.moneyRow.fontSize.value)
+    assertEquals(22f, Typography.moneyRow.lineHeight.value)
+    assertEquals(FontWeight.SemiBold, Typography.moneyRow.fontWeight)
+
+    assertEquals(15f, Typography.moneySmall.fontSize.value)
+    assertEquals(21f, Typography.moneySmall.lineHeight.value)
+    assertEquals(FontWeight.SemiBold, Typography.moneySmall.fontWeight)
+
+    assertEquals(14f, Typography.moneyInline.fontSize.value)
+    assertEquals(20f, Typography.moneyInline.lineHeight.value)
+    assertEquals(FontWeight.SemiBold, Typography.moneyInline.fontWeight)
+
+    assertEquals(13f, Typography.meta.fontSize.value)
+    assertEquals(18f, Typography.meta.lineHeight.value)
+    assertEquals(12f, Typography.labelMedium.fontSize.value)
+    assertEquals(16f, Typography.labelMedium.lineHeight.value)
+  }
+
 }

@@ -88,6 +88,8 @@ import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.components.rememberRetainedSheetState
 import com.chiu.finance.ui.icons.ChiuIcons
+import com.chiu.finance.ui.theme.moneyRow
+import com.chiu.finance.ui.theme.moneySmall
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -294,7 +296,7 @@ fun BillsSummaryCard(
           AmountText(
             amountMinorUnits = row.occurrence.amountMinorUnits,
             currency = row.account.currency,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.moneySmall,
           )
         }
       }
@@ -473,7 +475,7 @@ private fun BillOccurrenceRow(
         AmountText(
           amountMinorUnits = row.occurrence.amountMinorUnits,
           currency = row.account.currency,
-          style = MaterialTheme.typography.titleMedium,
+          style = MaterialTheme.typography.moneyRow,
         )
         if (row.occurrence.isOpen) {
           TextButton(onClick = onMarkPaid) {

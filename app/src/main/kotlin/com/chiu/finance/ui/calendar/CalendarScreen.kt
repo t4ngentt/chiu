@@ -636,7 +636,7 @@ private fun DayStat(label: String, amountMinorUnits: Long, currency: Currency) {
     AmountText(
       amountMinorUnits = amountMinorUnits,
       currency = currency,
-      style = MaterialTheme.typography.titleLarge,
+      style = MaterialTheme.typography.moneyRow,
     )
   }
 }

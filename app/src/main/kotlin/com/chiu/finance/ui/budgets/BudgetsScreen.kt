@@ -106,6 +106,7 @@ import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.moneyInline
+import com.chiu.finance.ui.theme.moneySmall
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -449,7 +450,7 @@ private fun PlanBreakdownRow(label: String, amountMinorUnits: Long, currency: Cu
     AmountText(
       amountMinorUnits,
       currency,
-      style = MaterialTheme.typography.bodySmall,
+      style = MaterialTheme.typography.moneyInline,
     )
   }
 }
@@ -493,7 +494,7 @@ private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> U
       AmountText(
         progress.budget.monthlyLimitMinorUnits,
         progress.budget.currency,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.moneyInline,
       )
     }
     BudgetBar(fraction = progress.fraction, color = color)
@@ -544,7 +545,7 @@ private fun GoalProgressRow(
         AmountText(
           progress.contributedMinorUnits,
           goal.currency,
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.moneySmall,
         )
         Text(
           " ${stringResource(R.string.of_cap)} ",
@@ -554,7 +555,7 @@ private fun GoalProgressRow(
         AmountText(
           goal.targetMinorUnits,
           goal.currency,
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.moneyInline,
         )
       }
       if (progress.daysLeft != null && !progress.isComplete) {

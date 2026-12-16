@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -79,6 +81,8 @@ import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.report.flowReportSummary
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.moneyInline
+import com.chiu.finance.ui.theme.moneyRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -219,6 +223,8 @@ private fun FlowContent(
             title = stringResource(R.string.flow_empty),
             body = stringResource(R.string.no_spending_body),
           )
+        } else if (density.fontScale >= 1.5f) {
+          FlowRowsFallback(report, onOpenRow)
         } else {
           SankeyDiagram(report, summary, Modifier.fillMaxWidth().height(diagramHeight))
         }
@@ -258,12 +264,49 @@ private fun FlowContent(
                 AmountText(
                   amountMinorUnits = row.amountMinorUnits,
                   currency = report.currency,
-                  style = MaterialTheme.typography.bodySmall,
+                  style = MaterialTheme.typography.moneyInline,
                 )
               }
             }
           }
         }
+      }
+    }
+  }
+}
+
+
+@Composable
+private fun FlowRowsFallback(report: FlowReport, onOpenRow: (FlowRow) -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    report.rows.forEach { row ->
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable { onOpenRow(row) }
+            .heightIn(min = 48.dp)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = row.from,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+          )
+          Text(
+            text = row.to,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+          )
+        }
+        Spacer(Modifier.width(8.dp))
+        AmountText(
+          amountMinorUnits = row.amountMinorUnits,
+          currency = report.currency,
+          style = MaterialTheme.typography.moneyInline,
+        )
       }
     }
   }
@@ -280,7 +323,7 @@ private fun FlowTotal(label: String, amountMinorUnits: Long, currency: Currency)
     AmountText(
       amountMinorUnits = amountMinorUnits,
       currency = currency,
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.moneyRow,
     )
   }
 }

@@ -126,6 +126,7 @@ import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.moneyRow
+import com.chiu.finance.ui.theme.moneySmall
 import java.time.LocalDate
 import java.time.Instant
 import java.time.ZoneOffset
@@ -352,7 +353,7 @@ fun TransactionsScreen(
             AmountText(
               amountMinorUnits = total.totalMinorUnits,
               currency = total.currency,
-              style = MaterialTheme.typography.titleSmall,
+              style = MaterialTheme.typography.moneySmall,
             )
           }
           Text(
@@ -390,7 +391,7 @@ fun TransactionsScreen(
             AmountText(
               amountMinorUnits = total.totalMinorUnits,
               currency = total.currency,
-              style = MaterialTheme.typography.titleSmall,
+              style = MaterialTheme.typography.moneySmall,
             )
           }
         }
@@ -1029,7 +1030,7 @@ private fun DayHeader(day: TransactionDayUi) {
       AmountText(
         amountMinorUnits = day.netMinorUnits,
         currency = currencies.single(),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.moneySmall,
       )
     }
   }

@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.chiu.finance.ui.theme.sectionTitle
 
 /**
  * A plain section label. The repeated emerald tick was decorative chrome; the heading now
@@ -11,5 +12,5 @@ import androidx.compose.ui.Modifier
  */
 @Composable
 fun SectionHeading(title: String, modifier: Modifier = Modifier) {
-  Text(text = title, style = MaterialTheme.typography.titleMedium, modifier = modifier)
+  Text(text = title, style = MaterialTheme.typography.sectionTitle, modifier = modifier)
 }

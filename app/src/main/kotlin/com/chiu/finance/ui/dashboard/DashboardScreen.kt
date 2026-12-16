@@ -114,6 +114,8 @@ import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.ChiuTheme
 import com.chiu.finance.ui.theme.moneyRow
+import com.chiu.finance.ui.theme.moneySmall
+import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -772,28 +774,39 @@ private fun PeriodHeader(
         )
       }
     }
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-      val largeText = LocalDensity.current.fontScale >= 1.5f
-      DashboardRange.entries.forEachIndexed { index, option ->
-        SegmentedButton(
-          selected = option == range,
-          onClick = { onRangeChange(option) },
-          shape = SegmentedButtonDefaults.itemShape(index, DashboardRange.entries.size),
-          label = {
-            Text(
-              text = rangeLabel(option),
-              style =
-                if (largeText) {
-                  MaterialTheme.typography.labelSmall
-                } else {
-                  MaterialTheme.typography.labelMedium
-                },
-              maxLines = 2,
-              softWrap = true,
-              overflow = TextOverflow.Ellipsis,
-            )
-          },
-        )
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    if (largeText) {
+      LayoutFlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        DashboardRange.entries.forEach { option ->
+          FilterChip(
+            selected = option == range,
+            onClick = { onRangeChange(option) },
+            label = { Text(rangeLabel(option)) },
+          )
+        }
+      }
+    } else {
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        DashboardRange.entries.forEachIndexed { index, option ->
+          SegmentedButton(
+            selected = option == range,
+            onClick = { onRangeChange(option) },
+            shape = SegmentedButtonDefaults.itemShape(index, DashboardRange.entries.size),
+            label = {
+              Text(
+                text = rangeLabel(option),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 2,
+                softWrap = true,
+                overflow = TextOverflow.Ellipsis,
+              )
+            },
+          )
+        }
       }
     }
   }
@@ -900,7 +913,7 @@ private fun ComingUpSection(
               Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                   text = row.name,
-                  style = MaterialTheme.typography.titleSmall,
+                  style = MaterialTheme.typography.titleMedium,
                   maxLines = 2,
                   overflow = TextOverflow.Ellipsis,
                 )
@@ -923,7 +936,7 @@ private fun ComingUpSection(
               AmountText(
                 amountMinorUnits = row.amountMinorUnits,
                 currency = row.currency,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.moneyRow,
               )
             }
             if (index < rows.lastIndex) {
@@ -1044,7 +1057,7 @@ private fun TotalChip(label: String, amount: Long, currency: Currency) {
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    AmountText(amount, currency, style = MaterialTheme.typography.titleSmall)
+    AmountText(amount, currency, style = MaterialTheme.typography.moneySmall)
   }
 }
 

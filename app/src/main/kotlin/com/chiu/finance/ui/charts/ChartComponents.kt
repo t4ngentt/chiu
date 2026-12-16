@@ -44,6 +44,8 @@ import com.chiu.finance.core.ui.PrivacyGeometry
 import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.theme.moneySmall
+import com.chiu.finance.ui.theme.sectionTitle
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
@@ -66,7 +68,7 @@ fun ChartCard(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Text(text = title, style = MaterialTheme.typography.sectionTitle)
         Text(
           text = takeaway,
           style = MaterialTheme.typography.bodySmall,
@@ -105,7 +107,7 @@ fun KpiCard(
       AmountText(
         amountMinorUnits = amountMinorUnits,
         currency = currency,
-        style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp),
+        style = MaterialTheme.typography.displayLarge,
         color = if (amountMinorUnits < 0) hero.heroNegative else hero.onHero,
       )
       if (deltaText != null) {
@@ -276,7 +278,7 @@ fun CategoryBarRow(
       AmountText(
         amountMinorUnits = amountMinorUnits,
         currency = currency,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.moneySmall,
       )
     }
     Box(
