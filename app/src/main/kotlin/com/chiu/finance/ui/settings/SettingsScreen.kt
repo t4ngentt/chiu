@@ -67,6 +67,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.chiu.finance.R
 import com.chiu.finance.core.logging.CrashLogger
 import com.chiu.finance.core.money.Currencies
@@ -110,7 +112,10 @@ fun SettingsScreen(
   var exportFileName by rememberSaveable { mutableStateOf<String?>(null) }
   var exportLocation by rememberSaveable { mutableStateOf<String?>(null) }
   val context = LocalContext.current
-  val crashLog = remember { CrashLogger.read(context) }
+  var crashLog by remember { mutableStateOf<String?>(null) }
+  LaunchedEffect(context) {
+    crashLog = withContext(Dispatchers.IO) { CrashLogger.read(context) }
+  }
   val notificationPermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       if (granted) viewModel.setNotificationsEnabled(true) else notificationsDenied = true
@@ -127,8 +132,14 @@ fun SettingsScreen(
     }
   val widgetUseTheme = (state as? SettingsUiState.Content)?.preferences?.widgetUseThemeColors
   val themeMode = (state as? SettingsUiState.Content)?.preferences?.themeMode
+  var lastWidgetKey by remember { mutableStateOf<Pair<Boolean?, ThemeMode?>?>(null) }
   LaunchedEffect(widgetUseTheme, themeMode) {
-    if (widgetUseTheme != null) WidgetRefresh.refresh(context)
+    val key = widgetUseTheme to themeMode
+    val previous = lastWidgetKey
+    lastWidgetKey = key
+    if (previous != null && previous != key && widgetUseTheme != null) {
+      WidgetRefresh.refresh(context)
+    }
   }
   DisposableEffect(viewModel) {
     onDispose { viewModel.resetExportState() }

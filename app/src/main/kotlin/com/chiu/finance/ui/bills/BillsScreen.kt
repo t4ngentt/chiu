@@ -107,7 +107,7 @@ fun BillsScreen(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
   val retainedSheet = rememberRetainedSheetState(sheet)
-  var pendingDelete by remember { mutableStateOf<RecurringBill?>(null) }
+  var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
   val paidMessage = stringResource(R.string.bills_mark_paid_confirmation)
   val skippedMessage = stringResource(R.string.bills_skip_confirmation)
@@ -198,7 +198,7 @@ fun BillsScreen(
           onSnooze = viewModel::snooze,
           onEdit = viewModel::startEdit,
           onToggleActive = viewModel::toggleActive,
-          onDelete = { pendingDelete = it },
+          onDelete = { pendingDeleteId = it.id },
           onAdd = viewModel::startAdd,
           modifier = Modifier.padding(padding),
         )
@@ -231,30 +231,30 @@ fun BillsScreen(
         onNoteChange = viewModel::onNoteChange,
         onSave = viewModel::save,
         onDelete = {
-          content.bills.firstOrNull { it.id == form.billId }?.let { pendingDelete = it }
+          content.bills.firstOrNull { it.id == form.billId }?.let { pendingDeleteId = it.id }
           viewModel.dismissSheet()
         },
       )
     }
   }
 
-  pendingDelete?.let { bill ->
+  (state as? BillsUiState.Content)?.bills?.firstOrNull { it.id == pendingDeleteId }?.let { bill ->
     ChiuAlertDialog(
-      onDismissRequest = { pendingDelete = null },
+      onDismissRequest = { pendingDeleteId = null },
       title = { Text(stringResource(R.string.bills_delete)) },
       text = { Text(stringResource(R.string.bills_delete_confirm)) },
       confirmButton = {
         TextButton(
           onClick = {
             viewModel.delete(bill)
-            pendingDelete = null
+            pendingDeleteId = null
           }
         ) {
           Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
         }
       },
       dismissButton = {
-        TextButton(onClick = { pendingDelete = null }) {
+        TextButton(onClick = { pendingDeleteId = null }) {
           Text(stringResource(R.string.cancel))
         }
       },

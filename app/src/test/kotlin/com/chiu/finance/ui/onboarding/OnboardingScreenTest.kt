@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.Density
 import com.chiu.finance.domain.account.AccountType
@@ -38,7 +39,7 @@ class OnboardingScreenTest {
   fun welcome_shows_the_chu_mark() {
     setLayout(OnboardingContent(step = OnboardingStep.WELCOME), onSkip = {})
 
-    compose.onNodeWithContentDescription("Chiu").assertIsDisplayed()
+    compose.onNodeWithText("Chiu").assertIsDisplayed()
   }
 
   @Test
@@ -260,6 +261,19 @@ class OnboardingScreenTest {
     compose.waitForIdle()
     assertEquals(1, advances)
     assertEquals(OnboardingStep.CURRENCY, content.step)
+  }
+
+
+  @Test
+  fun account_name_error_is_announced_as_a_live_region() {
+    setLayout(
+      OnboardingContent(step = OnboardingStep.ACCOUNT, error = OnboardingError.NameRequired),
+      onSkip = {},
+    )
+
+    compose
+      .onNodeWithText("Enter an account name first.")
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
   }
 
   private fun setLayout(

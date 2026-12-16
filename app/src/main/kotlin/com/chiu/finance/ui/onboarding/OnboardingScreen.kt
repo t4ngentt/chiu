@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -52,6 +54,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,7 +66,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -170,15 +175,20 @@ internal fun OnboardingLayout(
   }
   val stepTransition = updateTransition(targetState = content.step, label = "onboarding-step")
   val shiftPx = with(LocalDensity.current) { ChiuMotion.shiftScreen.roundToPx() }
+  val scrollState = rememberScrollState()
+  LaunchedEffect(content.step) { scrollState.scrollTo(0) }
   ChiuTheme(themeMode = content.themeMode) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-      Column(modifier = Modifier.fillMaxSize()) {
+      Column(modifier = Modifier.fillMaxSize().imePadding()) {
         Column(
           modifier =
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState)
         ) {
           Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             if (content.step == OnboardingStep.WELCOME) {
@@ -262,6 +272,7 @@ private fun OnboardingFooter(
       modifier =
         Modifier.fillMaxWidth()
           .navigationBarsPadding()
+          .imePadding()
           .padding(horizontal = 20.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -364,7 +375,7 @@ private fun ProgressDots(step: OnboardingStep) {
             .clip(CircleShape)
             .background(
               if (active) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.outlineVariant
+              else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
             )
       )
     }
@@ -391,7 +402,7 @@ private fun WelcomeStep(
       ) {
         Image(
           painter = painterResource(R.drawable.ic_launcher_foreground),
-          contentDescription = stringResource(R.string.app_name),
+          contentDescription = null,
           colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(LocalChiuColors.current.onHero),
           modifier = Modifier.size(64.dp),
         )
@@ -420,14 +431,28 @@ private fun WelcomeStep(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ThemeMode.entries.forEach { mode ->
-          ThemeCard(
-            mode = mode,
-            selected = themeMode == mode,
-            onClick = { onThemeChange(mode) },
-            modifier = Modifier.weight(1f),
-          )
+      val largeText = LocalDensity.current.fontScale >= 1.5f
+      if (largeText) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          ThemeMode.entries.forEach { mode ->
+            ThemeCard(
+              mode = mode,
+              selected = themeMode == mode,
+              onClick = { onThemeChange(mode) },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+      } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          ThemeMode.entries.forEach { mode ->
+            ThemeCard(
+              mode = mode,
+              selected = themeMode == mode,
+              onClick = { onThemeChange(mode) },
+              modifier = Modifier.weight(1f),
+            )
+          }
         }
       }
     }
@@ -639,6 +664,7 @@ private fun AccountStep(
       value = content.name,
       onValueChange = onNameChange,
       label = { Text(stringResource(R.string.account_name)) },
+      isError = content.error == OnboardingError.NameRequired,
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -686,6 +712,7 @@ private fun AccountStep(
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
       visualTransformation = openingVisual,
+      isError = content.error == OnboardingError.InvalidOpening,
       modifier = Modifier.fillMaxWidth(),
     )
     if (content.type == AccountType.CREDIT_CARD) {
@@ -777,6 +804,7 @@ private fun AccountStep(
         text = onboardingError(it),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
       )
       if (it == OnboardingError.SaveFailed) {
         Text(
@@ -868,6 +896,7 @@ private fun ReadyStep(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
         textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
       )
     }
     content.error?.let {
@@ -875,6 +904,7 @@ private fun ReadyStep(
         text = onboardingError(it),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
       )
     }
   }

@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,7 +131,8 @@ private fun NetWorthContent(
     return
   }
 
-  var currencyCode by remember(report) {
+  val currencyCodes = report.snapshots.map { it.currency.code }
+  var currencyCode by rememberSaveable(currencyCodes) {
     mutableStateOf(
       report.snapshots.firstOrNull { it.currency.code == defaultCurrencyCode }?.currency?.code
         ?: report.snapshots.first().currency.code
