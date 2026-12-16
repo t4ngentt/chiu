@@ -7,9 +7,15 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,10 +27,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.chiu.finance.R
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.preferences.LockTimeout
@@ -155,7 +165,7 @@ class MainActivity : FragmentActivity() {
       val privacyMode = storedPrivacy ?: startupPrivacy
       val groupingOverride = (settings as? SettingsUiState.Content)?.preferences?.groupingOverride
       val onboardingContent = (onboarding as? OnboardingUiState.Show)?.content
-      val displayTheme = onboardingContent?.themeMode ?: themeMode
+      val displayTheme = onboardingContent?.themeMode ?: themeMode ?: ThemeMode.LIGHT
       val darkTheme = displayTheme.isDark(isSystemInDarkTheme())
       SideEffect {
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -165,8 +175,21 @@ class MainActivity : FragmentActivity() {
       }
       ChiuTheme(themeMode = displayTheme) {
         if (!preferencesReady) {
-          Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+          Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+              modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+            ) {
+              Image(
+                painter = painterResource(R.drawable.chiu_mark),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.size(64.dp),
+              )
+              Spacer(Modifier.height(16.dp))
+              CircularProgressIndicator(strokeWidth = 2.dp)
+            }
           }
         } else if (quickAddOnly) {
           CompositionLocalProvider(LocalGrouping provides groupingOverride) {

@@ -385,6 +385,7 @@
     <string name="bills_paid">Paid</string>
     <string name="bills_paused">Paused series</string>
     <string name="bills_mark_paid">Mark paid</string>
+    <string name="bills_more_options">More options for %1$s</string>
     <string name="bills_mark_paid_confirmation">Bill marked paid</string>
     <string name="bills_mark_paid_failed">Could not update the bill. Try again.</string>
     <string name="bills_skip_confirmation">Bill skipped</string>

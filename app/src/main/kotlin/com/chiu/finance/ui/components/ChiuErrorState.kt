@@ -1,6 +1,8 @@
 package com.chiu.finance.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,7 @@ fun ChiuErrorState(
   onRetry: (() -> Unit)? = null,
 ) {
   Column(
-    modifier = modifier.fillMaxWidth().padding(32.dp),
+    modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(32.dp),
     verticalArrangement = Arrangement.Center,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {

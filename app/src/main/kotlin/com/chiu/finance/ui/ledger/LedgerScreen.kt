@@ -30,6 +30,9 @@ import androidx.compose.material3.Text
 import com.chiu.finance.ui.components.ChiuTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -51,6 +54,7 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransferDetailSheet
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -64,6 +68,9 @@ fun LedgerScreen(
   modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val allTransactions by addTransactionViewModel.allTransactions.collectAsStateWithLifecycle()
+  val accounts by addTransactionViewModel.accounts.collectAsStateWithLifecycle()
+  var selectedTransferGroupId by rememberSaveable { mutableStateOf<String?>(null) }
 
   val account = when (val state = uiState) {
     is LedgerUiState.Content -> state.account
@@ -118,11 +125,33 @@ fun LedgerScreen(
         LedgerContent(
           state = state,
           modifier = Modifier.padding(padding),
-          onEdit = addTransactionViewModel::openEdit,
+          onEdit = { transaction ->
+            if (transaction.isTransferLeg) {
+              selectedTransferGroupId = transaction.transferGroupId
+            } else {
+              addTransactionViewModel.openEdit(transaction)
+            }
+          },
         )
     }
   }
 
+  selectedTransferGroupId?.let { groupId ->
+    val legs = allTransactions.filter { it.transferGroupId == groupId && it.isTransferLeg }
+    val hasBothLegs =
+      legs.any { it.type == TransactionType.TRANSFER_OUT } &&
+        legs.any { it.type == TransactionType.TRANSFER_IN }
+    if (hasBothLegs) {
+      TransferDetailSheet(
+        legs = legs,
+        accounts = accounts,
+        onDismiss = { selectedTransferGroupId = null },
+        onDelete = addTransactionViewModel::deleteTransfer,
+      )
+    } else {
+      androidx.compose.runtime.LaunchedEffect(groupId) { selectedTransferGroupId = null }
+    }
+  }
 }
 
 @Composable
@@ -249,7 +278,7 @@ private fun LedgerRow(row: LedgerRowUi, onClick: () -> Unit) {
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .clickable(enabled = !transaction.isTransferLeg, onClick = onClick)
+        .clickable(onClick = onClick)
         .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {

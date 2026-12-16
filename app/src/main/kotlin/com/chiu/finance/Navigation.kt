@@ -332,6 +332,7 @@ fun MainNavigation(
                 },
                 onAddExpense = { date -> addTransactionViewModel.openForDate(date) },
                 onOpenBills = { backStack.add(Bills) },
+                addTransactionViewModel = addTransactionViewModel,
               )
             }
             entry<Settings> {

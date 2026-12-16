@@ -489,7 +489,10 @@ private fun BillOccurrenceRow(
       }
       Box {
         IconButton(onClick = { menu = true }) {
-          Icon(ChiuIcons.more, contentDescription = stringResource(R.string.bills_series))
+          Icon(
+            ChiuIcons.more,
+            contentDescription = stringResource(R.string.bills_more_options, row.bill.name),
+          )
         }
         ChiuDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
           if (row.occurrence.isOpen) {

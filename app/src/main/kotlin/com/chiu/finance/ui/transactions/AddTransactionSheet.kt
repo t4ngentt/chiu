@@ -324,15 +324,21 @@ fun AddTransactionSheet(
           )
         }
 
-        if (form.isTransfer) {
-          Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            accounts.filter { it.id != form.accountId && !it.archived }.forEach { account ->
-              ChiuFilterChip(
-                selected = form.destinationAccountId == account.id,
-                onClick = { onDestinationChange(account.id) },
-                label = { Text(account.name) },
-              )
+        AnimatedVisibility(
+          visible = form.isTransfer,
+          enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
+          exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
+        ) {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              accounts.filter { it.id != form.accountId && !it.archived }.forEach { account ->
+                ChiuFilterChip(
+                  selected = form.destinationAccountId == account.id,
+                  onClick = { onDestinationChange(account.id) },
+                  label = { Text(account.name) },
+                )
+              }
             }
           }
         }
@@ -403,7 +409,11 @@ fun AddTransactionSheet(
                   label = { Text(stringResource(R.string.p2p_transfer)) },
                 )
               }
-              if (form.spendClass == SpendClass.P2P) {
+              AnimatedVisibility(
+                visible = form.spendClass == SpendClass.P2P,
+                enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
+                exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
+              ) {
                 Text(
                   text = stringResource(R.string.p2p_hint),
                   style = MaterialTheme.typography.bodySmall,
@@ -472,7 +482,11 @@ fun AddTransactionSheet(
                 onClick = { onSaveAsFavouriteChange(!form.saveAsFavourite) },
                 label = { Text(stringResource(R.string.save_as_favourite)) },
               )
-              if (form.saveAsFavourite) {
+              AnimatedVisibility(
+                visible = form.saveAsFavourite,
+                enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
+                exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
+              ) {
                 OutlinedTextField(
                   value = form.favouriteLabel,
                   onValueChange = onFavouriteLabelChange,

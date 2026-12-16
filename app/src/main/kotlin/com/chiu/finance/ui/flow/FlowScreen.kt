@@ -2,6 +2,11 @@ package com.chiu.finance.ui.flow
 
 import android.content.res.Configuration
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +86,7 @@ import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.report.flowReportSummary
 import com.chiu.finance.ui.theme.ChiuTheme
+import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
 import com.chiu.finance.ui.theme.moneyInline
 import com.chiu.finance.ui.theme.moneyRow
@@ -231,29 +237,35 @@ private fun FlowContent(
           ) {
             Text(stringResource(R.string.flow_table_title))
           }
-          if (tableExpanded) {
-            report.rows.forEach { row ->
-              Row(
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .clickable { onOpenRow(row) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = "${row.from} → ${row.to}",
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 2,
-                  overflow = TextOverflow.Ellipsis,
-                  modifier = Modifier.weight(1f),
-                )
-                AmountText(
-                  amountMinorUnits = row.amountMinorUnits,
-                  currency = report.currency,
-                  style = MaterialTheme.typography.moneyInline,
-                )
+          AnimatedVisibility(
+            visible = tableExpanded,
+            enter = expandVertically(ChiuMotion.inlineIn()) + fadeIn(ChiuMotion.micro()),
+            exit = shrinkVertically(ChiuMotion.inlineOut()) + fadeOut(ChiuMotion.micro()),
+          ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              report.rows.forEach { row ->
+                Row(
+                  modifier =
+                    Modifier.fillMaxWidth()
+                      .clickable { onOpenRow(row) }
+                      .heightIn(min = 48.dp)
+                      .padding(horizontal = 4.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = "${row.from} → ${row.to}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                  )
+                  AmountText(
+                    amountMinorUnits = row.amountMinorUnits,
+                    currency = report.currency,
+                    style = MaterialTheme.typography.moneyInline,
+                  )
+                }
               }
             }
           }

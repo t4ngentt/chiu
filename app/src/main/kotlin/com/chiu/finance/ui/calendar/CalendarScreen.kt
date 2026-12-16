@@ -101,6 +101,8 @@ import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
+import com.chiu.finance.ui.transactions.AddTransactionViewModel
+import com.chiu.finance.ui.transactions.TransferDetailSheet
 import com.chiu.finance.ui.theme.moneyRow
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
@@ -121,8 +123,21 @@ fun CalendarScreen(
   onEditTransaction: (Transaction) -> Unit = {},
   onAddExpense: (LocalDate) -> Unit = {},
   onOpenBills: () -> Unit = {},
+  addTransactionViewModel: AddTransactionViewModel? = null,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val allTransactions =
+    if (addTransactionViewModel != null) {
+      addTransactionViewModel.allTransactions.collectAsStateWithLifecycle().value
+    } else {
+      emptyList()
+    }
+  val accounts =
+    if (addTransactionViewModel != null) {
+      addTransactionViewModel.accounts.collectAsStateWithLifecycle().value
+    } else {
+      emptyList()
+    }
 
   /** Applies the month carried by navigation once per entry, surviving rotation. */
   var entryMonthApplied by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +185,9 @@ fun CalendarScreen(
           onEditTransaction = onEditTransaction,
           onAddExpense = onAddExpense,
           onOpenBills = onOpenBills,
+          allTransactions = allTransactions,
+          accounts = accounts,
+          onDeleteTransfer = { addTransactionViewModel?.deleteTransfer(it) },
           modifier = Modifier.padding(padding),
         )
     }
@@ -187,8 +205,12 @@ private fun CalendarContent(
   onEditTransaction: (Transaction) -> Unit = {},
   onAddExpense: (LocalDate) -> Unit = {},
   onOpenBills: () -> Unit = {},
+  allTransactions: List<Transaction> = emptyList(),
+  accounts: List<Account> = emptyList(),
+  onDeleteTransfer: (String) -> Unit = {},
 ) {
   var selectedEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
+  var selectedTransferGroupId by rememberSaveable { mutableStateOf<String?>(null) }
   val selectedDay = selectedEpochDay?.let(LocalDate::ofEpochDay)
   val locale = LocalConfiguration.current.locales[0]
   val shiftPx = with(LocalDensity.current) { ChiuMotion.shiftScreen.roundToPx() }
@@ -227,6 +249,7 @@ private fun CalendarContent(
         today = state.today,
         locale = locale,
         dueByDay = state.dueByDay,
+        selectedDate = selectedDay,
         onDayClick = { selectedEpochDay = it.toEpochDay() },
         modifier = Modifier.padding(horizontal = 8.dp),
       )
@@ -254,7 +277,11 @@ private fun CalendarContent(
             scope.launch {
               runCatching { sheetState.hide() }
               selectedEpochDay = null
-              onEditTransaction(row.transaction)
+              if (row.transaction.isTransferLeg) {
+                selectedTransferGroupId = row.transaction.transferGroupId
+              } else {
+                onEditTransaction(row.transaction)
+              }
             }
           },
           onAddExpense = {
@@ -275,6 +302,23 @@ private fun CalendarContent(
       }
     } else {
       LaunchedEffect(day) { selectedEpochDay = null }
+    }
+  }
+
+  selectedTransferGroupId?.let { groupId ->
+    val legs = allTransactions.filter { it.transferGroupId == groupId && it.isTransferLeg }
+    val hasBothLegs =
+      legs.any { it.type == TransactionType.TRANSFER_OUT } &&
+        legs.any { it.type == TransactionType.TRANSFER_IN }
+    if (hasBothLegs) {
+      TransferDetailSheet(
+        legs = legs,
+        accounts = accounts,
+        onDismiss = { selectedTransferGroupId = null },
+        onDelete = onDeleteTransfer,
+      )
+    } else {
+      LaunchedEffect(groupId) { selectedTransferGroupId = null }
     }
   }
 }
@@ -400,6 +444,7 @@ private fun MonthCard(
   onDayClick: (LocalDate) -> Unit,
   modifier: Modifier = Modifier,
   dueByDay: Map<LocalDate, List<CalendarDue>> = emptyMap(),
+  selectedDate: LocalDate? = null,
 ) {
   val weekStart = WeekFields.of(locale).firstDayOfWeek
   val weekdays = (0..6).map { weekStart.plus(it.toLong()) }
@@ -439,6 +484,7 @@ private fun MonthCard(
                 currency = month.currency,
                 isToday = day.date == today,
                 hasDue = dueByDay[day.date].orEmpty().isNotEmpty(),
+                isSelected = selectedDate == day.date,
                 onClick = { onDayClick(day.date) },
               )
             }
@@ -456,6 +502,7 @@ private fun RowScope.DayCell(
   currency: Currency,
   isToday: Boolean,
   hasDue: Boolean = false,
+  isSelected: Boolean = false,
   onClick: () -> Unit,
 ) {
   val locale = LocalConfiguration.current.locales[0]
@@ -493,6 +540,10 @@ private fun RowScope.DayCell(
           day.eventCount,
         )
       )
+      if (isToday) {
+        append(", ")
+        append(stringResource(R.string.calendar_today))
+      }
       if (hasDue) {
         append(", ")
         append(stringResource(R.string.calendar_bill_due))
@@ -503,7 +554,15 @@ private fun RowScope.DayCell(
     modifier =
       Modifier.weight(1f)
         .aspectRatio(1f)
+        .heightIn(min = 48.dp)
         .clip(RoundedCornerShape(12.dp))
+        .then(
+          if (isSelected) {
+            Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+          } else {
+            Modifier
+          }
+        )
         .clickable(onClick = onClick)
         .testTag("calendar-day-${day.date}")
         .semantics(mergeDescendants = true) {
@@ -685,7 +744,7 @@ private fun DayTransactionRow(row: CalendarRow, currency: Currency, onClick: () 
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .then(if (isTransfer) Modifier else Modifier.clickable(onClick = onClick))
+        .clickable(onClick = onClick)
         .padding(vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {

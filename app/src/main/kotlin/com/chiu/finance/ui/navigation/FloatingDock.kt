@@ -1,7 +1,13 @@
 package com.chiu.finance.ui.navigation
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +114,13 @@ fun FloatingDock(
   }
 
   Surface(
-    modifier = modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
+    modifier =
+      modifier
+        .navigationBarsPadding()
+        .padding(horizontal = 12.dp, vertical = 10.dp)
+        .animateContentSize(
+          animationSpec = tween(durationMillis = ChiuMotion.tabMs, easing = ChiuMotion.Enter)
+        ),
     shape = RoundedCornerShape(28.dp),
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 3.dp,
@@ -166,14 +178,24 @@ fun FloatingDock(
                 modifier = Modifier.size(20.dp),
               )
               if (!largeText) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                  text = label,
-                  style = MaterialTheme.typography.labelMedium,
-                  color = accents.onDockActive,
-                  maxLines = 1,
-                  softWrap = false,
-                )
+                val visibleState = remember { MutableTransitionState(false) }
+                visibleState.targetState = true
+                AnimatedVisibility(
+                  visibleState = visibleState,
+                  enter = fadeIn(ChiuMotion.tab()),
+                  exit = fadeOut(ChiuMotion.micro()),
+                ) {
+                  Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                      text = label,
+                      style = MaterialTheme.typography.labelMedium,
+                      color = accents.onDockActive,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
+                  }
+                }
               } else {
                 Box(
                   modifier =

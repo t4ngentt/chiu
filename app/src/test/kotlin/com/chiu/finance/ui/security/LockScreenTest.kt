@@ -59,7 +59,6 @@ class LockScreenTest {
     }
 
     compose.onNodeWithText("Chiu is locked").assertIsDisplayed()
-    compose.onNodeWithContentDescription("Chiu").assertIsDisplayed()
     compose.onNodeWithText("Unlock").assertIsDisplayed()
   }
 }

@@ -68,6 +68,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -402,7 +403,7 @@ private fun WelcomeStep(
         modifier = Modifier.padding(32.dp),
       ) {
         Image(
-          painter = painterResource(R.drawable.ic_launcher_foreground),
+          painter = painterResource(R.drawable.chiu_mark),
           contentDescription = null,
           colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(LocalChiuColors.current.onHero),
           modifier = Modifier.size(64.dp),
@@ -855,7 +856,11 @@ private fun SummaryRow(label: String, value: String) {
 @Composable
 private fun StepTitle(title: String, body: String) {
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Text(title, style = MaterialTheme.typography.headlineMedium)
+    Text(
+      title,
+      style = MaterialTheme.typography.headlineMedium,
+      modifier = Modifier.semantics { heading() },
+    )
     Text(
       text = body,
       style = MaterialTheme.typography.bodyMedium,

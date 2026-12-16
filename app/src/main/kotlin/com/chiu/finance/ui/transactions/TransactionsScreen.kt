@@ -561,65 +561,16 @@ fun TransactionsScreen(
   selectedTransferGroupId?.let { groupId ->
     val legs =
       allTransactions.filter { it.transferGroupId == groupId && it.isTransferLeg }
-    val outLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_OUT }
-    val inLeg = legs.firstOrNull { it.type == TransactionType.TRANSFER_IN }
-    val from = outLeg?.let { leg -> availableAccounts.firstOrNull { it.id == leg.accountId } }
-    val to = inLeg?.let { leg -> availableAccounts.firstOrNull { it.id == leg.accountId } }
-    if (outLeg != null && inLeg != null && from != null && to != null) {
-      val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-      ChiuModalBottomSheet(
-        onDismissRequest = { selectedTransferGroupId = null },
-        sheetState = sheetState,
-      ) {
-        Column(
-          modifier =
-            Modifier.fillMaxWidth()
-              .padding(horizontal = 24.dp)
-              .padding(bottom = 32.dp),
-          verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-          Text(
-            text = stringResource(R.string.transfer_details_title),
-            style = MaterialTheme.typography.headlineSmall,
-          )
-          AmountText(
-            amountMinorUnits = outLeg.amountMinorUnits,
-            currency = from.currency,
-            style = MaterialTheme.typography.headlineMedium,
-          )
-          TransferDetailRow(stringResource(R.string.transfer_from), from.name)
-          TransferDetailRow(stringResource(R.string.transfer_to), to.name)
-          TransferDetailRow(
-            stringResource(R.string.transaction_date),
-            outLeg.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
-          )
-          if (!outLeg.note.isNullOrBlank()) {
-            TransferDetailRow(stringResource(R.string.note_optional), outLeg.note)
-          }
-          Text(
-            text = stringResource(R.string.transfer_read_only_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Button(
-            onClick = {
-              screenScope.launch {
-                runCatching { sheetState.hide() }
-                selectedTransferGroupId = null
-                addTransactionViewModel.deleteTransfer(groupId)
-              }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-              ),
-          ) {
-            Text(stringResource(R.string.delete_transfer))
-          }
-        }
-      }
+    val hasBothLegs =
+      legs.any { it.type == TransactionType.TRANSFER_OUT } &&
+        legs.any { it.type == TransactionType.TRANSFER_IN }
+    if (hasBothLegs) {
+      TransferDetailSheet(
+        legs = legs,
+        accounts = availableAccounts,
+        onDismiss = { selectedTransferGroupId = null },
+        onDelete = addTransactionViewModel::deleteTransfer,
+      )
     } else {
       LaunchedEffect(groupId) { selectedTransferGroupId = null }
     }
