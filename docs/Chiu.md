@@ -1176,6 +1176,95 @@ Exit criteria
 
 - [ ] Phase 16 complete
 
+## Phase 17 — Production Feel & Craft
+
+**Goal:** remove the remaining demo seams identified by the six-specialist 2026-12-16 review
+while protecting Quiet Ledger's identity: make money truthful, trust surfaces fail closed,
+enforce one type/icon/selection/surface grammar, finish compositions and state
+choreography, close quiet dead ends, and verify with real rendered evidence.
+
+**Spec:** [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](../DESIGN_RECOMMENDATIONS_2026-12-16.md)
+and [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](../superpowers/plans/2026-12-16-phase-17-production-feel-craft.md).
+
+Deliverables
+
+- [ ] **Money renderer truth:** gate `AmountText` blur reveal only on hidden→visible; add
+      fit policy for long INR/200%; no money count-up/shimmer/clipping; Flow uses full-label
+      table/list at large text; totals wrap.
+- [ ] **Fail-closed lock & privacy:** lock suppresses Dialog/ModalBottomSheet/Popup windows;
+      unlock survives configuration changes (not process death); privacy masks chart/bar/
+      heat/Sankey geometry and labels; tests for open-sheet lock/rotation/privacy.
+- [ ] **Sheet & picker contract:** shared retained-sheet `requestDismiss`/`hide()`/`onHidden`
+      with persisted dirty baseline; `skipPartiallyExpanded=true`; saving blocks dismiss;
+      clean save hides before state clears; inline save spinners; picker Confirm disabled
+      or Clear when empty; local snackbar insets.
+- [ ] **Dead ends & trust truth:** Coming up/Accounts/Calendar/Flow/Net Worth exits; archived
+      edit fix; bill failure events/skip Undo; widget explicit Saved·Undo + live region;
+      Settings auth toggle gating/export reset/location; zero-delta/plan first-run copy.
+- [ ] **Onboarding resilience:** status-bar/IME insets, keyed scroll state, live-region/
+      focus/isError validation, card/loan day pickers, large-text stacking, decorative mark
+      semantics.
+- [ ] **Type & money system:** collapse `Type.kt` to documented roles + `moneyRow`/
+      `moneySmall`/`moneyInline`/`sectionTitle`/meta roles; apply across Bills/Budgets/
+      Flow/Coming up/Net Worth/charts; tabular + long-INR 200%/320dp fixtures.
+- [ ] **Icon/selection grammar:** route icons via `ChiuIcons`; bespoke Plan glyph; neutral
+      informational discs (emerald reserved for action/selection/progress/positive);
+      `ChiuChoiceRow`; segmented vs list pickers; 48dp picker/radio/selected semantics;
+      scaling tag marks; progress-track/radius/gutter tokens; check icon on selected chips.
+- [ ] **Composition & headers:** shared paper `ChiuPageHeader`/TopAppBar; de-card Home quick
+      actions/Coming up/hero delta; Flow one card/no orphan table; paper Bills rows;
+      Accounts summary/Edit rail/chevron/empty state; Settings rails/hints/gutters; finish
+      Welcome/Ready/Calendar/Flow tall-screen compositions.
+- [ ] **Grounded color experiments:** token-only test of warm-paper depth, dark tonal ladder,
+      calendar heat tokens and neutral info discs with rendered contrast/grayscale checks;
+      reject any experiment that hurts identity/contrast; no gradients/glass/new accent.
+- [ ] **Choreography & microfeedback:** dock pill+label/dock sync on 120ms `tab()`; clipped
+      ripples; inline 180/120 expansions; retained Calendar selection; shared transfer
+      sheet across Transactions/Calendar/Ledger; Flow disclosure/drill-down; loading fade
+      optional; centralized haptic policy.
+- [ ] **Accessibility & adaptive:** headings, live regions, contextual `onClickLabel`,
+      Today/overflow semantics, 48dp calendar cells/pickers, scroll-safe centered states,
+      max-width/adaptive container, large-text/paused/account/filter reflows, complete chart
+      data alternatives, restoration fixes, off-main crash-log/widget work.
+- [ ] **System surfaces & speed:** neutral branded cold-start frame; trimmed/tinted mark;
+      widget loading/theme/notification/launcher surfaces; remove stale widget wait comment;
+      evaluate Baseline Profile/Macrobenchmark only if tooling supports it.
+- [ ] **Verification & enforcement:** real-value privacy-off previews + privacy variants +
+      full-screen/dialog/200%/320dp/long-INR states; design guard tests; full suite green;
+      `lintDebug` 0 errors/no new warnings; device-only checklist documented.
+
+Tests first (TDD)
+
+- `amount_text_does_not_blur_on_first_visible_composition`
+- `locked_state_hides_open_sheets_dialogs_and_menus`
+- `rotation_does_not_relock_with_biometric_enabled`
+- `privacy_mode_masks_chart_bar_heatmap_and_sankey_geometry`
+- `onboarding_applies_status_bar_and_ime_insets`
+- `form_sheets_block_dismiss_while_saving_and_hide_before_clear`
+- `add_sheet_dirty_guard_survives_swipe_scrim_back_and_rotation`
+- `widget_saved_confirmation_waits_for_explicit_action_and_is_live_announced`
+- `calendar_day_cells_are_at_least_48dp_at_320_and_360dp`
+- `icon_and_color_pickers_have_48dp_targets_and_radio_selected_semantics`
+- `money_fit_at_200_percent_with_long_inr_and_tabular_fixture`
+- `every_money_screen_exposes_real_values_privacy_variant_and_200_percent_preview`
+- Existing dock/onboarding/lock/sheet/reduced-motion/large-text tests extended.
+
+Exit criteria
+
+- No money value shimmers/counts up/clips on first composition or at 200%/320dp; type/money
+  hierarchy follows documented roles.
+- Lock/privacy fail closed across windows, geometry and config changes; primary journeys
+  have no silent failures or dead ends.
+- Every sheet uses one safe retained/hide/dirty/saving contract and every picker is valid.
+- Every primary screen has a deliberate composition, consistent icon/selection/header/
+  surface grammar, accessible semantics/live regions, and readable dark/light/200%/320dp/
+  tablet layouts — without AI-slop decoration or localized-vocabulary changes.
+- Motion is causal, quiet, reduced-motion-safe and centralized; no forbidden animations.
+- Real-value previews/goldens/design guards exist; full suite/lint green; docs/evidence and
+  device-only checks updated.
+
+- [ ] Phase 17 complete
+
 ---
 
 # Project Rules

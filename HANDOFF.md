@@ -21,8 +21,10 @@ Read in this order:
    analysis and the prioritized 1.0/1.1 menu.
 7. [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](docs/DESIGN_RECOMMENDATIONS_2026-12-16.md) —
    latest six-specialist production-polish review (art, type/icons, motion, UX/a11y, Android
-   craft, external research) with proposed Phase 17 slices A–E. No app code changed; awaiting
-   approval.
+   craft, external research).
+8. [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md) —
+   planned **Phase 17 — Production Feel & Craft**, with philosophy→critique→fix map and 13 TDD
+   tasks. No app code changed yet.
 
 ---
 

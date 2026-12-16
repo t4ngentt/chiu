@@ -1,7 +1,7 @@
 # Art direction review — 2026-12-16
 
 **Lens:** composition/hierarchy, surface rhythm, spacing/micro-positioning, density, light/dark colour, approachability, anti-generic craft.
-**Evidence:** `DESIGN.md`, brief/research/recommendations, `Chiu.md` Phases 12–15, ADR-0012, the 28 Phase 13 previews in `docs/design-review-2026-12-15/phase13-previews/`, and current source through Phase 15. No renderer here, so no new renders or device measurements. Contrast ratios are calculated from token hex values (WCAG formula). `$APP` = `app/src/main/kotlin/com/chiu/finance/`.
+**Evidence:** `DESIGN.md`, brief/research/recommendations, `Chiu.md` Phases 12–15, ADR-0012, the 28 Phase 13 previews in `docs/design-review-2026-12-15/phase13-previews/`, and current source through Phase 15. No renderer here; no new renders or device measurements. Contrast ratios are calculated from token hex values (WCAG formula). `$APP` = `app/src/main/kotlin/com/chiu/finance/`.
 
 ## 1. Verdict
 
@@ -81,7 +81,7 @@ It needs fewer boxes, one type ramp, one accent semantics and one affordance lan
 
 ### Low / P2 polish
 
-- **L1 Dock micro-detail.** At ≥1.3× the 4dp primary dot beside the active icon (`$APP/ui/navigation/FloatingDock.kt:176-185`, `FloatingDockPreview_200% font_23a84913_0.png`) reads like an unread badge; use a centred 12×3dp underline or rely on pill + ink icon. `clickable` precedes `clip` on active/inactive items (`143-150,156,190`), so ripples may be square; move `.clip(...)` before `.clickable(...)`. Keep the tonal pill, one filled FAB, moving indicator and 48dp targets.
+- **L1 Dock micro-detail.** At ≥1.3× the 4dp primary dot beside the active icon (`$APP/ui/navigation/FloatingDock.kt:176-185`, `FloatingDockPreview_200% font_23a84913_0.png`) reads like an unread badge; use a centred 12×3dp underline or rely on pill + ink icon. `clickable` precedes `clip` on active/inactive items (`143-150,156,190`), so ripples may be square; move `.clip(...)` before `.clickable(...)`. Keep the tonal pill, FAB, moving indicator and 48dp targets.
 - **L2 Onboarding vertical composition.** Welcome's appearance block sits at top with a large dead zone above the footer (`OnboardingScreen.kt:175-245,418-434`); Ready repeats it. Centre short step content vertically in the `weight(1f)` region with the footer pinned; add no filler.
 - **L3 Empty/error states are one template.** Both are a 72dp sage disc + 32dp glyph + centred text/Button. Use 64dp disc/28dp glyph, differentiate error (ink/errorContainer disc, no emerald), and show a filled button only with one next step (Flow's empty branch is plain text, `FlowScreen.kt:122-125`).
 
@@ -102,4 +102,4 @@ Calculated ratios; confirm in rendered previews.
 - **5-second/squint/grayscale:** Home first viewport reads "Spent this month + comparison + Where did it go" with only hero and Where-it-went as cards; squint must not surface quick actions or badges as heroes. Flow: one chart card, readable labels, no orphan card. Welcome: sparrow-C + headline dominate. Grayscale orders the three heat levels.
 - **Goldens/Roborazzi:** Home/Plan/Flow/Calendar light+dark+200%, Welcome 200%, Bills due/paid/paused, AddTransactionSheet, Accounts empty/list, dock active states.
 
-No application code was modified; tests were not run on this box. Vocabulary/localization stays deferred (ADR-0012); no AI/mascot/autopilot or local-only/privacy changes are proposed.
+No application code was modified; tests were not run here. Vocabulary/localization defers to ADR-0012; no AI/mascot/autopilot or local-only/privacy changes proposed.
