@@ -72,6 +72,7 @@ import com.chiu.finance.domain.report.FlowNode
 import com.chiu.finance.domain.report.FlowReport
 import com.chiu.finance.domain.report.FlowRow
 import com.chiu.finance.ui.charts.EmptyChart
+import com.chiu.finance.ui.charts.MaskedGeometryPlaceholder
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.dashboard.DashboardViewModel
@@ -300,6 +301,10 @@ private fun SankeyDiagram(report: FlowReport, summary: String, modifier: Modifie
   val total = report.totalMinorUnits.coerceAtLeast(1)
   val hidden = LocalPrivacy.current
   val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
+  if (hidden) {
+    MaskedGeometryPlaceholder(modifier = modifier, description = chartDescription)
+    return
+  }
   val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
   val categoryIds =
     report.expenseNodes.filter { it.id != "saved" && it.id != "deficit" }.map { it.id }.sorted()

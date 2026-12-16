@@ -19,16 +19,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AlertDialog
+import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
@@ -201,7 +201,7 @@ fun AddTransactionSheet(
     showDiscard = true
   }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ChiuModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     val focusManager = LocalFocusManager.current
     BackHandler(enabled = isDirty && !form.isSaving && !closing) {
       showDiscard = true
@@ -511,7 +511,7 @@ fun AddTransactionSheet(
   }
 
   if (showDiscard) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { showDiscard = false },
       title = { Text(stringResource(R.string.add_transaction_discard_title)) },
       text = { Text(stringResource(R.string.add_transaction_discard_body)) },
@@ -552,7 +552,7 @@ fun AddTransactionSheet(
         initialSelectedDateMillis =
           form.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
       )
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showDatePicker = false },
       confirmButton = {
         TextButton(
@@ -577,7 +577,7 @@ fun AddTransactionSheet(
   }
 
   if (showNewCategory) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { showNewCategory = false },
       title = { Text(stringResource(R.string.new_category)) },
       text = {

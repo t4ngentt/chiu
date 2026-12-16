@@ -46,7 +46,7 @@ import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.onboarding.OnboardingScreen
 import com.chiu.finance.ui.onboarding.OnboardingUiState
 import com.chiu.finance.ui.onboarding.OnboardingViewModel
-import com.chiu.finance.ui.security.AppLockState
+import com.chiu.finance.ui.security.AppLockViewModel
 import com.chiu.finance.ui.security.BiometricGate
 import com.chiu.finance.ui.security.LockScreen
 import com.chiu.finance.ui.security.LockShell
@@ -70,7 +70,10 @@ class MainActivity : FragmentActivity() {
   @Inject lateinit var preferencesRepository: PreferencesRepository
   @Inject lateinit var reminderScheduler: ReminderScheduler
 
-  private val lockState = AppLockState(initialLocked = false)
+  // Activity-scoped so an unlocked session survives rotation/theme/font-size changes.
+  // A fresh process gets a new ViewModel, which starts locked.
+  private val appLockViewModel: AppLockViewModel by viewModels()
+  private val lockState get() = appLockViewModel.lockState
   private lateinit var biometricGate: BiometricGate
   private var biometricEnabled = false
   private var lockTimeout = LockTimeout.IMMEDIATE
@@ -108,7 +111,8 @@ class MainActivity : FragmentActivity() {
     preferencesReady = false
     // The widget never unlocks the app. It renders only the quick-add sheet and closes after
     // saving, so a widget tap can never expose balances or navigation without authentication.
-    lockState.lock(true)
+    // AppLockViewModel starts locked for a fresh process; a retained ViewModel stays unlocked
+    // across configuration changes.
     biometricGate = BiometricGate(this)
 
     lifecycleScope.launch {
@@ -121,7 +125,8 @@ class MainActivity : FragmentActivity() {
         requireSensitiveAuth = first.requireAuthForSensitiveActions
         applyWindowPrivacy(first)
         if (first.notificationsEnabled) reminderScheduler.schedule()
-        lockState.lock(first.biometricLock)
+        // Do not re-lock a retained unlock (configuration change). Enabling biometric lock
+        // takes effect on the next background/timeout, while disabling it unlocks now.
         if (!first.biometricLock) lockState.onAuthenticationSucceeded()
       } else {
         biometricEnabled = true

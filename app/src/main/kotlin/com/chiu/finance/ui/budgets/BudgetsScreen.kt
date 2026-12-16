@@ -36,14 +36,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -79,8 +79,11 @@ import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GeometryPrivacyMasked
 import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.LocalGrouping
+import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.PrivacyGeometry
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.budget.BudgetAlert
@@ -318,20 +321,23 @@ private fun BudgetsContent(
 
 @Composable
 private fun BudgetBar(fraction: Float, color: Color) {
+  val hidden = LocalPrivacy.current
   val animated by
     animateFloatAsState(
-      targetValue = fraction.coerceIn(0f, 1f),
+      targetValue = PrivacyGeometry.maskFraction(fraction, hidden),
       animationSpec = ChiuMotion.chart(),
     )
+  val shownFraction = if (hidden) 0f else animated
   Box(
     modifier =
       Modifier.fillMaxWidth()
         .height(8.dp)
         .background(LocalChiuColors.current.progressTrack, RoundedCornerShape(50))
+        .semantics { this[GeometryPrivacyMasked] = hidden }
   ) {
     Box(
       modifier =
-        Modifier.fillMaxWidth(animated)
+        Modifier.fillMaxWidth(shownFraction)
           .fillMaxHeight()
           .background(color, RoundedCornerShape(50))
     )
@@ -445,6 +451,7 @@ private fun PlanBreakdownRow(label: String, amountMinorUnits: Long, currency: Cu
 
 @Composable
 private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> Unit) {
+  val hidden = LocalPrivacy.current
   val negative = LocalChiuColors.current.negative
   val warning = LocalChiuColors.current.warning
   val color =
@@ -485,7 +492,7 @@ private fun BudgetProgressRow(progress: CategoryBudgetProgress, onClick: () -> U
       )
     }
     BudgetBar(fraction = progress.fraction, color = color)
-    if (progress.isOver || progress.alert != null) {
+    if (!hidden && (progress.isOver || progress.alert != null)) {
       Text(
         text =
           if (progress.isOver) {
@@ -595,7 +602,7 @@ private fun BudgetSheetHost(
   currency: Currency,
   viewModel: BudgetsViewModel,
 ) {
-  ModalBottomSheet(onDismissRequest = { if (!state.isSaving) viewModel.dismissSheet() }) {
+  ChiuModalBottomSheet(onDismissRequest = { if (!state.isSaving) viewModel.dismissSheet() }) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -758,7 +765,7 @@ private fun GoalForm(
         initialSelectedDateMillis =
           state.targetDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
       )
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showDatePicker = false },
       confirmButton = {
         TextButton(
@@ -816,7 +823,7 @@ private fun ContributionForm(
       rememberDatePickerState(
         initialSelectedDateMillis = state.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
       )
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showDatePicker = false },
       confirmButton = {
         TextButton(

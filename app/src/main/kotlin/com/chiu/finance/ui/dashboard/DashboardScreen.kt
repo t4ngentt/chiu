@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePickerDialog
+import com.chiu.finance.ui.security.ChiuDatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -207,7 +207,7 @@ fun DashboardScreen(
 
   if (showCustomRange) {
     val pickerState = rememberDateRangePickerState()
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showCustomRange = false },
       confirmButton = {
         TextButton(

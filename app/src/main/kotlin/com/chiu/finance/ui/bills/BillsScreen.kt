@@ -21,14 +21,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
+import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
+import com.chiu.finance.ui.security.ChiuDatePickerDialog
+import com.chiu.finance.ui.security.ChiuDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -36,7 +36,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -218,7 +218,7 @@ fun BillsScreen(
   }
 
   pendingDelete?.let { bill ->
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { pendingDelete = null },
       title = { Text(stringResource(R.string.bills_delete)) },
       text = { Text(stringResource(R.string.bills_delete_confirm)) },
@@ -468,7 +468,7 @@ private fun BillOccurrenceRow(
         IconButton(onClick = { menu = true }) {
           Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.bills_series))
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        ChiuDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
           if (row.occurrence.isOpen) {
             DropdownMenuItem(
               text = { Text(stringResource(R.string.bills_skip)) },
@@ -579,7 +579,7 @@ private fun BillEditorSheet(
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
 
-  ModalBottomSheet(onDismissRequest = { if (!form.isSaving) onDismiss() }) {
+  ChiuModalBottomSheet(onDismissRequest = { if (!form.isSaving) onDismiss() }) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -833,7 +833,7 @@ private fun DayOfMonthPicker(
     ) {
       Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    ChiuDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       (1..30).forEach { day ->
         DropdownMenuItem(
           text = { Text(day.toString()) },
@@ -883,7 +883,7 @@ private fun MonthOfYearPicker(
     ) {
       Text(display, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    ChiuDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       (1..12).forEach { month ->
         DropdownMenuItem(
           text = {
@@ -921,7 +921,7 @@ private fun BillDateField(
         initialSelectedDateMillis =
           date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
       )
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showPicker = false },
       confirmButton = {
         TextButton(

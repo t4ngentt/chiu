@@ -38,7 +38,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -74,7 +74,9 @@ import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GeometryPrivacyMasked
 import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.PrivacyGeometry
 import com.chiu.finance.core.ui.PrivacyToggleButton
 import com.chiu.finance.core.ui.maskedAmountLabel
 import com.chiu.finance.ui.components.CategoryMark
@@ -234,7 +236,7 @@ private fun CalendarContent(
     if (selected != null) {
       val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
       val scope = rememberCoroutineScope()
-      ModalBottomSheet(
+      ChiuModalBottomSheet(
         onDismissRequest = { selectedEpochDay = null },
         sheetState = sheetState,
       ) {
@@ -442,13 +444,14 @@ private fun RowScope.DayCell(
   onClick: () -> Unit,
 ) {
   val locale = LocalConfiguration.current.locales[0]
-  val heat = heatLevel(day.spendMinorUnits, maxDaySpendMinorUnits)
+  val hidden = LocalPrivacy.current
+  val heat = PrivacyGeometry.maskHeatLevel(heatLevel(day.spendMinorUnits, maxDaySpendMinorUnits), hidden)
   val primary = MaterialTheme.colorScheme.primary
   val todayRing = LocalChiuColors.current.todayRing
   val grouping = effectiveGrouping(currency, LocalGrouping.current)
   val dateLabel = day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale))
   val spendLabel =
-    if (LocalPrivacy.current) maskedAmountLabel(currency)
+    if (hidden) maskedAmountLabel(currency)
     else MoneyFormatter.format(day.spendMinorUnits, currency, grouping = grouping)
   val description =
     buildString {
@@ -480,7 +483,10 @@ private fun RowScope.DayCell(
         .clip(RoundedCornerShape(12.dp))
         .clickable(onClick = onClick)
         .testTag("calendar-day-${day.date}")
-        .semantics(mergeDescendants = true) { contentDescription = description }
+        .semantics(mergeDescendants = true) {
+          contentDescription = description
+          this[GeometryPrivacyMasked] = hidden
+        }
         .padding(2.dp),
     contentAlignment = Alignment.Center,
   ) {

@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +57,7 @@ fun LockShell(
             if (locked) Modifier.clearAndSetSemantics {} else Modifier
           )
     ) {
-      content()
+      CompositionLocalProvider(LocalLocked provides locked) { content() }
     }
     if (locked) {
       Box(

@@ -28,10 +28,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
+import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import com.chiu.finance.ui.security.ChiuDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -40,7 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -127,7 +127,7 @@ fun AccountsScreen(
               contentDescription = stringResource(R.string.more),
             )
           }
-          DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+          ChiuDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
               text = { Text(stringResource(R.string.add_account)) },
               onClick = {
@@ -353,7 +353,7 @@ internal fun AccountFormSheet(
 ) {
   val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
-  ModalBottomSheet(onDismissRequest = { if (!state.isSaving) onDismiss() }) {
+  ChiuModalBottomSheet(onDismissRequest = { if (!state.isSaving) onDismiss() }) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -571,7 +571,7 @@ private fun ReconcileDialog(
 ) {
   val grouping = effectiveGrouping(state.currency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
-  AlertDialog(
+  ChiuAlertDialog(
     onDismissRequest = onCancel,
     title = { Text(stringResource(R.string.reconcile_title)) },
     text = {

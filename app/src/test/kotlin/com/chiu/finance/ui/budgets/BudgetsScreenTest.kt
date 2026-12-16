@@ -1,5 +1,6 @@
 package com.chiu.finance.ui.budgets
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.account.Transaction
@@ -259,7 +261,11 @@ class BudgetsScreenTest {
         Dispatchers.Unconfined,
       )
 
-    compose.setContent { ChiuTheme { BudgetsScreen(viewModel) } }
+    compose.setContent {
+      ChiuTheme {
+        CompositionLocalProvider(LocalPrivacy provides false) { BudgetsScreen(viewModel) }
+      }
+    }
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("130% · Over budget").fetchSemanticsNodes().isNotEmpty()
     }

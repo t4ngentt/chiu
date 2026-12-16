@@ -35,7 +35,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -43,8 +43,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
+import com.chiu.finance.ui.security.ChiuDatePickerDialog
+import com.chiu.finance.ui.security.ChiuDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AssistChip
@@ -54,7 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -485,7 +485,7 @@ fun TransactionsScreen(
   }
 
   if (showCategorizeDialog) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { showCategorizeDialog = false },
       title = {
         Text(
@@ -526,7 +526,7 @@ fun TransactionsScreen(
 
   val pendingCategory = pendingCategoryId?.let { id -> addCategories.firstOrNull { it.id == id } }
   if (pendingCategory != null) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { pendingCategoryId = null },
       title = {
         Text(
@@ -566,7 +566,7 @@ fun TransactionsScreen(
     val to = inLeg?.let { leg -> availableAccounts.firstOrNull { it.id == leg.accountId } }
     if (outLeg != null && inLeg != null && from != null && to != null) {
       val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-      ModalBottomSheet(
+      ChiuModalBottomSheet(
         onDismissRequest = { selectedTransferGroupId = null },
         sheetState = sheetState,
       ) {
@@ -663,7 +663,7 @@ private fun TransactionFilterSheet(
   val amountVisual =
     remember(filterGrouping) { GroupedAmountVisualTransformation(filterGrouping) }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ChiuModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
         modifier =
@@ -778,7 +778,7 @@ private fun FilterDropdown(
     OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
       Text("$label: $selectedLabel", maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    ChiuDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       DropdownMenuItem(
         text = { Text(allLabel) },
         onClick = {
@@ -823,7 +823,7 @@ private fun DateFilterField(
         initialSelectedDateMillis =
           date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
       )
-    DatePickerDialog(
+    ChiuDatePickerDialog(
       onDismissRequest = { showPicker = false },
       confirmButton = {
         TextButton(

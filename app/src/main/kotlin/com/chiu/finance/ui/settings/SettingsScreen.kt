@@ -48,7 +48,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.AlertDialog
+import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -209,7 +209,7 @@ fun SettingsScreen(
   }
 
   if (showDeleteDialog) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { if (dataResetState != DataResetState.Deleting) showDeleteDialog = false },
       title = { Text(stringResource(R.string.delete_all_dialog_title)) },
       text = { Text(stringResource(R.string.delete_all_dialog_body)) },
@@ -240,7 +240,7 @@ fun SettingsScreen(
   }
 
   if (biometricUnavailable) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { biometricUnavailable = false },
       title = { Text(stringResource(R.string.biometric_unavailable_title)) },
       text = { Text(stringResource(R.string.biometric_unavailable_body)) },
@@ -253,7 +253,7 @@ fun SettingsScreen(
   }
 
   if (notificationsDenied) {
-    AlertDialog(
+    ChiuAlertDialog(
       onDismissRequest = { notificationsDenied = false },
       title = { Text(stringResource(R.string.notifications_denied_title)) },
       text = { Text(stringResource(R.string.notifications_denied_body)) },

@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.sp
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currency
 import com.chiu.finance.core.ui.AmountText
+import com.chiu.finance.core.ui.GeometryPrivacyMasked
 import com.chiu.finance.core.ui.LocalPrivacy
+import com.chiu.finance.core.ui.PrivacyGeometry
 import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.LocalChiuColors
@@ -125,6 +127,19 @@ fun KpiCard(
   }
 }
 
+/** Neutral, shape-free placeholder used whenever privacy mode must hide chart geometry. */
+@Composable
+fun MaskedGeometryPlaceholder(modifier: Modifier = Modifier, description: String) {
+  Box(
+    modifier =
+      modifier.background(LocalChiuColors.current.progressTrack, RoundedCornerShape(16.dp))
+        .semantics {
+          contentDescription = description
+          this[GeometryPrivacyMasked] = true
+        }
+  )
+}
+
 /** A tiny trend cue; the exact values live in the surrounding text. */
 @Composable
 fun Sparkline(
@@ -133,7 +148,27 @@ fun Sparkline(
   modifier: Modifier = Modifier,
   color: Color = MaterialTheme.colorScheme.primary,
 ) {
-  Canvas(modifier = modifier.semantics { contentDescription = summary }) {
+  val hidden = LocalPrivacy.current
+  val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
+  val neutral = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+  Canvas(
+    modifier =
+      modifier.semantics {
+        contentDescription = chartDescription
+        this[GeometryPrivacyMasked] = hidden
+      }
+  ) {
+    if (hidden) {
+      val y = size.height * 0.6f
+      drawLine(
+        color = neutral,
+        start = Offset(0f, y),
+        end = Offset(size.width, y),
+        strokeWidth = 2.dp.toPx(),
+        cap = StrokeCap.Round,
+      )
+      return@Canvas
+    }
     if (points.size < 2) return@Canvas
     val minAmount = points.minOf { it.amountMinorUnits }
     val maxAmount = points.maxOf { it.amountMinorUnits }
@@ -165,31 +200,39 @@ fun TrendChart(
   modifier: Modifier = Modifier,
   startAtZero: Boolean = true,
 ) {
-  val producer = androidx.compose.runtime.remember { CartesianChartModelProducer() }
   val hidden = LocalPrivacy.current
   val chartDescription = if (hidden) stringResource(R.string.amounts_hidden) else summary
-  val minY =
-    if (startAtZero) 0.0
-    else points.minOfOrNull { it.amountMinorUnits.toDouble() } ?: 0.0
-  androidx.compose.runtime.LaunchedEffect(points) {
-    producer.runTransaction {
-      lineSeries { series(points.map { it.amountMinorUnits }) }
+  if (hidden) {
+    MaskedGeometryPlaceholder(
+      modifier = modifier.fillMaxWidth().height(150.dp),
+      description = chartDescription,
+    )
+  } else {
+    val producer = androidx.compose.runtime.remember { CartesianChartModelProducer() }
+    val minY =
+      if (startAtZero) 0.0
+      else points.minOfOrNull { it.amountMinorUnits.toDouble() } ?: 0.0
+    androidx.compose.runtime.LaunchedEffect(points) {
+      producer.runTransaction {
+        lineSeries { series(points.map { it.amountMinorUnits }) }
+      }
     }
+    CartesianChartHost(
+      chart =
+        rememberCartesianChart(
+          rememberLineCartesianLayer(
+            rangeProvider = CartesianLayerRangeProvider.fixed(minY = minY)
+          )
+        ),
+      modelProducer = producer,
+      modifier = modifier.fillMaxWidth().height(150.dp).semantics {
+        contentDescription = chartDescription
+        this[GeometryPrivacyMasked] = false
+      },
+      animationSpec = ChiuMotion.chart(),
+      animateIn = false,
+    )
   }
-  CartesianChartHost(
-    chart =
-      rememberCartesianChart(
-        rememberLineCartesianLayer(
-          rangeProvider = CartesianLayerRangeProvider.fixed(minY = minY)
-        )
-      ),
-    modelProducer = producer,
-    modifier = modifier.fillMaxWidth().height(150.dp).semantics {
-      contentDescription = chartDescription
-    },
-    animationSpec = ChiuMotion.chart(),
-    animateIn = false,
-  )
 }
 
 /** Ranked category row: proportional bar, name, amount. */
@@ -203,17 +246,20 @@ fun CategoryBarRow(
   color: Color = MaterialTheme.colorScheme.primary,
   onClick: (() -> Unit)? = null,
 ) {
+  val hidden = LocalPrivacy.current
   val animated by
-    animateFloatAsState(targetValue = fraction.coerceIn(0f, 1f), animationSpec = ChiuMotion.chart())
+    animateFloatAsState(
+      targetValue = PrivacyGeometry.maskFraction(fraction, hidden),
+      animationSpec = ChiuMotion.chart(),
+    )
+  val shownFraction = if (hidden) 0f else animated
   val interactive = onClick != null
   Column(
     modifier =
-      modifier.fillMaxWidth().then(
-        if (interactive) Modifier.heightIn(min = 48.dp) else Modifier
-      ).then(
-        if (onClick == null) Modifier
-        else Modifier.clickable(onClick = onClick)
-      ),
+      modifier.fillMaxWidth()
+        .semantics { this[GeometryPrivacyMasked] = hidden }
+        .then(if (interactive) Modifier.heightIn(min = 48.dp) else Modifier)
+        .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)),
     verticalArrangement =
       if (interactive) Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
       else Arrangement.spacedBy(4.dp),
@@ -236,13 +282,16 @@ fun CategoryBarRow(
     Box(
       modifier =
         Modifier.fillMaxWidth().height(6.dp).background(
-          MaterialTheme.colorScheme.surfaceVariant,
+          LocalChiuColors.current.progressTrack,
           RoundedCornerShape(3.dp),
         )
     ) {
       Box(
         modifier =
-          Modifier.fillMaxWidth(animated).height(6.dp).background(color, RoundedCornerShape(3.dp))
+          Modifier.fillMaxWidth(shownFraction).height(6.dp).background(
+            color,
+            RoundedCornerShape(3.dp),
+          )
       )
     }
   }
