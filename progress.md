@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-15 (Phase 15 complete)
+**Last updated:** 2026-12-16 (Phase 15 complete; remote continuity verified)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -635,6 +635,17 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-16 — Remote continuity check
+
+- Verified local `main` matches `origin/main`, working tree is clean, tags include
+  `v1.1.0` and `v1.1.1`, and GitHub release `v1.1.1` is public with signed
+  `chiu-release.apk` (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**).
+- Confirmed all Phase 14–15 code, tests, ADRs, plans, release notes, and handoff/progress
+  docs are on remote `main`; latest release remains 1.1.1 with Phase 15 unreleased.
+- Updated `HANDOFF.md` with the remote-continuity checklist. Keystore and signing values stay
+  local/private and must be carried separately (never committed); build/SDK caches are
+  regenerable.
 
 ### 2026-12-15 — Phase 15 complete
 

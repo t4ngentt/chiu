@@ -1,9 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-15**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
+Snapshot taken **2026-12-16**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
 Motion, navigation & state resilience** on top of the 1.1.0 statement surface (Phases
-12–13). **Phase 15 — Copy, journeys & depth** is complete in the working tree (unreleased);
-the next scheduled work is **Phase 16 — Design QA, screenshots & release**. The plan lives in
+12–13). **Phase 15 — Copy, journeys & depth** is complete on `main` (unreleased); the next
+scheduled work is **Phase 16 — Design QA, screenshots & release**. The plan lives in
 [`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
 review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
@@ -62,6 +62,28 @@ and Phase 15 device-only checks remain recommended/Phase 16.
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
 [`docs/RELEASE.md`](docs/RELEASE.md).
+
+### Continuing elsewhere — remote state
+
+- Repository: **https://github.com/t4ngentt/chiu** — branch `main` is pushed and clean.
+- Latest published release: **v1.1.1** (versionCode 5), with signed
+  `chiu-release.apk` (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**)
+  attached on GitHub. `main` also contains the completed but unreleased Phase 15 work.
+- In remote git already: source, tests, Room schemas 1–13, `docs/Chiu.md`, `docs/RELEASE.md`,
+  `docs/RELEASE_NOTES_*.md`, `docs/adr/` including ADR-0012, plans, `progress.md`, this file,
+  `CHANGELOG.md`, and the release artifacts in the repository root.
+- **Intentionally not in git — carry these separately and keep them private:** the release
+  keystore `/home/codespaces/.chiu-keystore/chiu-release.jks`, its signing values
+  `/home/codespaces/.chiu-keystore/signing.env` (`CHIU_KEYSTORE_PATH`,
+  `CHIU_KEYSTORE_PASSWORD`, `CHIU_KEY_ALIAS`, `CHIU_KEY_PASSWORD`), and any local backup of
+  them. Never commit `*.jks`, `keystore.properties`, `signing.env`, real financial data, or
+  `local.properties`.
+- **Regenerable, not needed from this box:** `/tmp/chiu-swap`, `/tmp/android-sdk`,
+  `/tmp/gradle`, `app/build/`, and other ignored build outputs. A fresh clone + Android
+  Studio/Gradle recreates them; see “Set up on the local PC” below.
+- Remote checks done for handoff: `main` matches `origin/main`; tag `v1.1.1` exists; GitHub
+  release `v1.1.1` is published with both assets and expected sizes. CI is
+  `.github/workflows/android.yml` on `main`.
 
 ---
 
