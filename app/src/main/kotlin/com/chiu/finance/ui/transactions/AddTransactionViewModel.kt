@@ -57,7 +57,7 @@ constructor(
 
   val accounts: StateFlow<List<Account>> =
     accountRepository
-      .observeActiveAccounts()
+      .observeAllAccounts()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val categories: StateFlow<List<Category>> =

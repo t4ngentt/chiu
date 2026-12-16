@@ -194,4 +194,30 @@ class BillsViewModelTest {
       currency = Currencies.INR,
       openingBalanceMinorUnits = 1_00_000,
     )
+  @Test
+  fun skipping_an_occurrence_can_be_undone() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.startAdd()
+    viewModel.onNameChange("Rent")
+    viewModel.onAmountChange("1000")
+    viewModel.onDayOfMonthChange("1")
+    viewModel.save()
+    advanceUntilIdle()
+
+    val row = content().occurrences.first()
+    viewModel.skip(row)
+    advanceUntilIdle()
+    assertEquals(
+      RecurringOccurrenceStatus.SKIPPED,
+      recurring.occurrences.value.first { it.id == row.occurrence.id }.status,
+    )
+
+    viewModel.undoSkip(row.occurrence.id)
+    advanceUntilIdle()
+    assertEquals(
+      RecurringOccurrenceStatus.DUE,
+      recurring.occurrences.value.first { it.id == row.occurrence.id }.status,
+    )
+  }
+
 }

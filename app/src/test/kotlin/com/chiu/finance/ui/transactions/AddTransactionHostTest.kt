@@ -92,7 +92,7 @@ class AddTransactionHostTest {
         AddTransactionHost(
           viewModel = viewModel,
           quickAddOnly = true,
-          autoFinishDelayMillis = 60_000,
+          autoFinishDelayMillis = 16,
           onQuickAddFinished = { finished = true },
         )
       }
@@ -103,6 +103,7 @@ class AddTransactionHostTest {
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("Transaction saved").fetchSemanticsNodes().isNotEmpty()
     }
+    compose.mainClock.advanceTimeBy(200)
     assertFalse(finished)
     compose.onNodeWithText("Undo").assertExists()
     compose.onNodeWithText("Done").performClick()

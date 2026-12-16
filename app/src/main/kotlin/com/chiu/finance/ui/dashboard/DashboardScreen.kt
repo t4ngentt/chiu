@@ -839,7 +839,7 @@ private fun ComingUpSection(
       (billsContent != null && bills.isEmpty() && billsContent.occurrences.isEmpty())
   if (!hasBills && !hasDues && !noBills) return
 
-  val rows =
+  val allRows =
     buildList {
         dues?.cards?.forEach { due ->
           add(
@@ -879,7 +879,7 @@ private fun ComingUpSection(
         }
       }
       .sortedBy { it.date }
-      .take(3)
+  val rows = allRows.take(3)
   val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
   val negative = LocalChiuColors.current.negative
 
@@ -944,6 +944,14 @@ private fun ComingUpSection(
         )
       }
     }
+    if (hasBills) {
+      TextButton(
+        onClick = onOpenBills,
+        modifier = Modifier.testTag("coming-up-all-bills"),
+      ) {
+        Text(stringResource(R.string.all_bills))
+      }
+    }
     if (noBills) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
@@ -981,23 +989,31 @@ private fun SpendingDelta(
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
     if (delta != null && previous != null) {
-      val up = delta > 0
-      Text(
-        text =
-          if (up) stringResource(R.string.delta_up) else stringResource(R.string.delta_down),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      AmountText(
-        amountMinorUnits = kotlin.math.abs(delta),
-        currency = currency,
-        style = MaterialTheme.typography.bodySmall,
-      )
-      Text(
-        text = stringResource(R.string.vs_previous),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      if (delta == 0L) {
+        Text(
+          text = stringResource(R.string.no_change),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      } else {
+        val up = delta > 0
+        Text(
+          text =
+            if (up) stringResource(R.string.delta_up) else stringResource(R.string.delta_down),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AmountText(
+          amountMinorUnits = kotlin.math.abs(delta),
+          currency = currency,
+          style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+          text = stringResource(R.string.vs_previous),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     } else {
       Text(
         text = stringResource(R.string.no_comparison),

@@ -25,5 +25,7 @@ interface RecurringBillRepository {
 
   suspend fun skip(occurrenceId: String)
 
+  suspend fun undoSkip(occurrenceId: String)
+
   suspend fun snooze(occurrenceId: String, until: LocalDate)
 }

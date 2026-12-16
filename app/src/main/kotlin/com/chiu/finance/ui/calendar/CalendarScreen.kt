@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -119,6 +120,7 @@ fun CalendarScreen(
   initialMonth: YearMonth? = null,
   onEditTransaction: (Transaction) -> Unit = {},
   onAddExpense: (LocalDate) -> Unit = {},
+  onOpenBills: () -> Unit = {},
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -167,6 +169,7 @@ fun CalendarScreen(
           onToday = viewModel::today,
           onEditTransaction = onEditTransaction,
           onAddExpense = onAddExpense,
+          onOpenBills = onOpenBills,
           modifier = Modifier.padding(padding),
         )
     }
@@ -183,6 +186,7 @@ private fun CalendarContent(
   modifier: Modifier = Modifier,
   onEditTransaction: (Transaction) -> Unit = {},
   onAddExpense: (LocalDate) -> Unit = {},
+  onOpenBills: () -> Unit = {},
 ) {
   var selectedEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
   val selectedDay = selectedEpochDay?.let(LocalDate::ofEpochDay)
@@ -258,6 +262,13 @@ private fun CalendarContent(
               runCatching { sheetState.hide() }
               selectedEpochDay = null
               onAddExpense(selected.date)
+            }
+          },
+          onOpenDue = {
+            scope.launch {
+              runCatching { sheetState.hide() }
+              selectedEpochDay = null
+              onOpenBills()
             }
           },
         )
@@ -531,6 +542,7 @@ internal fun DaySheetContent(
   due: List<CalendarDue> = emptyList(),
   onOpen: (CalendarRow) -> Unit = {},
   onAddExpense: (() -> Unit)? = null,
+  onOpenDue: (() -> Unit)? = null,
 ) {
   val locale = LocalConfiguration.current.locales[0]
   val net = rows.sumOf { signedMinorUnits(it.transaction) }
@@ -572,7 +584,16 @@ internal fun DaySheetContent(
       )
       due.forEach { item ->
         Row(
-          modifier = Modifier.fillMaxWidth().testTag("calendar-due-row-${item.occurrence.id}"),
+          modifier =
+            Modifier.fillMaxWidth()
+              .then(
+                if (onOpenDue != null) {
+                  Modifier.clickable(onClick = onOpenDue).heightIn(min = 48.dp)
+                } else {
+                  Modifier
+                }
+              )
+              .testTag("calendar-due-row-${item.occurrence.id}"),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

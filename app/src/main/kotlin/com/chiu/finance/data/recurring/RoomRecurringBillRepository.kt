@@ -82,6 +82,10 @@ constructor(
     dao.skip(occurrenceId)
   }
 
+  override suspend fun undoSkip(occurrenceId: String) {
+    dao.reopenSkipped(occurrenceId)
+  }
+
   override suspend fun snooze(occurrenceId: String, until: LocalDate) {
     dao.snooze(occurrenceId, until.toEpochDay())
   }

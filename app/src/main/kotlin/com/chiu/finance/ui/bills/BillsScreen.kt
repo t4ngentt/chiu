@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -109,10 +110,11 @@ fun BillsScreen(
   var pendingDelete by remember { mutableStateOf<RecurringBill?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
   val paidMessage = stringResource(R.string.bills_mark_paid_confirmation)
+  val skippedMessage = stringResource(R.string.bills_skip_confirmation)
   val failedMessage = stringResource(R.string.bills_mark_paid_failed)
   val undoLabel = stringResource(R.string.undo)
 
-  LaunchedEffect(viewModel, paidMessage, failedMessage, undoLabel) {
+  LaunchedEffect(viewModel, paidMessage, skippedMessage, failedMessage, undoLabel) {
     viewModel.events.collect { event ->
       when (event) {
         is BillsActionEvent.Paid -> {
@@ -124,6 +126,15 @@ fun BillsScreen(
             )
           if (result == SnackbarResult.ActionPerformed) viewModel.unmarkPaid(event.occurrenceId)
         }
+        is BillsActionEvent.Skipped -> {
+          val result =
+            snackbarHostState.showSnackbar(
+              message = skippedMessage,
+              actionLabel = undoLabel,
+              duration = SnackbarDuration.Long,
+            )
+          if (result == SnackbarResult.ActionPerformed) viewModel.undoSkip(event.occurrenceId)
+        }
         BillsActionEvent.Failed -> snackbarHostState.showSnackbar(failedMessage)
       }
     }
@@ -131,7 +142,12 @@ fun BillsScreen(
 
   Scaffold(
     modifier = modifier,
-    snackbarHost = { SnackbarHost(snackbarHostState) },
+    snackbarHost = {
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.navigationBarsPadding().imePadding(),
+      )
+    },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.bills_title)) },

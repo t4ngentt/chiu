@@ -355,6 +355,7 @@
     <string name="home_subtitle_period">A clear view of %1$s.</string>
     <string name="spent_period_label">Spent · %1$s</string>
     <string name="coming_up">Coming up</string>
+    <string name="all_bills">All bills</string>
     <string name="all_caught_up">All caught up this month</string>
     <string name="net_worth">Net worth</string>
     <string name="net_worth_hint">What you own minus what you owe.</string>
@@ -382,6 +383,7 @@
     <string name="bills_mark_paid">Mark paid</string>
     <string name="bills_mark_paid_confirmation">Bill marked paid</string>
     <string name="bills_mark_paid_failed">Could not update the bill. Try again.</string>
+    <string name="bills_skip_confirmation">Bill skipped</string>
     <string name="bills_undo_paid">Undo paid</string>
     <string name="bills_skip">Skip this one</string>
     <string name="bills_snooze">Snooze 3 days</string>
@@ -426,6 +428,7 @@
     <string name="bills_choose_month">Choose month</string>
     <string name="delta_up">↑</string>
     <string name="delta_down">↓</string>
+    <string name="no_change">No change</string>
     <string name="vs_previous">vs previous period</string>
     <string name="no_comparison">no previous period to compare</string>
     <string name="in_label">In</string>
@@ -475,6 +478,7 @@
     <string name="bills_this_month">Bills this month</string>
     <string name="monthly_plan">Monthly plan</string>
     <string name="edit_plan">Edit plan</string>
+    <string name="set_plan">Set plan</string>
     <string name="category_budgets">Category budgets</string>
     <string name="set_budget">Set budget</string>
     <string name="edit_budget">Edit budget</string>

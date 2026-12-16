@@ -102,6 +102,22 @@ class FakeRecurringBillRepository : RecurringBillRepository {
       }
   }
 
+  override suspend fun undoSkip(occurrenceId: String) {
+    occurrences.value =
+      occurrences.value.map {
+        if (it.id == occurrenceId &&
+            it.status == RecurringOccurrenceStatus.SKIPPED) {
+          it.copy(
+            status = RecurringOccurrenceStatus.DUE,
+            paidTransactionId = null,
+            snoozedUntil = null,
+          )
+        } else {
+          it
+        }
+      }
+  }
+
   override suspend fun snooze(occurrenceId: String, until: LocalDate) {
     occurrences.value =
       occurrences.value.map {

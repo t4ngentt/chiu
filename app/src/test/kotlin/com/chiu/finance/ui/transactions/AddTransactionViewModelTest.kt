@@ -752,6 +752,30 @@ class AddTransactionViewModelTest {
       note = "Lunch",
     )
 
+
+  @Test
+  fun editing_a_transaction_on_an_archived_account_opens_the_form() = runTest(dispatcher) {
+    val archived = bank().copy(archived = true)
+    accounts.accounts.value = listOf(archived)
+    advanceUntilIdle()
+    val transaction =
+      Transaction(
+        id = "archived-tx",
+        accountId = archived.id,
+        categoryId = Categories.Food.id,
+        amountMinorUnits = 25_000,
+        type = TransactionType.EXPENSE,
+        date = LocalDate.of(2026, 12, 2),
+        merchant = "Cafe",
+      )
+
+    viewModel.openEdit(transaction)
+
+    val form = viewModel.formState.value
+    assertEquals(archived.id, form?.accountId)
+    assertEquals("250", form?.amountInput)
+  }
+
   private fun bank() =
     Account(
       id = "bank-1",

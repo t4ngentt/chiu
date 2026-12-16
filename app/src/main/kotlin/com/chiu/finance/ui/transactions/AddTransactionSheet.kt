@@ -305,13 +305,15 @@ fun AddTransactionSheet(
           style = MaterialTheme.typography.labelLarge,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          accounts.forEach { account ->
-            FilterChip(
-              selected = form.accountId == account.id,
-              onClick = { onAccountChange(account.id) },
-              label = { Text(account.name) },
-            )
-          }
+          accounts
+            .filter { !it.archived || it.id == form.accountId }
+            .forEach { account ->
+              FilterChip(
+                selected = form.accountId == account.id,
+                onClick = { onAccountChange(account.id) },
+                label = { Text(account.name) },
+              )
+            }
         }
         if (selectedAccount != null) {
           Text(
@@ -324,7 +326,7 @@ fun AddTransactionSheet(
         if (form.isTransfer) {
           Text(stringResource(R.string.to_account), style = MaterialTheme.typography.labelLarge)
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            accounts.filter { it.id != form.accountId }.forEach { account ->
+            accounts.filter { it.id != form.accountId && !it.archived }.forEach { account ->
               FilterChip(
                 selected = form.destinationAccountId == account.id,
                 onClick = { onDestinationChange(account.id) },

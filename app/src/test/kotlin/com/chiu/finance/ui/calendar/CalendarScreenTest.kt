@@ -251,7 +251,8 @@ class CalendarScreenTest {
           amountMinorUnits = 1_00_000,
         )
       )
-    setScreen()
+    var openedBills = false
+    setScreen(onOpenBills = { openedBills = true })
 
     compose.waitUntil(5_000) {
       compose
@@ -267,10 +268,16 @@ class CalendarScreenTest {
       compose.onAllNodesWithText("Due").fetchSemanticsNodes().isNotEmpty()
     }
     compose.onNodeWithText("Rent").assertExists()
+    compose.onNodeWithTag("calendar-due-row-occ-rent").performClick()
+    compose.waitUntil(5_000) { openedBills }
   }
 
-  private fun setScreen() {
-    compose.setContent { ChiuTheme { CalendarScreen(viewModel, onOpenAccounts = {}) } }
+  private fun setScreen(onOpenBills: () -> Unit = {}) {
+    compose.setContent {
+      ChiuTheme {
+        CalendarScreen(viewModel, onOpenAccounts = {}, onOpenBills = onOpenBills)
+      }
+    }
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("December 2026").fetchSemanticsNodes().isNotEmpty()
     }

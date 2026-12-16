@@ -50,6 +50,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import com.chiu.finance.ui.security.ChiuAlertDialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -107,6 +108,7 @@ fun SettingsScreen(
   var biometricUnavailable by rememberSaveable { mutableStateOf(false) }
   var notificationsDenied by rememberSaveable { mutableStateOf(false) }
   var exportFileName by rememberSaveable { mutableStateOf<String?>(null) }
+  var exportLocation by rememberSaveable { mutableStateOf<String?>(null) }
   val context = LocalContext.current
   val crashLog = remember { CrashLogger.read(context) }
   val notificationPermissionLauncher =
@@ -116,12 +118,20 @@ fun SettingsScreen(
   val exportLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
       uri ->
-      if (uri != null) viewModel.export(uri.toString())
+      if (uri != null) {
+        exportLocation =
+          uri.lastPathSegment?.substringAfterLast(':')?.takeIf { it.isNotBlank() }
+            ?: exportFileName
+        viewModel.export(uri.toString())
+      }
     }
   val widgetUseTheme = (state as? SettingsUiState.Content)?.preferences?.widgetUseThemeColors
   val themeMode = (state as? SettingsUiState.Content)?.preferences?.themeMode
   LaunchedEffect(widgetUseTheme, themeMode) {
     if (widgetUseTheme != null) WidgetRefresh.refresh(context)
+  }
+  DisposableEffect(viewModel) {
+    onDispose { viewModel.resetExportState() }
   }
 
   Scaffold(
@@ -195,6 +205,7 @@ fun SettingsScreen(
             onSensitiveAction {
               val name = "chiu-export-${LocalDate.now()}.zip"
               exportFileName = name
+              exportLocation = null
               exportLauncher.launch(name)
             }
           },
@@ -202,6 +213,7 @@ fun SettingsScreen(
           onShareCrashLog = { crashLog?.let { shareText(context, it) } },
           exportState = exportState,
           exportFileName = exportFileName,
+          exportLocation = exportLocation,
           dataResetState = dataResetState,
           modifier = Modifier.padding(padding),
         )
@@ -288,6 +300,7 @@ private fun SettingsContent(
   onShareCrashLog: () -> Unit,
   exportState: ExportState,
   exportFileName: String?,
+  exportLocation: String? = null,
   dataResetState: DataResetState,
   modifier: Modifier = Modifier,
 ) {
@@ -387,18 +400,18 @@ private fun SettingsContent(
             onCheckedChange = onHideInRecentsChange,
             modifier = Modifier.testTag("hide-in-recents"),
           )
-          HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant,
-          )
-          ToggleRow(
-            title = stringResource(R.string.require_auth_sensitive),
-            hint = stringResource(R.string.require_auth_sensitive_hint),
-            checked = preferences.requireAuthForSensitiveActions,
-            onCheckedChange = onRequireAuthChange,
-            modifier = Modifier.testTag("sensitive-auth"),
-          )
           if (preferences.biometricLock) {
+            HorizontalDivider(
+              modifier = Modifier.padding(horizontal = 16.dp),
+              color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            ToggleRow(
+              title = stringResource(R.string.require_auth_sensitive),
+              hint = stringResource(R.string.require_auth_sensitive_hint),
+              checked = preferences.requireAuthForSensitiveActions,
+              onCheckedChange = onRequireAuthChange,
+              modifier = Modifier.testTag("sensitive-auth"),
+            )
             HorizontalDivider(
               modifier = Modifier.padding(horizontal = 16.dp),
               color = MaterialTheme.colorScheme.outlineVariant,
@@ -488,8 +501,9 @@ private fun SettingsContent(
                   when (exportState) {
                     ExportState.Exporting -> stringResource(R.string.exporting)
                     ExportState.Done ->
-                      exportFileName?.let { stringResource(R.string.export_saved_to, it) }
-                        ?: stringResource(R.string.export_done)
+                      (exportLocation ?: exportFileName)?.let {
+                        stringResource(R.string.export_saved_to, it)
+                      } ?: stringResource(R.string.export_done)
                     ExportState.Error -> stringResource(R.string.export_failed)
                     ExportState.Idle -> stringResource(R.string.export_csv)
                   },

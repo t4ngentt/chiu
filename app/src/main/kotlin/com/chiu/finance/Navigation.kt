@@ -249,6 +249,7 @@ fun MainNavigation(
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenSettings = { backStack.add(Settings) },
                 onBack = { backStack.removeLastOrNull() },
+                onOpenNetWorth = { backStack.add(NetWorth) },
               )
             }
             entry<Ledger> { key ->
@@ -330,6 +331,7 @@ fun MainNavigation(
                   addTransactionViewModel.openEdit(transaction)
                 },
                 onAddExpense = { date -> addTransactionViewModel.openForDate(date) },
+                onOpenBills = { backStack.add(Bills) },
               )
             }
             entry<Settings> {

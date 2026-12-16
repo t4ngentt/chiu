@@ -334,12 +334,14 @@ class SettingsScreenTest {
       compose.onAllNodesWithText("Manage").fetchSemanticsNodes().isNotEmpty()
     }
     assertTrue(compose.onAllNodesWithText("Lock after").fetchSemanticsNodes().isEmpty())
+    assertTrue(compose.onAllNodesWithTag("sensitive-auth").fetchSemanticsNodes().isEmpty())
 
     repository.preferences.value = repository.preferences.value.copy(biometricLock = true)
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("Lock after").fetchSemanticsNodes().isNotEmpty()
     }
     compose.onNodeWithText("Lock after").assertExists()
+    compose.onNodeWithTag("sensitive-auth").assertExists()
   }
 
   @Test

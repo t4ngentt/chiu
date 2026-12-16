@@ -373,7 +373,7 @@ private fun OverallBudgetCard(budget: MonthlyBudget, currency: Currency, onEditP
           onClick = onEditPlan,
           contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
         ) {
-          Text(stringResource(R.string.edit_plan))
+          Text(stringResource(R.string.set_plan))
         }
       }
     }

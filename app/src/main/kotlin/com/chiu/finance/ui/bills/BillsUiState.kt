@@ -36,6 +36,8 @@ sealed interface BillsUiState {
 sealed interface BillsActionEvent {
   data class Paid(val occurrenceId: String) : BillsActionEvent
 
+  data class Skipped(val occurrenceId: String) : BillsActionEvent
+
   data object Failed : BillsActionEvent
 }
 

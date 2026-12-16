@@ -24,11 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -69,16 +71,6 @@ fun AddTransactionHost(
     }
   }
 
-  LaunchedEffect(quickAddOnly, showSavedConfirmation, undoFailed, autoFinishDelayMillis) {
-    if (quickAddOnly && showSavedConfirmation && !undoFailed) {
-      delay(autoFinishDelayMillis)
-      if (showSavedConfirmation) {
-        showSavedConfirmation = false
-        onQuickAddFinished()
-      }
-    }
-  }
-
   if (quickAddOnly && showSavedConfirmation) {
     Surface(
       modifier = Modifier.fillMaxSize(),
@@ -93,6 +85,8 @@ fun AddTransactionHost(
           text = stringResource(R.string.transaction_saved),
           style = MaterialTheme.typography.headlineSmall,
           textAlign = TextAlign.Center,
+          modifier =
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (undoFailed) {
           Text(

@@ -58,6 +58,12 @@ interface RecurringBillDao {
   suspend fun skip(id: String)
 
   @Query(
+    "UPDATE recurring_occurrences SET status = 'DUE', paidTransactionId = NULL, " +
+      "snoozedUntilEpochDay = NULL WHERE id = :id AND status = 'SKIPPED'"
+  )
+  suspend fun reopenSkipped(id: String)
+
+  @Query(
     "UPDATE recurring_occurrences SET status = 'SNOOZED', paidTransactionId = NULL, " +
       "snoozedUntilEpochDay = :untilEpochDay WHERE id = :id"
   )

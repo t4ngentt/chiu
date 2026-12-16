@@ -285,8 +285,19 @@ constructor(
     viewModelScope.launch {
       try {
         repository.skip(row.occurrence.id)
+        _events.tryEmit(BillsActionEvent.Skipped(row.occurrence.id))
       } catch (_: Exception) {
-        // Keep the row open so the user can retry.
+        _events.tryEmit(BillsActionEvent.Failed)
+      }
+    }
+  }
+
+  fun undoSkip(occurrenceId: String) {
+    viewModelScope.launch {
+      try {
+        repository.undoSkip(occurrenceId)
+      } catch (_: Exception) {
+        _events.tryEmit(BillsActionEvent.Failed)
       }
     }
   }
@@ -296,7 +307,7 @@ constructor(
       try {
         repository.snooze(row.occurrence.id, LocalDate.now(clock).plusDays(days))
       } catch (_: Exception) {
-        // Keep the row open so the user can retry.
+        _events.tryEmit(BillsActionEvent.Failed)
       }
     }
   }
@@ -306,7 +317,7 @@ constructor(
       try {
         repository.setActive(bill.id, !bill.active)
       } catch (_: Exception) {
-        // Leave the series as it was.
+        _events.tryEmit(BillsActionEvent.Failed)
       }
     }
   }
@@ -317,7 +328,7 @@ constructor(
         repository.delete(bill.id)
         _sheet.value = null
       } catch (_: Exception) {
-        // Leave the series in place.
+        _events.tryEmit(BillsActionEvent.Failed)
       }
     }
   }

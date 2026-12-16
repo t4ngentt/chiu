@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -97,6 +98,7 @@ fun AccountsScreen(
   onOpenSettings: () -> Unit,
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
+  onOpenNetWorth: () -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val formState by viewModel.formState.collectAsStateWithLifecycle()
@@ -137,6 +139,14 @@ fun AccountsScreen(
                 menuOpen = false
                 viewModel.startAdd()
               },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.net_worth)) },
+              onClick = {
+                menuOpen = false
+                onOpenNetWorth()
+              },
+              modifier = Modifier.testTag("accounts-net-worth"),
             )
             DropdownMenuItem(
               text = { Text(stringResource(R.string.settings)) },

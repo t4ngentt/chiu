@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
@@ -143,6 +144,7 @@ class DashboardHierarchyTest {
       .performScrollToNode(hasText("Coming up"))
     compose.onNodeWithText("Coming up").assertExists()
     compose.onNodeWithText("All caught up this month").assertExists()
+    compose.onNodeWithTag("coming-up-all-bills").performScrollTo().assertIsDisplayed()
   }
 
   @Test
