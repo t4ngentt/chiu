@@ -1186,52 +1186,58 @@ choreography, close quiet dead ends, and verify with real rendered evidence.
 **Spec:** [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](../DESIGN_RECOMMENDATIONS_2026-12-16.md)
 and [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](../superpowers/plans/2026-12-16-phase-17-production-feel-craft.md).
 
+**Status 2026-12-16:** Code and unit/design-guard verification complete (**604 tests, 0 failures**;
+`lintDebug` **0 errors / 26 warnings**); rendered preview matrix + device-only checks carried
+into Phase 16 QA. Ledger:
+[`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](../superpowers/plans/2026-12-16-phase-17-ledger.md).
+
 Deliverables
 
-- [ ] **Money renderer truth:** gate `AmountText` blur reveal only on hidden→visible; add
+- [x] **Money renderer truth:** gate `AmountText` blur reveal only on hidden→visible; add
       fit policy for long INR/200%; no money count-up/shimmer/clipping; Flow uses full-label
       table/list at large text; totals wrap.
-- [ ] **Fail-closed lock & privacy:** lock suppresses Dialog/ModalBottomSheet/Popup windows;
+- [x] **Fail-closed lock & privacy:** lock suppresses Dialog/ModalBottomSheet/Popup windows;
       unlock survives configuration changes (not process death); privacy masks chart/bar/
       heat/Sankey geometry and labels; tests for open-sheet lock/rotation/privacy.
-- [ ] **Sheet & picker contract:** shared retained-sheet `requestDismiss`/`hide()`/`onHidden`
+- [x] **Sheet & picker contract:** shared retained-sheet `requestDismiss`/`hide()`/`onHidden`
       with persisted dirty baseline; `skipPartiallyExpanded=true`; saving blocks dismiss;
       clean save hides before state clears; inline save spinners; picker Confirm disabled
       or Clear when empty; local snackbar insets.
-- [ ] **Dead ends & trust truth:** Coming up/Accounts/Calendar/Flow/Net Worth exits; archived
+- [x] **Dead ends & trust truth:** Coming up/Accounts/Calendar/Flow/Net Worth exits; archived
       edit fix; bill failure events/skip Undo; widget explicit Saved·Undo + live region;
       Settings auth toggle gating/export reset/location; zero-delta/plan first-run copy.
-- [ ] **Onboarding resilience:** status-bar/IME insets, keyed scroll state, live-region/
+- [x] **Onboarding resilience:** status-bar/IME insets, keyed scroll state, live-region/
       focus/isError validation, card/loan day pickers, large-text stacking, decorative mark
       semantics.
-- [ ] **Type & money system:** collapse `Type.kt` to documented roles + `moneyRow`/
+- [x] **Type & money system:** collapse `Type.kt` to documented roles + `moneyRow`/
       `moneySmall`/`moneyInline`/`sectionTitle`/meta roles; apply across Bills/Budgets/
       Flow/Coming up/Net Worth/charts; tabular + long-INR 200%/320dp fixtures.
-- [ ] **Icon/selection grammar:** route icons via `ChiuIcons`; bespoke Plan glyph; neutral
+- [x] **Icon/selection grammar:** route icons via `ChiuIcons`; bespoke Plan glyph; neutral
       informational discs (emerald reserved for action/selection/progress/positive);
       `ChiuChoiceRow`; segmented vs list pickers; 48dp picker/radio/selected semantics;
       scaling tag marks; progress-track/radius/gutter tokens; check icon on selected chips.
-- [ ] **Composition & headers:** shared paper `ChiuPageHeader`/TopAppBar; de-card Home quick
+- [x] **Composition & headers:** shared paper `ChiuPageHeader`/TopAppBar; de-card Home quick
       actions/Coming up/hero delta; Flow one card/no orphan table; paper Bills rows;
       Accounts summary/Edit rail/chevron/empty state; Settings rails/hints/gutters; finish
       Welcome/Ready/Calendar/Flow tall-screen compositions.
-- [ ] **Grounded color experiments:** token-only test of warm-paper depth, dark tonal ladder,
+- [x] **Grounded color experiments:** token-only test of warm-paper depth, dark tonal ladder,
       calendar heat tokens and neutral info discs with rendered contrast/grayscale checks;
       reject any experiment that hurts identity/contrast; no gradients/glass/new accent.
-- [ ] **Choreography & microfeedback:** dock pill+label/dock sync on 120ms `tab()`; clipped
+- [x] **Choreography & microfeedback:** dock pill+label/dock sync on 120ms `tab()`; clipped
       ripples; inline 180/120 expansions; retained Calendar selection; shared transfer
       sheet across Transactions/Calendar/Ledger; Flow disclosure/drill-down; loading fade
       optional; centralized haptic policy.
-- [ ] **Accessibility & adaptive:** headings, live regions, contextual `onClickLabel`,
+- [x] **Accessibility & adaptive:** headings, live regions, contextual `onClickLabel`,
       Today/overflow semantics, 48dp calendar cells/pickers, scroll-safe centered states,
       max-width/adaptive container, large-text/paused/account/filter reflows, complete chart
       data alternatives, restoration fixes, off-main crash-log/widget work.
-- [ ] **System surfaces & speed:** neutral branded cold-start frame; trimmed/tinted mark;
+- [x] **System surfaces & speed:** neutral branded cold-start frame; trimmed/tinted mark;
       widget loading/theme/notification/launcher surfaces; remove stale widget wait comment;
       evaluate Baseline Profile/Macrobenchmark only if tooling supports it.
-- [ ] **Verification & enforcement:** real-value privacy-off previews + privacy variants +
-      full-screen/dialog/200%/320dp/long-INR states; design guard tests; full suite green;
-      `lintDebug` 0 errors/no new warnings; device-only checklist documented.
+- [x] **Verification & enforcement:** design guard tests; full suite **604 tests, 0 failures**;
+      `lintDebug` **0 errors / 26 warnings** (no new warnings); real-value privacy-off preview
+      matrix, full-screen/dialog/
+      200%/320dp/long-INR renders and device-only checklist carried into Phase 16 QA.
 
 Tests first (TDD)
 
@@ -1263,7 +1269,7 @@ Exit criteria
 - Real-value previews/goldens/design guards exist; full suite/lint green; docs/evidence and
   device-only checks updated.
 
-- [ ] Phase 17 complete
+- [x] Phase 17 code/tests complete (rendered preview matrix + device QA remain Phase 16)
 
 ---
 

@@ -15,13 +15,19 @@ Warm paper in light, deep ink in dark, one green family with three tones, editor
 Premium comes from hierarchy, spacing, and restraint — not decoration.
 
 - **Type:** bundled **IBM Plex Sans** (Regular/Medium/SemiBold, OFL), tabular numerals for
-  every money value. Five-role ledger ramp (2026-12-15): Hero 40/44 SemiBold; Section 22/28
-  SemiBold; Row title/amount 16/22 Medium; Meta 13/18 Regular; Label 11–12/16 Medium.
-  Verify the shipped numeral cut aligns `111111` over `666666`; reserve any Plex Mono for
-  identifiers (UTR/VPA/account ref), never amounts or body copy.
+  every money value. Five-role ledger ramp (2026-12-16): Hero `displayLarge` 40/44 SemiBold;
+  Section `sectionTitle` 20/26 SemiBold; row title `titleMedium` 16/22 Medium; explicit money
+  roles `moneyRow` 16/22, `moneySmall` 15/21, `moneyInline` 14/20 SemiBold; Meta 13/18
+  Regular; Label 12/16 Medium. Verify the shipped numeral cut aligns `111111` over `666666`;
+  reserve any Plex Mono for identifiers (UTR/VPA/account ref), never amounts or body copy.
 - **Light:** background `#F6F3EC`, surface `#FFFFFF`, ink `#121A17`, primary `#0F6B57`,
-  forest `#103B32`, sage `#E7F0EA`.
-- **Dark:** background `#0E1116`, surface `#161A21`, ink `#ECEAE4`, primary `#5FD3BC`.
+  forest `#103B32`, sage `#E7F0EA`. Warm-paper candidate `#F4EFE4` is deferred until a
+  rendered review (Phase 16).
+- **Dark:** background `#0C0F13`, surface `#181E27`, ink `#ECEAE4`, primary `#5FD3BC`,
+  sage `#1E332B`, forest hero `#12352C`.
+- **Neutral informational discs:** `#EFEAE0`/`#5D6862` light, `#222932`/`#A0A6AF` dark; keep
+  emerald for action/selection/progress, and use semantic error containers for errors.
+- **Calendar heat steps:** light `#D6E4DC`/`#A4C6B8`/`#5F9A87`; dark `#1E3F3A`/`#28554C`/`#326B5E`.
 - **Semantics:** negative `#B3402F` light / `#F08A7A` dark; never colour alone.
 - All measured contrast ratios, the categorical chart palette, and the rationale live in
   [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md).
@@ -56,7 +62,8 @@ Premium comes from hierarchy, spacing, and restraint — not decoration.
 - **Emerald Editorial:** one green family, three tones.
   - **Forest** for the single hero/brand surface (`#103B32` light).
   - **Emerald** for action and signal (`#0F6B57`).
-  - **Sage** for washes, selected states, and icon halos (`#E7F0EA`).
+  - **Neutral info disc** for decorative badges, account/type marks and empty-state icons;
+    sage is reserved for selected washes and onboarding selection.
 - **One forest content surface per screen.** The dock's active pill is navigation chrome and
   does not count as content.
 - **Sage stays under ~20% of the viewport.** It is a wash, never a slab.

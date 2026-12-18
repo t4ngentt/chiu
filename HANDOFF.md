@@ -2,8 +2,9 @@
 
 Snapshot taken **2026-12-16**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
 Motion, navigation & state resilience** on top of the 1.1.0 statement surface (Phases
-12–13). **Phase 15 — Copy, journeys & depth** is complete on `main` (unreleased); the next
-scheduled work is **Phase 16 — Design QA, screenshots & release**. The plan lives in
+12–13). **Phases 15–17** are complete on `main` (unreleased); the next scheduled work is
+**Phase 16 — Design QA, screenshots & release** (including the rendered preview/device
+verification deferred from Phase 17). The plan lives in
 [`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
 review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
@@ -23,8 +24,9 @@ Read in this order:
    latest six-specialist production-polish review (art, type/icons, motion, UX/a11y, Android
    craft, external research).
 8. [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md) —
-   planned **Phase 17 — Production Feel & Craft**, with philosophy→critique→fix map and 13 TDD
-   tasks. No app code changed yet.
+   **Phase 17 — Production Feel & Craft**, code/tests complete (604 tests, 0 failures);
+   execution evidence and deferred preview/device notes in
+   [`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](docs/superpowers/plans/2026-12-16-phase-17-ledger.md).
 
 ---
 
@@ -50,15 +52,16 @@ Read in this order:
 | 13 — Statement surface & identity | **Done (code).** Plan dock/tonal accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16. |
 | 14 — Motion, navigation & state resilience | **Done (code).** ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet continuity, focus/IME, SavedStateHandle drafts/filters, snackbar/dock insets, moving indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16. |
 | 15 — Copy, journeys & depth | **Done (code).** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
-| 16 — Design QA, screenshots & release | Not started. |
+| 16 — Design QA, screenshots & release | Not started. Next. |
+| 17 — Production feel & craft | **Done (code/tests).** 604 tests, 0 failures; `lintDebug` **0 errors / 26 warnings** (no new warnings); rendered previews/device checks + secondary follow-ups carried into Phase 16. |
 
-**Tests:** **574 JVM/Compose tests, 0 failures** on 2026-12-15 (Phase 15). **Build:** debug
+**Tests:** **604 JVM/Compose tests, 0 failures** on 2026-12-16 (Phase 17). **Build:** debug
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
 compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**. The signed
 1.1.1 APK/AAB are the latest published release; Phase 15 is not yet cut into a release.
 
-**Verification:** `testDebugUnitTest` is green (**574 tests, 0 failures**) and `lintDebug`
-is **0 errors / 26 warnings**. Signed 1.1.1 artifacts are `chiu-release.apk`
+**Verification:** `testDebugUnitTest` is green (**604 tests, 0 failures**) after Phase 17 and
+`lintDebug` is **0 errors / 26 warnings** (same warning count as baseline; no new warnings). Signed 1.1.1 artifacts are `chiu-release.apk`
 (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**); `apksigner verify`/
 `jarsigner -verify` passed, `versionName=1.1.1`/`versionCode=5`, and the SQLCipher libs are
 present for all four ABIs. User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.1

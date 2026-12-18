@@ -59,7 +59,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 14 | Motion, navigation & state resilience | **Done (code)** | ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet hide continuity, transition guard, focus/IME/draft restoration, snackbar/dock insets, moving dock indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16 |
 | 15 | Copy, journeys & depth | **Done (code)** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
-| 17 | Production feel & craft | **Planned** | Six-specialist critique remediation: AmountText reveal/fit, lock/privacy geometry & config state, unified sheet contract, type/money & icon/selection grammar, composition, choreography, a11y/adaptive, system surfaces, rendered guards; plan in `docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md` |
+| 17 | Production feel & craft | **Done (code)** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; **604 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
 
 ---
 
@@ -179,13 +179,14 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. Execute **Phase 17 — Production Feel & Craft** from `docs/Chiu.md` and
-   `docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md` (slices: money
-   renderer truth; fail-closed lock/privacy; sheet/picker contract; dead ends/trust; onboarding;
-   type/money hierarchy; icon/selection grammar; composition/headers; color experiments;
-   choreography; accessibility/adaptive; system surfaces; rendered verification/design guards).
-2. Then finish **Phase 16 — Design QA, screenshots & release** on the polished build:
-   screenshot/Roborazzi matrix, accessibility/contrast/visual QA, release docs/version/smoke.
+1. **Phase 17 code/tests are complete** (`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`;
+   604 tests, 0 failures; `lintDebug` 0 errors / 26 warnings, no new warnings).
+2. Next finish **Phase 16 — Design QA, screenshots & release** on the Phase 17 build:
+   real-value privacy-off previews + privacy variants, full-screen/inset/dialog/200%/320dp/
+   long-INR screenshot matrix, accessibility/contrast/visual QA, release docs/version/smoke.
+   Carry over Phase 17 deferred previews/device checks plus secondary polish notes in the
+   ledger (onboarding day pickers, non-Add dirty-confirm dialogs, adaptive max-width,
+   complete chart-table alternatives, earlier dock content progress polish).
 3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; localized vocabulary and the four
    Phase 15 depth candidates remain deferred per ADR-0012; ktlint/detekt and Play upload
    remain deferred release/engineering operations.
@@ -640,6 +641,22 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-16 — Phase 17 Production Feel & Craft (code/tests)
+
+- Implemented Phase 17 in slices with TDD/targeted + full-suite verification:
+  `AmountText` reveal guard + fit policy; fail-closed `LocalLocked` modal gate + Activity-scoped
+  `AppLockViewModel`; privacy geometry masking; retained-sheet close/save/dirty/picker contract;
+  trust/dead-end closures (Coming up→Bills, Accounts→Net Worth, archived edit, bill failures/skip
+  Undo, explicit widget Undo + live region, Settings gates/export reset); onboarding insets/
+  validation/restoration; token type/money ramp; icon/selection/48dp picker grammar; composition/
+  headers/de-carding; dark/heat/info token experiments; shared transfer sheet + inline motion;
+  accessibility/system surfaces (branded cold start, trimmed mark, widget loading, notification).
+- Guards: `DesignGuardTest` (centralized icons, shared modal wrapper, no infinite motion/spring/
+  delay, no raw UI font sizes, motion ceiling). Full suite **604 tests, 0 failures**.
+- `lintDebug`: **0 errors / 26 warnings** (same warning count as baseline; no new warnings).
+- Rendered preview matrix + device-only QA remain Phase 16; secondary follow-ups documented in
+  `docs/superpowers/plans/2026-12-16-phase-17-ledger.md`.
 
 ### 2026-12-16 — Six-specialist production polish review
 
