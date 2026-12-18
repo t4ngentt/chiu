@@ -2,6 +2,7 @@ package com.chiu.finance.ui.calendar
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -45,7 +46,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "w360dp-h800dp")
 class CalendarScreenTest {
 
   @get:Rule val compose = createComposeRule()
@@ -105,7 +106,7 @@ class CalendarScreenTest {
   @Test
   fun empty_day_sheet_says_no_transactions() {
     setScreen()
-    compose.onNodeWithTag("calendar-day-2026-12-15").performClick()
+    compose.onNodeWithTag("calendar-day-2026-12-15").performScrollTo().performClick()
     compose.waitUntil(5_000) {
       compose.onAllNodesWithText("No transactions on this day.").fetchSemanticsNodes().isNotEmpty()
     }
@@ -270,6 +271,27 @@ class CalendarScreenTest {
     compose.onNodeWithText("Rent").assertExists()
     compose.onNodeWithTag("calendar-due-row-occ-rent").performClick()
     compose.waitUntil(5_000) { openedBills }
+  }
+
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w320dp-h640dp")
+  fun day_cells_keep_48dp_targets_at_320dp() {
+    setScreen()
+    compose
+      .onNodeWithTag("calendar-day-2026-12-02")
+      .assertWidthIsAtLeast(48.dp)
+      .assertHeightIsAtLeast(48.dp)
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w360dp-h640dp")
+  fun day_cells_keep_48dp_targets_at_360dp() {
+    setScreen()
+    compose
+      .onNodeWithTag("calendar-day-2026-12-02")
+      .assertWidthIsAtLeast(48.dp)
+      .assertHeightIsAtLeast(48.dp)
   }
 
   private fun setScreen(onOpenBills: () -> Unit = {}) {

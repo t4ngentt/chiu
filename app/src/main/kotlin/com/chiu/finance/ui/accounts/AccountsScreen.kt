@@ -408,6 +408,8 @@ internal fun AccountFormSheet(
     isSaving = state.isSaving,
     closing = closing,
     onHidden = onHidden,
+    dirtyKey = state.accountId,
+    dirtySignature = state.dirtySignature(),
   ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
@@ -737,3 +739,20 @@ private fun EmptyStatePreview() {
     )
   }
 }
+
+private fun AccountFormState.dirtySignature(): String =
+  listOf(
+    name.trim(),
+    type.name,
+    currency.code,
+    openingBalanceInput.trim(),
+    creditLimitInput.trim(),
+    statementDayInput.trim(),
+    dueDayInput.trim(),
+    minimumPercentInput.trim(),
+    minimumFloorInput.trim(),
+    originalPrincipalInput.trim(),
+    emiAmountInput.trim(),
+    tenureInput.trim(),
+    emiDayInput.trim(),
+  ).joinToString("|")

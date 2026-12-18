@@ -276,6 +276,41 @@ class OnboardingScreenTest {
       .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
   }
 
+
+  @Test
+  fun credit_card_day_fields_use_a_picker() {
+    var content by
+      mutableStateOf(OnboardingContent(step = OnboardingStep.ACCOUNT, type = AccountType.CREDIT_CARD))
+    compose.setContent {
+      OnboardingLayout(
+        content = content,
+        onThemeChange = {},
+        onCurrencyChange = {},
+        onGroupingChange = {},
+        onNext = {},
+        onBack = {},
+        onSkip = {},
+        onNameChange = {},
+        onTypeChange = {},
+        onOpeningChange = {},
+        onStatementDayChange = { content = content.copy(statementDayInput = it) },
+        onDueDayChange = { content = content.copy(dueDayInput = it) },
+        onAddAccount = {},
+        onSkipAccount = {},
+        onFinish = {},
+        onBiometricChange = {},
+      )
+    }
+
+    compose.onNodeWithTag("day-picker-Statement day").performScrollTo().performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText("2").performClick()
+    compose.waitForIdle()
+
+    assertEquals("2", content.statementDayInput)
+    compose.onNodeWithText("Statement day · Day 2").assertExists()
+  }
+
   private fun setLayout(
     content: OnboardingContent,
     onSkip: () -> Unit,

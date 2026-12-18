@@ -48,6 +48,7 @@ import com.chiu.finance.domain.report.NetWorthReport
 import com.chiu.finance.domain.report.NetWorthSnapshot
 import com.chiu.finance.ui.charts.ChartCard
 import com.chiu.finance.ui.charts.TrendChart
+import com.chiu.finance.ui.charts.TrendDataDisclosure
 import com.chiu.finance.ui.components.ChiuEmptyState
 import com.chiu.finance.ui.components.ChiuErrorState
 import com.chiu.finance.ui.dashboard.DashboardUiState
@@ -204,6 +205,10 @@ private fun NetWorthContent(
           points = history,
           summary = stringResource(R.string.net_worth_trend),
           startAtZero = false,
+        )
+        TrendDataDisclosure(
+          points = history,
+          currency = snapshot.currency,
         )
       }
     }

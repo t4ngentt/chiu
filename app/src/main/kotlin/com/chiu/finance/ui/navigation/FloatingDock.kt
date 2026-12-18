@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -117,9 +116,7 @@ fun FloatingDock(
       modifier
         .navigationBarsPadding()
         .padding(horizontal = 12.dp, vertical = 10.dp)
-        .animateContentSize(
-          animationSpec = tween(durationMillis = ChiuMotion.tabMs, easing = ChiuMotion.Enter)
-        ),
+        .animateContentSize(animationSpec = ChiuMotion.tab()),
     shape = RoundedCornerShape(28.dp),
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 3.dp,

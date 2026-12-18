@@ -50,6 +50,7 @@ import com.chiu.finance.ui.categories.CategoryScreen
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardScreen
 import com.chiu.finance.ui.dashboard.DashboardUiState
+import com.chiu.finance.ui.components.chiuAdaptiveWidth
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.flow.FlowScreen
 import com.chiu.finance.ui.ledger.LedgerScreen
@@ -196,7 +197,7 @@ fun MainNavigation(
             backStack.lastOrNull() != Home -> switchTab(Home)
           }
         },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().chiuAdaptiveWidth(),
         transitionSpec = pushSpec,
         popTransitionSpec = popSpec,
         predictivePopTransitionSpec = predictivePopSpec,

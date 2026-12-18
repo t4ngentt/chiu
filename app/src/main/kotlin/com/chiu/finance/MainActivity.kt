@@ -53,6 +53,7 @@ import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.ledger.LedgerViewModel
+import com.chiu.finance.ui.components.chiuAdaptiveWidth
 import com.chiu.finance.ui.onboarding.OnboardingScreen
 import com.chiu.finance.ui.onboarding.OnboardingUiState
 import com.chiu.finance.ui.onboarding.OnboardingViewModel
@@ -225,6 +226,7 @@ class MainActivity : FragmentActivity() {
                 is OnboardingUiState.Show ->
                   OnboardingScreen(
                     viewModel = onboardingViewModel,
+                    modifier = Modifier.chiuAdaptiveWidth(),
                     onRequestBiometric = ::requestBiometricChange,
                   )
                 OnboardingUiState.App ->

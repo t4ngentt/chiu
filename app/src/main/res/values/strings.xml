@@ -428,6 +428,7 @@
     <string name="bill_preset_tv">TV</string>
     <string name="bill_preset_electricity">Electricity</string>
     <string name="bills_choose_day">Choose day</string>
+    <string name="picker_day_with_label">%1$s · Day %2$d</string>
     <string name="bills_day_selected">Day %1$s</string>
     <string name="bills_last_day">Last day</string>
     <string name="bills_choose_month">Choose month</string>
@@ -467,6 +468,7 @@
     <string name="flow_heading">Income → spending</string>
     <string name="flow_empty">No flow to show for this period</string>
     <string name="flow_table_title">Data table</string>
+    <string name="sparkline_points_summary">%1$s trend, %2$d points</string>
     <string name="report_summary">In %1$s you spent %2$s; net cash flow was %3$s.</string>
     <string name="report_drilldown_summary">%1$s: %2$s in %3$s.</string>
     <string name="flow_summary">In %1$s, %2$s came in and %3$s went out.</string>
@@ -500,6 +502,8 @@
     <string name="add_transaction_discard_body">Your changes to this transaction haven\'t been saved.</string>
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes_body">Your unsaved edits will be lost.</string>
     <string name="savings_goals">Savings goals</string>
     <string name="add_goal">Add goal</string>
     <string name="edit_goal">Edit goal</string>

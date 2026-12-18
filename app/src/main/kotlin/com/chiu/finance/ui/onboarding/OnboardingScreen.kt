@@ -89,6 +89,7 @@ import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.AccountType
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.ui.components.ChiuChoiceRow
+import com.chiu.finance.ui.components.DayOfMonthPicker
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.theme.ChiuTheme
@@ -610,6 +611,7 @@ private fun AccountStep(
   val openingGrouping = effectiveGrouping(content.currency, content.grouping)
   val openingVisual =
     remember(openingGrouping) { GroupedAmountVisualTransformation(openingGrouping) }
+  val largeText = LocalDensity.current.fontScale >= 1.5f
   Column(
     modifier = Modifier.padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -667,25 +669,41 @@ private fun AccountStep(
         isError = content.error == OnboardingError.InvalidDetails,
         modifier = Modifier.fillMaxWidth(),
       )
-      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-          value = content.statementDayInput,
-          onValueChange = onStatementDayChange,
-          label = { Text(stringResource(R.string.statement_day)) },
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          isError = content.error == OnboardingError.InvalidDetails,
-          modifier = Modifier.weight(1f),
-        )
-        OutlinedTextField(
-          value = content.dueDayInput,
-          onValueChange = onDueDayChange,
-          label = { Text(stringResource(R.string.payment_due_day)) },
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          isError = content.error == OnboardingError.InvalidDetails,
-          modifier = Modifier.weight(1f),
-        )
+      val cycleError = content.error == OnboardingError.InvalidDetails
+      if (largeText) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          DayOfMonthPicker(
+            value = content.statementDayInput,
+            onValueChange = onStatementDayChange,
+            label = stringResource(R.string.statement_day),
+            isError = cycleError,
+            modifier = Modifier.fillMaxWidth(),
+          )
+          DayOfMonthPicker(
+            value = content.dueDayInput,
+            onValueChange = onDueDayChange,
+            label = stringResource(R.string.payment_due_day),
+            isError = cycleError,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+      } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          DayOfMonthPicker(
+            value = content.statementDayInput,
+            onValueChange = onStatementDayChange,
+            label = stringResource(R.string.statement_day),
+            isError = cycleError,
+            modifier = Modifier.weight(1f),
+          )
+          DayOfMonthPicker(
+            value = content.dueDayInput,
+            onValueChange = onDueDayChange,
+            label = stringResource(R.string.payment_due_day),
+            isError = cycleError,
+            modifier = Modifier.weight(1f),
+          )
+        }
       }
       OutlinedTextField(
         value = content.minimumPercentInput,
@@ -712,25 +730,45 @@ private fun AccountStep(
         isError = content.error == OnboardingError.InvalidDetails,
         modifier = Modifier.fillMaxWidth(),
       )
-      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-          value = content.tenureInput,
-          onValueChange = onTenureChange,
-          label = { Text(stringResource(R.string.tenure_months)) },
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          isError = content.error == OnboardingError.InvalidDetails,
-          modifier = Modifier.weight(1f),
-        )
-        OutlinedTextField(
-          value = content.emiDayInput,
-          onValueChange = onEmiDayChange,
-          label = { Text(stringResource(R.string.emi_day)) },
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          isError = content.error == OnboardingError.InvalidDetails,
-          modifier = Modifier.weight(1f),
-        )
+      val loanError = content.error == OnboardingError.InvalidDetails
+      if (largeText) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = content.tenureInput,
+            onValueChange = onTenureChange,
+            label = { Text(stringResource(R.string.tenure_months)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = loanError,
+            modifier = Modifier.fillMaxWidth(),
+          )
+          DayOfMonthPicker(
+            value = content.emiDayInput,
+            onValueChange = onEmiDayChange,
+            label = stringResource(R.string.emi_day),
+            isError = loanError,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+      } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedTextField(
+            value = content.tenureInput,
+            onValueChange = onTenureChange,
+            label = { Text(stringResource(R.string.tenure_months)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = loanError,
+            modifier = Modifier.weight(1f),
+          )
+          DayOfMonthPicker(
+            value = content.emiDayInput,
+            onValueChange = onEmiDayChange,
+            label = stringResource(R.string.emi_day),
+            isError = loanError,
+            modifier = Modifier.weight(1f),
+          )
+        }
       }
     }
     content.error?.let {

@@ -52,6 +52,8 @@ fun TagEditorSheet(
     isSaving = state.isSaving,
     closing = closing,
     onHidden = onHidden,
+    dirtyKey = state.tagId,
+    dirtySignature = state.dirtySignature(),
   ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
@@ -142,3 +144,6 @@ private fun tagErrorRes(error: TagFormError): Int =
     TagFormError.DuplicateName -> R.string.error_tag_duplicate
     TagFormError.SaveFailed -> R.string.error_tag_save_failed
   }
+
+private fun TagFormState.dirtySignature(): String =
+  listOf(name.trim(), icon.orEmpty(), color).joinToString("|")

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,7 +50,9 @@ fun TagPickerSheet(
 ) {
   var query by rememberSaveable { mutableStateOf("") }
   var showEditor by rememberSaveable { mutableStateOf(false) }
-  var editorState by remember { mutableStateOf(TagFormState()) }
+  var editorState by rememberSaveable(stateSaver = TagFormStateSaver) {
+    mutableStateOf(TagFormState())
+  }
 
   val visible =
     tags
@@ -143,3 +146,29 @@ fun TagPickerSheet(
     )
   }
 }
+
+private val TagFormStateSaver =
+  listSaver<TagFormState, String>(
+    save = { state ->
+      listOf(
+        state.tagId.orEmpty(),
+        state.name,
+        state.icon.orEmpty(),
+        state.color,
+        state.archived.toString(),
+        state.isSaving.toString(),
+        state.error?.name.orEmpty(),
+      )
+    },
+    restore = { saved ->
+      TagFormState(
+        tagId = saved[0].ifEmpty { null },
+        name = saved[1],
+        icon = saved[2].ifEmpty { null },
+        color = saved[3],
+        archived = saved[4].toBoolean(),
+        isSaving = saved[5].toBoolean(),
+        error = saved[6].takeIf { it.isNotEmpty() }?.let(TagFormError::valueOf),
+      )
+    },
+  )

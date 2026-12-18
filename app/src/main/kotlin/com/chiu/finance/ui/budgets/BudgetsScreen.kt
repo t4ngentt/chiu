@@ -589,6 +589,31 @@ private fun BudgetSheetState.withSaving(isSaving: Boolean): BudgetSheetState =
     is BudgetSheetState.ContributionForm -> copy(isSaving = isSaving)
   }
 
+private fun BudgetSheetState.dirtyKey(): String =
+  when (this) {
+    is BudgetSheetState.CategoryBudgetForm -> "category-budget:${budgetId.orEmpty()}"
+    is BudgetSheetState.PlanForm -> "plan"
+    is BudgetSheetState.GoalForm -> "goal:${goalId.orEmpty()}"
+    is BudgetSheetState.ContributionForm -> "contribution:$goalId:$date"
+  }
+
+private fun BudgetSheetState.dirtySignature(): String =
+  when (this) {
+    is BudgetSheetState.CategoryBudgetForm ->
+      listOf(budgetId.orEmpty(), categoryId.orEmpty(), limitInput.trim()).joinToString("|")
+    is BudgetSheetState.PlanForm ->
+      listOf(capInput.trim(), committedInput.trim()).joinToString("|")
+    is BudgetSheetState.GoalForm ->
+      listOf(
+        goalId.orEmpty(),
+        name.trim(),
+        targetInput.trim(),
+        targetDate?.toString().orEmpty(),
+      ).joinToString("|")
+    is BudgetSheetState.ContributionForm ->
+      listOf(goalId, amountInput.trim(), date.toString()).joinToString("|")
+  }
+
 private val BudgetSheetState.isSaving: Boolean
   get() =
     when (this) {
@@ -622,6 +647,8 @@ private fun BudgetSheetHost(
     isSaving = state.isSaving,
     closing = closing,
     onHidden = onHidden,
+    dirtyKey = state.dirtyKey(),
+    dirtySignature = state.dirtySignature(),
   ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(

@@ -613,6 +613,8 @@ private fun BillEditorSheet(
     isSaving = form.isSaving,
     closing = closing,
     onHidden = onHidden,
+    dirtyKey = form.billId,
+    dirtySignature = form.dirtySignature(),
   ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
@@ -1002,3 +1004,21 @@ private fun billErrorText(error: BillFormError): String =
       BillFormError.SaveFailed -> R.string.bills_error_save
     }
   )
+
+private fun BillSheetState.Form.dirtySignature(): String =
+  listOf(
+    name.trim(),
+    amountInput.trim(),
+    accountId.orEmpty(),
+    categoryId.orEmpty(),
+    type.name,
+    cadence.name,
+    dayOfMonthInput.trim(),
+    dayOfWeek?.name.orEmpty(),
+    monthOfYearInput.trim(),
+    startDate.toString(),
+    endDate?.toString().orEmpty(),
+    leadDaysInput.trim(),
+    note.trim(),
+    active.toString(),
+  ).joinToString("|")

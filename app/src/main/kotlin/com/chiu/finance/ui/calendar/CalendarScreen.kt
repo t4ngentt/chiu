@@ -12,6 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -456,36 +458,51 @@ private fun MonthCard(
     }
 
   Card(modifier = modifier.fillMaxWidth()) {
-    Column(
-      modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(2.dp),
+    BoxWithConstraints(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp),
     ) {
-      Row(modifier = Modifier.fillMaxWidth()) {
-        weekdays.forEach { day ->
-          Text(
-            text = day.getDisplayName(java.time.format.TextStyle.NARROW, locale),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-          )
-        }
-      }
-      cells.chunked(7).forEach { week ->
-        Row(modifier = Modifier.fillMaxWidth()) {
-          week.forEach { day ->
-            if (day == null) {
-              Spacer(Modifier.weight(1f).aspectRatio(1f))
-            } else {
-              DayCell(
-                day = day,
-                maxDaySpendMinorUnits = month.maxDaySpendMinorUnits,
-                currency = month.currency,
-                isToday = day.date == today,
-                hasDue = dueByDay[day.date].orEmpty().isNotEmpty(),
-                isSelected = selectedDate == day.date,
-                onClick = { onDayClick(day.date) },
+      val narrow = maxWidth < 48.dp * 7
+      val gridWidth = if (narrow) 48.dp * 7 else minOf(maxWidth, 448.dp)
+      val scroll = rememberScrollState()
+      Box(
+        modifier =
+          Modifier.fillMaxWidth().then(
+            if (narrow) Modifier.horizontalScroll(scroll) else Modifier
+          ),
+        contentAlignment = if (narrow) Alignment.TopStart else Alignment.TopCenter,
+      ) {
+        Column(
+          modifier = Modifier.width(gridWidth),
+          verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+          Row(modifier = Modifier.fillMaxWidth()) {
+            weekdays.forEach { day ->
+              Text(
+                text = day.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
               )
+            }
+          }
+          cells.chunked(7).forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+              week.forEach { day ->
+                if (day == null) {
+                  Spacer(Modifier.weight(1f).aspectRatio(1f))
+                } else {
+                  DayCell(
+                    day = day,
+                    maxDaySpendMinorUnits = month.maxDaySpendMinorUnits,
+                    currency = month.currency,
+                    isToday = day.date == today,
+                    hasDue = dueByDay[day.date].orEmpty().isNotEmpty(),
+                    isSelected = selectedDate == day.date,
+                    onClick = { onDayClick(day.date) },
+                  )
+                }
+              }
             }
           }
         }

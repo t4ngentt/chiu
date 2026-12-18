@@ -99,11 +99,10 @@ import com.chiu.finance.domain.report.TrendPoint
 import com.chiu.finance.ui.bills.BillsUiState
 import com.chiu.finance.ui.charts.CategoryBarRow
 import com.chiu.finance.ui.charts.ChartCard
-import com.chiu.finance.ui.charts.DataTable
-import com.chiu.finance.ui.charts.DataTableRow
 import com.chiu.finance.ui.charts.EmptyChart
 import com.chiu.finance.ui.charts.KpiCard
 import com.chiu.finance.ui.charts.Sparkline
+import com.chiu.finance.ui.charts.TrendDataDisclosure
 import com.chiu.finance.ui.charts.TrendChart
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.report.currencyReportSummary
@@ -449,9 +448,16 @@ private fun DashboardContent(
           )
         } else {
           TrendChart(points = selected.trend, summary = selectedSummary)
-          DataTable(
-            rows = listOf(DataTableRow(stringResource(R.string.period_total), selected.spendingMinorUnits)),
+          TrendDataDisclosure(
+            points = selected.trend,
             currency = selected.currency,
+            extraRows =
+              listOf(
+                com.chiu.finance.ui.charts.DataTableRow(
+                  label = stringResource(R.string.period_total),
+                  amountMinorUnits = selected.spendingMinorUnits,
+                )
+              ),
           )
         }
       }
@@ -1053,7 +1059,12 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
           if (report.trend.size > 1) {
             Sparkline(
               points = report.trend,
-              summary = "${account.name} trend",
+              summary =
+                stringResource(
+                  R.string.sparkline_points_summary,
+                  account.name,
+                  report.trend.size,
+                ),
               modifier = Modifier.weight(1f).height(28.dp),
             )
           } else {
@@ -1082,7 +1093,12 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
           if (report.trend.size > 1) {
             Sparkline(
               points = report.trend,
-              summary = "${account.name} trend",
+              summary =
+                stringResource(
+                  R.string.sparkline_points_summary,
+                  account.name,
+                  report.trend.size,
+                ),
               modifier = Modifier.fillMaxWidth().height(28.dp),
             )
           }

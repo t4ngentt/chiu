@@ -271,6 +271,8 @@ private fun CategoryFormSheet(
     isSaving = state.isSaving,
     closing = closing,
     onHidden = onHidden,
+    dirtyKey = state.categoryId,
+    dirtySignature = state.dirtySignature(),
   ) {
     Column(modifier = Modifier.fillMaxWidth().imePadding()) {
       Column(
@@ -412,3 +414,6 @@ private fun categoryErrorRes(error: CategoryFormError): Int =
     CategoryFormError.SaveFailed -> R.string.error_category_save_failed
     CategoryFormError.ArchiveFailed -> R.string.error_category_archive_failed
   }
+
+private fun CategoryFormState.dirtySignature(): String =
+  listOf(name.trim(), kind.name, parentId.orEmpty(), icon.orEmpty(), color).joinToString("|")
