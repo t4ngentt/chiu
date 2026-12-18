@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-16 (Phase 15 complete; remote continuity verified)
+**Last updated:** 2026-12-18 (1.2.0 released; Phase 16 QA remains)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -57,9 +57,9 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 12 | Truth, hierarchy & trust | **Done (code)** | Answer-first Home, reconcilable Budgets, Flow rebuild, dark hero, undo/bills/save/lock/privacy/widget fixes; 520 tests, lint 0/28; device QA Phase 16 |
 | 13 | Statement surface & identity | **Done (code)** | Plan dock/quiet accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16 |
 | 14 | Motion, navigation & state resilience | **Done (code)** | ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet hide continuity, transition guard, focus/IME/draft restoration, snackbar/dock insets, moving dock indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16 |
-| 15 | Copy, journeys & depth | **Done (code)** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
+| 15 | Copy, journeys & depth | **Done; released in 1.2.0** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
-| 17 | Production feel & craft | **Done (code)** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
+| 17 | Production feel & craft | **Done; released in 1.2.0** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
 
 ---
 
@@ -179,14 +179,13 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. **Phase 17 code/tests are complete** (`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`;
-   604 tests, 0 failures; `lintDebug` 0 errors / 26 warnings, no new warnings).
-2. Next finish **Phase 16 — Design QA, screenshots & release** on the Phase 17 build:
+1. **Chiu 1.2.0 is released** (Phases 15 + 17 + follow-up polish; 611 tests, 0 failures;
+   `lintDebug` 0 errors / 26 warnings; signed APK/AAB on GitHub release `v1.2.0`).
+2. Next finish **Phase 16 — Design QA, screenshots & release** on the 1.2.0 build:
    real-value privacy-off previews + privacy variants, full-screen/inset/dialog/200%/320dp/
-   long-INR screenshot matrix, accessibility/contrast/visual QA, release docs/version/smoke.
-   Carry over Phase 17 deferred previews/device checks plus secondary polish notes in the
-   ledger (onboarding day pickers, non-Add dirty-confirm dialogs, adaptive max-width,
-   complete chart-table alternatives, earlier dock content progress polish).
+   long-INR screenshot matrix, accessibility/contrast/visual QA, and hardware smoke.
+   Carry over Phase 17 deferred rendered/device checks and the light warm-paper candidate
+   review documented in `docs/superpowers/plans/2026-12-16-phase-17-ledger.md`.
 3. Phase 11 (deferred post-1.0 ideas) stays unscheduled; localized vocabulary and the four
    Phase 15 depth candidates remain deferred per ADR-0012; ktlint/detekt and Play upload
    remain deferred release/engineering operations.
@@ -641,6 +640,25 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-18 — Chiu 1.2.0 release
+
+- Bumped `versionName` 1.2.0 / `versionCode` 6 (from 1.1.1 / 5); no Room schema, permission,
+  network, dependency, or localization changes.
+- Full verification before release: **611 tests, 0 failures**; `lintDebug` **0 errors / 26
+  warnings** (same warning count as baseline).
+- Signed release built with the existing Chiu keystore via `assembleRelease` +
+  `bundleRelease`; `apksigner verify` and `jarsigner -verify` pass; certificate SHA-256
+  `553c7b93587a7bd6f58d6dad1d6aa777e5394f582c33ff1abc2f0fa48b848150`; `libsqlcipher.so`
+  present for arm64-v8a, armeabi-v7a, x86 and x86_64.
+- Artifacts: `chiu-release.apk` **25,187,769 bytes**, SHA-256
+  `c000c409b355e7b6816edc14f24ed013ce2fa2eb1c8690e0da0fa54d8ff3367d`; `chiu-release.aab`
+  **20,751,566 bytes**, SHA-256
+  `6419d7a00ab452d73d6d820f562795f9e509f62e139e74545b5cb98b4f14b131`; copied to repo root
+  and published on tag/release `v1.2.0`.
+- Rendered preview matrix/android hardware smoke remain recommended on device (build box has
+  no emulator/device); `.github/workflows/android.yml` is CI-only (debug build + tests/lint +
+  debug artifact), not release automation.
 
 ### 2026-12-18 — Phase 17 follow-up polish
 

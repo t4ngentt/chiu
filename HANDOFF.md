@@ -1,10 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-16**. Branch `main`; **1.1.1** is released, shipping **Phase 14 —
-Motion, navigation & state resilience** on top of the 1.1.0 statement surface (Phases
-12–13). **Phases 15–17** are complete on `main` (unreleased); the next scheduled work is
-**Phase 16 — Design QA, screenshots & release** (including the rendered preview/device
-verification deferred from Phase 17). The plan lives in
+Snapshot taken **2026-12-18**. Branch `main`; **1.2.0** is released, shipping Phases 15 +
+17 (journeys/copy, production feel & craft, and follow-up polish) on top of the 1.1.x
+foundation. The next scheduled work is **Phase 16 — Design QA, screenshots & release**
+(including the rendered preview/device verification deferred from Phase 17). The plan lives in
 [`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
 review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
@@ -24,9 +23,11 @@ Read in this order:
    latest six-specialist production-polish review (art, type/icons, motion, UX/a11y, Android
    craft, external research).
 8. [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md) —
-   **Phase 17 — Production Feel & Craft**, code/tests complete (604 tests, 0 failures);
-   execution evidence and deferred preview/device notes in
-   [`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](docs/superpowers/plans/2026-12-16-phase-17-ledger.md).
+   **Phase 17 — Production Feel & Craft**, code/tests complete (611 tests, 0 failures;
+   `lintDebug` 0 errors / 26 warnings); execution evidence and deferred preview/device notes
+   in [`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](docs/superpowers/plans/2026-12-16-phase-17-ledger.md).
+9. [`docs/RELEASE_NOTES_1.2.0.md`](docs/RELEASE_NOTES_1.2.0.md) — current signed release
+   notes and verified artifact hashes.
 
 ---
 
@@ -51,23 +52,23 @@ Read in this order:
 | 12 — Truth, hierarchy & trust | **Done (code).** 520 tests green, lint 0/28; updated previews reviewed. Device QA in Phase 16. |
 | 13 — Statement surface & identity | **Done (code).** Plan dock/tonal accent, plain headings, money-row hierarchy, two-tier surfaces, onboarding brand/selection/CTA/inline fields, calendar/row polish, 200%; 535 tests, lint 0/28; device QA Phase 16. |
 | 14 — Motion, navigation & state resilience | **Done (code).** ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet continuity, focus/IME, SavedStateHandle drafts/filters, snackbar/dock insets, moving indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16. |
-| 15 — Copy, journeys & depth | **Done (code).** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
+| 15 — Copy, journeys & depth | **Done; released in 1.2.0.** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
 | 16 — Design QA, screenshots & release | Not started. Next. |
-| 17 — Production feel & craft | **Done (code/tests + follow-up polish).** 611 tests, 0 failures; onboarding day pickers, dirty-discard guards, adaptive max-width, chart tables, 320dp calendar targets, saveable tag draft, unified dock token; **lintDebug 0 errors / 26 warnings** (no new warnings); rendered previews/device checks remain Phase 16. |
+| 17 — Production feel & craft | **Done; released in 1.2.0.** 611 tests, 0 failures; onboarding day pickers, dirty-discard guards, adaptive max-width, chart tables, 320dp calendar targets, saveable tag draft, unified dock token; **lintDebug 0 errors / 26 warnings** (no new warnings); rendered previews/device checks remain Phase 16. |
 
-**Tests:** **611 JVM/Compose tests, 0 failures** on 2026-12-18 (Phase 17 + follow-up). **Build:** debug
+**Tests:** **611 JVM/Compose tests, 0 failures** on 2026-12-18 (1.2.0). **Build:** release
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
-compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**. The signed
-1.1.1 APK/AAB are the latest published release; Phase 15 is not yet cut into a release.
+compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**.
 
-**Verification:** `testDebugUnitTest` is green (**611 tests, 0 failures**) after Phase 17
-follow-up polish; `lintDebug` is **0 errors / 26 warnings** (same warning count as baseline; no
-new warnings). Signed 1.1.1 artifacts are `chiu-release.apk`
-(**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**); `apksigner verify`/
-`jarsigner -verify` passed, `versionName=1.1.1`/`versionCode=5`, and the SQLCipher libs are
-present for all four ABIs. User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.1
-device smoke, Phase 14 checks (predictive-back feel, IME/rotation/process death on hardware),
-and Phase 15 device-only checks remain recommended/Phase 16.
+**Verification:** `testDebugUnitTest` is green (**611 tests, 0 failures**); `lintDebug` is
+**0 errors / 26 warnings** (same warning count as baseline; no new warnings). Signed 1.2.0
+artifacts are `chiu-release.apk` (**25,187,769 bytes**) and `chiu-release.aab`
+(**20,751,566 bytes**); `apksigner verify`/`jarsigner -verify` passed,
+`versionName=1.2.0`/`versionCode=6`, and `libsqlcipher.so` is present for all four ABIs.
+APK SHA-256 `c000c409b355e7b6816edc14f24ed013ce2fa2eb1c8690e0da0fa54d8ff3367d`; AAB SHA-256
+`6419d7a00ab452d73d6d820f562795f9e509f62e139e74545b5cb98b4f14b131`. User reported a clean
+device check for 1.0.2 on 2026-12-14; 1.1.1/1.2.0 device smoke and rendered preview/device QA
+remain recommended/Phase 16.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
 shipping; losing the key means no future updates to the same Play listing. See
@@ -76,9 +77,9 @@ shipping; losing the key means no future updates to the same Play listing. See
 ### Continuing elsewhere — remote state
 
 - Repository: **https://github.com/t4ngentt/chiu** — branch `main` is pushed and clean.
-- Latest published release: **v1.1.1** (versionCode 5), with signed
-  `chiu-release.apk` (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**)
-  attached on GitHub. `main` also contains the completed but unreleased Phase 15 work.
+- Latest published release: **v1.2.0** (versionCode 6), with signed
+  `chiu-release.apk` (**25,187,769 bytes**) and `chiu-release.aab` (**20,751,566 bytes**)
+  attached on GitHub. `main` contains all completed Phase 15–17 work.
 - In remote git already: source, tests, Room schemas 1–13, `docs/Chiu.md`, `docs/RELEASE.md`,
   `docs/RELEASE_NOTES_*.md`, `docs/adr/` including ADR-0012, plans, `progress.md`, this file,
   `CHANGELOG.md`, and the release artifacts in the repository root.
@@ -91,9 +92,10 @@ shipping; losing the key means no future updates to the same Play listing. See
 - **Regenerable, not needed from this box:** `/tmp/chiu-swap`, `/tmp/android-sdk`,
   `/tmp/gradle`, `app/build/`, and other ignored build outputs. A fresh clone + Android
   Studio/Gradle recreates them; see “Set up on the local PC” below.
-- Remote checks done for handoff: `main` matches `origin/main`; tag `v1.1.1` exists; GitHub
-  release `v1.1.1` is published with both assets and expected sizes. CI is
-  `.github/workflows/android.yml` on `main`.
+- Remote checks done for handoff: `main` matches `origin/main`; tag `v1.2.0` exists; GitHub
+  release `v1.2.0` is published with both assets and expected sizes. CI is
+  `.github/workflows/android.yml` on `main` (debug build/tests/lint + debug artifact only;
+  signed releases are manual).
 
 ---
 
@@ -143,20 +145,21 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
      and design-regression tests.
    - Full suite/lint evidence, coverage audit, version/release docs if shipping, signed
      artifact verification and device smoke checklist.
-3. Keep Phase 14 and Phase 15 device-only checks plus 1.1.1 smoke on the Phase 16 hardware
-   list; this build box has no emulator/device. Global vocabulary pass and localized presets
-   remain deferred (ADR-0012); localized copy needs its own plan.
-4. The 1.1.1 build is signed, tagged `v1.1.1`, and published:
-   https://github.com/t4ngentt/chiu/releases/tag/v1.1.1
+3. Keep Phase 14/15/17 device-only checks plus 1.2.0 smoke on the Phase 16 hardware list;
+   this build box has no emulator/device. Global vocabulary pass and localized presets remain
+   deferred (ADR-0012); localized copy needs its own plan.
+4. The 1.2.0 build is signed, tagged `v1.2.0`, and published:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.2.0
 5. Back up the keystore and its four signing values outside this Codespace. Play Console
    upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
-- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.1.0/1.1.1 device smoke
-  remains recommended for onboarding card/loan fields, lock overlay, widget undo, large-text/
-  TalkBack, predictive-back feel, IME/rotation/process-death restoration, and dock motion;
-  keep these and the SQLCipher upgrade/widget-biometric paths on the Phase 16 hardware list.
+- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.2.0 device smoke and
+  rendered preview/device QA remain recommended for onboarding day pickers, lock/privacy
+  geometry, dirty-discard dialogs, 320dp calendar grid, widget undo, large-text/TalkBack,
+  predictive back, rotation/IME/process-death restoration, and adaptive width; keep these
+  and the SQLCipher upgrade/widget-biometric paths on the Phase 16 hardware list.
 - **Global copy deferral (ADR-0012):** Chiu is treated as global for now; do not add UPI or
   localized vocabulary/preset names until a localization plan exists. Depth candidates
   (Needs-review queue, payment receipt metadata, saved scopes/Track from, ledger peek/chart

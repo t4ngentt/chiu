@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-18
 
 ### Copy, journeys & depth — Phase 15
 - Copy cleanup: report/flow/budget summaries now come from UI string resources (no English
@@ -34,7 +34,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ADR-0012 scopes and defers the Needs-review queue, payment receipt metadata, saved scopes/
   Track from, and ledger peek/chart grammar; records client-copy guardrails and the Live
   Updates policy. Added guardrail regression tests.
-- Verification: **574 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**.
+- Verification at Phase 15: **574 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**.
+
+### Production feel & craft — Phase 17
+- Money renderer truth: `AmountText` no longer blur-shimmers on first composition/scroll;
+  72% fit floor + two-line fallback; Flow full-label rows at large text; totals wrap.
+- Trust: lock suppresses Compose dialogs/sheets/menus above the lock overlay; unlock state
+  survives rotation/config changes; privacy masks chart, bar, heat and Sankey geometry;
+  widget Saved/Undo waits for explicit action with live-region announcement.
+- One retained-sheet contract across Add/Account/Bill/Budget/Category/Tag editors: hide
+  before clear, saving/closing guards, inline Save spinners, full-height sheets, dirty
+  discard dialogs on scrim/swipe/back and rotation-safe baselines; picker Confirm disabled
+  without a selection.
+- Dead ends closed: Coming up → All bills, Calendar due rows → Bills, Accounts → Net Worth,
+  archived-account editing, bill failure feedback/skip Undo, Settings auth gate/export reset,
+  “No change” delta and “Set plan” first run.
+- Design system: documented type/money roles; one icon family through `ChiuIcons` with a
+  bespoke Plan glyph; check-marked selected chips; shared trailing-control `ChiuChoiceRow`;
+  48dp radio-semantic icon/colour pickers; scalable tag marks; neutral info discs.
+- Composition: paper `ChiuTopAppBar`; de-carded Home quick actions/Coming up/Flow card/Bills
+  rows; shared `TransferDetailSheet` across Transactions/Calendar/Ledger; Accounts summary
+  and edit rail; dark tonal ladder, stronger calendar heat steps and neutral info discs.
+- System surfaces: branded cold-start frame, trimmed/tinted `chiu_mark`, rounded themed
+  widget loading card, Chiu notification icon; Google Play/Android surfaces unchanged.
+- Follow-up polish: onboarding statement/due/EMI day pickers; dirty-discard guards on all
+  editor sheets; adaptive 640dp centered content on wide/tablet windows; expandable complete
+  per-point trend tables for Home/Net Worth; 48dp calendar cells at 320dp via narrow-grid
+  horizontal scroll; saveable TagPicker draft; dock indicator/content-size/label fade on one
+  `ChiuMotion.tab()` token. Rendered preview/device QA and light warm-paper depth review
+  remain Phase 16.
+
+### Verification
+- **611 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings** (no new warnings).
+- Version `1.2.0`, `versionCode` 6; signed APK **25,187,769 bytes** and AAB **20,751,566 bytes**,
+  `libsqlcipher.so` for all four ABIs; SHA-256 APK
+  `c000c409b355e7b6816edc14f24ed013ce2fa2eb1c8690e0da0fa54d8ff3367d`, AAB
+  `6419d7a00ab452d73d6d820f562795f9e509f62e139e74545b5cb98b4f14b131`; published on
+  GitHub release `v1.2.0`.
 
 ## [1.1.1] - 2026-12-15
 

@@ -4,24 +4,21 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.1.1 motion, navigation and state-resilience release — builds on 1.1.0's
-statement surface and trust fixes with Phase 14: `ChiuMotion` tokens, explicit Nav3/
-predictive-back transitions, system/dirty back handling, sheet hide-before-clear continuity,
-focus/IME cleanup, saveable filter/form state, `SavedStateHandle` drafts, snackbar/dock
-insets, a moving dock indicator, and reduced-motion tests. The working tree also contains
-**Phase 15 — Copy, journeys & depth** (unreleased): global-neutral copy cleanup, filtered
-transaction context/selection/transfer/bulk Undo, add-sheet ordering/recent-account default,
-bill presets/pickers, calendar add-on-day/due bills, Settings Manage/local-only contract,
-Net Worth labels/trend/ledger links, and ADR-0012 deferrals/guardrails. **574 tests pass**,
-lint is **0 errors / 26 warnings**, and the signed APK/AAB are built (`chiu-release.apk`
-25.06 MB, `chiu-release.aab` 20.65 MB) and published on the
-[`v1.1.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.1.1). Device smoke for
-1.1.1, Phase 14/15 hardware-only checks remain recommended; the prior 1.0.2 device check was
-clean.
+**Status:** 1.2.0 production-feel release — ships Phase 15 journeys/copy, Phase 17
+production feel and follow-up polish: truthful money rendering, fail-closed lock/privacy,
+retained sheet/picker safety with dirty-discard guards, one type/money/icon/selection/
+composition system, dark/heat/info color tokens, shared transfer sheet, adaptive 640dp
+content width, chart data tables, 48dp calendar cells at 320dp, onboarding day pickers and
+branded system surfaces. **611 tests pass**, lint is **0 errors / 26 warnings**, and the
+signed APK/AAB are published on the
+[`v1.2.0` release](https://github.com/t4ngentt/chiu/releases/tag/v1.2.0) (`chiu-release.apk`
+25.19 MB, `chiu-release.aab` 20.75 MB). Rendered preview/device QA and the prior device
+smoke remain recommended on hardware; the prior 1.0.2 device check was clean.
+
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
 credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local
-reminders, privacy/security, and a quick-add widget. **574 tests pass** on the pinned
+reminders, privacy/security, and a quick-add widget. **611 tests pass** on the pinned
 toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
 [`progress.md`](progress.md); release steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
 
