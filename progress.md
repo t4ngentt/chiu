@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-18 (1.2.0 released; Phase 16 QA remains)
+**Last updated:** 2026-12-18 (1.2.1 patch released; Phase 16 QA remains)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -179,8 +179,9 @@ android --sdk=/tmp/android-sdk preview render :app \
 
 ## Next actions (in order)
 
-1. **Chiu 1.2.0 is released** (Phases 15 + 17 + follow-up polish; 611 tests, 0 failures;
-   `lintDebug` 0 errors / 26 warnings; signed APK/AAB on GitHub release `v1.2.0`).
+1. **Chiu 1.2.1 is released** (1.2.0 Phases 15 + 17 + follow-up polish plus the dock-shadow
+   fix; 611 tests, 0 failures; `lintDebug` 0 errors / 26 warnings; signed APK/AAB on GitHub
+   release `v1.2.1`).
 2. Next finish **Phase 16 — Design QA, screenshots & release** on the 1.2.0 build:
    real-value privacy-off previews + privacy variants, full-screen/inset/dialog/200%/320dp/
    long-INR screenshot matrix, accessibility/contrast/visual QA, and hardware smoke.
@@ -640,6 +641,17 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-18 — Chiu 1.2.1 patch release
+
+- Fixed floating dock elevation shadow clipping: moved `animateContentSize` from the outer
+  `Surface` to its inner content box, keeping the size transition while restoring the rounded
+  shadow on all sides. Verified with headless preview renders before/after.
+- Bumped `versionName` 1.2.1 / `versionCode` 7. Full suite **611 tests, 0 failures**;
+  `lintDebug` **0 errors / 26 warnings**; signed APK **25,187,773 bytes** (SHA-256
+  `218c371bd7e851e5b694f6600f54ffcf2bf5ac774f540eb97a6bdc6b45565d42`), AAB **20,751,398
+  bytes** (SHA-256 `64cc98d08ba63a4f04d7f9f372afa2e2aa60bbe78896214cff87b0bb20bf8ec7`);
+  tag/release `v1.2.1` published.
 
 ### 2026-12-18 — Chiu 1.2.0 release
 

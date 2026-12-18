@@ -4,16 +4,13 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.2.0 production-feel release — ships Phase 15 journeys/copy, Phase 17
-production feel and follow-up polish: truthful money rendering, fail-closed lock/privacy,
-retained sheet/picker safety with dirty-discard guards, one type/money/icon/selection/
-composition system, dark/heat/info color tokens, shared transfer sheet, adaptive 640dp
-content width, chart data tables, 48dp calendar cells at 320dp, onboarding day pickers and
-branded system surfaces. **611 tests pass**, lint is **0 errors / 26 warnings**, and the
-signed APK/AAB are published on the
-[`v1.2.0` release](https://github.com/t4ngentt/chiu/releases/tag/v1.2.0) (`chiu-release.apk`
-25.19 MB, `chiu-release.aab` 20.75 MB). Rendered preview/device QA and the prior device
-smoke remain recommended on hardware; the prior 1.0.2 device check was clean.
+**Status:** 1.2.1 patch release on top of the 1.2.0 production-feel release (Phase 15
+journeys/copy, Phase 17 production feel and follow-up polish) — fixes the floating dock
+rounded shadow clipping while keeping the size animation. **611 tests pass**, lint is
+**0 errors / 26 warnings**, and the signed APK/AAB are published on the
+[`v1.2.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.2.1) (`chiu-release.apk`
+25.19 MB, `chiu-release.aab` 20.75 MB). Rendered preview/device QA remains recommended on
+hardware; the prior 1.0.2 device check was clean.
 
 Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
 saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,

@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-18
+
+### Fixed
+- Floating dock shadow no longer clips into a rectangular backplate: `animateContentSize`
+  moved from the outer `Surface` to its inner content so the rounded elevation shadow renders
+  correctly while preserving the size animation.
+- Verification: **611 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**; signed APK
+  **25,187,773 bytes** / AAB **20,751,398 bytes**; version `1.2.1`, `versionCode` 7.
+
 ## [1.2.0] - 2026-12-18
 
 ### Copy, journeys & depth — Phase 15

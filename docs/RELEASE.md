@@ -4,14 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.2.0` |
-| `versionCode` | `6` |
+| `versionName` | `1.2.1` |
+| `versionCode` | `7` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
 | Minify | Off for 1.0.x/1.1.x/1.2.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **25,187,769 bytes**; AAB **20,751,566 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
-| Previous release | `1.1.1` (versionCode `5`), APK **25,059,769 bytes**; AAB **20,653,594 bytes**; `1.1.0` (versionCode `4`), APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
+| Last signed build | APK **25,187,773 bytes**; AAB **20,751,398 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
+| Previous release | `1.2.0` (versionCode `6`), APK **25,187,769 bytes**; AAB **20,751,566 bytes**; `1.1.1` (versionCode `5`), APK **25,059,769 bytes**; AAB **20,653,594 bytes**; `1.1.0` (versionCode `4`), APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
 
 ## Signing
 
@@ -79,7 +79,24 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.2.0` and `versionCode=6`.
+Check `versionName=1.2.1` and `versionCode=7`.
+
+## 1.2.1 checklist
+
+- [x] `versionName` 1.2.1 / `versionCode` 7
+- [x] full unit suite green (611 tests)
+- [x] `lintDebug` 0 errors / 26 warnings (no new warnings vs baseline)
+- [x] floating dock rounded shadow fixed (size animation moved inside Surface content)
+- [x] signed APK/AAB built and verified (existing Chiu certificate)
+- [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [x] Tag `v1.2.1` and GitHub release published with the signed APK/AAB:
+      https://github.com/t4ngentt/chiu/releases/tag/v1.2.1
+- [ ] device smoke for 1.2.1 (floating dock shadow, rendered preview/device QA, TalkBack,
+      lock/privacy, dirty-discard dialogs, calendar grid, widget) — recommended; prior 1.0.2
+      device check was clean
+
+SHA-256: APK `218c371bd7e851e5b694f6600f54ffcf2bf5ac774f540eb97a6bdc6b45565d42`;
+AAB `64cc98d08ba63a4f04d7f9f372afa2e2aa60bbe78896214cff87b0bb20bf8ec7`.
 
 ## 1.2.0 checklist
 
