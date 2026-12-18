@@ -115,14 +115,15 @@ fun FloatingDock(
     modifier =
       modifier
         .navigationBarsPadding()
-        .padding(horizontal = 12.dp, vertical = 10.dp)
-        .animateContentSize(animationSpec = ChiuMotion.tab()),
+        .padding(horizontal = 12.dp, vertical = 10.dp),
     shape = RoundedCornerShape(28.dp),
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 3.dp,
     shadowElevation = 10.dp,
   ) {
-    Box {
+    // Animate inside Surface: applying animateContentSize to the Surface itself clips its
+    // rounded elevation shadow into a rectangular backplate.
+    Box(modifier = Modifier.animateContentSize(animationSpec = ChiuMotion.tab())) {
       if (target != null) {
         Box(
           modifier =
