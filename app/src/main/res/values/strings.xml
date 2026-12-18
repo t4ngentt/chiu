@@ -468,7 +468,10 @@
     <string name="flow_heading">Income → spending</string>
     <string name="flow_empty">No flow to show for this period</string>
     <string name="flow_table_title">Data table</string>
-    <string name="sparkline_points_summary">%1$s trend, %2$d points</string>
+    <plurals name="sparkline_points_summary">
+        <item quantity="one">%1$s trend, %2$d point</item>
+        <item quantity="other">%1$s trend, %2$d points</item>
+    </plurals>
     <string name="report_summary">In %1$s you spent %2$s; net cash flow was %3$s.</string>
     <string name="report_drilldown_summary">%1$s: %2$s in %3$s.</string>
     <string name="flow_summary">In %1$s, %2$s came in and %3$s went out.</string>

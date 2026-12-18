@@ -1060,8 +1060,9 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
             Sparkline(
               points = report.trend,
               summary =
-                stringResource(
-                  R.string.sparkline_points_summary,
+                pluralStringResource(
+                  R.plurals.sparkline_points_summary,
+                  report.trend.size,
                   account.name,
                   report.trend.size,
                 ),
@@ -1094,8 +1095,9 @@ private fun AccountSummaryCard(report: AccountReport, onClick: () -> Unit) {
             Sparkline(
               points = report.trend,
               summary =
-                stringResource(
-                  R.string.sparkline_points_summary,
+                pluralStringResource(
+                  R.plurals.sparkline_points_summary,
+                  report.trend.size,
                   account.name,
                   report.trend.size,
                 ),

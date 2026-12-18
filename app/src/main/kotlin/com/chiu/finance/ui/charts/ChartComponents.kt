@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -133,7 +134,13 @@ fun KpiCard(
       if (sparkline.size > 1) {
         Sparkline(
           points = sparkline,
-          summary = stringResource(R.string.sparkline_points_summary, label, sparkline.size),
+          summary =
+            pluralStringResource(
+              R.plurals.sparkline_points_summary,
+              sparkline.size,
+              label,
+              sparkline.size,
+            ),
           modifier = Modifier.fillMaxWidth().height(52.dp),
           color = hero.heroAccent,
         )

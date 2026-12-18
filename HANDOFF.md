@@ -53,15 +53,16 @@ Read in this order:
 | 14 — Motion, navigation & state resilience | **Done (code).** ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet continuity, focus/IME, SavedStateHandle drafts/filters, snackbar/dock insets, moving indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16. |
 | 15 — Copy, journeys & depth | **Done (code).** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
 | 16 — Design QA, screenshots & release | Not started. Next. |
-| 17 — Production feel & craft | **Done (code/tests).** 604 tests, 0 failures; `lintDebug` **0 errors / 26 warnings** (no new warnings); rendered previews/device checks + secondary follow-ups carried into Phase 16. |
+| 17 — Production feel & craft | **Done (code/tests + follow-up polish).** 611 tests, 0 failures; onboarding day pickers, dirty-discard guards, adaptive max-width, chart tables, 320dp calendar targets, saveable tag draft, unified dock token; **lintDebug 0 errors / 26 warnings** (no new warnings); rendered previews/device checks remain Phase 16. |
 
-**Tests:** **604 JVM/Compose tests, 0 failures** on 2026-12-16 (Phase 17). **Build:** debug
+**Tests:** **611 JVM/Compose tests, 0 failures** on 2026-12-18 (Phase 17 + follow-up). **Build:** debug
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
 compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**. The signed
 1.1.1 APK/AAB are the latest published release; Phase 15 is not yet cut into a release.
 
-**Verification:** `testDebugUnitTest` is green (**604 tests, 0 failures**) after Phase 17 and
-`lintDebug` is **0 errors / 26 warnings** (same warning count as baseline; no new warnings). Signed 1.1.1 artifacts are `chiu-release.apk`
+**Verification:** `testDebugUnitTest` is green (**611 tests, 0 failures**) after Phase 17
+follow-up polish; `lintDebug` is **0 errors / 26 warnings** (same warning count as baseline; no
+new warnings). Signed 1.1.1 artifacts are `chiu-release.apk`
 (**25,059,769 bytes**) and `chiu-release.aab` (**20,653,594 bytes**); `apksigner verify`/
 `jarsigner -verify` passed, `versionName=1.1.1`/`versionCode=5`, and the SQLCipher libs are
 present for all four ABIs. User reported a clean device check for 1.0.2 on 2026-12-14; 1.1.1

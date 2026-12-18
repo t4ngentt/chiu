@@ -34,8 +34,32 @@ Plan: [`2026-12-16-phase-17-production-feel-craft.md`](2026-12-16-phase-17-produ
 - Device-only checks: TalkBack reading order, predictive back, lock vs open windows, IME/landscape insets, foldable/tablet resize, cold-start/splash, widget/launcher/notification surfaces, nonlinear 200% scaling.
 - Secondary polish follow-ups noted honestly: onboarding day fields still numeric text fields; non-Add editor dirty guards are saving/retain-safe but not dirty-confirm dialogs; adaptive max-width container and full chart-table alternatives are not yet added; dock label/width uses size animation + fade rather than a single measured progress driver.
 
+
+## Follow-up polish (2026-12-18)
+
+- [x] **Onboarding day pickers:** shared `DayOfMonthPicker` replaces statement/due/EMI day text
+      fields; preserves labels when blank, displays selected day, stacks at large text; tested.
+- [x] **Dirty-discard guards across editor sheets:** `ChiuModalBottomSheet` now accepts
+      `dirtyKey`/`dirtySignature`; Accounts, Bills, Budgets (all four forms), Category and Tag
+      editors snapshot their baseline across rotation, intercept scrim/swipe/back, and show a
+      Keep editing / Discard dialog; `ModalDirtyContractTest` covers both paths.
+- [x] **Adaptive max-width:** `Modifier.chiuAdaptiveWidth(640dp)` centers the app shell
+      (`NavDisplay`) and onboarding on wide/tablet windows; `AdaptiveContentTest` verifies
+      width and centering at 1000dp.
+- [x] **Complete chart alternatives:** `TrendDataDisclosure` collapses/expands a full
+      per-point table (plus period total where supplied) for Dashboard and Net Worth trends;
+      sparkline descriptions include point counts; `ChartAlternativesTest`.
+- [x] **Calendar targets at 320dp:** `BoxWithConstraints` keeps 48dp grid cells; narrow
+      widths scroll the month grid horizontally instead of shrinking cells; 320dp/360dp tests
+      assert 48dp targets.
+- [x] **Restoration & motion polish:** TagPicker new-tag draft is saveable across rotation;
+      dock indicator, content-size and label fade all use the same `ChiuMotion.tab()` token.
+- [ ] **Still deferred:** rendered real-value preview/golden matrix and hardware QA (Phase 16),
+      light warm-paper depth candidate pending rendered contrast review, and optional
+      loading-to-content fade / Flow Sankey band hit regions.
+
 ## Verification log
 
 - Toolchain restored in box: JDK 21, SDK platform 36, build-tools 36.0.0, 4G swap at `/tmp/chiu-swap`; Gradle cache `/home/codespace/.gradle`.
-- `testDebugUnitTest`: **604 tests, 0 failures** (after Task 13).
-- `lintDebug`: **0 errors / 26 warnings** (no errors; same warning count as the 26-warning baseline).
+- `testDebugUnitTest`: **611 tests, 0 failures** (after 2026-12-18 follow-up polish).
+- `lintDebug` (2026-12-18 follow-up): **0 errors / 26 warnings** (no errors; same warning count as the 26-warning baseline).

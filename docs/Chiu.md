@@ -1186,9 +1186,10 @@ choreography, close quiet dead ends, and verify with real rendered evidence.
 **Spec:** [`docs/DESIGN_RECOMMENDATIONS_2026-12-16.md`](../DESIGN_RECOMMENDATIONS_2026-12-16.md)
 and [`docs/superpowers/plans/2026-12-16-phase-17-production-feel-craft.md`](../superpowers/plans/2026-12-16-phase-17-production-feel-craft.md).
 
-**Status 2026-12-16:** Code and unit/design-guard verification complete (**604 tests, 0 failures**;
-`lintDebug` **0 errors / 26 warnings**); rendered preview matrix + device-only checks carried
-into Phase 16 QA. Ledger:
+**Status 2026-12-18:** Code, unit/design-guard verification and secondary follow-up polish
+complete (**611 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings**, no new warnings);
+rendered preview matrix, light warm-paper candidate review and device-only checks carried into
+Phase 16 QA. Ledger:
 [`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](../superpowers/plans/2026-12-16-phase-17-ledger.md).
 
 Deliverables

@@ -59,7 +59,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 14 | Motion, navigation & state resilience | **Done (code)** | ChiuMotion tokens, Nav3/predictive-back specs, system/dirty back, sheet hide continuity, transition guard, focus/IME/draft restoration, snackbar/dock insets, moving dock indicator, reduced motion; 554 tests, lint 0/29; device QA Phase 16 |
 | 15 | Copy, journeys & depth | **Done (code)** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
-| 17 | Production feel & craft | **Done (code)** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; **604 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
+| 17 | Production feel & craft | **Done (code)** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
 
 ---
 
@@ -641,6 +641,24 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-18 — Phase 17 follow-up polish
+
+- Onboarding: added shared `DayOfMonthPicker`; statement/due/EMI day fields now open day
+  pickers (stacked at large text) with selected-day display; test added.
+- Sheets: added `dirtyKey`/`dirtySignature` to `ChiuModalBottomSheet`; Accounts, Bills,
+  Budgets (all forms), Category and Tag editors now guard scrim/swipe/back with a Keep
+  editing / Discard dialog and saveable baseline. `ModalDirtyContractTest` added.
+- Adaptive: `Modifier.chiuAdaptiveWidth(640dp)` centers the app shell and onboarding on wide
+  windows; `AdaptiveContentTest` added.
+- Charts: `TrendDataDisclosure` exposes full per-point tables for Home and Net Worth trends;
+  sparkline descriptions include point counts; `ChartAlternativesTest` added.
+- Calendar: grid keeps ≥48dp cells at 320dp via horizontal grid scroll only when narrower
+  than 336dp; 320/360 tests assert targets. TagPicker drafts restore across rotation. Dock
+  indicator/content-size/label fade share `ChiuMotion.tab()`.
+- Verification: **611 tests, 0 failures**; `lintDebug` **0 errors / 26 warnings** (no new
+  warnings vs baseline). Rendered preview matrix, light warm-paper candidate review and
+  hardware QA remain Phase 16.
 
 ### 2026-12-16 — Phase 17 Production Feel & Craft (code/tests)
 
