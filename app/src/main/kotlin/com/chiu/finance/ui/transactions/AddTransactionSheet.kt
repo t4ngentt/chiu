@@ -71,6 +71,8 @@ import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
+import com.chiu.finance.domain.merchant.MerchantCandidate
+import com.chiu.finance.domain.merchant.MerchantCompletionResolver
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.components.ChiuSaveButton
@@ -116,6 +118,7 @@ fun AddTransactionSheet(
   onCreateCategory: (String) -> Unit = {},
   closing: Boolean = false,
   onHidden: () -> Unit = {},
+  merchantCandidates: List<MerchantCandidate> = emptyList(),
 ) {
   var showDatePicker by rememberSaveable { mutableStateOf(false) }
   var showTagPicker by rememberSaveable { mutableStateOf(false) }
@@ -441,19 +444,23 @@ fun AddTransactionSheet(
               )
             }
 
-            OutlinedTextField(
+            MerchantCompletionField(
               value = form.merchant,
               onValueChange = onMerchantChange,
-              label = { Text(stringResource(R.string.merchant_optional)) },
-              singleLine = true,
+              candidates = merchantCandidates,
               modifier = Modifier.fillMaxWidth(),
             )
+            val activeCompletion =
+              remember(form.merchant, merchantCandidates) {
+                MerchantCompletionResolver.resolve(form.merchant, merchantCandidates)
+              }
             val suggestions =
               merchantSuggestions
                 .filter {
                   form.merchant.isNotBlank() &&
                     it.contains(form.merchant.trim(), ignoreCase = true) &&
-                    !it.equals(form.merchant.trim(), ignoreCase = true)
+                    !it.equals(form.merchant.trim(), ignoreCase = true) &&
+                    !it.equals(activeCompletion?.completedName, ignoreCase = true)
                 }
                 .take(6)
             if (suggestions.isNotEmpty()) {

@@ -2,6 +2,8 @@ package com.chiu.finance.testing
 
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.merchant.MerchantCandidate
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,32 @@ class FakeTransactionRepository : TransactionRepository {
             .thenBy { it.key.lowercase() }
         )
         .map { it.key }
+    }
+
+  override fun observeMerchantDirectory(): Flow<List<MerchantCandidate>> =
+    transactions.map { all ->
+      all
+        .mapNotNull { transaction ->
+          transaction.merchant?.trim()?.takeIf { it.isNotEmpty() }?.let { it to transaction }
+        }
+        .groupBy({ it.first.lowercase(Locale.ROOT) }, { it })
+        .map { (_, group) ->
+          val latest =
+            group.maxWithOrNull(
+              compareBy<Pair<String, Transaction>> { it.second.date }.thenBy { it.second.id }
+            )!!
+          MerchantCandidate(
+            name = latest.first,
+            useCount = group.size,
+            lastUsedEpochDay = group.maxOf { it.second.date.toEpochDay() },
+          )
+        }
+        .sortedWith(
+          compareByDescending<MerchantCandidate> { it.useCount }
+            .thenByDescending { it.lastUsedEpochDay }
+            .thenBy { it.name.lowercase(Locale.ROOT) }
+            .thenBy { it.name }
+        )
     }
 
   override suspend fun getById(id: String): Transaction? =

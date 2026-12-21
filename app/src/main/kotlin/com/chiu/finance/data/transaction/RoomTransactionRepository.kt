@@ -7,10 +7,13 @@ import com.chiu.finance.data.tag.TransactionTagEntity
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionRepository
 import com.chiu.finance.domain.account.isTransferLeg
+import com.chiu.finance.domain.merchant.MerchantCandidate
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 @Singleton
 class RoomTransactionRepository
@@ -34,6 +37,29 @@ constructor(
     }
 
   override fun observeRecentMerchants(): Flow<List<String>> = dao.observeRecentMerchants()
+
+  override fun observeMerchantDirectory(): Flow<List<MerchantCandidate>> =
+    dao.observeMerchantRows().map(::merchantDirectory)
+
+  private fun merchantDirectory(rows: List<MerchantRow>): List<MerchantCandidate> =
+    rows
+      .groupBy { it.merchant.orEmpty().trim().lowercase(Locale.ROOT) }
+      .map { (_, group) ->
+        val latest =
+          group.maxWithOrNull(compareBy<MerchantRow> { it.dateEpochDay }.thenBy { it.id })!!
+        MerchantCandidate(
+          name = latest.merchant.orEmpty().trim(),
+          useCount = group.size,
+          lastUsedEpochDay = group.maxOf { it.dateEpochDay },
+        )
+      }
+      .sortedWith(merchantRanking)
+
+  private val merchantRanking =
+    compareByDescending<MerchantCandidate> { it.useCount }
+      .thenByDescending { it.lastUsedEpochDay }
+      .thenBy { it.name.lowercase(Locale.ROOT) }
+      .thenBy { it.name }
 
   override suspend fun getById(id: String): Transaction? =
     dao.getById(id)?.toDomain(tagDao.tagIdsFor(id))

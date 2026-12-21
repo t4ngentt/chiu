@@ -19,6 +19,7 @@ import com.chiu.finance.domain.account.isTransferLeg
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
+import com.chiu.finance.domain.merchant.MerchantCandidate
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.saved.SavedTransactionRepository
 import com.chiu.finance.domain.tag.Tag
@@ -73,6 +74,11 @@ constructor(
   val recentMerchants: StateFlow<List<String>> =
     transactionRepository
       .observeRecentMerchants()
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+  val merchantCandidates: StateFlow<List<MerchantCandidate>> =
+    transactionRepository
+      .observeMerchantDirectory()
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val allTransactions: StateFlow<List<Transaction>> =

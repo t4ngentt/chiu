@@ -656,6 +656,25 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun merchant_directory_candidates_are_exposed_for_autocomplete() = runTest(dispatcher) {
+    transactions.transactions.value =
+      listOf(
+        existingTransaction().copy(id = "tx-1", merchant = "Rickshaw", date = LocalDate.of(2026, 12, 1)),
+        existingTransaction().copy(id = "tx-2", merchant = "Rickshaw", date = LocalDate.of(2026, 12, 2)),
+        existingTransaction().copy(id = "tx-3", merchant = "Uber", date = LocalDate.of(2026, 12, 3)),
+      )
+    advanceUntilIdle()
+
+    assertEquals(
+      listOf(
+        com.chiu.finance.domain.merchant.MerchantCandidate("Rickshaw", 2, LocalDate.of(2026, 12, 2).toEpochDay()),
+        com.chiu.finance.domain.merchant.MerchantCandidate("Uber", 1, LocalDate.of(2026, 12, 3).toEpochDay()),
+      ),
+      viewModel.merchantCandidates.value,
+    )
+  }
+
+  @Test
   fun open_never_preselects_a_category_from_the_repository() = runTest(dispatcher) {
     categories.categories.value =
       listOf(Category("custom", "Custom", CategoryKind.EXPENSE), Categories.Food)

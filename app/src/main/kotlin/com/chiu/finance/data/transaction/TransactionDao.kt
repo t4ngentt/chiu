@@ -6,6 +6,9 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Minimal merchant projection used to build the local completion directory. */
+data class MerchantRow(val id: String, val merchant: String?, val dateEpochDay: Long)
+
 @Dao
 interface TransactionDao {
 
@@ -28,6 +31,12 @@ interface TransactionDao {
       "LIMIT 20"
   )
   fun observeRecentMerchants(): Flow<List<String>>
+
+  @Query(
+    "SELECT id, merchant, dateEpochDay FROM transactions " +
+      "WHERE merchant IS NOT NULL AND TRIM(merchant) != ''"
+  )
+  fun observeMerchantRows(): Flow<List<MerchantRow>>
 
   @Upsert suspend fun upsert(entity: TransactionEntity)
 

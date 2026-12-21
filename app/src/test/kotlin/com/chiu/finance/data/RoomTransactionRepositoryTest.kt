@@ -8,6 +8,7 @@ import com.chiu.finance.data.tag.RoomTagRepository
 import com.chiu.finance.data.transaction.RoomTransactionRepository
 import com.chiu.finance.domain.account.Transaction
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.merchant.MerchantCandidate
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
 import java.time.LocalDate
@@ -104,6 +105,26 @@ class RoomTransactionRepositoryTest {
   }
 
   @Test
+  fun observing_merchant_directory_folds_case_counts_uses_and_keeps_latest_spelling() =
+    runBlocking {
+      transactions.save(transaction(id = "a", merchant = "Cafe", day = 1))
+      transactions.save(transaction(id = "b", merchant = "Cafe", day = 2))
+      transactions.save(transaction(id = "c", merchant = "Uber", day = 3))
+      transactions.save(transaction(id = "d", merchant = " CAFE ", day = 4))
+      transactions.save(transaction(id = "e", merchant = "   ", day = 5))
+
+      val directory = transactions.observeMerchantDirectory().first()
+
+      assertEquals(
+        listOf(
+          MerchantCandidate(name = "CAFE", useCount = 3, lastUsedEpochDay = 20_004L),
+          MerchantCandidate(name = "Uber", useCount = 1, lastUsedEpochDay = 20_003L),
+        ),
+        directory,
+      )
+    }
+
+  @Test
   fun saved_templates_attach_and_replace_tags() = runBlocking {
     saved.save(savedTemplate(tagIds = listOf("tag-work", "tag-reimbursable")))
     assertEquals(
@@ -123,6 +144,8 @@ class RoomTransactionRepositoryTest {
     accountId: String = "bank",
     categoryId: String? = "food",
     tagIds: List<String> = emptyList(),
+    merchant: String? = null,
+    day: Long = 8,
   ) =
     Transaction(
       id = id,
@@ -130,7 +153,8 @@ class RoomTransactionRepositoryTest {
       categoryId = categoryId,
       amountMinorUnits = 25_000,
       type = TransactionType.EXPENSE,
-      date = LocalDate.of(2026, 12, 8),
+      date = LocalDate.ofEpochDay(20_000L + day),
+      merchant = merchant,
       tagIds = tagIds,
     )
 

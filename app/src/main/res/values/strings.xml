@@ -229,6 +229,7 @@
     <string name="category">Category</string>
     <string name="transaction_date">Date</string>
     <string name="merchant_optional">Merchant (optional)</string>
+    <string name="merchant_complete_action">Complete %1$s</string>
     <string name="note_optional">Note (optional)</string>
     <string name="error_invalid_amount">Enter an amount greater than zero</string>
     <string name="error_account_required">Choose an account</string>

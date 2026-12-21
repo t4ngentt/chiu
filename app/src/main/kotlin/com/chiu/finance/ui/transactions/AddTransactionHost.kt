@@ -163,6 +163,7 @@ fun AddTransactionHost(
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
     val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
+    val merchantCandidates by viewModel.merchantCandidates.collectAsStateWithLifecycle()
     val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
     AddTransactionSheet(
       form = if (closing) state.copy(isSaving = false, isCreatingCategory = false) else state,
@@ -197,6 +198,7 @@ fun AddTransactionHost(
       onCreateCategory = viewModel::createCategory,
       closing = closing,
       onHidden = { retainedForm = null },
+      merchantCandidates = merchantCandidates,
     )
   }
 }

@@ -1,5 +1,6 @@
 package com.chiu.finance.domain.account
 
+import com.chiu.finance.domain.merchant.MerchantCandidate
 import kotlinx.coroutines.flow.Flow
 
 /** Persistence boundary for transactions. No Android or Room types here. */
@@ -11,6 +12,9 @@ interface TransactionRepository {
 
   /** Distinct past merchants, newest activity first, for entry autocomplete. */
   fun observeRecentMerchants(): Flow<List<String>>
+
+  /** Case-folded local merchant directory ranked by uses, recency, and name. */
+  fun observeMerchantDirectory(): Flow<List<MerchantCandidate>>
 
   suspend fun getById(id: String): Transaction?
 

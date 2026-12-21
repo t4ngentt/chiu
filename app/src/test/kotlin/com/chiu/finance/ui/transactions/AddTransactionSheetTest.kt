@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +21,7 @@ import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
 import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.LocalDate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -325,6 +327,90 @@ class AddTransactionSheetTest {
     compose.onNodeWithTag("add-date").performScrollTo().performClick()
     compose.onNodeWithText("Cancel").assertIsDisplayed()
     compose.onNodeWithTag("add-amount").assertIsNotFocused()
+  }
+
+  @Test
+  fun tapping_the_merchant_field_accepts_the_inline_completion() {
+    var merchant = "rick"
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(merchant = merchant),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = listOf("Rickshaw", "Rick's Cafe"),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = { merchant = it },
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          merchantCandidates =
+            listOf(com.chiu.finance.domain.merchant.MerchantCandidate("Rickshaw", 4, 20)),
+        )
+      }
+    }
+
+    compose.onNodeWithTag("add-merchant").performScrollTo().performClick()
+    compose.waitForIdle()
+
+    assertEquals("Rickshaw", merchant)
+  }
+
+  @Test
+  fun active_completion_candidate_is_not_repeated_as_a_chip() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(merchant = "rick"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = listOf("Rickshaw", "Rick's Cafe"),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          merchantCandidates =
+            listOf(com.chiu.finance.domain.merchant.MerchantCandidate("Rickshaw", 4, 20)),
+        )
+      }
+    }
+
+    compose.waitForIdle()
+    compose.onNodeWithText("Rick's Cafe").performScrollTo().assertIsDisplayed()
+    assertTrue(
+      compose.onAllNodesWithText("Rickshaw").fetchSemanticsNodes().isEmpty(),
+    )
   }
 
   private fun account() =
