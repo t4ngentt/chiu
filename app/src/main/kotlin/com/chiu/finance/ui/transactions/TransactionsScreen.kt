@@ -842,7 +842,17 @@ private fun filteredCriteriaLabel(
   val parts = buildList {
     filters.categoryId?.let { id -> categories.firstOrNull { it.id == id }?.name?.let(::add) }
     filters.accountId?.let { id -> accounts.firstOrNull { it.id == id }?.name?.let(::add) }
+    filters.merchant?.let(::add)
     filters.tagId?.let { id -> tags.firstOrNull { it.id == id }?.name?.let(::add) }
+    filters.spendClass?.let { spendClass ->
+      add(
+        stringResource(
+          if (spendClass == com.chiu.finance.domain.account.SpendClass.SPEND) R.string.spending
+          else R.string.p2p_transfer
+        )
+      )
+    }
+    filters.currencyCode?.let(::add)
     if (filter != TransactionFilter.ALL) add(filterLabel(filter))
     datePeriodLabel(filters.startDate, filters.endDate)?.let(::add)
     if (query.isNotBlank()) add("\"${query.trim()}\"")
@@ -887,6 +897,9 @@ private val TransactionFiltersSaver =
         "end" to (filters.endDate?.toEpochDay()?.toString() ?: ""),
         "min" to (filters.minAmountMinorUnits?.toString() ?: ""),
         "max" to (filters.maxAmountMinorUnits?.toString() ?: ""),
+        "merchant" to filters.merchant.orEmpty(),
+        "spendClass" to filters.spendClass?.name.orEmpty(),
+        "currency" to filters.currencyCode.orEmpty(),
       )
     },
     restore = { saved ->
@@ -899,6 +912,12 @@ private val TransactionFiltersSaver =
         endDate = text("end")?.toLongOrNull()?.let(LocalDate::ofEpochDay),
         minAmountMinorUnits = text("min")?.toLongOrNull(),
         maxAmountMinorUnits = text("max")?.toLongOrNull(),
+        merchant = text("merchant"),
+        spendClass =
+          text("spendClass")?.let { name ->
+            com.chiu.finance.domain.account.SpendClass.entries.firstOrNull { it.name == name }
+          },
+        currencyCode = text("currency"),
       )
     },
   )

@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Flow : NavKey
 
+@Serializable data object Compare : NavKey
+
 @Serializable data object NetWorth : NavKey
 
 @Serializable data object Bills : NavKey

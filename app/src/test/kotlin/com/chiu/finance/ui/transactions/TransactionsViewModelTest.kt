@@ -215,6 +215,51 @@ class TransactionsViewModelTest {
   }
 
   @Test
+  fun drilldown_filters_match_merchant_spend_class_and_currency_together() = runTest(dispatcher) {
+    accounts.accounts.value =
+      listOf(
+        bank(),
+        Account("usd", "USD", AccountType.BANK, Currencies.USD, 0),
+      )
+    transactions.transactions.value =
+      listOf(
+        expense().copy(id = "spend", merchant = "Cafe", spendClass = SpendClass.SPEND),
+        expense().copy(id = "p2p", merchant = "Cafe", spendClass = SpendClass.P2P),
+        expense().copy(id = "usd", accountId = "usd", merchant = "Cafe", spendClass = SpendClass.SPEND),
+      )
+    advanceUntilIdle()
+
+    viewModel.onFiltersChange(
+      TransactionFilters(merchant = "Cafe", spendClass = SpendClass.SPEND, currencyCode = "INR")
+    )
+    advanceUntilIdle()
+
+    assertEquals(
+      listOf("spend"),
+      content().days.flatMap { it.rows }.map { it.transaction.id },
+    )
+  }
+
+  @Test
+  fun process_death_restores_drilldown_filter_fields() = runTest(dispatcher) {
+    val handle = SavedStateHandle()
+    val first =
+      TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher, handle)
+    advanceUntilIdle()
+    first.onFiltersChange(
+      TransactionFilters(merchant = "Cafe", spendClass = SpendClass.SPEND, currencyCode = "INR")
+    )
+
+    val restored =
+      TransactionsViewModel(accounts, transactions, categories, tags, clock, dispatcher, handle)
+
+    assertEquals(
+      TransactionFilters(merchant = "Cafe", spendClass = SpendClass.SPEND, currencyCode = "INR"),
+      restored.filters.value,
+    )
+  }
+
+  @Test
   fun date_and_amount_filters_are_inclusive() = runTest(dispatcher) {
     advanceUntilIdle()
 

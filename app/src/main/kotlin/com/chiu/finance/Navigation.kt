@@ -38,6 +38,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.LocalPrivacyToggle
+import com.chiu.finance.domain.account.SpendClass
+import com.chiu.finance.domain.report.ComparisonTarget
 import com.chiu.finance.ui.accounts.AccountsScreen
 import com.chiu.finance.ui.accounts.AccountsViewModel
 import com.chiu.finance.ui.bills.BillsScreen
@@ -48,6 +50,9 @@ import com.chiu.finance.ui.calendar.CalendarScreen
 import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryScreen
 import com.chiu.finance.ui.categories.CategoryViewModel
+import com.chiu.finance.ui.compare.CompareScreen
+import com.chiu.finance.ui.compare.ComparisonUiState
+import com.chiu.finance.ui.compare.ComparisonViewModel
 import com.chiu.finance.ui.dashboard.DashboardScreen
 import com.chiu.finance.ui.dashboard.DashboardUiState
 import com.chiu.finance.ui.components.chiuAdaptiveWidth
@@ -82,6 +87,7 @@ fun MainNavigation(
   ledgerViewModel: LedgerViewModel,
   categoryViewModel: CategoryViewModel,
   dashboardViewModel: DashboardViewModel,
+  comparisonViewModel: ComparisonViewModel,
   budgetsViewModel: BudgetsViewModel,
   calendarViewModel: CalendarViewModel,
   settingsViewModel: SettingsViewModel,
@@ -216,6 +222,7 @@ fun MainNavigation(
                 },
                 onOpenLedger = { accountId -> backStack.add(Ledger(accountId)) },
                 onOpenFlow = { backStack.add(Flow) },
+                onOpenCompare = { backStack.add(Compare) },
                 onOpenNetWorth = { backStack.add(NetWorth) },
                 onOpenBills = { backStack.add(Bills) },
                 onAddBill = {
@@ -292,6 +299,33 @@ fun MainNavigation(
                     )
                   )
                   switchTab(Transactions)
+                },
+              )
+            }
+            entry<Compare> {
+              CompareScreen(
+                viewModel = comparisonViewModel,
+                onBack = { backStack.removeLastOrNull() },
+                onOpenRow = { row, period ->
+                  val report =
+                    (comparisonViewModel.uiState.value as? ComparisonUiState.Content)?.report
+                  if (report != null) {
+                    val target = row.target
+                    transactionsViewModel.onQueryChange("")
+                    transactionsViewModel.onFilterChange(TransactionFilter.EXPENSE)
+                    transactionsViewModel.onFiltersChange(
+                      TransactionFilters(
+                        categoryId = (target as? ComparisonTarget.Category)?.categoryId,
+                        tagId = (target as? ComparisonTarget.Tag)?.tagId,
+                        merchant = (target as? ComparisonTarget.Merchant)?.merchant,
+                        startDate = period.start,
+                        endDate = period.endInclusive,
+                        spendClass = SpendClass.SPEND,
+                        currencyCode = report.currency.code,
+                      )
+                    )
+                    switchTab(Transactions)
+                  }
                 },
               )
             }

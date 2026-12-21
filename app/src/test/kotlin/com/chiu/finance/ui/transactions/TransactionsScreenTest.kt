@@ -202,6 +202,39 @@ class TransactionsScreenTest {
   }
 
   @Test
+  fun filtered_header_names_merchant_spend_class_and_currency() {
+    val harness =
+      setTransactionsScreen(
+        rows =
+          listOf(
+            Transaction(
+              id = "tx-cafe",
+              accountId = "bank",
+              categoryId = Categories.Food.id,
+              amountMinorUnits = 25_000,
+              type = TransactionType.EXPENSE,
+              date = LocalDate.of(2026, 12, 8),
+              merchant = "Cafe",
+            )
+          ),
+        waitText = "Cafe",
+      )
+
+    harness.viewModel.onFiltersChange(
+      TransactionFilters(
+        merchant = "Cafe",
+        spendClass = com.chiu.finance.domain.account.SpendClass.SPEND,
+        currencyCode = "INR",
+      )
+    )
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Cafe · Spending · INR").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithText("Cafe · Spending · INR").assertExists()
+  }
+
+  @Test
   fun selected_transaction_row_exposes_selected_semantics_and_wash() {
     setTransactionsScreen(
       rows =

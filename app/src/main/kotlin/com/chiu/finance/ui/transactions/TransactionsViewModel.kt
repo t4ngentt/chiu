@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chiu.finance.domain.account.AccountRepository
+import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.SpendingCalculator
 import com.chiu.finance.domain.account.SpendingTotal
 import com.chiu.finance.domain.account.TransactionRepository
@@ -223,6 +224,9 @@ constructor(
     savedStateHandle[KEY_FILTER_END] = filters.endDate?.toEpochDay()
     savedStateHandle[KEY_FILTER_MIN] = filters.minAmountMinorUnits
     savedStateHandle[KEY_FILTER_MAX] = filters.maxAmountMinorUnits
+    savedStateHandle[KEY_FILTER_MERCHANT] = filters.merchant
+    savedStateHandle[KEY_FILTER_SPEND_CLASS] = filters.spendClass?.name
+    savedStateHandle[KEY_FILTER_CURRENCY] = filters.currencyCode
     _selectedIds.value = emptySet()
   }
 
@@ -307,6 +311,9 @@ constructor(
     if (filters.maxAmountMinorUnits != null && transaction.amountMinorUnits > filters.maxAmountMinorUnits) {
       return false
     }
+    if (filters.merchant != null && transaction.merchant?.trim() != filters.merchant) return false
+    if (filters.spendClass != null && transaction.spendClass != filters.spendClass) return false
+    if (filters.currencyCode != null && account.currency.code != filters.currencyCode) return false
 
     val term = criteria.query.trim()
     if (term.isEmpty()) return true
@@ -333,6 +340,9 @@ constructor(
     const val KEY_FILTER_END = "transactions_filter_end"
     const val KEY_FILTER_MIN = "transactions_filter_min"
     const val KEY_FILTER_MAX = "transactions_filter_max"
+    const val KEY_FILTER_MERCHANT = "transactions_filter_merchant"
+    const val KEY_FILTER_SPEND_CLASS = "transactions_filter_spend_class"
+    const val KEY_FILTER_CURRENCY = "transactions_filter_currency"
 
     fun restoreFilters(handle: SavedStateHandle): TransactionFilters =
       TransactionFilters(
@@ -343,6 +353,12 @@ constructor(
         endDate = handle.get<Long>(KEY_FILTER_END)?.let(LocalDate::ofEpochDay),
         minAmountMinorUnits = handle.get<Long>(KEY_FILTER_MIN),
         maxAmountMinorUnits = handle.get<Long>(KEY_FILTER_MAX),
+        merchant = handle.get<String>(KEY_FILTER_MERCHANT),
+        spendClass =
+          handle.get<String>(KEY_FILTER_SPEND_CLASS)?.let { name ->
+            SpendClass.entries.firstOrNull { it.name == name }
+          },
+        currencyCode = handle.get<String>(KEY_FILTER_CURRENCY),
       )
   }
 }

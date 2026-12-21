@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.chiu.finance.core.money.Currencies
@@ -34,6 +35,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -163,6 +165,26 @@ class DashboardHierarchyTest {
   }
 
   @Test
+  fun home_offers_the_compare_entry() {
+    accounts.accounts.value = listOf(bank("bank", "Bank"))
+    val dashboard =
+      DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)
+    var opened = 0
+
+    setDashboard(dashboard, onOpenCompare = { opened++ })
+
+    compose.waitUntil(5_000) {
+      compose.onAllNodesWithText("Where it went").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose
+      .onNodeWithTag("dashboard-list")
+      .performScrollToNode(hasText("Compare periods"))
+    compose.onNodeWithText("Compare periods").performScrollTo().performClick()
+
+    assertEquals(1, opened)
+  }
+
+  @Test
   fun home_shows_net_worth_when_there_is_a_liability() {
     val card =
       Account(
@@ -193,6 +215,7 @@ class DashboardHierarchyTest {
   private fun setDashboard(
     dashboard: DashboardViewModel,
     billsState: BillsUiState = BillsUiState.Empty,
+    onOpenCompare: () -> Unit = {},
   ) {
     val addTransaction =
       AddTransactionViewModel(
@@ -217,6 +240,7 @@ class DashboardHierarchyTest {
           onOpenNetWorth = {},
           onOpenCalendar = {},
           onOpenSettings = {},
+          onOpenCompare = onOpenCompare,
           billsState = billsState,
         )
       }

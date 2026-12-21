@@ -140,6 +140,7 @@ fun DashboardScreen(
   onAddBill: (() -> Unit)? = null,
   onOpenCategory: (CategoryTotal, LocalDate, LocalDate) -> Unit = { _, _, _ -> },
   scrollToTopSignal: Int = 0,
+  onOpenCompare: () -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val range by viewModel.selectedRange.collectAsStateWithLifecycle()
@@ -184,6 +185,7 @@ fun DashboardScreen(
           onOpenAccounts = onOpenAccounts,
           onOpenLedger = onOpenLedger,
           onOpenFlow = onOpenFlow,
+          onOpenCompare = onOpenCompare,
           onOpenNetWorth = onOpenNetWorth,
           onOpenBills = onOpenBills,
           onAddBill = onAddBill,
@@ -250,6 +252,7 @@ private fun DashboardContent(
   onOpenAccounts: () -> Unit,
   onOpenLedger: (String) -> Unit,
   onOpenFlow: () -> Unit,
+  onOpenCompare: () -> Unit,
   onOpenNetWorth: () -> Unit,
   onOpenBills: () -> Unit,
   onAddBill: (() -> Unit)? = null,
@@ -499,6 +502,29 @@ private fun DashboardContent(
           Text(stringResource(R.string.view_flow), style = MaterialTheme.typography.titleMedium)
           Text(
             text = stringResource(R.string.view_flow_body, period.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Icon(ChiuIcons.chevronRight, contentDescription = null)
+      }
+    }
+
+    item(key = "compare-card") {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable(onClick = onOpenCompare)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            stringResource(R.string.compare_home_title),
+            style = MaterialTheme.typography.titleMedium,
+          )
+          Text(
+            text = stringResource(R.string.compare_home_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -1356,6 +1382,7 @@ private fun DashboardContentPreview() {
         onOpenAccounts = {},
         onOpenLedger = {},
         onOpenFlow = {},
+        onOpenCompare = {},
         onOpenNetWorth = {},
         onOpenBills = {},
         billsState = BillsUiState.Empty,

@@ -125,6 +125,15 @@ class NavigationBackTest {
           ledgerViewModel = ledgerViewModel,
           categoryViewModel = categoryViewModel,
           dashboardViewModel = dashboardViewModel,
+          comparisonViewModel =
+            com.chiu.finance.ui.compare.ComparisonViewModel(
+              accounts,
+              transactions,
+              categories,
+              tags,
+              clock,
+              Dispatchers.Unconfined,
+            ),
           budgetsViewModel = budgetsViewModel,
           calendarViewModel = calendarViewModel,
           settingsViewModel = settingsViewModel,

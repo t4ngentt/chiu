@@ -51,6 +51,7 @@ import com.chiu.finance.ui.bills.BillsViewModel
 import com.chiu.finance.ui.budgets.BudgetsViewModel
 import com.chiu.finance.ui.calendar.CalendarViewModel
 import com.chiu.finance.ui.categories.CategoryViewModel
+import com.chiu.finance.ui.compare.ComparisonViewModel
 import com.chiu.finance.ui.dashboard.DashboardViewModel
 import com.chiu.finance.ui.ledger.LedgerViewModel
 import com.chiu.finance.ui.components.chiuAdaptiveWidth
@@ -103,6 +104,7 @@ class MainActivity : FragmentActivity() {
   private val ledgerViewModel: LedgerViewModel by viewModels()
   private val categoryViewModel: CategoryViewModel by viewModels()
   private val dashboardViewModel: DashboardViewModel by viewModels()
+  private val comparisonViewModel: ComparisonViewModel by viewModels()
   private val budgetsViewModel: BudgetsViewModel by viewModels()
   private val billsViewModel: BillsViewModel by viewModels()
   private val calendarViewModel: CalendarViewModel by viewModels()
@@ -241,6 +243,7 @@ class MainActivity : FragmentActivity() {
                       ledgerViewModel,
                       categoryViewModel,
                       dashboardViewModel,
+                      comparisonViewModel,
                       budgetsViewModel,
                       calendarViewModel,
                       settingsViewModel,
