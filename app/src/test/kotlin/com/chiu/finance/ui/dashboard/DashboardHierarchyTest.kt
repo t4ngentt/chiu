@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.dashboard
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -226,6 +228,7 @@ class DashboardHierarchyTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     compose.setContent {

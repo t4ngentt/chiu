@@ -2,6 +2,8 @@ package com.chiu.finance.ui.transactions
 
 import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.attachment.AttachmentError
+import com.chiu.finance.domain.attachment.StagedAttachment
 
 data class AddTransactionForm(
   val transactionId: String? = null,
@@ -35,3 +37,10 @@ enum class AddTransactionError {
   CurrencyMismatch,
   SaveFailed,
 }
+
+data class AttachmentEditState(
+  val staged: List<StagedAttachment> = emptyList(),
+  val removedIds: Set<String> = emptySet(),
+  val busy: Boolean = false,
+  val error: AttachmentError? = null,
+)

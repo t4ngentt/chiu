@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.dashboard
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -59,6 +61,7 @@ class DashboardCalendarEntryTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     var opened: YearMonth? = null
@@ -106,6 +109,7 @@ class DashboardCalendarEntryTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
 

@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.navigation
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -67,6 +69,7 @@ class NavigationBackTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     val transactionsViewModel =
@@ -76,6 +79,15 @@ class NavigationBackTest {
     val categoryViewModel = CategoryViewModel(categories)
     val dashboardViewModel =
       DashboardViewModel(accounts, transactions, categories, clock, Dispatchers.Unconfined)
+    val comparisonViewModel =
+      com.chiu.finance.ui.compare.ComparisonViewModel(
+        accounts,
+        transactions,
+        categories,
+        tags,
+        clock,
+        Dispatchers.Unconfined,
+      )
     val budgetsViewModel =
       BudgetsViewModel(
         accounts,
@@ -125,15 +137,7 @@ class NavigationBackTest {
           ledgerViewModel = ledgerViewModel,
           categoryViewModel = categoryViewModel,
           dashboardViewModel = dashboardViewModel,
-          comparisonViewModel =
-            com.chiu.finance.ui.compare.ComparisonViewModel(
-              accounts,
-              transactions,
-              categories,
-              tags,
-              clock,
-              Dispatchers.Unconfined,
-            ),
+          comparisonViewModel = comparisonViewModel,
           budgetsViewModel = budgetsViewModel,
           calendarViewModel = calendarViewModel,
           settingsViewModel = settingsViewModel,

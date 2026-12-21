@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.transactions
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -75,6 +77,7 @@ class TransactionsScreenTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
 
@@ -145,6 +148,7 @@ class TransactionsScreenTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     compose.setContent {

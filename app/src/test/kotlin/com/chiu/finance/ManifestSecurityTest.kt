@@ -55,4 +55,21 @@ class ManifestSecurityTest {
 
     assertEquals(listOf("true"), exported)
   }
+
+  @Test
+  fun attachment_file_provider_is_not_exported_and_grants_temporary_access() {
+    val providers = manifest().getElementsByTagName("provider")
+    assertEquals(1, providers.length)
+    val provider = providers.item(0) as Element
+    assertEquals("false", provider.getAttribute("android:exported"))
+    assertEquals("true", provider.getAttribute("android:grantUriPermissions"))
+    assertEquals(
+      "androidx.core.content.FileProvider",
+      provider.getAttribute("android:name"),
+    )
+    assertEquals(
+      "\${applicationId}.attachments",
+      provider.getAttribute("android:authorities"),
+    )
+  }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -767,6 +768,229 @@ class AddTransactionSheetTest {
 
     assertEquals("10", savedAmount)
     assertEquals(1, addAnother)
+  }
+
+  @Test
+  fun edit_entry_shows_attachment_management_and_helper_copy() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(transactionId = "tx"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithText("Attachments").performScrollTo().assertIsDisplayed()
+    compose.onNodeWithText("On this device only. Not included in CSV export.")
+      .performScrollTo()
+      .assertIsDisplayed()
+    compose.onNodeWithText("Add attachment").performScrollTo().assertIsDisplayed()
+    compose.onNodeWithText("No attachments yet.").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun new_entry_does_not_show_attachments() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    assertTrue(compose.onAllNodesWithText("Attachments").fetchSemanticsNodes().isEmpty())
+  }
+
+  @Test
+  fun removing_a_committed_attachment_asks_for_confirmation() {
+    val attachment =
+      com.chiu.finance.domain.attachment.TransactionAttachment(
+        id = "att-1",
+        transactionId = "tx",
+        displayName = "receipt.pdf",
+        mimeType = "application/pdf",
+        sizeBytes = 1024,
+        storedFileName = "tx/att-1",
+        createdAtEpochMillis = 1,
+      )
+    var removed: String? = null
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(transactionId = "tx"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          attachments = listOf(attachment),
+          onRemoveAttachment = { removed = it },
+        )
+      }
+    }
+
+    compose.onNodeWithTag("remove-attachment-att-1").performScrollTo().performClick()
+    compose.onNodeWithText("Remove attachment?").assertExists()
+    compose.onNodeWithText("Remove").performClick()
+
+    assertEquals("att-1", removed)
+  }
+
+  @Test
+  fun removing_a_staged_attachment_does_not_ask_for_confirmation() {
+    val staged =
+      com.chiu.finance.domain.attachment.StagedAttachment(
+        id = "staged-1",
+        displayName = "new.png",
+        mimeType = "image/png",
+        sizeBytes = 1024,
+        fileName = "staging/tx/staged-1",
+        createdAtEpochMillis = 1,
+      )
+    var removed: String? = null
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(transactionId = "tx"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          attachmentState = AttachmentEditState(staged = listOf(staged)),
+          onRemoveStagedAttachment = { removed = it },
+        )
+      }
+    }
+
+    compose.onNodeWithTag("remove-attachment-staged-1").performScrollTo().performClick()
+    compose.onNodeWithText("Remove attachment?").assertDoesNotExist()
+
+    assertEquals("staged-1", removed)
+  }
+
+  @Test
+  fun attachment_error_is_shown_and_busy_disables_save() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(transactionId = "tx"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          attachmentState =
+            AttachmentEditState(
+              busy = true,
+              error = com.chiu.finance.domain.attachment.AttachmentError.TooLarge,
+            ),
+        )
+      }
+    }
+
+    compose.onNodeWithText("That file is larger than 10 MB.").performScrollTo().assertIsDisplayed()
+    compose.onNodeWithText("Save").assertIsNotEnabled()
   }
 
   private fun account() =

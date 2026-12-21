@@ -165,6 +165,8 @@ fun AddTransactionHost(
     val merchants by viewModel.recentMerchants.collectAsStateWithLifecycle()
     val merchantCandidates by viewModel.merchantCandidates.collectAsStateWithLifecycle()
     val saved by viewModel.savedTransactions.collectAsStateWithLifecycle()
+    val attachments by viewModel.attachments.collectAsStateWithLifecycle()
+    val attachmentState by viewModel.attachmentState.collectAsStateWithLifecycle()
     AddTransactionSheet(
       form = if (closing) state.copy(isSaving = false, isCreatingCategory = false) else state,
       accounts = accounts,
@@ -201,6 +203,11 @@ fun AddTransactionHost(
       closing = closing,
       onHidden = { retainedForm = null },
       merchantCandidates = merchantCandidates,
+      attachments = attachments,
+      attachmentState = attachmentState,
+      onAttachmentPicked = viewModel::stageAttachment,
+      onRemoveAttachment = viewModel::removeAttachment,
+      onRemoveStagedAttachment = viewModel::removeStagedAttachment,
     )
   }
 }

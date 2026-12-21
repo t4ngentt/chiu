@@ -64,7 +64,9 @@ class LocalDataResetterTest {
       preferences.setPrivacyMode(true)
 
       CrashLogger.record(context, RuntimeException("boom"))
-      LocalDataResetter(context, database, store).deleteAll()
+      val attachments = com.chiu.finance.testing.FakeAttachmentRepository()
+      LocalDataResetter(context, database, store, attachments).deleteAll()
+      assertEquals(1, attachments.cleanupCalls)
 
       assertNull(CrashLogger.read(context))
       assertTrue(database.categoryDao().observeAll().first().isEmpty())

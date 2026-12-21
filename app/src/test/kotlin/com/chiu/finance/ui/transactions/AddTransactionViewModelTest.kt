@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.transactions
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.lifecycle.SavedStateHandle
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
@@ -29,6 +31,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.launch
@@ -66,6 +69,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
   }
@@ -87,6 +91,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         handle,
       )
     advanceUntilIdle()
@@ -109,6 +114,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         handle,
       )
     val form = restored.formState.value!!
@@ -283,6 +289,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     advanceUntilIdle()
@@ -563,6 +570,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     advanceUntilIdle()
@@ -584,6 +592,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     advanceUntilIdle()
@@ -615,6 +624,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     advanceUntilIdle()
@@ -796,6 +806,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         handle,
       )
     advanceUntilIdle()
@@ -814,6 +825,7 @@ class AddTransactionViewModelTest {
         RecordTransfer(transactions, clock),
         clock,
         saved,
+        FakeAttachmentRepository(),
         handle,
       )
     val form = restored.formState.value!!
@@ -896,6 +908,236 @@ class AddTransactionViewModelTest {
     assertNull(form.categoryId)
     assertEquals(listOf("tag-work"), form.tagIds)
   }
+
+  @Test
+  fun editing_exposes_committed_attachments_for_the_transaction() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val attachment =
+      com.chiu.finance.domain.attachment.TransactionAttachment(
+        id = "att-1",
+        transactionId = "tx",
+        displayName = "receipt.pdf",
+        mimeType = "application/pdf",
+        sizeBytes = 100,
+        storedFileName = "tx/att-1",
+        createdAtEpochMillis = 1,
+      )
+    attachmentRepo.attachments.value = mapOf("tx" to listOf(attachment))
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    advanceUntilIdle()
+
+    assertEquals(listOf(attachment), vm.attachments.value)
+  }
+
+  @Test
+  fun staging_tracks_busy_and_enforces_five_attachment_limit() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    advanceUntilIdle()
+    val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+    attachmentRepo.stageGate = gate
+    vm.stageAttachment("content://test/a.png")
+    runCurrent()
+    assertTrue(vm.attachmentState.value.busy)
+    gate.complete(Unit)
+    attachmentRepo.stageGate = null
+    advanceUntilIdle()
+    assertFalse(vm.attachmentState.value.busy)
+    repeat(4) { index ->
+      vm.stageAttachment("content://test/$index.png")
+      advanceUntilIdle()
+    }
+    assertEquals(5, vm.attachmentState.value.staged.size)
+
+    vm.stageAttachment("content://test/sixth.png")
+    advanceUntilIdle()
+
+    assertEquals(
+      com.chiu.finance.domain.attachment.AttachmentError.LimitReached,
+      vm.attachmentState.value.error,
+    )
+    assertEquals(5, vm.attachmentState.value.staged.size)
+  }
+
+  @Test
+  fun stage_failure_is_exposed_without_staging_a_file() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    attachmentRepo.nextStageError =
+      com.chiu.finance.domain.attachment.AttachmentError.UnsupportedType
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+
+    vm.stageAttachment("content://test/a.gif")
+    advanceUntilIdle()
+
+    assertEquals(
+      com.chiu.finance.domain.attachment.AttachmentError.UnsupportedType,
+      vm.attachmentState.value.error,
+    )
+    assertTrue(vm.attachmentState.value.staged.isEmpty())
+    assertFalse(vm.attachmentState.value.busy)
+  }
+
+  @Test
+  fun staged_and_committed_attachment_removal_rules_work() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val committed =
+      com.chiu.finance.domain.attachment.TransactionAttachment(
+        id = "att-1",
+        transactionId = "tx",
+        displayName = "receipt.pdf",
+        mimeType = "application/pdf",
+        sizeBytes = 100,
+        storedFileName = "tx/att-1",
+        createdAtEpochMillis = 1,
+      )
+    attachmentRepo.attachments.value = mapOf("tx" to listOf(committed))
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    advanceUntilIdle()
+
+    vm.removeAttachment("att-1")
+    assertEquals(setOf("att-1"), vm.attachmentState.value.removedIds)
+
+    vm.stageAttachment("content://test/new.png")
+    advanceUntilIdle()
+    val staged = vm.attachmentState.value.staged.single()
+    vm.removeStagedAttachment(staged.id)
+    advanceUntilIdle()
+
+    assertTrue(vm.attachmentState.value.staged.isEmpty())
+    assertEquals(listOf(staged), attachmentRepo.discarded)
+  }
+
+  @Test
+  fun saving_an_edit_commits_staged_and_removed_attachments() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val committed =
+      com.chiu.finance.domain.attachment.TransactionAttachment(
+        id = "att-1",
+        transactionId = "tx",
+        displayName = "old.pdf",
+        mimeType = "application/pdf",
+        sizeBytes = 100,
+        storedFileName = "tx/att-1",
+        createdAtEpochMillis = 1,
+      )
+    attachmentRepo.attachments.value = mapOf("tx" to listOf(committed))
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    advanceUntilIdle()
+    vm.stageAttachment("content://test/new.png")
+    advanceUntilIdle()
+    val staged = vm.attachmentState.value.staged.single()
+    vm.removeAttachment("att-1")
+    vm.onAmountChange("300")
+
+    vm.save()
+    advanceUntilIdle()
+
+    val call = attachmentRepo.commitCalls.single()
+    assertEquals("tx", call.first)
+    assertEquals(listOf(staged), call.second)
+    assertEquals(listOf("att-1"), call.third)
+    assertNull(vm.formState.value)
+    assertTrue(vm.attachmentState.value.staged.isEmpty())
+    assertTrue(vm.attachmentState.value.removedIds.isEmpty())
+  }
+
+  @Test
+  fun failed_attachment_commit_keeps_edit_open_for_retry() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    attachmentRepo.failCommit = true
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    vm.onAmountChange("300")
+    vm.stageAttachment("content://test/new.png")
+    advanceUntilIdle()
+
+    vm.save()
+    advanceUntilIdle()
+
+    assertEquals(AddTransactionError.SaveFailed, vm.formState.value?.error)
+    assertEquals(1, vm.attachmentState.value.staged.size)
+    assertFalse(vm.formState.value?.isSaving ?: true)
+  }
+
+  @Test
+  fun closing_an_edit_discards_staged_attachments() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    vm.stageAttachment("content://test/a.png")
+    advanceUntilIdle()
+    val staged = vm.attachmentState.value.staged.single()
+
+    vm.close()
+    advanceUntilIdle()
+
+    assertEquals(listOf(staged), attachmentRepo.discarded)
+    assertNull(vm.formState.value)
+    assertTrue(vm.attachmentState.value.staged.isEmpty())
+  }
+
+  @Test
+  fun deleting_a_transaction_keeps_attachments_until_the_undo_window_ends() =
+    runTest(dispatcher) {
+      val attachmentRepo = FakeAttachmentRepository()
+      val vm = viewModelWith(attachmentRepo)
+      transactions.transactions.value = listOf(existingTransaction())
+      advanceUntilIdle()
+      vm.openEdit(existingTransaction())
+
+      vm.delete()
+      advanceUntilIdle()
+      assertTrue(attachmentRepo.deleted.isEmpty())
+
+      vm.clearLastDeleted("tx")
+      advanceUntilIdle()
+      assertEquals(listOf("tx"), attachmentRepo.deleted)
+    }
+
+  @Test
+  fun undoing_a_delete_keeps_attachments_untouched() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val vm = viewModelWith(attachmentRepo)
+    transactions.transactions.value = listOf(existingTransaction())
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    vm.delete()
+    advanceUntilIdle()
+
+    vm.undoDelete("tx")
+    advanceUntilIdle()
+
+    assertTrue(transactions.transactions.value.any { it.id == "tx" })
+    assertTrue(attachmentRepo.deleted.isEmpty())
+  }
+
+  private fun viewModelWith(
+    attachmentRepo: FakeAttachmentRepository,
+    handle: SavedStateHandle = SavedStateHandle(),
+  ) =
+    AddTransactionViewModel(
+      accounts,
+      transactions,
+      categories,
+      tags,
+      RecordTransfer(transactions, clock),
+      clock,
+      saved,
+      attachmentRepo,
+      handle,
+    )
 
   private fun existingTransaction() =
     Transaction(

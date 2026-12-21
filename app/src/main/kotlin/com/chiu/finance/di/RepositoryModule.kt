@@ -1,6 +1,9 @@
 package com.chiu.finance.di
 
 import com.chiu.finance.data.account.RoomAccountRepository
+import com.chiu.finance.data.attachment.AndroidAttachmentSourceReader
+import com.chiu.finance.data.attachment.AttachmentSourceReader
+import com.chiu.finance.data.attachment.RoomTransactionAttachmentRepository
 import com.chiu.finance.data.budget.RoomBudgetRepository
 import com.chiu.finance.data.budget.RoomGoalRepository
 import com.chiu.finance.data.category.RoomCategoryRepository
@@ -14,6 +17,7 @@ import com.chiu.finance.data.tag.RoomTagRepository
 import com.chiu.finance.data.transaction.RoomTransactionRepository
 import com.chiu.finance.domain.account.AccountRepository
 import com.chiu.finance.domain.account.TransactionRepository
+import com.chiu.finance.domain.attachment.AttachmentRepository
 import com.chiu.finance.domain.budget.BudgetRepository
 import com.chiu.finance.domain.budget.GoalRepository
 import com.chiu.finance.domain.category.CategoryRepository
@@ -75,4 +79,16 @@ abstract class RepositoryModule {
   @Binds
   @Singleton
   abstract fun bindLocalDataRepository(impl: LocalDataResetter): LocalDataRepository
+
+  @Binds
+  @Singleton
+  abstract fun bindAttachmentRepository(
+    impl: RoomTransactionAttachmentRepository
+  ): AttachmentRepository
+
+  @Binds
+  @Singleton
+  abstract fun bindAttachmentSourceReader(
+    impl: AndroidAttachmentSourceReader
+  ): AttachmentSourceReader
 }

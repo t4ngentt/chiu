@@ -143,6 +143,24 @@ class ChiuDatabaseMigrationTest {
   }
 
   @Test
+  fun migration_v13_to_v14_creates_transaction_attachments_table() {
+    val databaseName = "migration-v13-v14"
+    helper.createDatabase(databaseName, 13).close()
+
+    val db = helper.runMigrationsAndValidate(databaseName, 14, true, ChiuDatabase.MIGRATION_13_14)
+
+    assertTrue(tableHasColumn(db, "transaction_attachments", "id"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "transactionId"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "displayName"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "mimeType"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "sizeBytes"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "storedFileName"))
+    assertTrue(tableHasColumn(db, "transaction_attachments", "createdAtEpochMillis"))
+    assertEquals(1, count(db, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'index_transaction_attachments_transactionId'"))
+    db.close()
+  }
+
+  @Test
   fun fresh_database_seeds_five_starter_categories() = runBlocking {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val db =

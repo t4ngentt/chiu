@@ -8,6 +8,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.chiu.finance.core.id.UuidV7
 import com.chiu.finance.data.account.AccountDao
 import com.chiu.finance.data.account.AccountEntity
+import com.chiu.finance.data.attachment.TransactionAttachmentDao
+import com.chiu.finance.data.attachment.TransactionAttachmentEntity
 import com.chiu.finance.data.budget.BudgetDao
 import com.chiu.finance.data.budget.BudgetPlanEntity
 import com.chiu.finance.data.budget.CategoryBudgetEntity
@@ -50,14 +52,17 @@ import java.util.Locale
     SavedTransactionTagEntity::class,
     RecurringBillEntity::class,
     RecurringOccurrenceEntity::class,
+    TransactionAttachmentEntity::class,
   ],
-  version = 13,
+  version = 14,
   exportSchema = true,
 )
 abstract class ChiuDatabase : RoomDatabase() {
   abstract fun accountDao(): AccountDao
 
   abstract fun transactionDao(): TransactionDao
+
+  abstract fun attachmentDao(): TransactionAttachmentDao
 
   abstract fun categoryDao(): CategoryDao
 
@@ -438,6 +443,32 @@ abstract class ChiuDatabase : RoomDatabase() {
             "CREATE UNIQUE INDEX IF NOT EXISTS " +
               "`index_recurring_occurrences_billId_dueEpochDay` " +
               "ON `recurring_occurrences` (`billId`, `dueEpochDay`)"
+          )
+        }
+      }
+
+    /** v13 → v14: local transaction attachment metadata. */
+    val MIGRATION_13_14 =
+      object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `transaction_attachments` (
+              `id` TEXT NOT NULL,
+              `transactionId` TEXT NOT NULL,
+              `displayName` TEXT NOT NULL,
+              `mimeType` TEXT NOT NULL,
+              `sizeBytes` INTEGER NOT NULL,
+              `storedFileName` TEXT NOT NULL,
+              `createdAtEpochMillis` INTEGER NOT NULL,
+              PRIMARY KEY(`id`)
+            )
+            """
+              .trimIndent()
+          )
+          db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_transaction_attachments_transactionId` " +
+              "ON `transaction_attachments` (`transactionId`)"
           )
         }
       }

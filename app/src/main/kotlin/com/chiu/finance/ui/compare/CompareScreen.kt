@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chiu.finance.R
 import com.chiu.finance.core.money.Currency
-import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.AmountText
 import com.chiu.finance.core.ui.LocalPrivacy
 import com.chiu.finance.core.ui.PrivacyToggleButton
@@ -52,7 +51,6 @@ import com.chiu.finance.ui.components.ChiuTopAppBar
 import com.chiu.finance.ui.components.SectionHeading
 import com.chiu.finance.ui.icons.ChiuIcons
 import com.chiu.finance.ui.theme.moneyInline
-import com.chiu.finance.ui.theme.moneyRow
 import kotlin.math.abs
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -60,8 +58,8 @@ import kotlin.math.abs
 fun CompareScreen(
   viewModel: ComparisonViewModel,
   onBack: () -> Unit,
-  onOpenRow: (ComparisonRow, ReportPeriod) -> Unit = { _, _ -> },
   modifier: Modifier = Modifier,
+  onOpenRow: (ComparisonRow, ReportPeriod) -> Unit = { _, _ -> },
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -100,7 +98,6 @@ fun CompareScreen(
       is ComparisonUiState.Content ->
         CompareContent(
           state = state,
-          onBack = onBack,
           onModeChange = viewModel::selectMode,
           onPrevious = viewModel::previous,
           onNext = viewModel::next,
@@ -116,7 +113,6 @@ fun CompareScreen(
 @Composable
 private fun CompareContent(
   state: ComparisonUiState.Content,
-  onBack: () -> Unit,
   onModeChange: (ComparisonMode) -> Unit,
   onPrevious: () -> Unit,
   onNext: () -> Unit,

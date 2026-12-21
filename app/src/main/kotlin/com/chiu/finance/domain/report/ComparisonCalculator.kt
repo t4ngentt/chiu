@@ -90,9 +90,6 @@ data class ComparisonReport(
 
 object ComparisonCalculator {
 
-  private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-  private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
-
   fun ranges(
     mode: ComparisonMode,
     anchorMonth: YearMonth,
@@ -306,7 +303,11 @@ object ComparisonCalculator {
     when (period) {
       is ReportPeriod.Month -> period.label
       is ReportPeriod.Year -> period.label
-      is ReportPeriod.Custom ->
-        "${period.start.format(DAY_MONTH)} – ${period.endInclusive.format(DAY_MONTH_YEAR)}"
+      is ReportPeriod.Custom -> {
+        val locale = Locale.getDefault()
+        val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
+        val dayMonthYear = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
+        "${period.start.format(dayMonth)} – ${period.endInclusive.format(dayMonthYear)}"
+      }
     }
 }

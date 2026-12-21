@@ -75,6 +75,7 @@ import com.chiu.finance.core.ui.effectiveGrouping
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.SpendClass
 import com.chiu.finance.domain.account.TransactionType
+import com.chiu.finance.domain.attachment.TransactionAttachment
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.merchant.MerchantCandidate
@@ -131,6 +132,11 @@ fun AddTransactionSheet(
   closing: Boolean = false,
   onHidden: () -> Unit = {},
   merchantCandidates: List<MerchantCandidate> = emptyList(),
+  attachments: List<TransactionAttachment> = emptyList(),
+  attachmentState: AttachmentEditState = AttachmentEditState(),
+  onAttachmentPicked: (String) -> Unit = {},
+  onRemoveAttachment: (String) -> Unit = {},
+  onRemoveStagedAttachment: (String) -> Unit = {},
 ) {
   var showDatePicker by rememberSaveable { mutableStateOf(false) }
   var showTagPicker by rememberSaveable { mutableStateOf(false) }
@@ -150,10 +156,12 @@ fun AddTransactionSheet(
     rememberSaveable(form.transactionId, form.entryGeneration) {
       mutableStateOf(form.dirtySignature())
     }
+  val attachmentDirty =
+    attachmentState.staged.isNotEmpty() || attachmentState.removedIds.isNotEmpty()
   val isDirty =
     !form.isSaving &&
       !closing &&
-      form.dirtySignature() != initialSignature.value
+      (form.dirtySignature() != initialSignature.value || attachmentDirty)
   val requestDismiss = {
     when (sheetDismissDecision(isDirty, form.isSaving, closing)) {
       SheetDismissDecision.Ignore -> Unit
@@ -609,6 +617,19 @@ fun AddTransactionSheet(
                 )
               }
             }
+
+            if (form.isEditing) {
+              TransactionAttachmentsSection(
+                attachments = attachments,
+                staged = attachmentState.staged,
+                removedIds = attachmentState.removedIds,
+                busy = attachmentState.busy,
+                error = attachmentState.error,
+                onPick = onAttachmentPicked,
+                onRemoveCommitted = onRemoveAttachment,
+                onRemoveStaged = onRemoveStagedAttachment,
+              )
+            }
           }
         }
       }
@@ -636,7 +657,7 @@ fun AddTransactionSheet(
         }
         ChiuSaveButton(
           isSaving = form.isSaving,
-          enabled = !form.isCreatingCategory,
+          enabled = !form.isCreatingCategory && !attachmentState.busy,
           onClick = { if (applyCalculator()) onSave() },
           modifier = Modifier.fillMaxWidth(),
         ) {
@@ -645,7 +666,7 @@ fun AddTransactionSheet(
         if (showSaveAndAnother && !form.isEditing && !form.isTransfer) {
           OutlinedButton(
             onClick = { if (applyCalculator()) onSaveAndAnother() },
-            enabled = !form.isSaving && !form.isCreatingCategory,
+            enabled = !form.isSaving && !form.isCreatingCategory && !attachmentState.busy,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Text(stringResource(R.string.save_and_add_another))

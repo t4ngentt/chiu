@@ -1,5 +1,7 @@
 package com.chiu.finance.ui.accounts
 
+import com.chiu.finance.testing.FakeAttachmentRepository
+
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -67,6 +69,7 @@ class AccountsActionsTest {
         RecordTransfer(transactions, clock),
         clock,
         FakeSavedTransactionRepository(),
+        FakeAttachmentRepository(),
         SavedStateHandle(),
       )
     var opened = false

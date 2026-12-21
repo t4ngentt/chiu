@@ -16,6 +16,11 @@ import com.chiu.finance.domain.account.TransactionType
 import com.chiu.finance.domain.account.TransferError
 import com.chiu.finance.domain.account.TransferOutcome
 import com.chiu.finance.domain.account.isTransferLeg
+import com.chiu.finance.domain.attachment.AttachmentError
+import com.chiu.finance.domain.attachment.AttachmentLimits
+import com.chiu.finance.domain.attachment.AttachmentRepository
+import com.chiu.finance.domain.attachment.AttachmentStageResult
+import com.chiu.finance.domain.attachment.TransactionAttachment
 import com.chiu.finance.domain.category.Category
 import com.chiu.finance.domain.category.CategoryKind
 import com.chiu.finance.domain.category.CategoryRepository
@@ -29,6 +34,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,11 +45,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AddTransactionViewModel
 @Inject
@@ -53,6 +64,7 @@ constructor(
   private val recordTransfer: RecordTransfer,
   private val clock: Clock,
   private val savedRepository: SavedTransactionRepository,
+  private val attachmentRepository: AttachmentRepository,
   private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -108,6 +120,20 @@ constructor(
   private val _formState = MutableStateFlow(restoreForm(savedStateHandle))
   val formState: StateFlow<AddTransactionForm?> = _formState.asStateFlow()
 
+  private val _attachmentState = MutableStateFlow(AttachmentEditState())
+  val attachmentState: StateFlow<AttachmentEditState> = _attachmentState.asStateFlow()
+
+  private var attachmentJob: Job? = null
+
+  val attachments: StateFlow<List<TransactionAttachment>> =
+    _formState
+      .flatMapLatest { form ->
+        val id = form?.takeIf { it.isEditing }?.transactionId
+        if (id == null) flowOf(emptyList())
+        else attachmentRepository.observeForTransaction(id)
+      }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
   private val _lastDeleted = MutableStateFlow<Transaction?>(null)
   val lastDeleted: StateFlow<Transaction?> = _lastDeleted.asStateFlow()
   private val pendingDeleted = MutableStateFlow<Map<String, Transaction>>(emptyMap())
@@ -154,6 +180,7 @@ constructor(
   }
 
   private fun openNew(accountId: String?, date: LocalDate, availableAccounts: List<Account>) {
+    resetAttachmentEditing()
     val selected = chooseAccount(availableAccounts, accountId)
     _lastSaved.value = null
     setForm(
@@ -178,6 +205,7 @@ constructor(
   fun openEdit(transaction: Transaction) {
     if (transaction.isTransferLeg) return
     val account = accounts.value.firstOrNull { it.id == transaction.accountId } ?: return
+    resetAttachmentEditing()
     _lastSaved.value = null
     setForm(
       AddTransactionForm(
@@ -197,7 +225,81 @@ constructor(
 
   fun close() {
     if (_formState.value?.isSaving == true) return
+    resetAttachmentEditing()
     setForm(null)
+  }
+
+  fun stageAttachment(uri: String) {
+    val form = _formState.value ?: return
+    val transactionId = form.transactionId ?: return
+    if (!form.isEditing || form.isTransfer) return
+    val state = _attachmentState.value
+    if (state.busy) return
+    val currentCount =
+      attachments.value.count { it.id !in state.removedIds } + state.staged.size
+    if (currentCount >= AttachmentLimits.MAX_PER_TRANSACTION) {
+      _attachmentState.update { it.copy(error = AttachmentError.LimitReached) }
+      return
+    }
+    _attachmentState.update { it.copy(busy = true, error = null) }
+    attachmentJob?.cancel()
+    attachmentJob =
+      viewModelScope.launch {
+        try {
+          when (val result = attachmentRepository.stage(transactionId, uri)) {
+            is AttachmentStageResult.Success -> {
+              val stillEditing =
+                _formState.value?.takeIf { it.isEditing }?.transactionId == transactionId
+              if (stillEditing) {
+                _attachmentState.update {
+                  it.copy(staged = it.staged + result.attachment, busy = false)
+                }
+              } else {
+                attachmentRepository.discardStaged(listOf(result.attachment))
+                _attachmentState.update { it.copy(busy = false) }
+              }
+            }
+            is AttachmentStageResult.Failure -> {
+              _attachmentState.update { it.copy(busy = false, error = result.error) }
+            }
+          }
+        } catch (cancelled: CancellationException) {
+          throw cancelled
+        } catch (_: Exception) {
+          _attachmentState.update { it.copy(busy = false, error = AttachmentError.SaveFailed) }
+        } finally {
+          attachmentJob = null
+        }
+      }
+  }
+
+  fun removeStagedAttachment(id: String) {
+    val state = _attachmentState.value
+    if (state.busy) return
+    val staged = state.staged.firstOrNull { it.id == id } ?: return
+    _attachmentState.update {
+      it.copy(staged = it.staged.filterNot { item -> item.id == id }, error = null)
+    }
+    viewModelScope.launch { runCatching { attachmentRepository.discardStaged(listOf(staged)) } }
+  }
+
+  fun removeAttachment(id: String) {
+    if (_attachmentState.value.busy) return
+    if (_attachmentState.value.staged.any { it.id == id }) {
+      removeStagedAttachment(id)
+      return
+    }
+    _attachmentState.update { it.copy(removedIds = it.removedIds + id, error = null) }
+  }
+
+  private fun resetAttachmentEditing() {
+    attachmentJob?.cancel()
+    attachmentJob = null
+    val staged = _attachmentState.value.staged
+    _attachmentState.value = AttachmentEditState()
+    if (staged.isNotEmpty()) {
+      viewModelScope.launch { runCatching { attachmentRepository.discardStaged(staged) } }
+    }
   }
 
   fun onAmountChange(value: String) = update { it.copy(amountInput = value, error = null) }
@@ -338,6 +440,7 @@ constructor(
           return@launch
         }
         transactionRepository.delete(id)
+        resetAttachmentEditing()
         pendingDeleted.update { it + (existing.id to existing) }
         _lastDeleted.value = existing
         setForm(null)
@@ -410,6 +513,11 @@ constructor(
         }
       }
       if (_lastDeleted.value?.id == transactionId) _lastDeleted.value = null
+      if (target != null && !target.isTransferLeg) {
+        viewModelScope.launch {
+          runCatching { attachmentRepository.deleteForTransaction(transactionId) }
+        }
+      }
     }
   }
 
@@ -464,6 +572,17 @@ constructor(
             spendClass = form.spendClass,
           )
         transactionRepository.save(transaction)
+        if (form.isEditing) {
+          val attachmentState = _attachmentState.value
+          if (attachmentState.staged.isNotEmpty() || attachmentState.removedIds.isNotEmpty()) {
+            attachmentRepository.commit(
+              transaction.id,
+              attachmentState.staged,
+              attachmentState.removedIds.toList(),
+            )
+          }
+          _attachmentState.value = AttachmentEditState()
+        }
         _lastSaved.value = transaction
         if (form.saveAsFavourite && !form.isEditing && !form.isTransfer) {
           savedRepository.save(

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.chiu.finance.core.logging.CrashLogger
 import com.chiu.finance.data.ChiuDatabase
+import com.chiu.finance.domain.attachment.AttachmentRepository
 import com.chiu.finance.domain.preferences.LocalDataRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -24,11 +25,13 @@ constructor(
   @ApplicationContext private val context: Context,
   private val database: ChiuDatabase,
   private val dataStore: DataStore<Preferences>,
+  private val attachmentRepository: AttachmentRepository,
 ) : LocalDataRepository {
 
   override suspend fun deleteAll() {
     withContext(Dispatchers.IO) {
       database.clearAllTables()
+      attachmentRepository.cleanupOnStart()
       dataStore.edit { it.clear() }
       CrashLogger.clear(context)
     }

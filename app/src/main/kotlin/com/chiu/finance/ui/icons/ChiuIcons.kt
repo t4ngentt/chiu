@@ -2,8 +2,9 @@ package com.chiu.finance.ui.icons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Backspace
+import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -37,8 +38,10 @@ import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.FlightTakeoff
@@ -159,6 +162,9 @@ object ChiuIcons {
   val chevronRight: ImageVector = Icons.Rounded.ChevronRight
   val errorOutline: ImageVector = Icons.Rounded.ErrorOutline
   val calculator: ImageVector = Icons.Rounded.Calculate
-  val backspace: ImageVector = Icons.Rounded.Backspace
+  val backspace: ImageVector = Icons.AutoMirrored.Rounded.Backspace
   val close: ImageVector = Icons.Rounded.Close
+  val attachment: ImageVector = Icons.Rounded.AttachFile
+  val image: ImageVector = Icons.Rounded.Image
+  val document: ImageVector = Icons.Rounded.Description
 }
