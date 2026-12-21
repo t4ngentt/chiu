@@ -60,7 +60,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 15 | Copy, journeys & depth | **Done; released in 1.2.0** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 | 17 | Production feel & craft | **Done; released in 1.2.0** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
-| 18 | Capture, compare & attach | **Done (code)** | Merchant muted inline completion; compact BODMAS calculator; Save & add another; Compare screen (MoM/last year/annual/YTD) with category/merchant/tag drill-down incl. currency/spend-class filters; local image/PDF attachments (Room v14, staged Save/Discard, delete/Undo cleanup, non-exported FileProvider, no OCR/network); **698 tests, 0 failures**, `lintDebug` 0 errors / 27 warnings (no new code warnings; dependency-only delta); plan/spec in `docs/superpowers/plans|specs/2026-12-21-*`; release not cut, hardware QA stays Phase 16 |
+| 18 | Capture, compare & attach | **Done (code)** | Merchant muted inline completion; compact BODMAS calculator; Save & add another; Compare screen (MoM/last year/annual/YTD) with category/merchant/tag drill-down incl. currency/spend-class filters; local image/PDF attachments (Room v14, staged Save/Discard, delete/Undo cleanup, process-once startup cleanup, non-exported FileProvider, no OCR/network); **716 tests, 0 failures**, `lintDebug` 0 errors / 27 warnings (no new code warnings; dependency-only delta); plan/spec in `docs/superpowers/plans|specs/2026-12-21-*`; release not cut, hardware QA stays Phase 16 |
 
 ---
 
@@ -667,7 +667,13 @@ and evidence.
   when the Undo window ends; startup/anchor cleanup and Delete all data clear attachments;
   non-exported FileProvider for viewing; no OCR/network/new permissions.
 - Docs: design spec and execution plan saved under `docs/superpowers/specs|plans/2026-12-21-*`.
-- Verification: **698 tests, 0 failures** (`./gradlew testDebugUnitTest`); `lintDebug`
+- Final review fixes: process-once attachment maintenance (rotation-safe), cancellation-aware
+  staging + `discardStaging` backstop, comparison retry catch inside `flatMapLatest`, merchant
+  `TextFieldValue` cursor-at-end acceptance, trailing-dot amount expressions, string-resource
+  "New", real-file Delete-all test, exact manifest permissions assertion, transfer success
+  staging cleanup, comparison drilldown helper tests, Net no-percent assertion, Save & add
+  another discard/widget/invalid-calculator coverage and calculator restoration test.
+- Verification: **716 tests, 0 failures** (`./gradlew testDebugUnitTest`); `lintDebug`
   **0 errors / 27 warnings** (no new source warnings; dependency-update warning count delta);
   `DesignGuardTest`, `CopyGuardrailTest`, `ManifestSecurityTest`, migration tests pass.
   No release cut; Phase 16 rendered/device QA remains pending.

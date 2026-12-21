@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   updated.
 
 ### Verification
-- **698 tests, 0 failures**; `lintDebug` **0 errors / 27 warnings** (no new source warnings;
+- **716 tests, 0 failures**; `lintDebug` **0 errors / 27 warnings** (no new source warnings;
   dependency-update warning count delta). Not yet released.
 
 ## [1.2.1] - 2026-12-18
