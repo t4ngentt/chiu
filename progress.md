@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-18 (1.2.1 patch released; Phase 16 QA remains)
+**Last updated:** 2026-12-21 (Phase 18 code complete; release/device QA pending)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -60,6 +60,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 15 | Copy, journeys & depth | **Done; released in 1.2.0** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 | 17 | Production feel & craft | **Done; released in 1.2.0** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
+| 18 | Capture, compare & attach | **Done (code)** | Merchant muted inline completion; compact BODMAS calculator; Save & add another; Compare screen (MoM/last year/annual/YTD) with category/merchant/tag drill-down incl. currency/spend-class filters; local image/PDF attachments (Room v14, staged Save/Discard, delete/Undo cleanup, non-exported FileProvider, no OCR/network); **698 tests, 0 failures**, `lintDebug` 0 errors / 27 warnings (no new code warnings; dependency-only delta); plan/spec in `docs/superpowers/plans|specs/2026-12-21-*`; release not cut, hardware QA stays Phase 16 |
 
 ---
 
@@ -641,6 +642,35 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-21 — Phase 18 Capture, compare & attach (code/tests)
+
+- Merchant inline completion: local case-folded directory (`MerchantCandidate`), muted
+  suffix after 4 typed characters via visual transformation, tap-anywhere acceptance, typed
+  text remains the saved/semantics value, custom accessibility action; alternate chips
+  exclude the active candidate.
+- Amount calculator: pure `BigDecimal` BODMAS evaluator (parentheses, `+ − × ÷`, decimals,
+  currency rounding, typed errors) + compact themed keypad in Add Transaction; valid `=`
+  applies and closes; Save/Save & add another resolve valid expressions first or block on
+  errors; close discards draft.
+- Save & add another: new non-transfer entries keep sheet open, preserve type/account/date/
+  category/spend class, clear entry fields, increment entry generation, reset dirty baseline
+  and refocus amount; hidden in edits/transfers/quick-add widget.
+- Compare reports: `ComparisonCalculator` for month-over-month, same month last year,
+  year-over-year, year-to-date (leap-day clamp); isolated `ComparisonViewModel`; Home →
+  Compare screen with summary and category/merchant/tag tables, privacy masking, stacked
+  large-text rows, clickable only current-spending rows; drill-down extends
+  `TransactionFilters` with merchant, spend class, and currency scope.
+- Attachments: Room v13→v14 `transaction_attachments` + exported schema; app-private file
+  store with system picker staging, 5-file/10 MB validation, JPEG/PNG/WebP/PDF; staged
+  add/remove commits on Save and discards on close; delete keeps files through Undo and purges
+  when the Undo window ends; startup/anchor cleanup and Delete all data clear attachments;
+  non-exported FileProvider for viewing; no OCR/network/new permissions.
+- Docs: design spec and execution plan saved under `docs/superpowers/specs|plans/2026-12-21-*`.
+- Verification: **698 tests, 0 failures** (`./gradlew testDebugUnitTest`); `lintDebug`
+  **0 errors / 27 warnings** (no new source warnings; dependency-update warning count delta);
+  `DesignGuardTest`, `CopyGuardrailTest`, `ManifestSecurityTest`, migration tests pass.
+  No release cut; Phase 16 rendered/device QA remains pending.
 
 ### 2026-12-18 — Chiu 1.2.1 patch release
 

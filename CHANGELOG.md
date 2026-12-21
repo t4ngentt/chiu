@@ -5,6 +5,35 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — Phase 18 capture, compare & attach
+
+### Added
+- Merchant inline completion with a muted suffix after four typed characters; tapping the
+  field accepts the stored merchant name, typing continues to refine, and saving without
+  tapping keeps only typed text.
+- Compact BODMAS calculator for the Add Transaction amount field (parentheses, `+ − × ÷`,
+  decimal precision, currency rounding, accessible keypad, error states); normal keyboard
+  entry remains the default and `=` applies the result.
+- Save & add another for new non-transfer entries: keeps the sheet open, preserves context,
+  clears entry fields, resets the dirty baseline and refocuses amount; hidden for edits,
+  transfers, and the quick-add widget.
+- Compare screen reachable from Home: month-over-month, same month last year, year-over-year,
+  and year-to-date comparisons with income/spending/net summary, category/merchant/tag
+  tables, privacy masking, and drill-down into currency-scoped filtered Transactions.
+- Local transaction attachments: images and PDFs stored in app-private storage (max 5 files,
+  10 MB each), staged through Save/Discard, opened via a non-exported FileProvider, cleaned
+  up on delete/Undo expiry and Delete all data. No OCR, cloud, network, or new permissions.
+
+### Changed
+- Transaction filters support merchant, spending/P2P class, and currency scopes for
+  comparison drill-down, with saved-state restoration and criteria labels.
+- Room schema v14 adds `transaction_attachments`; migration v13→v14 and full migration chain
+  updated.
+
+### Verification
+- **698 tests, 0 failures**; `lintDebug` **0 errors / 27 warnings** (no new source warnings;
+  dependency-update warning count delta). Not yet released.
+
 ## [1.2.1] - 2026-12-18
 
 ### Fixed
