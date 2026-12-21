@@ -21,6 +21,7 @@ data class AddTransactionForm(
   val isSaving: Boolean = false,
   val isCreatingCategory: Boolean = false,
   val error: AddTransactionError? = null,
+  val entryGeneration: Int = 0,
 ) {
   val isEditing: Boolean
     get() = transactionId != null

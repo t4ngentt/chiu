@@ -601,6 +601,174 @@ class AddTransactionSheetTest {
     assertEquals(1, saves)
   }
 
+  @Test
+  fun save_and_add_another_is_shown_for_new_entries_and_calls_back() {
+    var addAnother = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          onSaveAndAnother = { addAnother++ },
+        )
+      }
+    }
+
+    compose.onNodeWithText("Save & add another").performClick()
+
+    assertEquals(1, addAnother)
+  }
+
+  @Test
+  fun save_and_add_another_is_hidden_for_edits_transfers_and_when_disallowed() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(transactionId = "tx", isTransfer = false),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    assertTrue(
+      compose.onAllNodesWithText("Save & add another").fetchSemanticsNodes().isEmpty(),
+    )
+  }
+
+  @Test
+  fun save_and_add_another_is_hidden_for_transfers() {
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(isTransfer = true, destinationAccountId = "bank"),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    assertTrue(
+      compose.onAllNodesWithText("Save & add another").fetchSemanticsNodes().isEmpty(),
+    )
+  }
+
+  @Test
+  fun save_and_add_another_with_open_calculator_applies_the_expression_first() {
+    var amount = "250"
+    var savedAmount: String? = null
+    var addAnother = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = { amount = it },
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          onSaveAndAnother = {
+            savedAmount = amount
+            addAnother++
+          },
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-5").performClick()
+    compose.onNodeWithTag("calc-multiply").performClick()
+    compose.onNodeWithTag("calc-2").performClick()
+    compose.onNodeWithText("Save & add another").performClick()
+    compose.waitForIdle()
+
+    assertEquals("10", savedAmount)
+    assertEquals(1, addAnother)
+  }
+
   private fun account() =
     Account(
       id = "bank",

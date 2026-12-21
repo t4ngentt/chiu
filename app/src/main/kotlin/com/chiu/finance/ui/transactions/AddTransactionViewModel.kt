@@ -425,9 +425,17 @@ constructor(
     }
   }
 
-  fun save() {
+  fun save() = saveInternal(andAnother = false)
+
+  fun saveAndAnother() {
     val form = _formState.value ?: return
-    if (form.isCreatingCategory) return
+    if (form.isEditing || form.isTransfer) return
+    saveInternal(andAnother = true)
+  }
+
+  private fun saveInternal(andAnother: Boolean) {
+    val form = _formState.value ?: return
+    if (form.isCreatingCategory || form.isSaving) return
     if (form.isTransfer) {
       saveTransfer(form)
       return
@@ -476,7 +484,20 @@ constructor(
             )
           )
         }
-        setForm(null)
+        if (andAnother) {
+          setForm(
+            AddTransactionForm(
+              type = form.type,
+              spendClass = form.spendClass,
+              accountId = account.id,
+              categoryId = categoryId,
+              date = form.date,
+              entryGeneration = form.entryGeneration + 1,
+            )
+          )
+        } else {
+          setForm(null)
+        }
         _saved.tryEmit(Unit)
       } catch (_: Exception) {
         setForm(_formState.value?.copy(isSaving = false, error = AddTransactionError.SaveFailed))
@@ -561,6 +582,7 @@ constructor(
     savedStateHandle[KEY_DESTINATION_ACCOUNT_ID] = form.destinationAccountId
     savedStateHandle[KEY_SAVE_FAVOURITE] = form.saveAsFavourite
     savedStateHandle[KEY_FAVOURITE_LABEL] = form.favouriteLabel
+    savedStateHandle[KEY_ENTRY_GENERATION] = form.entryGeneration
   }
 
   private fun clearSavedForm() {
@@ -580,6 +602,7 @@ constructor(
         KEY_DESTINATION_ACCOUNT_ID,
         KEY_SAVE_FAVOURITE,
         KEY_FAVOURITE_LABEL,
+        KEY_ENTRY_GENERATION,
       )
       .forEach { key -> savedStateHandle.remove<Any?>(key) }
   }
@@ -600,6 +623,7 @@ constructor(
     const val KEY_DESTINATION_ACCOUNT_ID = "add_tx_destination_account_id"
     const val KEY_SAVE_FAVOURITE = "add_tx_save_favourite"
     const val KEY_FAVOURITE_LABEL = "add_tx_favourite_label"
+    const val KEY_ENTRY_GENERATION = "add_tx_entry_generation"
 
     fun restoreForm(handle: SavedStateHandle): AddTransactionForm? {
       if (handle.get<Boolean>(KEY_FORM_OPEN) != true) return null
@@ -624,6 +648,7 @@ constructor(
         destinationAccountId = handle.get<String>(KEY_DESTINATION_ACCOUNT_ID),
         saveAsFavourite = handle.get<Boolean>(KEY_SAVE_FAVOURITE) ?: false,
         favouriteLabel = handle.get<String>(KEY_FAVOURITE_LABEL).orEmpty(),
+        entryGeneration = handle.get<Int>(KEY_ENTRY_GENERATION) ?: 0,
       )
     }
   }

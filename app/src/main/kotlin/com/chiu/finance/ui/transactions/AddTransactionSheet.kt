@@ -124,6 +124,8 @@ fun AddTransactionSheet(
   onFavouriteLabelChange: (String) -> Unit,
   onUseSaved: (SavedTransaction) -> Unit,
   onSave: () -> Unit,
+  onSaveAndAnother: () -> Unit = {},
+  showSaveAndAnother: Boolean = true,
   onDelete: () -> Unit,
   onCreateCategory: (String) -> Unit = {},
   closing: Boolean = false,
@@ -135,12 +137,19 @@ fun AddTransactionSheet(
   var showNewCategory by rememberSaveable { mutableStateOf(false) }
   var newCategoryName by rememberSaveable { mutableStateOf("") }
   var showDiscard by rememberSaveable { mutableStateOf(false) }
-  var showCalculator by rememberSaveable(form.transactionId) { mutableStateOf(false) }
-  var calculatorExpression by rememberSaveable(form.transactionId) { mutableStateOf("") }
-  var calculatorError by rememberSaveable(form.transactionId) {
+  var showCalculator by rememberSaveable(form.transactionId, form.entryGeneration) {
+    mutableStateOf(false)
+  }
+  var calculatorExpression by rememberSaveable(form.transactionId, form.entryGeneration) {
+    mutableStateOf("")
+  }
+  var calculatorError by rememberSaveable(form.transactionId, form.entryGeneration) {
     mutableStateOf<AmountExpressionError?>(null)
   }
-  val initialSignature = rememberSaveable(form.transactionId) { mutableStateOf(form.dirtySignature()) }
+  val initialSignature =
+    rememberSaveable(form.transactionId, form.entryGeneration) {
+      mutableStateOf(form.dirtySignature())
+    }
   val isDirty =
     !form.isSaving &&
       !closing &&
@@ -153,7 +162,7 @@ fun AddTransactionSheet(
     }
   }
   var showDetails by
-    rememberSaveable(form.transactionId) {
+    rememberSaveable(form.transactionId, form.entryGeneration) {
       mutableStateOf(
         form.isEditing ||
           form.isTransfer ||
@@ -218,14 +227,15 @@ fun AddTransactionSheet(
         { value -> !(savingState.value && value == SheetValue.Hidden) }
       },
     )
-  var amountFocusRequested by rememberSaveable(form.transactionId) {
+  var amountFocusRequested by rememberSaveable(form.transactionId, form.entryGeneration) {
     mutableStateOf(false)
   }
-  LaunchedEffect(form.transactionId, touchExploration) {
+  LaunchedEffect(form.transactionId, form.entryGeneration, touchExploration) {
     if (!form.isEditing && !touchExploration && !amountFocusRequested) {
       snapshotFlow { sheetState.isVisible }.first { it }
       if (!amountFocusRequested) {
         amountFocusRequested = true
+        withFrameNanos {}
         runCatching { amountFocus.requestFocus() }
       }
     }
@@ -631,6 +641,15 @@ fun AddTransactionSheet(
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (form.isSaving) R.string.saving else R.string.save))
+        }
+        if (showSaveAndAnother && !form.isEditing && !form.isTransfer) {
+          OutlinedButton(
+            onClick = { if (applyCalculator()) onSaveAndAnother() },
+            enabled = !form.isSaving && !form.isCreatingCategory,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(stringResource(R.string.save_and_add_another))
+          }
         }
       }
     }

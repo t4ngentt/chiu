@@ -3,8 +3,10 @@ package com.chiu.finance.ui.transactions
 import androidx.lifecycle.SavedStateHandle
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsFocused
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
 import com.chiu.finance.domain.account.AccountType
@@ -18,6 +20,7 @@ import com.chiu.finance.ui.theme.ChiuTheme
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -61,6 +64,40 @@ class AddTransactionHostTest {
 
     compose.waitUntil(5_000) { transactions.saved.isNotEmpty() }
     assertNull(transactions.saved.single().categoryId)
+  }
+
+  @Test
+  fun save_and_add_another_keeps_the_sheet_open_with_a_fresh_amount_focus() {
+    val clock = Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC)
+    val accounts = FakeAccountRepository()
+    accounts.accounts.value =
+      listOf(
+        Account("bank", "Bank", AccountType.BANK, Currencies.INR, 0),
+      )
+    val transactions = FakeTransactionRepository()
+    val viewModel =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        FakeCategoryRepository(),
+        FakeTagRepository(),
+        RecordTransfer(transactions, clock),
+        clock,
+        FakeSavedTransactionRepository(),
+        SavedStateHandle(),
+      )
+    viewModel.openForAccount("bank")
+    viewModel.onAmountChange("250")
+    viewModel.onMerchantChange("Cafe")
+
+    compose.setContent { ChiuTheme { AddTransactionHost(viewModel) } }
+    compose.onNodeWithText("Save & add another").performClick()
+
+    compose.waitUntil(5_000) { transactions.saved.isNotEmpty() }
+    compose.waitUntil(5_000) { viewModel.formState.value?.amountInput == "" }
+    assertEquals(1, viewModel.formState.value?.entryGeneration)
+    assertNull(viewModel.formState.value?.transactionId)
+    compose.onNodeWithTag("add-amount").assertIsFocused()
   }
 
   @Test

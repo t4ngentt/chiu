@@ -686,6 +686,144 @@ class AddTransactionViewModelTest {
   }
 
   @Test
+  fun save_and_another_keeps_context_and_clears_entry_fields() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onTypeChange(TransactionType.INCOME)
+    viewModel.onCategoryChange(Categories.Salary.id)
+    viewModel.onDateChange(LocalDate.of(2026, 12, 3))
+    viewModel.onAmountChange("250")
+    viewModel.onMerchantChange("Cafe")
+    viewModel.onNoteChange("Lunch")
+    viewModel.onTagToggle("tag-work")
+    viewModel.onSaveAsFavouriteChange(true)
+    viewModel.onFavouriteLabelChange("Coffee")
+    val events = mutableListOf<Unit>()
+    val job =
+      launch(UnconfinedTestDispatcher(testScheduler)) {
+        viewModel.saved.collect { events += it }
+      }
+
+    viewModel.saveAndAnother()
+    advanceUntilIdle()
+
+    val savedTransaction = transactions.saved.single()
+    assertEquals(25_000L, savedTransaction.amountMinorUnits)
+    val form = viewModel.formState.value!!
+    assertNull(form.transactionId)
+    assertEquals("", form.amountInput)
+    assertEquals("", form.merchant)
+    assertEquals("", form.note)
+    assertEquals(emptyList<String>(), form.tagIds)
+    assertFalse(form.saveAsFavourite)
+    assertEquals("", form.favouriteLabel)
+    assertNull(form.error)
+    assertFalse(form.isSaving)
+    assertEquals(TransactionType.INCOME, form.type)
+    assertEquals(Categories.Salary.id, form.categoryId)
+    assertEquals("bank-1", form.accountId)
+    assertEquals(LocalDate.of(2026, 12, 3), form.date)
+    assertEquals(1, form.entryGeneration)
+    assertEquals(1, saved.written.size)
+    assertEquals(1, events.size)
+    job.cancel()
+  }
+
+  @Test
+  fun save_and_another_can_repeat_and_the_normal_save_closes_the_sheet() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.saveAndAnother()
+    advanceUntilIdle()
+
+    viewModel.onAmountChange("100")
+    viewModel.save()
+    advanceUntilIdle()
+
+    assertEquals(listOf(25_000L, 10_000L), transactions.saved.map { it.amountMinorUnits })
+    assertNull(viewModel.formState.value)
+  }
+
+  @Test
+  fun save_and_another_is_ignored_for_edits_and_transfers() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.openEdit(existingTransaction())
+    viewModel.saveAndAnother()
+    advanceUntilIdle()
+
+    assertTrue(transactions.saved.isEmpty())
+    assertEquals("tx", viewModel.formState.value?.transactionId)
+
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onTransferChange()
+    viewModel.saveAndAnother()
+    advanceUntilIdle()
+
+    assertTrue(transactions.saved.isEmpty())
+    assertTrue(viewModel.formState.value?.isTransfer == true)
+  }
+
+  @Test
+  fun failed_save_and_another_keeps_the_current_form() = runTest(dispatcher) {
+    advanceUntilIdle()
+    viewModel.open()
+    viewModel.onAmountChange("250")
+    viewModel.onMerchantChange("Cafe")
+    transactions.failSave = true
+
+    viewModel.saveAndAnother()
+    advanceUntilIdle()
+
+    val form = viewModel.formState.value!!
+    assertEquals("250", form.amountInput)
+    assertEquals("Cafe", form.merchant)
+    assertEquals(AddTransactionError.SaveFailed, form.error)
+    assertFalse(form.isSaving)
+    assertEquals(0, form.entryGeneration)
+  }
+
+  @Test
+  fun save_and_another_reset_survives_recreation() = runTest(dispatcher) {
+    val handle = SavedStateHandle()
+    val first =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        tags,
+        RecordTransfer(transactions, clock),
+        clock,
+        saved,
+        handle,
+      )
+    advanceUntilIdle()
+    first.open()
+    first.onAmountChange("250")
+    first.onMerchantChange("Cafe")
+    first.saveAndAnother()
+    advanceUntilIdle()
+
+    val restored =
+      AddTransactionViewModel(
+        accounts,
+        transactions,
+        categories,
+        tags,
+        RecordTransfer(transactions, clock),
+        clock,
+        saved,
+        handle,
+      )
+    val form = restored.formState.value!!
+    assertEquals("", form.amountInput)
+    assertEquals("", form.merchant)
+    assertEquals("bank-1", form.accountId)
+    assertEquals(1, form.entryGeneration)
+  }
+
+  @Test
   fun editing_a_transaction_keeps_its_category_and_tags() = runTest(dispatcher) {
     advanceUntilIdle()
     viewModel.openEdit(existingTransaction().copy(tagIds = listOf("tag-work")))

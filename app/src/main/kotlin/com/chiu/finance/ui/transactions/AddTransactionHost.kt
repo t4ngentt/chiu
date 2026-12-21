@@ -194,6 +194,8 @@ fun AddTransactionHost(
       onFavouriteLabelChange = viewModel::onFavouriteLabelChange,
       onUseSaved = viewModel::useSaved,
       onSave = viewModel::save,
+      onSaveAndAnother = viewModel::saveAndAnother,
+      showSaveAndAnother = !quickAddOnly,
       onDelete = viewModel::delete,
       onCreateCategory = viewModel::createCategory,
       closing = closing,

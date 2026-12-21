@@ -92,6 +92,7 @@
     <string name="loan_emis">Loan EMIs</string>
     <string name="loan_emis_hint">EMIs are already set aside.</string>
     <string name="save">Save</string>
+    <string name="save_and_add_another">Save &amp; add another</string>
     <string name="transaction_saved">Transaction saved</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
