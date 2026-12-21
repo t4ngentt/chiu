@@ -3,7 +3,7 @@
 Phase-driven record of what is actually built, verified, and still open.
 The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports status.
 
-**Last updated:** 2026-12-21 (Phase 18 code complete; release/device QA pending)
+**Last updated:** 2026-12-21 (1.3.0 released; Phase 16 QA remains)
 
 **Resuming?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
@@ -60,7 +60,7 @@ The plan and rules live in [`Chiu.md`](../docs/Chiu.md); this file reports statu
 | 15 | Copy, journeys & depth | **Done; released in 1.2.0** | Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates explicitly deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16 |
 | 16 | Design QA, screenshots & release | Not started | Preview truth, screenshot matrix, accessibility/contrast, verification/release docs |
 | 17 | Production feel & craft | **Done; released in 1.2.0** | Six-specialist critique remediation: AmountText reveal/fit, fail-closed lock/privacy geometry & config state, retained sheet/picker contract, dead ends/trust truth, onboarding insets/restoration, type/money ramp, icon/selection grammar, composition/headers, dark/heat/info color tokens, choreography/shared transfer sheet, accessibility/system surfaces, design guards; follow-up polish (onboarding day pickers, dirty-discard guards, adaptive max-width, chart data disclosures, 320dp calendar grid, saveable tag draft, unified dock tab token); **611 tests, 0 failures**, `lintDebug` 0 errors / 26 warnings; plan/ledger in `docs/superpowers/plans/2026-12-16-phase-17-*`; rendered previews + device QA stay Phase 16 |
-| 18 | Capture, compare & attach | **Done (code)** | Merchant muted inline completion; compact BODMAS calculator; Save & add another; Compare screen (MoM/last year/annual/YTD) with category/merchant/tag drill-down incl. currency/spend-class filters; local image/PDF attachments (Room v14, staged Save/Discard, delete/Undo cleanup, process-once startup cleanup, non-exported FileProvider, no OCR/network); **716 tests, 0 failures**, `lintDebug` 0 errors / 27 warnings (no new code warnings; dependency-only delta); plan/spec in `docs/superpowers/plans|specs/2026-12-21-*`; release not cut, hardware QA stays Phase 16 |
+| 18 | Capture, compare & attach | **Done; released in 1.3.0** | Merchant muted inline completion; compact BODMAS calculator; Save & add another; Compare screen (MoM/last year/annual/YTD) with category/merchant/tag drill-down incl. currency/spend-class filters; local image/PDF attachments (Room v14, staged Save/Discard, delete/Undo cleanup, process-once startup cleanup, non-exported FileProvider, no OCR/network); **716 tests, 0 failures**, `lintDebug` 0 errors / 27 warnings (no new code warnings; dependency-only delta); signed APK **25,295,341 bytes** / AAB **20,845,153 bytes**; tag/release `v1.3.0`; hardware QA stays Phase 16 |
 
 ---
 
@@ -642,6 +642,22 @@ and evidence.
 ---
 
 ## Session log
+
+### 2026-12-21 — Chiu 1.3.0 release
+
+- Bumped `versionName` 1.3.0 / `versionCode` 8; no new permissions, network, or dependencies;
+  Room schema 14 (`transaction_attachments`, migration 13→14).
+- Full verification: **716 tests, 0 failures**; `lintDebug` **0 errors / 27 warnings** (no
+  new source warnings; dependency warning count delta); guards/migration tests pass.
+- Signed release built with the existing Chiu keystore via `assembleRelease` +
+  `bundleRelease`; `apksigner verify` and `jarsigner -verify` pass; certificate SHA-256
+  `553c7b93587a7bd6f58d6dad1d6aa777e5394f582c33ff1abc2f0fa48b848150`; `libsqlcipher.so`
+  present for arm64-v8a, armeabi-v7a, x86 and x86_64.
+- Artifacts: `chiu-release.apk` **25,295,341 bytes**, SHA-256 `de0897ea8fa5011304118db1d2c63564f18bf72c3ec5e9b87217e7094888eaf6`;
+  `chiu-release.aab` **20,845,153 bytes**, SHA-256 `4f0404efca42f3d5fbeab313b59bf2cd3763a1cb5789392218b2f4ba99b3055f`; copied to repo root
+  and published on tag/release `v1.3.0`: https://github.com/t4ngentt/chiu/releases/tag/v1.3.0.
+- Rendered preview/hardware checks (merchant IME/cursor, calculator keys, Compare drill-down,
+  attachment picker/FileProvider/rotation, prior Phase 16 list) remain recommended on device.
 
 ### 2026-12-21 — Phase 18 Capture, compare & attach (code/tests)
 

@@ -4,20 +4,21 @@ A personal finance tracker for Indian finances — accounts, credit cards, loans
 transactions, budgets, a finance calendar, net worth, CSV export, local reminders, and
 local-only privacy.
 
-**Status:** 1.2.1 patch release on top of the 1.2.0 production-feel release (Phase 15
-journeys/copy, Phase 17 production feel and follow-up polish) — fixes the floating dock
-rounded shadow clipping while keeping the size animation. **611 tests pass**, lint is
-**0 errors / 26 warnings**, and the signed APK/AAB are published on the
-[`v1.2.1` release](https://github.com/t4ngentt/chiu/releases/tag/v1.2.1) (`chiu-release.apk`
-25.19 MB, `chiu-release.aab` 20.75 MB). Rendered preview/device QA remains recommended on
-hardware; the prior 1.0.2 device check was clean.
+**Status:** 1.3.0 Phase 18 release — adds muted inline merchant completion, a compact
+BODMAS amount calculator, Save & add another, a Compare screen with drill-down into filtered
+transactions, and device-only image/PDF transaction attachments (Room schema v14). **716 tests
+pass**, lint is **0 errors / 27 warnings**, and the signed APK/AAB are published on the
+[`v1.3.0` release](https://github.com/t4ngentt/chiu/releases/tag/v1.3.0) (`chiu-release.apk`
+25.30 MB, `chiu-release.aab` 20.85 MB). Rendered preview/device QA remains
+recommended on hardware; the prior 1.0.2 device check was clean.
 
-Accounts, transactions, ledger, transfers, editable categories, tags, merchant autocomplete,
-saved entries, bulk categorize, P2P-aware spending, dashboard/Flow reports, budgets/goals,
-credit-card/loan dues, net worth, recurring bills, CSV export, advanced filters, local
-reminders, privacy/security, and a quick-add widget. **611 tests pass** on the pinned
-toolchain. The plan lives in [`docs/Chiu.md`](docs/Chiu.md); verified status lives in
-[`progress.md`](progress.md); release steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
+Accounts, transactions, ledger, transfers, editable categories, tags, inline merchant
+completion, saved entries, bulk categorize, P2P-aware spending, dashboard/Flow/Compare
+reports, budgets/goals, credit-card/loan dues, net worth, recurring bills, local transaction
+attachments, CSV export, advanced filters, local reminders, privacy/security, and a quick-add
+widget. **716 tests pass** on the pinned toolchain. The plan lives in
+[`docs/Chiu.md`](docs/Chiu.md); verified status lives in [`progress.md`](progress.md); release
+steps are in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## What it is
 

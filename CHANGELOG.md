@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — Phase 18 capture, compare & attach
+## [1.3.0] - 2026-12-21
 
 ### Added
 - Merchant inline completion with a muted suffix after four typed characters; tapping the
@@ -32,7 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Verification
 - **716 tests, 0 failures**; `lintDebug` **0 errors / 27 warnings** (no new source warnings;
-  dependency-update warning count delta). Not yet released.
+  dependency-update warning count delta).
+- Signed with the existing Chiu certificate; `apksigner verify` and `jarsigner -verify`
+  pass; `libsqlcipher.so` present for arm64-v8a, armeabi-v7a, x86 and x86_64.
+- Version `1.3.0`, `versionCode` 8; Room schema 14.
+- `chiu-release.apk`: **25,295,341 bytes**, SHA-256 `de0897ea8fa5011304118db1d2c63564f18bf72c3ec5e9b87217e7094888eaf6`.
+- `chiu-release.aab`: **20,845,153 bytes**, SHA-256 `4f0404efca42f3d5fbeab313b59bf2cd3763a1cb5789392218b2f4ba99b3055f`.
+- GitHub release: https://github.com/t4ngentt/chiu/releases/tag/v1.3.0.
 
 ## [1.2.1] - 2026-12-18
 

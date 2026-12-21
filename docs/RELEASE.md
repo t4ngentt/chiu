@@ -4,14 +4,14 @@
 
 | Field | Value |
 |---|---|
-| `versionName` | `1.2.1` |
-| `versionCode` | `7` |
+| `versionName` | `1.3.0` |
+| `versionCode` | `8` |
 | Min SDK | 26 |
 | Target/compile SDK | 36 |
-| Minify | Off for 1.0.x/1.1.x/1.2.x; Android lint is the gate |
+| Minify | Off for 1.0.x–1.3.x; Android lint is the gate |
 | Signing | `keystore.properties` or environment variables, never committed |
-| Last signed build | APK **25,187,773 bytes**; AAB **20,751,398 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
-| Previous release | `1.2.0` (versionCode `6`), APK **25,187,769 bytes**; AAB **20,751,566 bytes**; `1.1.1` (versionCode `5`), APK **25,059,769 bytes**; AAB **20,653,594 bytes**; `1.1.0` (versionCode `4`), APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
+| Last signed build | APK **25,295,341 bytes**; AAB **20,845,153 bytes**; `apksigner verify` and `jarsigner -verify` pass; `libsqlcipher.so` present for all four ABIs |
+| Previous release | `1.2.1` (versionCode `7`), APK **25,187,773 bytes**; AAB **20,751,398 bytes**; `1.2.0` (versionCode `6`), APK **25,187,769 bytes**; AAB **20,751,566 bytes**; `1.1.1` (versionCode `5`), APK **25,059,769 bytes**; AAB **20,653,594 bytes**; `1.1.0` (versionCode `4`), APK **25,025,293 bytes**; AAB **20,621,283 bytes**; `1.0.2` (versionCode `3`), APK **24,971,665 bytes**; AAB **20,568,973 bytes**; `1.0.1` (versionCode `2`), APK **24,933,301 bytes**; AAB **20,536,619 bytes**; `1.0.0` APK **17,131,362 bytes** |
 
 ## Signing
 
@@ -79,7 +79,24 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs chiu-release.apk
 $ANDROID_HOME/build-tools/36.0.0/aapt dump badging chiu-release.apk | head
 ```
 
-Check `versionName=1.2.1` and `versionCode=7`.
+Check `versionName=1.3.0` and `versionCode=8`.
+
+## 1.3.0 checklist
+
+- [x] `versionName` 1.3.0 / `versionCode` 8
+- [x] full unit suite green (716 tests)
+- [x] `lintDebug` 0 errors / 27 warnings (no new source warnings; dependency-update delta)
+- [x] Phase 18 capture/compare/attachments shipped; Room schema v14 migration verified
+- [x] signed APK/AAB built and verified (existing Chiu certificate)
+- [x] APK/AAB contain `libsqlcipher.so` for arm64-v8a, armeabi-v7a, x86, and x86_64
+- [x] Tag `v1.3.0` and GitHub release published with the signed APK/AAB:
+      https://github.com/t4ngentt/chiu/releases/tag/v1.3.0
+- [ ] device smoke for 1.3.0 (merchant completion IME/cursor, calculator keys, Compare
+      drill-down, attachments picker/FileProvider/rotation, rendered preview/device QA,
+      TalkBack, lock/privacy, Phase 16 backlog) — recommended; prior 1.0.2 device check was
+      clean
+
+SHA-256: APK `de0897ea8fa5011304118db1d2c63564f18bf72c3ec5e9b87217e7094888eaf6`; AAB `4f0404efca42f3d5fbeab313b59bf2cd3763a1cb5789392218b2f4ba99b3055f`.
 
 ## 1.2.1 checklist
 

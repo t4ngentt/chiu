@@ -1,9 +1,9 @@
 # Handoff — resume here
 
-Snapshot taken **2026-12-18**. Branch `main`; **1.2.1** is released, shipping Phases 15 +
-17 (journeys/copy, production feel & craft, and follow-up polish) plus the floating-dock
-shadow fix on top of the 1.1.x foundation. The next scheduled work is **Phase 16 — Design QA, screenshots & release**
-(including the rendered preview/device verification deferred from Phase 17). The plan lives in
+Snapshot taken **2026-12-21**. Branch `main`; **1.3.0** is released, shipping Phase 18
+(capture, compare, attachments) on top of Phases 15 + 17 and the 1.2.1 shadow fix. The next
+scheduled work is **Phase 16 — Design QA, screenshots & release** (including rendered
+preview/device verification deferred from Phases 17–18). The plan lives in
 [`docs/Chiu.md`](docs/Chiu.md); status evidence is in [`progress.md`](progress.md); design
 review rules are in [`docs/DESIGN_AGENT_BRIEF.md`](docs/DESIGN_AGENT_BRIEF.md).
 
@@ -26,9 +26,13 @@ Read in this order:
    **Phase 17 — Production Feel & Craft**, code/tests complete (611 tests, 0 failures;
    `lintDebug` 0 errors / 26 warnings); execution evidence and deferred preview/device notes
    in [`docs/superpowers/plans/2026-12-16-phase-17-ledger.md`](docs/superpowers/plans/2026-12-16-phase-17-ledger.md).
-9. [`docs/RELEASE_NOTES_1.2.1.md`](docs/RELEASE_NOTES_1.2.1.md) — current signed patch
-   release notes; [`docs/RELEASE_NOTES_1.2.0.md`](docs/RELEASE_NOTES_1.2.0.md) has the full
-   1.2.0 feature notes and hashes.
+9. [`docs/superpowers/specs/2026-12-21-phase-18-capture-compare-attachments-design.md`](docs/superpowers/specs/2026-12-21-phase-18-capture-compare-attachments-design.md) +
+   [`docs/superpowers/plans/2026-12-21-phase-18-ledger.md`](docs/superpowers/plans/2026-12-21-phase-18-ledger.md) —
+   **Phase 18 — Capture, Compare & Attach**, code/tests complete and released in 1.3.0
+   (716 tests, 0 failures; `lintDebug` 0 errors / 27 warnings).
+10. [`docs/RELEASE_NOTES_1.3.0.md`](docs/RELEASE_NOTES_1.3.0.md) — current signed release
+   notes and verified artifact hashes; [`docs/RELEASE_NOTES_1.2.1.md`](docs/RELEASE_NOTES_1.2.1.md)
+   and [`docs/RELEASE_NOTES_1.2.0.md`](docs/RELEASE_NOTES_1.2.0.md) have prior notes.
 
 ---
 
@@ -56,19 +60,20 @@ Read in this order:
 | 15 — Copy, journeys & depth | **Done; released in 1.2.0.** Copy cleanup/global-neutral copy, filtered context/selection/transfer/bulk Undo, add-sheet ordering, bill presets/pickers, calendar due bills/add-on-day, Settings Manage/local-only, Net Worth labels/trend/ledger links; vocabulary pass + depth candidates deferred (ADR-0012); 574 tests, lint 0/26; device QA Phase 16. |
 | 16 — Design QA, screenshots & release | Not started. Next. |
 | 17 — Production feel & craft | **Done; released in 1.2.0 (dock shadow patched in 1.2.1).** 611 tests, 0 failures; onboarding day pickers, dirty-discard guards, adaptive max-width, chart tables, 320dp calendar targets, saveable tag draft, unified dock token; **lintDebug 0 errors / 26 warnings** (no new warnings); rendered previews/device checks remain Phase 16. |
+| 18 — Capture, compare & attach | **Done; released in 1.3.0.** Merchant inline completion, compact BODMAS calculator, Save & add another, Compare reports with currency/spend-class drill-down, local image/PDF attachments (Room schema 14, staged Save/Discard, cancellation/Undo/Delete-all cleanup, process-once startup cleanup, FileProvider); **716 tests, 0 failures**, lint 0 errors / 27 warnings; rendered/device QA remains Phase 16. |
 
-**Tests:** **611 JVM/Compose tests, 0 failures** on 2026-12-18 (1.2.1). **Build:** release
+**Tests:** **716 JVM/Compose tests, 0 failures** on 2026-12-21 (1.3.0). **Build:** release
 compile/tests/lint green on the pinned toolchain (Gradle 9.1.0, AGP 9.0.1, JDK 21,
-compileSdk 36). Room schemas 1–13 committed. Lint is **0 errors / 26 warnings**.
+compileSdk 36). Room schemas 1–14 committed. Lint is **0 errors / 27 warnings** (no new
+source warnings).
 
-**Verification:** `testDebugUnitTest` is green (**611 tests, 0 failures**); `lintDebug` is
-**0 errors / 26 warnings** (same warning count as baseline; no new warnings). Signed 1.2.1
-artifacts are `chiu-release.apk` (**25,187,773 bytes**) and `chiu-release.aab`
-(**20,751,398 bytes**); `apksigner verify`/`jarsigner -verify` passed,
-`versionName=1.2.1`/`versionCode=7`, and `libsqlcipher.so` is present for all four ABIs.
-APK SHA-256 `218c371bd7e851e5b694f6600f54ffcf2bf5ac774f540eb97a6bdc6b45565d42`; AAB SHA-256
-`64cc98d08ba63a4f04d7f9f372afa2e2aa60bbe78896214cff87b0bb20bf8ec7`. User reported a clean
-device check for 1.0.2 on 2026-12-14; 1.1.1/1.2.x device smoke and rendered preview/device QA
+**Verification:** `testDebugUnitTest` is green (**716 tests, 0 failures**); `lintDebug` is
+**0 errors / 27 warnings** (no new source warnings; dependency-update delta). Signed 1.3.0
+artifacts are `chiu-release.apk` (**25,295,341 bytes**) and `chiu-release.aab`
+(**20,845,153 bytes**); `apksigner verify`/`jarsigner -verify` passed,
+`versionName=1.3.0`/`versionCode=8`, and `libsqlcipher.so` is present for all four ABIs.
+APK SHA-256 `de0897ea8fa5011304118db1d2c63564f18bf72c3ec5e9b87217e7094888eaf6`; AAB SHA-256 `4f0404efca42f3d5fbeab313b59bf2cd3763a1cb5789392218b2f4ba99b3055f`. User reported a clean device check
+for 1.0.2 on 2026-12-14; 1.1.1/1.2.x/1.3.0 device smoke and rendered preview/device QA
 remain recommended/Phase 16.
 
 **Signing:** the keystore and passwords live outside the repository. Back them up before
@@ -78,11 +83,11 @@ shipping; losing the key means no future updates to the same Play listing. See
 ### Continuing elsewhere — remote state
 
 - Repository: **https://github.com/t4ngentt/chiu** — branch `main` is pushed and clean.
-- Latest published release: **v1.2.1** (versionCode 7), with signed
-  `chiu-release.apk` (**25,187,773 bytes**) and `chiu-release.aab` (**20,751,398 bytes**)
-  attached on GitHub. `main` contains all completed Phase 15–17 work plus the dock-shadow
-  fix; 1.2.0 remains published as the previous production-feel release.
-- In remote git already: source, tests, Room schemas 1–13, `docs/Chiu.md`, `docs/RELEASE.md`,
+- Latest published release: **v1.3.0** (versionCode 8), with signed
+  `chiu-release.apk` (**25,295,341 bytes**) and `chiu-release.aab` (**20,845,153 bytes**)
+  attached on GitHub. `main` contains all completed Phase 15–18 work; 1.2.1 and 1.2.0
+  remain published as prior releases.
+- In remote git already: source, tests, Room schemas 1–14, `docs/Chiu.md`, `docs/RELEASE.md`,
   `docs/RELEASE_NOTES_*.md`, `docs/adr/` including ADR-0012, plans, `progress.md`, this file,
   `CHANGELOG.md`, and the release artifacts in the repository root.
 - **Intentionally not in git — carry these separately and keep them private:** the release
@@ -94,9 +99,9 @@ shipping; losing the key means no future updates to the same Play listing. See
 - **Regenerable, not needed from this box:** `/tmp/chiu-swap`, `/tmp/android-sdk`,
   `/tmp/gradle`, `app/build/`, and other ignored build outputs. A fresh clone + Android
   Studio/Gradle recreates them; see “Set up on the local PC” below.
-- Remote checks done for handoff: `main` matches `origin/main`; tags `v1.2.0` and `v1.2.1`
-  exist; GitHub releases `v1.2.0` and `v1.2.1` are published with both assets and expected
-  sizes. CI is
+- Remote checks done for handoff: `main` matches `origin/main`; tags `v1.2.0`, `v1.2.1` and
+  `v1.3.0` exist; GitHub releases `v1.2.0`, `v1.2.1` and `v1.3.0` are published with both
+  assets and expected sizes. CI is
   `.github/workflows/android.yml` on `main` (debug build/tests/lint + debug artifact only;
   signed releases are manual).
 
@@ -151,19 +156,20 @@ points `ANDROID_HOME` at `/tmp/android-sdk` and `GRADLE_USER_HOME` at `/tmp/grad
 3. Keep Phase 14/15/17 device-only checks plus 1.2.0 smoke on the Phase 16 hardware list;
    this build box has no emulator/device. Global vocabulary pass and localized presets remain
    deferred (ADR-0012); localized copy needs its own plan.
-4. The 1.2.1 build is signed, tagged `v1.2.1`, and published:
-   https://github.com/t4ngentt/chiu/releases/tag/v1.2.1
+4. The 1.3.0 build is signed, tagged `v1.3.0`, and published:
+   https://github.com/t4ngentt/chiu/releases/tag/v1.3.0
 5. Back up the keystore and its four signing values outside this Codespace. Play Console
    upload remains out of scope for now.
 
 ### Known gaps / deliberate deferrals
 
-- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.2.1 device smoke and
-  rendered preview/device QA remain recommended for the floating dock shadow, onboarding day
-  pickers, lock/privacy geometry, dirty-discard dialogs, 320dp calendar grid, widget undo,
-  large-text/TalkBack, predictive back, rotation/IME/process-death restoration, and adaptive
-  width; keep these and the SQLCipher upgrade/widget-biometric paths on the Phase 16 hardware
-  list.
+- **Device checks:** 1.0.2 was user-reported clean on 2026-12-14. 1.3.0 device smoke and
+  rendered preview/device QA remain recommended for merchant completion IME/cursor, calculator
+  keys, Compare drill-down, attachment picker/FileProvider/rotation, plus the floating dock
+  shadow, onboarding day pickers, lock/privacy geometry, dirty-discard dialogs, 320dp calendar
+  grid, widget undo, large-text/TalkBack, predictive back, rotation/IME/process-death
+  restoration, and adaptive width; keep these and the SQLCipher upgrade/widget-biometric paths
+  on the Phase 16 hardware list.
 - **Global copy deferral (ADR-0012):** Chiu is treated as global for now; do not add UPI or
   localized vocabulary/preset names until a localization plan exists. Depth candidates
   (Needs-review queue, payment receipt metadata, saved scopes/Track from, ledger peek/chart
