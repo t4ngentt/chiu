@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -335,7 +336,11 @@ private fun ComparisonMetricRow(
   stacked: Boolean,
 ) {
   Column(
-    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .testTag("compare-metric-${metric.kind.name.lowercase()}")
+        .semantics(mergeDescendants = true) {}
+        .padding(vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     Text(text = label, style = MaterialTheme.typography.titleSmall)
@@ -461,6 +466,7 @@ private fun SignedComparisonAmount(deltaMinorUnits: Long, currency: Currency) {
   }
 }
 
+@Composable
 fun comparisonPercentLabel(
   currentMinorUnits: Long,
   comparisonMinorUnits: Long,
@@ -468,7 +474,7 @@ fun comparisonPercentLabel(
 ): String? {
   if (hidden) return null
   if (comparisonMinorUnits == 0L) {
-    return if (currentMinorUnits > 0L) "New" else null
+    return if (currentMinorUnits > 0L) stringResource(R.string.compare_new) else null
   }
   val tenths = ComparisonCalculator.percentChangeTenths(currentMinorUnits, comparisonMinorUnits) ?: return null
   val sign = if (tenths > 0) "+" else if (tenths < 0) "−" else ""

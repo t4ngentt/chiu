@@ -17,6 +17,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +32,53 @@ import org.robolectric.annotation.Config
 class LocalDataResetterTest {
 
   @get:Rule val tempFolder = TemporaryFolder()
+
+  @Test
+  fun clears_every_table_preference_and_attachment_file() = runBlocking {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val database =
+      Room.inMemoryDatabaseBuilder(context, ChiuDatabase::class.java)
+        .allowMainThreadQueries()
+        .build()
+    val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    val store =
+      PreferenceDataStoreFactory.create(
+        scope = scope,
+        produceFile = { File(tempFolder.root, "reset-files.preferences_pb") },
+      )
+    val root = File(context.filesDir, "attachments")
+    try {
+      root.deleteRecursively()
+      val staged = File(root, "staging/tx/staged.png").apply {
+        parentFile?.mkdirs()
+        writeText("staged")
+      }
+      val finalFile = File(root, "tx/final.png").apply {
+        parentFile?.mkdirs()
+        writeText("final")
+      }
+      val attachments =
+        com.chiu.finance.data.attachment.RoomTransactionAttachmentRepository(
+          context,
+          database.attachmentDao(),
+          database.transactionDao(),
+          database,
+          object : com.chiu.finance.data.attachment.AttachmentSourceReader {
+            override fun open(uri: String) = null
+          },
+        )
+
+      LocalDataResetter(context, database, store, attachments).deleteAll()
+
+      assertFalse(staged.exists())
+      assertFalse(finalFile.exists())
+      assertTrue(root.list().isNullOrEmpty())
+    } finally {
+      root.deleteRecursively()
+      scope.cancel()
+      database.close()
+    }
+  }
 
   @Test
   fun clears_every_table_and_preference() = runBlocking {

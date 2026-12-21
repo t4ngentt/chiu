@@ -37,7 +37,7 @@ import androidx.lifecycle.lifecycleScope
 import com.chiu.finance.R
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.LocalPrivacy
-import com.chiu.finance.domain.attachment.AttachmentRepository
+import com.chiu.finance.data.attachment.AttachmentMaintenance
 import com.chiu.finance.domain.preferences.LockTimeout
 import com.chiu.finance.domain.preferences.ThemeMode
 import com.chiu.finance.domain.preferences.LockTimeoutPolicy
@@ -82,7 +82,7 @@ class MainActivity : FragmentActivity() {
 
   @Inject lateinit var preferencesRepository: PreferencesRepository
   @Inject lateinit var reminderScheduler: ReminderScheduler
-  @Inject lateinit var attachmentRepository: AttachmentRepository
+  @Inject lateinit var attachmentMaintenance: AttachmentMaintenance
 
   // Activity-scoped so an unlocked session survives rotation/theme/font-size changes.
   // A fresh process gets a new ViewModel, which starts locked.
@@ -117,7 +117,7 @@ class MainActivity : FragmentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-      runCatching { attachmentRepository.cleanupOnStart() }
+      runCatching { attachmentMaintenance.cleanupOnce() }
     }
 
     // Never block the main thread on DataStore. The first frame is a blank loading surface

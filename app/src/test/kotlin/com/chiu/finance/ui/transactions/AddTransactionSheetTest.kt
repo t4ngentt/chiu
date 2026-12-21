@@ -6,12 +6,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import com.chiu.finance.core.money.Currencies
 import com.chiu.finance.domain.account.Account
@@ -366,7 +368,14 @@ class AddTransactionSheetTest {
       }
     }
 
-    compose.onNodeWithTag("add-merchant").performScrollTo().performClick()
+    val actions =
+      compose
+        .onNodeWithTag("add-merchant")
+        .performScrollTo()
+        .fetchSemanticsNode()
+        .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+    assertEquals("Complete Rickshaw", actions.single().label)
+    compose.onNodeWithTag("add-merchant").performClick()
     compose.waitForIdle()
 
     assertEquals("Rickshaw", merchant)
@@ -719,6 +728,95 @@ class AddTransactionSheetTest {
   }
 
   @Test
+  fun save_and_add_another_blocks_an_invalid_calculator_expression() {
+    var addAnother = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          onSaveAndAnother = { addAnother++ },
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-1").performClick()
+    compose.onNodeWithTag("calc-divide").performClick()
+    compose.onNodeWithTag("calc-0").performClick()
+    compose.onNodeWithText("Save & add another").performClick()
+
+    compose.onNodeWithText("Cannot divide by zero.").assertExists()
+    assertEquals(0, addAnother)
+  }
+
+  @Test
+  fun calculator_panel_and_draft_survive_state_restoration() {
+    val restoration = StateRestorationTester(compose)
+    restoration.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-5").performClick()
+
+    restoration.emulateSavedInstanceStateRestore()
+
+    compose.onNodeWithTag("calc-equals").assertExists()
+    compose.onNodeWithTag("calc-5").assertExists()
+  }
+
+  @Test
   fun save_and_add_another_with_open_calculator_applies_the_expression_first() {
     var amount = "250"
     var savedAmount: String? = null
@@ -809,6 +907,56 @@ class AddTransactionSheetTest {
       .assertIsDisplayed()
     compose.onNodeWithText("Add attachment").performScrollTo().assertIsDisplayed()
     compose.onNodeWithText("No attachments yet.").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun accepting_merchant_completion_keeps_the_cursor_at_the_end_for_continued_typing() {
+    val merchantState = androidx.compose.runtime.mutableStateOf("ric")
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null).copy(merchant = merchantState.value),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = { merchantState.value = it },
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+          merchantCandidates =
+            listOf(com.chiu.finance.domain.merchant.MerchantCandidate("Rickshaw", 4, 20)),
+        )
+      }
+    }
+
+    val field = compose.onNodeWithTag("add-merchant").performScrollTo()
+    field.performClick()
+    field.performTextInput("k")
+    compose.waitForIdle()
+    compose.onNodeWithTag("add-merchant").performClick()
+    compose.waitForIdle()
+    assertEquals("Rickshaw", merchantState.value)
+
+    compose.onNodeWithTag("add-merchant").performTextInput("s")
+    compose.waitForIdle()
+
+    assertEquals("Rickshaws", merchantState.value)
   }
 
   @Test

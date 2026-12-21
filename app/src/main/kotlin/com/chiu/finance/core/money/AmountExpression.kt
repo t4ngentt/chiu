@@ -148,16 +148,12 @@ object AmountExpression {
       while (index < input.length && input[index].isDigit()) index++
       if (index < input.length && input[index] == '.') {
         index++
-        val fractionStart = index
         while (index < input.length && input[index].isDigit()) index++
-        if (index == fractionStart) {
-          throw ExpressionFailure(AmountExpressionError.InvalidSyntax)
-        }
       }
       if (start == index || (index == start + 1 && input[start] == '.')) {
         throw ExpressionFailure(AmountExpressionError.InvalidSyntax)
       }
-      val token = input.substring(start, index)
+      val token = input.substring(start, index).removeSuffix(".")
       return try {
         BigDecimal(token)
       } catch (_: NumberFormatException) {

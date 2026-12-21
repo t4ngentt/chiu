@@ -52,6 +52,13 @@ class AmountExpressionTest {
   }
 
   @Test
+  fun trailing_decimal_point_is_accepted_like_the_amount_parser() {
+    assertEquals(1_200L, value("12."))
+    assertEquals(1_250L, value("12.5"))
+    assertEquals(1_200L, value("(10. + 2.)"))
+  }
+
+  @Test
   fun unary_signs_are_supported_when_the_result_stays_positive() {
     assertEquals(500L, value("-5 + 10"))
     assertEquals(1_000L, value("+5 × 2"))

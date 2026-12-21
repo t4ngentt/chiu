@@ -108,8 +108,8 @@ constructor(
             )
           }
         }
+          .catch { emit(ComparisonUiState.Error) }
       }
-      .catch { emit(ComparisonUiState.Error) }
       .flowOn(computationDispatcher)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ComparisonUiState.Loading)
 

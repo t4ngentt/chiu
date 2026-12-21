@@ -57,6 +57,16 @@ class ManifestSecurityTest {
   }
 
   @Test
+  fun the_manifest_declares_only_the_expected_permission() {
+    val permissions = manifest().getElementsByTagName("uses-permission")
+    val names =
+      (0 until permissions.length).map { index ->
+        (permissions.item(index) as Element).getAttribute("android:name")
+      }
+    assertEquals(listOf("android.permission.POST_NOTIFICATIONS"), names)
+  }
+
+  @Test
   fun attachment_file_provider_is_not_exported_and_grants_temporary_access() {
     val providers = manifest().getElementsByTagName("provider")
     assertEquals(1, providers.length)

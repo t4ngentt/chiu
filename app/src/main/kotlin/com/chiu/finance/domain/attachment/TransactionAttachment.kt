@@ -57,6 +57,8 @@ interface AttachmentRepository {
 
   suspend fun discardStaged(staged: List<StagedAttachment>)
 
+  suspend fun discardStaging(transactionId: String)
+
   suspend fun deleteForTransaction(transactionId: String)
 
   suspend fun cleanupOnStart()

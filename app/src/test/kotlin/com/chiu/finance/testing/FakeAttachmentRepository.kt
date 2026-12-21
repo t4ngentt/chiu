@@ -15,6 +15,7 @@ class FakeAttachmentRepository : AttachmentRepository {
   val attachments = MutableStateFlow<Map<String, List<TransactionAttachment>>>(emptyMap())
   val commitCalls = mutableListOf<Triple<String, List<StagedAttachment>, List<String>>>()
   val discarded = mutableListOf<StagedAttachment>()
+  val discardedStaging = mutableListOf<String>()
   val deleted = mutableListOf<String>()
   var cleanupCalls = 0
   var failCommit = false
@@ -61,6 +62,10 @@ class FakeAttachmentRepository : AttachmentRepository {
 
   override suspend fun discardStaged(staged: List<StagedAttachment>) {
     discarded += staged
+  }
+
+  override suspend fun discardStaging(transactionId: String) {
+    discardedStaging += transactionId
   }
 
   override suspend fun deleteForTransaction(transactionId: String) {

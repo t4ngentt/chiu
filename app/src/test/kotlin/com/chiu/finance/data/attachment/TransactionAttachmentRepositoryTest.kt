@@ -180,6 +180,17 @@ class TransactionAttachmentRepositoryTest {
   }
 
   @Test
+  fun discard_staging_removes_an_abandoned_transaction_directory() = runBlocking {
+    val staged = stage("tx", "abandoned.png", "image/png", "abandoned.png")
+    assertTrue(File(root, staged.fileName).exists())
+
+    repository.discardStaging("tx")
+
+    assertFalse(File(root, staged.fileName).exists())
+    assertFalse(File(root, "staging/tx").exists())
+  }
+
+  @Test
   fun cleanup_removes_staging_and_orphan_files_but_keeps_valid_attachments() = runBlocking {
     database.transactionDao().upsert(
       com.chiu.finance.data.transaction.TransactionEntity(

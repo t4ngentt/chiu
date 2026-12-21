@@ -20,6 +20,7 @@ import java.time.YearMonth
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -44,9 +45,12 @@ class ComparisonViewModelTest {
       Dispatchers.Unconfined,
     )
 
-  private suspend fun content(viewModel: ComparisonViewModel): ComparisonUiState.Content {
-    val state = viewModel.uiState.first { it !is ComparisonUiState.Loading }
-    assertTrue("Expected content, was $state", state is ComparisonUiState.Content)
+  private suspend fun content(
+    viewModel: ComparisonViewModel,
+    predicate: (ComparisonUiState.Content) -> Boolean = { true },
+  ): ComparisonUiState.Content {
+    val state =
+      viewModel.uiState.first { it is ComparisonUiState.Content && predicate(it) }
     return state as ComparisonUiState.Content
   }
 
@@ -74,22 +78,35 @@ class ComparisonViewModelTest {
     content(viewModel)
 
     viewModel.selectMode(ComparisonMode.SAME_MONTH_LAST_YEAR)
-    assertEquals("Dec 2025", content(viewModel).report.ranges.comparisonLabel)
+    assertEquals(
+      "Dec 2025",
+      content(viewModel) { it.report.mode == ComparisonMode.SAME_MONTH_LAST_YEAR }
+        .report
+        .ranges
+        .comparisonLabel,
+    )
 
     viewModel.previous()
-    assertEquals("Nov 2026", content(viewModel).report.ranges.currentLabel)
-    assertEquals("Nov 2025", content(viewModel).report.ranges.comparisonLabel)
+    val previousMonth =
+      content(viewModel) { it.report.ranges.currentLabel == "Nov 2026" }
+    assertEquals("Nov 2026", previousMonth.report.ranges.currentLabel)
+    assertEquals("Nov 2025", previousMonth.report.ranges.comparisonLabel)
 
     viewModel.selectMode(ComparisonMode.YEAR_OVER_YEAR)
     viewModel.previous()
-    assertEquals(
-      ReportPeriod.Year(2025),
-      content(viewModel).report.ranges.current,
-    )
-    assertEquals(ReportPeriod.Year(2024), content(viewModel).report.ranges.comparison)
+    val previousYear =
+      content(viewModel) {
+        it.report.mode == ComparisonMode.YEAR_OVER_YEAR &&
+          it.report.ranges.current == ReportPeriod.Year(2025)
+      }
+    assertEquals(ReportPeriod.Year(2025), previousYear.report.ranges.current)
+    assertEquals(ReportPeriod.Year(2024), previousYear.report.ranges.comparison)
 
     viewModel.selectMode(ComparisonMode.YEAR_TO_DATE)
-    val ytd = content(viewModel).report.ranges
+    val ytd =
+      content(viewModel) { it.report.mode == ComparisonMode.YEAR_TO_DATE }
+        .report
+        .ranges
     assertNotNull(ytd.current)
     assertEquals(LocalDate.of(2025, 12, 31), ytd.current.endInclusive)
   }
@@ -113,7 +130,7 @@ class ComparisonViewModelTest {
 
     viewModel.selectCurrency(Currencies.USD.code)
 
-    val usd = content(viewModel)
+    val usd = content(viewModel) { it.report.currency == Currencies.USD }
     assertEquals(Currencies.USD, usd.report.currency)
     assertEquals(50_000L, usd.report.spending.currentMinorUnits)
   }
@@ -132,8 +149,34 @@ class ComparisonViewModelTest {
       (dashboard.uiState.first { it is com.chiu.finance.ui.dashboard.DashboardUiState.Content }
         as com.chiu.finance.ui.dashboard.DashboardUiState.Content).report.period
     assertEquals(dashboardBefore, dashboardAfter)
-    assertEquals("Nov 2026", content(compare).report.ranges.currentLabel)
-    assertEquals("Nov 2025", content(compare).report.ranges.comparisonLabel)
+    val compareState = content(compare) { it.report.ranges.currentLabel == "Nov 2026" }
+    assertEquals("Nov 2026", compareState.report.ranges.currentLabel)
+    assertEquals("Nov 2025", compareState.report.ranges.comparisonLabel)
+  }
+
+  @Test
+  fun error_state_can_recover_through_retry() = runTest {
+    accounts.accounts.value = listOf(bank("bank", "Bank", Currencies.INR))
+    val flaky = FlakyAccountRepository(accounts)
+    val viewModel =
+      ComparisonViewModel(
+        flaky,
+        transactions,
+        categories,
+        tags,
+        clock,
+        Dispatchers.Unconfined,
+      )
+    assertEquals(
+      ComparisonUiState.Error,
+      viewModel.uiState.first { it !is ComparisonUiState.Loading },
+    )
+
+    flaky.fail = false
+    viewModel.retry()
+
+    val recovered = viewModel.uiState.first { it is ComparisonUiState.Content }
+    assertTrue(recovered is ComparisonUiState.Content)
   }
 
   @Test
@@ -141,6 +184,17 @@ class ComparisonViewModelTest {
     val viewModel = viewModel()
 
     assertEquals(ComparisonUiState.Empty, viewModel.uiState.first { it !is ComparisonUiState.Loading })
+  }
+
+  private class FlakyAccountRepository(private val delegate: FakeAccountRepository) :
+    com.chiu.finance.domain.account.AccountRepository by delegate {
+    var fail = true
+
+    override fun observeAllAccounts(): kotlinx.coroutines.flow.Flow<List<Account>> =
+      delegate.observeAllAccounts().map { accounts ->
+        if (fail) throw IllegalStateException("Simulated account read failure")
+        accounts
+      }
   }
 
   private fun bank(id: String, name: String, currency: com.chiu.finance.core.money.Currency) =

@@ -37,6 +37,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -267,8 +268,6 @@ constructor(
           throw cancelled
         } catch (_: Exception) {
           _attachmentState.update { it.copy(busy = false, error = AttachmentError.SaveFailed) }
-        } finally {
-          attachmentJob = null
         }
       }
   }
@@ -293,12 +292,21 @@ constructor(
   }
 
   private fun resetAttachmentEditing() {
-    attachmentJob?.cancel()
+    val oldJob = attachmentJob
     attachmentJob = null
     val staged = _attachmentState.value.staged
+    val transactionId = _formState.value?.transactionId
     _attachmentState.value = AttachmentEditState()
-    if (staged.isNotEmpty()) {
-      viewModelScope.launch { runCatching { attachmentRepository.discardStaged(staged) } }
+    if (oldJob != null || staged.isNotEmpty() || transactionId != null) {
+      viewModelScope.launch {
+        oldJob?.cancelAndJoin()
+        if (transactionId != null) {
+          runCatching { attachmentRepository.discardStaging(transactionId) }
+        }
+        if (staged.isNotEmpty()) {
+          runCatching { attachmentRepository.discardStaged(staged) }
+        }
+      }
     }
   }
 
@@ -649,6 +657,7 @@ constructor(
         )
       when (outcome) {
         TransferOutcome.Success -> {
+          resetAttachmentEditing()
           setForm(null)
           _saved.tryEmit(Unit)
         }

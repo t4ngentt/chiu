@@ -513,6 +513,7 @@
     <string name="compare_tags_helper">A transaction with multiple tags counts under each tag.</string>
     <string name="compare_no_data">No transactions to compare for these periods.</string>
     <string name="compare_no_spending">No spending in either period.</string>
+    <string name="compare_new">New</string>
     <string name="compare_empty_title">No accounts yet</string>
     <string name="compare_empty_body">Add an account to compare periods.</string>
     <string name="view_flow">View flow</string>

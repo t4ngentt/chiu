@@ -17,7 +17,9 @@ import java.io.IOException
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -64,6 +66,7 @@ constructor(
           part.outputStream().use { output ->
             val buffer = ByteArray(8 * 1024)
             while (true) {
+              ensureActive()
               val read = stream.read(buffer)
               if (read < 0) break
               total += read
@@ -77,11 +80,13 @@ constructor(
         if (total == 0L) {
           return@withContext AttachmentStageResult.Failure(AttachmentError.Empty)
         }
+        ensureActive()
         if (!part.renameTo(destination)) {
           part.copyTo(destination, overwrite = true)
           part.delete()
         }
         staged = true
+        ensureActive()
         AttachmentStageResult.Success(
           StagedAttachment(
             id = id,
@@ -92,7 +97,11 @@ constructor(
             createdAtEpochMillis = System.currentTimeMillis(),
           )
         )
+      } catch (cancelled: CancellationException) {
+        staged = false
+        throw cancelled
       } catch (_: Exception) {
+        staged = false
         AttachmentStageResult.Failure(AttachmentError.ReadFailed)
       } finally {
         part.delete()
@@ -167,6 +176,15 @@ constructor(
         }
       }
       parents.forEach { it.delete() }
+    }
+  }
+
+  override suspend fun discardStaging(transactionId: String) {
+    withContext(Dispatchers.IO) {
+      val stagingDir = File(attachmentsRoot, "staging/$transactionId")
+      if (stagingDir.exists()) stagingDir.deleteRecursively()
+      val stagingRoot = File(attachmentsRoot, "staging")
+      if (stagingRoot.list().isNullOrEmpty()) stagingRoot.delete()
     }
   }
 

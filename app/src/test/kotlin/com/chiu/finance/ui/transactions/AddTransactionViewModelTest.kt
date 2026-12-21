@@ -1107,6 +1107,46 @@ class AddTransactionViewModelTest {
     }
 
   @Test
+  fun closing_during_a_busy_import_cancels_and_discards_staging() = runTest(dispatcher) {
+    val attachmentRepo = FakeAttachmentRepository()
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+    attachmentRepo.stageGate = gate
+    vm.stageAttachment("content://test/a.png")
+    runCurrent()
+    assertTrue(vm.attachmentState.value.busy)
+
+    vm.close()
+    advanceUntilIdle()
+
+    assertNull(vm.formState.value)
+    assertFalse(vm.attachmentState.value.busy)
+    assertEquals(listOf("tx"), attachmentRepo.discardedStaging)
+  }
+
+  @Test
+  fun saving_a_transfer_after_staging_attachments_cleans_them_up() = runTest(dispatcher) {
+    accounts.accounts.value = listOf(bank(), cash())
+    val attachmentRepo = FakeAttachmentRepository()
+    val vm = viewModelWith(attachmentRepo)
+    advanceUntilIdle()
+    vm.openEdit(existingTransaction())
+    vm.stageAttachment("content://test/a.png")
+    advanceUntilIdle()
+    val staged = vm.attachmentState.value.staged.single()
+
+    vm.onTransferChange()
+    vm.save()
+    advanceUntilIdle()
+
+    assertNull(vm.formState.value)
+    assertTrue(vm.attachmentState.value.staged.isEmpty())
+    assertEquals(listOf(staged), attachmentRepo.discarded)
+  }
+
+  @Test
   fun undoing_a_delete_keeps_attachments_untouched() = runTest(dispatcher) {
     val attachmentRepo = FakeAttachmentRepository()
     val vm = viewModelWith(attachmentRepo)

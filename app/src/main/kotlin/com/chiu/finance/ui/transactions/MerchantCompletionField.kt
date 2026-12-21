@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,8 +22,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.withStyle
 import com.chiu.finance.R
 import com.chiu.finance.domain.merchant.MerchantCandidate
@@ -75,15 +79,29 @@ fun MerchantCompletionField(
   }
   val completeLabel =
     stringResource(R.string.merchant_complete_action, completion?.completedName.orEmpty())
+  val fieldValue =
+    remember { mutableStateOf(TextFieldValue(value, selection = TextRange(value.length))) }
+  LaunchedEffect(value) {
+    if (fieldValue.value.text != value) {
+      fieldValue.value = TextFieldValue(value, selection = TextRange(value.length))
+    }
+  }
   val accept = {
-    completion?.let { onValueChange(it.completedName) }
+    completion?.let { completed ->
+      fieldValue.value =
+        TextFieldValue(completed.completedName, selection = TextRange(completed.completedName.length))
+      onValueChange(completed.completedName)
+    }
     Unit
   }
 
   Box(modifier = modifier.fillMaxWidth()) {
     OutlinedTextField(
-      value = value,
-      onValueChange = onValueChange,
+      value = fieldValue.value,
+      onValueChange = { updated ->
+        fieldValue.value = updated
+        if (updated.text != value) onValueChange(updated.text)
+      },
       label = { Text(stringResource(R.string.merchant_optional)) },
       singleLine = true,
       visualTransformation = visualTransformation,
@@ -96,7 +114,7 @@ fun MerchantCompletionField(
                 customActions =
                   listOf(
                     CustomAccessibilityAction(label = completeLabel) {
-                      onValueChange(completion.completedName)
+                      accept()
                       true
                     }
                   )
