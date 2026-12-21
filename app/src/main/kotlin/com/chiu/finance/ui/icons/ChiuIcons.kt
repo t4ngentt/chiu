@@ -3,9 +3,12 @@ package com.chiu.finance.ui.icons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Backspace
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material.icons.rounded.Edit
@@ -155,4 +158,7 @@ object ChiuIcons {
   val chevronLeft: ImageVector = Icons.Rounded.ChevronLeft
   val chevronRight: ImageVector = Icons.Rounded.ChevronRight
   val errorOutline: ImageVector = Icons.Rounded.ErrorOutline
+  val calculator: ImageVector = Icons.Rounded.Calculate
+  val backspace: ImageVector = Icons.Rounded.Backspace
+  val close: ImageVector = Icons.Rounded.Close
 }

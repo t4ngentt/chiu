@@ -413,6 +413,194 @@ class AddTransactionSheetTest {
     )
   }
 
+  @Test
+  fun calculator_applies_bodmas_expression_to_the_amount_field() {
+    var amount = "250"
+    var saves = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = { amount = it },
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = { saves++ },
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-2").performClick()
+    compose.onNodeWithTag("calc-plus").performClick()
+    compose.onNodeWithTag("calc-3").performClick()
+    compose.onNodeWithTag("calc-multiply").performClick()
+    compose.onNodeWithTag("calc-4").performClick()
+    compose.onNodeWithTag("calc-equals").performClick()
+    compose.waitForIdle()
+
+    assertEquals("14", amount)
+    assertEquals(0, saves)
+    compose.onNodeWithTag("open-calculator").assertExists()
+  }
+
+  @Test
+  fun closing_the_calculator_discards_its_draft() {
+    var amount = "250"
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = { amount = it },
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = {},
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-9").performClick()
+    compose.onNodeWithTag("calc-close").performClick()
+
+    assertEquals("250", amount)
+    compose.onNodeWithTag("open-calculator").assertExists()
+  }
+
+  @Test
+  fun invalid_calculator_expression_blocks_save_and_stays_open() {
+    var saves = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = {},
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = { saves++ },
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-1").performClick()
+    compose.onNodeWithTag("calc-divide").performClick()
+    compose.onNodeWithTag("calc-0").performClick()
+    compose.onNodeWithTag("calc-equals").performClick()
+
+    compose.onNodeWithText("Cannot divide by zero.").assertExists()
+    compose.onNodeWithText("Save").performClick()
+    assertEquals(0, saves)
+    compose.onNodeWithTag("calc-equals").assertExists()
+  }
+
+  @Test
+  fun save_while_calculator_is_open_applies_a_valid_expression_then_saves() {
+    var amount = "250"
+    var savedAmount: String? = null
+    var saves = 0
+    compose.setContent {
+      ChiuTheme {
+        AddTransactionSheet(
+          form = form(categoryId = null),
+          accounts = listOf(account()),
+          categories = listOf(category),
+          tags = listOf(activeTag),
+          merchantSuggestions = emptyList(),
+          savedTransactions = emptyList(),
+          onDismiss = {},
+          onAmountChange = { amount = it },
+          onTypeChange = {},
+          onTransferChange = {},
+          onSpendClassChange = {},
+          onAccountChange = {},
+          onDestinationChange = {},
+          onCategoryChange = {},
+          onTagToggle = {},
+          onCreateTag = { _, _, _ -> },
+          onDateChange = {},
+          onMerchantChange = {},
+          onNoteChange = {},
+          onSaveAsFavouriteChange = {},
+          onFavouriteLabelChange = {},
+          onUseSaved = {},
+          onSave = { savedAmount = amount; saves++ },
+          onDelete = {},
+        )
+      }
+    }
+
+    compose.onNodeWithTag("open-calculator").performClick()
+    compose.onNodeWithTag("calc-clear").performClick()
+    compose.onNodeWithTag("calc-5").performClick()
+    compose.onNodeWithTag("calc-multiply").performClick()
+    compose.onNodeWithTag("calc-2").performClick()
+    compose.onNodeWithText("Save").performClick()
+    compose.waitForIdle()
+
+    assertEquals("10", savedAmount)
+    assertEquals(1, saves)
+  }
+
   private fun account() =
     Account(
       id = "bank",

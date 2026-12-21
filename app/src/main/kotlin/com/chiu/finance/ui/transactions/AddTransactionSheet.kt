@@ -26,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.chiu.finance.ui.components.ChiuFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.chiu.finance.ui.security.ChiuModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -51,6 +52,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,8 +63,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import com.chiu.finance.R
+import com.chiu.finance.core.money.AmountExpression
+import com.chiu.finance.core.money.AmountExpressionError
+import com.chiu.finance.core.money.AmountExpressionResult
 import com.chiu.finance.core.money.AmountInput
 import com.chiu.finance.core.money.Currencies
+import com.chiu.finance.core.money.MoneyFormatter
 import com.chiu.finance.core.ui.GroupedAmountVisualTransformation
 import com.chiu.finance.core.ui.LocalGrouping
 import com.chiu.finance.core.ui.effectiveGrouping
@@ -75,9 +81,13 @@ import com.chiu.finance.domain.merchant.MerchantCandidate
 import com.chiu.finance.domain.merchant.MerchantCompletionResolver
 import com.chiu.finance.domain.saved.SavedTransaction
 import com.chiu.finance.domain.tag.Tag
+import com.chiu.finance.ui.components.CalculatorKey
+import com.chiu.finance.ui.components.CalculatorKeypad
 import com.chiu.finance.ui.components.ChiuSaveButton
 import com.chiu.finance.ui.components.SheetDismissDecision
 import com.chiu.finance.ui.components.TagMark
+import com.chiu.finance.ui.components.amountExpressionErrorRes
+import com.chiu.finance.ui.components.applyCalculatorKey
 import com.chiu.finance.ui.components.sheetDismissDecision
 import com.chiu.finance.ui.motion.ChiuMotion
 import com.chiu.finance.ui.tags.TagPickerSheet
@@ -125,6 +135,11 @@ fun AddTransactionSheet(
   var showNewCategory by rememberSaveable { mutableStateOf(false) }
   var newCategoryName by rememberSaveable { mutableStateOf("") }
   var showDiscard by rememberSaveable { mutableStateOf(false) }
+  var showCalculator by rememberSaveable(form.transactionId) { mutableStateOf(false) }
+  var calculatorExpression by rememberSaveable(form.transactionId) { mutableStateOf("") }
+  var calculatorError by rememberSaveable(form.transactionId) {
+    mutableStateOf<AmountExpressionError?>(null)
+  }
   val initialSignature = rememberSaveable(form.transactionId) { mutableStateOf(form.dirtySignature()) }
   val isDirty =
     !form.isSaving &&
@@ -166,6 +181,25 @@ fun AddTransactionSheet(
   val amountCurrency = selectedAccount?.currency ?: Currencies.INR
   val grouping = effectiveGrouping(amountCurrency, LocalGrouping.current)
   val amountVisual = remember(grouping) { GroupedAmountVisualTransformation(grouping) }
+  val keyboardController = LocalSoftwareKeyboardController.current
+  val applyCalculator: () -> Boolean = {
+    if (!showCalculator) {
+      true
+    } else {
+      when (val result = AmountExpression.evaluate(calculatorExpression, amountCurrency)) {
+        is AmountExpressionResult.Success -> {
+          onAmountChange(MoneyFormatter.forInput(result.minorUnits, amountCurrency))
+          calculatorError = null
+          showCalculator = false
+          true
+        }
+        is AmountExpressionResult.Failure -> {
+          calculatorError = result.error
+          false
+        }
+      }
+    }
+  }
   val kind = if (form.type == TransactionType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
   val visibleCategories = categories.filter { it.kind == kind }
   val context = LocalContext.current
@@ -246,21 +280,84 @@ fun AddTransactionSheet(
           }
         }
 
-        OutlinedTextField(
-          value = form.amountInput,
-          onValueChange = {
-            onAmountChange(AmountInput.sanitize(it, amountCurrency.minorUnits))
-          },
-          label = { Text(stringResource(R.string.amount)) },
-          prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
-          isError = form.error == AddTransactionError.InvalidAmount,
-          textStyle = MaterialTheme.typography.headlineMedium,
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          visualTransformation = amountVisual,
-          modifier =
-            Modifier.fillMaxWidth().focusRequester(amountFocus).testTag("add-amount"),
-        )
+        if (showCalculator) {
+          OutlinedTextField(
+            value = calculatorExpression,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.amount)) },
+            prefix = { Text(amountCurrency.symbol) },
+            textStyle = MaterialTheme.typography.headlineMedium,
+            singleLine = true,
+            trailingIcon = {
+              IconButton(
+                onClick = {
+                  showCalculator = false
+                  calculatorError = null
+                  calculatorExpression = ""
+                },
+                modifier = Modifier.testTag("calc-close"),
+              ) {
+                Icon(
+                  imageVector = ChiuIcons.close,
+                  contentDescription = stringResource(R.string.calc_close),
+                )
+              }
+            },
+            modifier = Modifier.fillMaxWidth().testTag("add-amount"),
+          )
+          calculatorError?.let { error ->
+            Text(
+              text = stringResource(amountExpressionErrorRes(error)),
+              color = MaterialTheme.colorScheme.error,
+              style = MaterialTheme.typography.bodySmall,
+              modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+          }
+          CalculatorKeypad(
+            onKey = { key ->
+              if (key == CalculatorKey.EQUALS) {
+                applyCalculator()
+              } else {
+                calculatorExpression = applyCalculatorKey(calculatorExpression, key)
+                calculatorError = null
+              }
+            }
+          )
+        } else {
+          OutlinedTextField(
+            value = form.amountInput,
+            onValueChange = {
+              onAmountChange(AmountInput.sanitize(it, amountCurrency.minorUnits))
+            },
+            label = { Text(stringResource(R.string.amount)) },
+            prefix = { Text(selectedAccount?.currency?.symbol ?: "₹") },
+            isError = form.error == AddTransactionError.InvalidAmount,
+            textStyle = MaterialTheme.typography.headlineMedium,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            visualTransformation = amountVisual,
+            trailingIcon = {
+              IconButton(
+                onClick = {
+                  focusManager.clearFocus(force = true)
+                  keyboardController?.hide()
+                  calculatorExpression = form.amountInput
+                  calculatorError = null
+                  showCalculator = true
+                },
+                modifier = Modifier.testTag("open-calculator"),
+              ) {
+                Icon(
+                  imageVector = ChiuIcons.calculator,
+                  contentDescription = stringResource(R.string.calc_open_calculator),
+                )
+              }
+            },
+            modifier =
+              Modifier.fillMaxWidth().focusRequester(amountFocus).testTag("add-amount"),
+          )
+        }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           ChiuFilterChip(
@@ -530,7 +627,7 @@ fun AddTransactionSheet(
         ChiuSaveButton(
           isSaving = form.isSaving,
           enabled = !form.isCreatingCategory,
-          onClick = onSave,
+          onClick = { if (applyCalculator()) onSave() },
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(if (form.isSaving) R.string.saving else R.string.save))
